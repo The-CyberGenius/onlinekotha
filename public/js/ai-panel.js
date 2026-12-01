@@ -503,7 +503,26 @@
                 let selectedId = null;
 
                 // ── Build participant cards ──
+                const searchWrap = document.getElementById('identity-search-wrap');
+                const searchInput = document.getElementById('identity-search-input');
                 container.innerHTML = '';
+                container.scrollTop = 0;
+                if (searchWrap && searchInput) {
+                    searchInput.value = '';
+                    if (participants.length > 5) {
+                        searchWrap.classList.remove('hidden');
+                        searchInput.oninput = () => {
+                            const q = searchInput.value.trim().toLowerCase();
+                            container.querySelectorAll('.identity-card').forEach(c => {
+                                const n = (c.getAttribute('data-name') || '').toLowerCase();
+                                c.style.display = (!q || n.includes(q)) ? 'flex' : 'none';
+                            });
+                        };
+                    } else {
+                        searchWrap.classList.add('hidden');
+                        searchInput.oninput = null;
+                    }
+                }
                 participants.forEach((name) => {
                     const msgCount = stats[name] || 0;
                     const initial = name.charAt(0).toUpperCase();
