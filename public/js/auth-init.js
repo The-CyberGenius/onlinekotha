@@ -813,11 +813,11 @@
                 }
             }, 10);
         } else {
-            window.location.href = '/pricing.html';
+            window.location.href = '/pricing';
         }
     };
 
-    window.kothaUpdateUpgradeVisibility = function(forceHasChats) {
+    function kothaUpdateUpgradeVisibility(forceHasChats) {
         const badge = document.getElementById('compact-plan-badge');
         const planBanner = document.getElementById('plan-banner');
         const profileUpgradeBtn = document.getElementById('profile-upgrade-btn');
@@ -848,7 +848,8 @@
             if (badge) badge.classList.remove('hidden');
             if (profileUpgradeBtn) profileUpgradeBtn.classList.remove('hidden');
         }
-    };
+    }
+    window.kothaUpdateUpgradeVisibility = kothaUpdateUpgradeVisibility;
 
     function renderPlanBadge(user) {
         const badge = document.getElementById('compact-plan-badge');
