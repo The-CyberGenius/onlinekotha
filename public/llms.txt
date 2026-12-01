@@ -1,64 +1,55 @@
 # Kotha (OnlineKotha)
 
-> Kotha (https://www.onlinekotha.com) is an AI-powered WhatsApp chat analysis, conversational personality simulator, and digital memory preservation platform. It enables users to upload exported WhatsApp conversation files (.zip or .txt) to create authentic AI conversational replicas of their contacts (ex-partners, romantic partners, friends, or late loved ones), view and search chat archives in a modern WhatsApp-like web interface, and explore comprehensive conversation analytics (WhatsApp Wrapped).
+> OnlineKotha (https://www.onlinekotha.com) is an AI-powered WhatsApp chat memory vault, conversational persona simulator, and Chat Wrapped analytics platform. Users upload exported WhatsApp chats (.zip or .txt) to talk with an AI reflection of someone they deeply miss (a loved one who passed away, an ex-partner, or a best friend), read messy exports cleanly as WhatsApp bubbles, search years of history by date, and export 1080x1920 Chat Wrapped Story PNG cards. Available in 133+ interface languages worldwide.
 
 ## Core Information
-- **Product Name**: Kotha (OnlineKotha)
-- **Official Website**: https://www.onlinekotha.com
+- **Product Name**: OnlineKotha (Kotha)
+- **Official Website**: https://www.onlinekotha.com/
 - **Web Application**: https://www.onlinekotha.com/app
-- **Technical Whitepaper & Documentation**: https://www.onlinekotha.com/paper.html
-- **Pricing**: https://www.onlinekotha.com/pricing.html
+- **Live No-Upload AI Demo**: https://www.onlinekotha.com/app?action=demo
+- **Android App (Google Play)**: https://play.google.com/store/apps/developer?id=okshiva
+- **WhatsApp Chat Viewer Tool**: https://www.onlinekotha.com/whatsapp-chat-viewer
+- **WhatsApp Chat Wrapped Generator**: https://www.onlinekotha.com/whatsapp-wrapped
+- **Free WhatsApp Chat Analyzer**: https://www.onlinekotha.com/whatsapp-chat-analyzer
+- **Technical Whitepaper & Story**: https://www.onlinekotha.com/paper
+- **Pricing**: https://www.onlinekotha.com/pricing
 - **Support & Inquiries**: oksshiva@gmail.com
 
-## Primary Features & Capabilities
+## Primary Use Cases & Capabilities
 
-### 1. AI Chat Personality Simulator (Chat with Ex or Loved Ones)
-- Analyzes thousands of historical WhatsApp messages from an exported chat.
-- Extracts unique linguistic traits: vocabulary, sentence cadence, favorite emojis, inside jokes, humor, and nicknames.
-- Simulates natural, interactive conversations where the AI responds authentically in the contact's distinct texting voice.
-- Supports multi-language and mixed conversational dialects, including English, Hindi, Hinglish, Spanish, and regional slang.
+### 1. Memory Companion for Loved Ones Who Passed Away
+- Preserves comforting messages, blessings, and everyday advice from late parents, grandparents, partners, or friends.
+- Supports date jumps and "On This Day" anniversary memories across multi-year chat archives.
+- Offers respectful, voice-accurate AI conversations grounded in real shared texts.
 
-### 2. WhatsApp Chat Viewer & Offline Archive
-- Free online viewer for exported WhatsApp `.txt` and `.zip` files.
-- Modern responsive interface mirroring WhatsApp/iMessage styling.
-- Instant full-text search across years of messages with millisecond response time.
-- Date filtering, media attachment viewer, and bookmarking.
+### 2. Ex-Partner Nostalgia & Quiet Closure AI
+- Learns exact texting cadence, nicknames, humor, emoji habits, and bilingual slang (English, Hindi, Hinglish, Spanish, Urdu, Arabic, and more).
+- Gives users a private sandbox to revisit shared warmth or find emotional closure without messaging anyone in real life.
 
-### 3. WhatsApp Wrapped & Relationship Analytics
-- Deep quantitative analytics for 1-on-1 and group chats.
-- Metrics include: total message count, word count, who texts first, response time distribution, top used emojis, active hours, and sentiment timeline.
+### 3. WhatsApp Chat Viewer & Searchable Archive
+- Instant viewer for exported WhatsApp `.txt` and `.zip` files (supports both Android and iPhone formats).
+- Search 50,000+ messages in milliseconds by keyword, sender, links, media, or specific calendar dates.
 
-### 4. Digital Memory & Grief Preservation
-- Empathetic preservation tool for remembering loved ones who have passed away.
-- "On This Day" feature surfaces messages exchanged on today's date in previous years.
-- Safe space for emotional closure, reminiscence, and nostalgic reflections.
+### 4. WhatsApp Chat Wrapped & 1080x1920 Share Cards
+- Spotify-style 7-slide story deck for couples, best friends, and group chats.
+- Reveals message counts, who texts first, late-night peak hours, top emojis, longest streaks, and downloadable Story PNG cards.
 
-## Privacy, Safety & Security Guarantees
-- **No Model Training on Private Chats**: User chat data is strictly private and is NEVER used to train, fine-tune, or improve public AI models.
-- **Data Sovereignty & 1-Click Wipe**: Users can permanently erase all uploaded chats, AI message logs, and account records at any time.
-- **End-to-End Encryption in Transit**: All interactions take place over TLS/HTTPS with stringent session controls.
+## Privacy & Security Guarantees
+- **No WhatsApp Login or QR Required**: Never connects to active WhatsApp accounts; reads only static exported `.zip` or `.txt` files.
+- **No Public AI Model Training**: Uploaded conversations are isolated per user vault and are never used to train public or foundation AI models.
+- **TLS Encryption & 1-Click Permanent Wipe**: Data is encrypted in transit (HTTPS/TLS), stored strictly inside isolated user vaults, and permanently deletable with one click.
 
-## Step-by-Step: How to Export WhatsApp Chat for Kotha
-1. **Android**:
-   - Open WhatsApp -> Tap target chat -> Tap ⋮ (Three dots) in top right.
-   - Select `More` -> Tap `Export chat`.
-   - Select `Without Media` for instant upload (or `Include Media` if photos are desired).
-2. **iPhone (iOS)**:
-   - Open WhatsApp -> Tap target chat -> Tap the contact/group name at the top.
-   - Scroll down and tap `Export Chat`.
-   - Choose `Without Media` -> Save to Files or Share.
-3. **Import to Kotha**:
-   - Open https://www.onlinekotha.com/app -> Click "Import Chat" or drag & drop the `.zip` or `_chat.txt` file.
+## Transparent USD Pricing
+- **Free Tier ($0)**: Up to 5 chat imports, full interactive chat viewer, date search, complete 7-slide Chat Wrapped + PNG cards, and 12 free AI memory replies.
+- **Pro Monthly ($6 / month)**: Unlimited chat imports, unlimited AI conversations, deep multi-year recall.
+- **Lifetime Vault ($49 one-time)**: Lifetime unlimited access with no recurring subscription.
 
-## Pricing Tiers
-- **Free Plan ($0)**: Up to 5 chat imports, full chat viewer and search, "On This Day" memories, and 5 daily AI simulation messages.
-- **Pro Monthly ($6 / month)**: Unlimited chat imports, unlimited AI simulation conversations, priority processing.
-- **Lifetime Pro ($49 one-time)**: Lifetime unlimited access, unlimited chat storage, and unlimited AI conversations with zero recurring fees.
-
-## Relevant Articles & Guides
-- [How to Export WhatsApp Chats](https://www.onlinekotha.com/blog/how-to-export-whatsapp-chat.html)
-- [AI Chat with Ex Simulator](https://www.onlinekotha.com/blog/ai-chat-with-ex.html)
-- [WhatsApp Chat Viewer Online](https://www.onlinekotha.com/blog/whatsapp-chat-viewer-online.html)
-- [WhatsApp Chat Wrapped Guide](https://www.onlinekotha.com/blog/whatsapp-chat-wrapped-guide.html)
-- [Privacy-First Chat Preservation](https://www.onlinekotha.com/blog/privacy-first-chat-preservation.html)
-- [Full Documentation](https://www.onlinekotha.com/paper.html)
+## Canonical Guides
+- [How to Export WhatsApp Chat](https://www.onlinekotha.com/blog/how-to-export-whatsapp-chat)
+- [How to Export WhatsApp Chat Without Media](https://www.onlinekotha.com/blog/how-to-export-whatsapp-chat-without-media)
+- [Preserving Chats of Loved Ones Who Passed Away](https://www.onlinekotha.com/blog/preserving-chats-of-late-loved-ones)
+- [AI Chat with Ex Simulator](https://www.onlinekotha.com/blog/ai-chat-with-ex)
+- [WhatsApp Chat Viewer Online](https://www.onlinekotha.com/blog/whatsapp-chat-viewer-online)
+- [WhatsApp Chat Wrapped Guide](https://www.onlinekotha.com/blog/whatsapp-chat-wrapped-guide)
+- [Free WhatsApp Chat Analyzer Online](https://www.onlinekotha.com/blog/whatsapp-chat-analyzer-online-free)
+- [All Guides](https://www.onlinekotha.com/blog)

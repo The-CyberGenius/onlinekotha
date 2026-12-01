@@ -638,17 +638,23 @@
         .cta-primary {
             background: var(--accent);
             color: #ffffff !important;
-            border: 1px solid transparent;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, opacity 0.18s ease;
         }
         html:not(.dark) .cta-primary {
             background: #0f172a;
             color: #ffffff !important;
-            border: 1px solid transparent;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(15, 23, 42, 0.9);
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
         .cta-primary:hover {
-            opacity: 0.92;
+            transform: translateY(-1px);
+            opacity: 0.96;
+            box-shadow: 0 8px 22px rgba(99, 102, 241, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+        }
+        html:not(.dark) .cta-primary:hover {
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.18);
         }
 
 
@@ -878,6 +884,25 @@
             padding: 150px 0 70px;
             text-align: center;
             position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image: radial-gradient(circle, rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+            background-size: 26px 26px;
+            -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 25%, transparent 95%);
+            mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 25%, transparent 95%);
+            z-index: 0;
+        }
+        html:not(.dark) .hero::before {
+            background-image: radial-gradient(circle, rgba(15, 23, 42, 0.10) 1px, transparent 1px);
+        }
+        .hero > .wrap {
+            position: relative;
+            z-index: 1;
         }
 
         .hero-centered {
@@ -1698,9 +1723,10 @@
         .usecase-switcher {
             background: var(--card-bg);
             border: 1px solid var(--border);
-            border-radius: 20px;
+            border-radius: 22px;
             padding: 28px;
             margin-bottom: 36px;
+            box-shadow: 0 12px 36px -8px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
         .usecase-tabs {
             display: flex;
@@ -1839,10 +1865,18 @@
         .home-price-card {
             background: var(--card-bg);
             border: 1px solid var(--border);
-            border-radius: 18px;
+            border-radius: 20px;
             padding: 28px 24px;
             display: flex;
             flex-direction: column;
+            box-shadow: 0 6px 24px -6px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+            font-variant-numeric: tabular-nums;
+        }
+        .home-price-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--border-strong);
+            box-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.10);
         }
 
         /* rise animation */
@@ -3017,12 +3051,15 @@
             display: flex;
             flex-direction: column;
             position: relative;
-            transition: all 0.2s ease;
+            box-shadow: 0 6px 22px -6px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
             width: 100%;
             box-sizing: border-box;
         }
         .stepper-card:hover {
+            transform: translateY(-2px);
             border-color: var(--border-strong);
+            box-shadow: 0 14px 32px -8px rgba(15, 23, 42, 0.09);
         }
         .stepper-num {
             display: inline-flex;

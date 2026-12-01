@@ -1,17 +1,17 @@
 {
   "schema_version": "v1",
-  "name_for_model": "kotha_chat_ai",
-  "name_for_human": "Kotha — WhatsApp Chat AI & Memory Preservation",
-  "description_for_model": "Kotha enables users to upload exported WhatsApp chats (.zip or .txt) to view chats, analyze relationship statistics, and converse with an AI simulator modeling a contact's unique texting voice and personality.",
-  "description_for_human": "Turn WhatsApp chat exports into interactive AI conversations, analyze texting statistics, and preserve digital memories.",
+  "name_for_model": "onlinekotha_whatsapp_ai",
+  "name_for_human": "OnlineKotha (Kotha) — WhatsApp Chat AI, Viewer & Wrapped",
+  "description_for_model": "OnlineKotha converts exported WhatsApp chats (.zip or .txt) into searchable chat archives, 7-slide WhatsApp Wrapped story cards, relationship analytics, and authentic AI conversational personas in 133+ languages for honoring loved ones, closure, or best-friend memories.",
+  "description_for_human": "Upload exported WhatsApp chats to view cleanly, generate Chat Wrapped story PNGs, and talk to an AI grounded in real shared memories.",
   "auth": {
     "type": "none"
   },
   "api": {
     "type": "openapi",
-    "url": "https://www.onlinekotha.com/paper.html"
+    "url": "https://www.onlinekotha.com/llms-full.txt"
   },
-  "logo_url": "https://www.onlinekotha.com/logo.svg",
+  "logo_url": "https://www.onlinekotha.com/img/logo.svg",
   "contact_email": "oksshiva@gmail.com",
-  "legal_info_url": "https://www.onlinekotha.com/terms.html"
+  "legal_info_url": "https://www.onlinekotha.com/terms"
 }

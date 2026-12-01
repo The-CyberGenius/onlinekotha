@@ -33,7 +33,7 @@ const {
     effectivePlan,
     getSession,
 } = require('./server/auth');
-const { getGuestStatus, getOrCreateGuestId } = require('./server/guest');
+const { getGuestStatus, getOrCreateGuestId, getPreferredLang, setPreferredLang } = require('./server/guest');
 const { getMessages } = require('./server/cache');
 const { upload, handleUpload, SRC_DIR, userDir } = require('./server/upload');
 const { findChatFile } = require('./server/parser');
@@ -308,7 +308,8 @@ const regionDisplayNames = (() => {
 })();
 
 app.get('/api/geo-lang', (req, res) => {
-    res.set('Cache-Control', 'private, max-age=3600');
+    res.set('Cache-Control', 'no-store, private');
+    const savedLang = getPreferredLang(req);
     const rawIp = req.ip || (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || '';
     const cleanIp = rawIp.replace(/^::ffff:/, '').trim();
     const geo = cleanIp ? geoip.lookup(cleanIp) : null;
@@ -326,8 +327,19 @@ app.get('/api/geo-lang', (req, res) => {
         countryName,
         lang: mapped,
         browserLang: primaryBrowserCode && primaryBrowserCode !== 'en' ? acceptLangHeader : null,
-        suggest: Boolean(mapped && mapped.code !== 'en'),
+        savedLang,
+        suggest: Boolean(!savedLang && mapped && mapped.code !== 'en'),
     });
+});
+
+app.post('/api/geo-lang/preference', express.json(), (req, res) => {
+    res.set('Cache-Control', 'no-store, private');
+    const raw = String(req.body?.lang || '').trim();
+    if (!raw || !/^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})?$/.test(raw)) {
+        return res.status(400).json({ ok: false, error: 'Invalid language code' });
+    }
+    const result = setPreferredLang(req, res, raw);
+    return res.json({ ok: true, ...result });
 });
 
 // ---------- Admin (must come BEFORE static so /admin routes aren't shadowed) ----------

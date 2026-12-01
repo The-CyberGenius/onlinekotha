@@ -196,6 +196,10 @@ function claimGuestData(guestId, userId) {
         }
 
         try {
+            const gRow = db.prepare('SELECT preferred_lang FROM guest_sessions WHERE id = ?').get(guestId);
+            if (gRow && gRow.preferred_lang) {
+                db.prepare("UPDATE users SET preferred_lang = COALESCE(preferred_lang, ?) WHERE id = ?").run(gRow.preferred_lang, userId);
+            }
             db.prepare('UPDATE guest_sessions SET chats_imported = 0 WHERE id = ?').run(guestId);
         } catch (e) {}
     } catch (e) {
@@ -299,6 +303,35 @@ function healOrphanedGuestChats() {
     }
 }
 
+function getPreferredLang(req) {
+    try {
+        if (req.user && req.user.id > 0 && !req.user.is_impersonating) {
+            const row = db.prepare('SELECT preferred_lang FROM users WHERE id = ?').get(req.user.id);
+            return row?.preferred_lang || null;
+        }
+        const gid = req.cookies && req.cookies.kotha_guest_id;
+        if (gid) {
+            const row = db.prepare('SELECT preferred_lang FROM guest_sessions WHERE id = ?').get(gid);
+            return row?.preferred_lang || null;
+        }
+    } catch (e) { }
+    return null;
+}
+
+function setPreferredLang(req, res, langCode) {
+    const clean = (langCode && langCode !== 'en') ? String(langCode).slice(0, 16) : 'en';
+    if (req.user && req.user.id > 0 && !req.user.is_impersonating) {
+        db.prepare('UPDATE users SET preferred_lang = ? WHERE id = ?').run(clean, req.user.id);
+        return { lang: clean, guestId: null, userId: req.user.id };
+    }
+    const gid = getOrCreateGuestId(req, res);
+    if (gid) {
+        getGuestRecord(gid, getClientIp(req), getFingerprint(req), false);
+        db.prepare('UPDATE guest_sessions SET preferred_lang = ?, updated_at = ? WHERE id = ?').run(clean, Date.now(), gid);
+    }
+    return { lang: clean, guestId: gid || null, userId: null };
+}
+
 module.exports = {
     getOrCreateGuestId,
     getGuestStatus,
@@ -306,4 +339,6 @@ module.exports = {
     recordGuestAIMessage,
     claimGuestData,
     healOrphanedGuestChats,
+    getPreferredLang,
+    setPreferredLang,
 };

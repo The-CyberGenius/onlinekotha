@@ -378,10 +378,25 @@
         if (fabLabel) fabLabel.textContent = active === 'en' ? 'Language' : (findLangMeta(active)?.nat || badge);
     }
 
+    function syncLanguageToServer(code) {
+        try { sessionStorage.removeItem(SESSION_GEO); } catch { }
+        try {
+            fetch('/api/geo-lang/preference', {
+                method: 'POST',
+                credentials: 'same-origin',
+                keepalive: true,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ lang: code || 'en' })
+            }).catch(() => { });
+        } catch { }
+    }
+
     window.kothaSetLanguage = function (code) {
         const clean = code || 'en';
         const promptEl = document.getElementById('kotha-lang-suggest');
         if (promptEl) promptEl.remove();
+
+        syncLanguageToServer(clean);
 
         if (clean === 'en') {
             localStorage.removeItem(STORAGE_LANG);
@@ -598,23 +613,36 @@
         });
     }
 
-    async function checkGeoSuggestion() {
-        if (localStorage.getItem(STORAGE_LANG) || getCookieGoogTrans() || localStorage.getItem(STORAGE_DISMISS)) return;
+    async function checkGeoAndRestore() {
         try {
+            let data = null;
             const cached = sessionStorage.getItem(SESSION_GEO);
             if (cached) {
-                showGeoSuggestion(JSON.parse(cached));
+                data = JSON.parse(cached);
+            } else {
+                const res = await fetch('/api/geo-lang', { credentials: 'same-origin' });
+                if (res.ok) {
+                    data = await res.json();
+                    sessionStorage.setItem(SESSION_GEO, JSON.stringify(data));
+                }
+            }
+            if (data && data.savedLang && data.savedLang !== 'en') {
+                localStorage.setItem(STORAGE_LANG, data.savedLang);
+                setGoogTransCookie(data.savedLang);
+                updateTriggerLabels();
+                protectBrandAndDynamicNames();
+                ensureGoogleScriptLoaded(data.savedLang);
                 return;
             }
-            const res = await fetch('/api/geo-lang', { credentials: 'same-origin' });
-            if (res.ok) {
-                const data = await res.json();
-                sessionStorage.setItem(SESSION_GEO, JSON.stringify(data));
+            if (data && data.savedLang === 'en') {
+                return;
+            }
+            if (!localStorage.getItem(STORAGE_DISMISS)) {
                 showGeoSuggestion(data);
-                return;
             }
-        } catch { }
-        showGeoSuggestion(null);
+        } catch {
+            if (!localStorage.getItem(STORAGE_DISMISS)) showGeoSuggestion(null);
+        }
     }
 
     function init() {
@@ -627,7 +655,7 @@
             setGoogTransCookie(active);
             ensureGoogleScriptLoaded(active);
         } else {
-            checkGeoSuggestion();
+            checkGeoAndRestore();
         }
     }
 
