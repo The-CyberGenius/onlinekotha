@@ -912,6 +912,6 @@
         }
 
         // Only show upgrade buttons/badges if user has imported at least 1 chat
-        window.kothaUpdateUpgradeVisibility();
+        kothaUpdateUpgradeVisibility();
     }
 })();
