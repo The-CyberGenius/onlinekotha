@@ -446,37 +446,28 @@
     //  Shows the "Which person are you?" modal whenever
     //  user_participant is not yet saved (or is stale).
     // ─────────────────────────────────────────────
-    window.kothaRenderStarterChips = function (chatFolder) {
-        const container = document.getElementById('ai-starter-chips');
+    let _starterSeq = 0;
+    const _starterCache = {};
+
+    function renderStarterButtons(container, prompts, labelText) {
         const bottomInput = document.getElementById('bottom-ai-input');
         const sendBtn = document.getElementById('bottom-ai-send');
-        if (!container || !chatFolder || chatFolder === '__global__') {
-            if (container) container.classList.add('hidden');
+        if (!container || !Array.isArray(prompts) || prompts.length === 0) {
+            if (container) {
+                container.innerHTML = '';
+                container.classList.add('hidden');
+            }
             return;
         }
-        const isSample = chatFolder === 'sample_demo' || (window.__SAMPLE_CHAT_DATA__ && chatFolder === window.__SAMPLE_CHAT_DATA__.name);
-        const contact = isSample ? 'Sarah' : (contactNameMap[chatFolder] || 'them');
-        let prompts;
-        if (chatFolder === 'kotha_assistant') {
-            prompts = [
-                'How do I export my WhatsApp chat?',
-                'What makes Kotha AI sound realistic?',
-                'Show me what Chat Wrapped includes'
-            ];
-        } else if (isSample) {
-            prompts = [
-                'Hey Sarah, remember our coffee run? 😂',
-                'What was my worst habit according to you?',
-                'Roast our Friday night texts honestly!'
-            ];
-        } else {
-            prompts = [
-                `Hey ${contact}, miss talking like before ❤️`,
-                `Quote our funniest inside joke`,
-                `Summarize how we used to talk`
-            ];
-        }
         container.innerHTML = '';
+
+        if (labelText) {
+            const tag = document.createElement('span');
+            tag.className = 'shrink-0 text-[10.5px] font-bold uppercase tracking-wider text-indigo-500/80 dark:text-indigo-400/90 px-1.5 select-none whitespace-nowrap';
+            tag.textContent = labelText;
+            container.appendChild(tag);
+        }
+
         prompts.forEach(pText => {
             const chip = document.createElement('button');
             chip.type = 'button';
@@ -495,7 +486,71 @@
             };
             container.appendChild(chip);
         });
+
+        const dismiss = document.createElement('button');
+        dismiss.type = 'button';
+        dismiss.title = 'Hide suggestions';
+        dismiss.setAttribute('aria-label', 'Hide suggestions');
+        dismiss.className = 'shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer text-xs';
+        dismiss.innerHTML = '&times;';
+        dismiss.onclick = () => { container.classList.add('hidden'); };
+        container.appendChild(dismiss);
+
         container.classList.remove('hidden');
+    }
+
+    window.kothaRenderStarterChips = function (chatFolder) {
+        const container = document.getElementById('ai-starter-chips');
+        const seq = ++_starterSeq;
+        if (!container || !chatFolder || chatFolder === '__global__') {
+            if (container) {
+                container.innerHTML = '';
+                container.classList.add('hidden');
+            }
+            return;
+        }
+        const isSample = chatFolder === 'sample_demo' || (window.__SAMPLE_CHAT_DATA__ && chatFolder === window.__SAMPLE_CHAT_DATA__.name);
+
+        if (chatFolder === 'kotha_assistant') {
+            renderStarterButtons(container, [
+                'How do I export a WhatsApp chat?',
+                'What does Chat Wrapped show?',
+                'Is my uploaded chat private?'
+            ], 'Help:');
+            return;
+        }
+
+        if (isSample) {
+            renderStarterButtons(container, [
+                'Remember our coffee run?',
+                'What was my worst habit according to you?',
+                'What were our Friday night plans?'
+            ], 'Highlights:');
+            return;
+        }
+
+        // Hide immediately while analyzing this specific conversation's real highlights
+        container.innerHTML = '';
+        container.classList.add('hidden');
+
+        const contactKey = `${chatFolder}:${contactNameMap[chatFolder] || ''}`;
+        if (Array.isArray(_starterCache[contactKey])) {
+            renderStarterButtons(container, _starterCache[contactKey], 'From chat:');
+            return;
+        }
+
+        fetch(`/api/ai/suggestions?chat=${encodeURIComponent(chatFolder)}`, { credentials: 'same-origin' })
+            .then(r => (r.ok ? r.json() : null))
+            .then(data => {
+                if (seq !== _starterSeq) return;
+                if (window.currentChat && window.currentChat !== chatFolder) return;
+                const list = (data && Array.isArray(data.suggestions)) ? data.suggestions.filter(Boolean).slice(0, 3) : [];
+                _starterCache[contactKey] = list;
+                renderStarterButtons(container, list, 'From chat:');
+            })
+            .catch(() => {
+                if (seq === _starterSeq) container.classList.add('hidden');
+            });
     };
 
     window.ensureIdentity = async function (chatFolder, forceShow = false) {
@@ -677,6 +732,9 @@
                             : `You're chatting as ${selectedId} · AI will respond as ${aiParticipant}`;
                         toast(confirmMsg, 4000);
 
+                        if (typeof window.kothaRenderStarterChips === 'function') {
+                            window.kothaRenderStarterChips(chatFolder);
+                        }
                         closeModal(true);
                     } catch (e) {
                         toast('Failed to save — please try again.');

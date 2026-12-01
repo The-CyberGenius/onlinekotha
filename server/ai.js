@@ -725,17 +725,306 @@ function extractCitations(text) {
     return ids;
 }
 
-// ---------- Suggestions ----------
-router.get('/suggestions', (req, res) => {
-    res.json({
-        suggestions: [
-            'What did we talk about most?',
-            'Show me our funniest moments',
-            'When did we first start chatting?',
-            'Who texts more often?',
-            'Find messages about plans we made',
-        ],
+// ---------- Chat-Aware Highlight Suggestions Engine ----------
+const SUGGESTIONS_CACHE_FILE = '_suggestions.cache.json';
+const SUGGESTIONS_CACHE_VERSION = 2;
+const suggestionsInFlight = new Map();
+
+const SUGGESTION_STOP_WORDS = new Set([
+    'the', 'is', 'am', 'are', 'was', 'were', 'been', 'being', 'be', 'have', 'has', 'had', 'do', 'does', 'did',
+    'will', 'would', 'shall', 'should', 'can', 'could', 'may', 'might', 'must', 'a', 'an', 'and', 'or', 'but',
+    'if', 'then', 'else', 'when', 'where', 'why', 'how', 'all', 'any', 'both', 'each', 'few', 'more', 'most',
+    'other', 'some', 'such', 'no', 'nor', 'not', 'only', 'own', 'same', 'so', 'than', 'too', 'very', 'just',
+    'for', 'from', 'into', 'during', 'including', 'until', 'against', 'among', 'throughout', 'despite', 'towards',
+    'upon', 'to', 'of', 'in', 'on', 'at', 'by', 'with', 'about', 'between', 'through', 'before', 'after', 'above',
+    'below', 'up', 'down', 'out', 'off', 'over', 'under', 'again', 'further', 'here', 'there', 'this', 'that',
+    'these', 'those', 'i', 'you', 'he', 'she', 'it', 'we', 'they', 'me', 'him', 'her', 'us', 'them', 'my', 'your',
+    'his', 'its', 'our', 'their', 'mine', 'yours', 'hers', 'ours', 'theirs', 'what', 'which', 'who', 'whom', 'yes',
+    'no', 'ok', 'okay', 'oky', 'okk', 'kya', 'hai', 'hain', 'ho', 'tha', 'thi', 'the', 'hu', 'hun', 'hoon', 'ka',
+    'ki', 'ke', 'ko', 'se', 'me', 'mein', 'par', 'pe', 'aur', 'bhi', 'hi', 'na', 'nahi', 'nhi', 'haan', 'han', 'ha',
+    'ji', 'toh', 'to', 'ye', 'yeh', 'wo', 'woh', 'ab', 'abhi', 'kal', 'aaj', 'kab', 'kaha', 'kahan', 'kaise', 'kyu',
+    'kyun', 'kuch', 'koi', 'sab', 'hum', 'tum', 'tu', 'aap', 'main', 'mai', 'mera', 'meri', 'mere', 'tera', 'teri',
+    'tere', 'apna', 'apni', 'apne', 'kar', 'karo', 'karta', 'karti', 'kiya', 'raha', 'rahi', 'rahe', 'gaya', 'gayi',
+    'gaye', 'bhai', 'yaar', 'bro', 'dude', 'lol', 'lmao', 'haha', 'hehe', 'hmm', 'hmmm', 'acha', 'accha', 'theek',
+    'thik', 'sahi', 'baat', 'bol', 'bola', 'boli', 'bata', 'batao', 'dekh', 'dekho', 'chal', 'chalo', 'ja', 'jaa',
+    'aa', 'aao', 'omitted', 'image', 'video', 'audio', 'sticker', 'gif', 'document', 'media', 'message', 'deleted',
+    'edited', 'null', 'http', 'https', 'www', 'com', 'waiting', 'call', 'missed', 'voice', 'attachment', 'this', 'sent'
+]);
+
+const HINGLISH_HINT_RE = /\b(kya|hai|hain|nahi|nhi|haan|acha|accha|yaar|bhai|kal|aaj|raha|rahi|karo|kiya|bata|theek|thik|mast|arey|arre|sun|chalo|baat|kuch|tum|aap|meri|mera)\b/i;
+
+function isRichChatMessage(m) {
+    if (!m || m.type === 'system' || !m.text) return false;
+    const t = m.text.trim();
+    if (t.length < 8) return false;
+    if (/^(<media omitted>|image omitted|video omitted|audio omitted|sticker omitted|gif omitted|document omitted|null|this message was deleted|you deleted this message|missed voice call|missed video call)$/i.test(t)) return false;
+    if (/^https?:\/\/\S+$/i.test(t)) return false;
+    return true;
+}
+
+/**
+ * Extracts key highlights, top recurring topics, peak dates, Hinglish cue ratio, and balanced snippets
+ * from an imported chat without touching private non-text stubs.
+ */
+function analyzeChatHighlights(chatMessages) {
+    const rich = chatMessages.filter(isRichChatMessage);
+    const wordCounts = new Map();
+    const dateCounts = new Map();
+    const dateSnippets = new Map();
+    let hinglishHits = 0;
+
+    for (const m of rich) {
+        if (HINGLISH_HINT_RE.test(m.text)) hinglishHits++;
+        if (m.date) {
+            dateCounts.set(m.date, (dateCounts.get(m.date) || 0) + 1);
+            if (!dateSnippets.has(m.date) && m.text.length >= 16 && m.text.length <= 160) {
+                dateSnippets.set(m.date, m);
+            }
+        }
+        const words = m.text.toLowerCase().replace(/https?:\/\/\S+/g, '').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/);
+        for (const w of words) {
+            if (w.length < 4 || /^\d+$/.test(w) || SUGGESTION_STOP_WORDS.has(w)) continue;
+            wordCounts.set(w, (wordCounts.get(w) || 0) + 1);
+        }
+    }
+
+    const topTopics = [...wordCounts.entries()]
+        .filter(([, count]) => count >= 2)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 6)
+        .map(([w]) => w);
+
+    const peakDates = [...dateCounts.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([d, count]) => ({ date: d, count, sample: dateSnippets.get(d) || null }));
+
+    // Build a balanced excerpt (~75 lines) across earliest, peak days, engaging questions/stories, and latest turns
+    const picked = new Set();
+    const chosen = [];
+    const addMsg = (m) => {
+        if (!m || picked.has(m)) return;
+        picked.add(m);
+        chosen.push(m);
+    };
+
+    rich.slice(0, 12).forEach(addMsg);
+    peakDates.forEach(pd => {
+        const dayMsgs = rich.filter(m => m.date === pd.date);
+        dayMsgs.slice(0, 6).forEach(addMsg);
     });
+    const middleSlice = rich.slice(12, Math.max(12, rich.length - 18));
+    if (middleSlice.length > 0) {
+        const interesting = middleSlice.filter(m => m.text.includes('?') || m.text.length >= 35);
+        const pool = interesting.length >= 18 ? interesting : middleSlice;
+        const step = Math.max(1, Math.floor(pool.length / 28));
+        for (let i = 0; i < pool.length && chosen.length < 62; i += step) {
+            addMsg(pool[i]);
+        }
+    }
+    rich.slice(-16).forEach(addMsg);
+
+    const firstDate = rich[0]?.date || null;
+    const lastDate = rich[rich.length - 1]?.date || null;
+    const isHinglish = rich.length > 0 && (hinglishHits / rich.length) >= 0.14;
+
+    return {
+        richCount: rich.length,
+        topTopics,
+        peakDates,
+        firstDate,
+        lastDate,
+        isHinglish,
+        excerpt: chosen.slice(0, 75),
+    };
+}
+
+/**
+ * Deterministic highlight-grounded fallback when LLM suggestions are skipped or unavailable.
+ * Strictly avoids generic romantic/joke clichés and relies only on extracted chat facts.
+ */
+function buildDeterministicSuggestions(analysis, { aiParticipant, isGroup }) {
+    if (!analysis || analysis.richCount < 4) return [];
+    const target = isGroup ? 'everyone' : (aiParticipant && aiParticipant !== 'Contact' ? aiParticipant.split(' ')[0] : 'them');
+    const out = [];
+    const [topic1, topic2] = analysis.topTopics;
+    const peak = analysis.peakDates[0];
+
+    if (analysis.isHinglish) {
+        if (topic1) out.push(`${topic1} wale scene par kya update hai?`);
+        if (peak && peak.date) out.push(`${peak.date} ko itni saari baatein kya thi?`);
+        if (topic2) out.push(`Hamare ${topic2} wale discussion yaad hai?`);
+        else if (analysis.firstDate) out.push(`${analysis.firstDate} se lekar ab tak sab kaisa raha?`);
+    } else {
+        if (topic1) out.push(`Catch me up on how "${topic1}" turned out?`);
+        if (peak && peak.date) out.push(`What were we talking about so much on ${peak.date}?`);
+        if (topic2) out.push(`Remember our chats about ${topic2}?`);
+        else if (analysis.firstDate) out.push(`${target}, remember how this chat started on ${analysis.firstDate}?`);
+    }
+
+    return out.slice(0, 3);
+}
+
+// ---------- Dynamic Chat-Aware Suggestions ----------
+router.get('/suggestions', async (req, res) => {
+    const chatFolder = String(req.query.chat || '').trim();
+    if (!chatFolder || chatFolder === '__global__' || chatFolder === 'kotha_assistant' || chatFolder === 'sample_demo') {
+        return res.json({ suggestions: [], source: 'none' });
+    }
+
+    const { dirKey } = getOwner(req);
+    const chatDir = getSafeChatDir(dirKey, chatFolder);
+    if (!chatDir || !fs.existsSync(chatDir)) {
+        return res.json({ suggestions: [], source: 'not_found' });
+    }
+
+    let parsed;
+    try {
+        parsed = await getMessages(chatDir);
+    } catch {
+        return res.json({ suggestions: [], source: 'error' });
+    }
+
+    const chatMessages = parsed.messages || [];
+    const participants = parsed.participants || [];
+    const isGroup = Boolean(parsed.isGroup);
+
+    const owner = getOwner(req);
+    const idSql = !owner.isGuest
+        ? 'SELECT user_participant FROM chats WHERE folder_name = ? AND user_id = ?'
+        : 'SELECT user_participant FROM chats WHERE folder_name = ? AND guest_id = ?';
+    const idParams = !owner.isGuest ? [chatFolder, owner.userId] : [chatFolder, owner.guestId];
+    const chatRow = db.prepare(idSql).get(...idParams);
+
+    const userName = (chatRow && chatRow.user_participant && participants.includes(chatRow.user_participant))
+        ? chatRow.user_participant
+        : (participants[0] || 'You');
+    const aiParticipant = isGroup
+        ? 'Group'
+        : (participants.find(p => p !== userName) || participants[1] || 'Contact');
+
+    const lastDate = chatMessages.length ? (chatMessages[chatMessages.length - 1].date || '') : '';
+    const cachePath = path.join(chatDir, SUGGESTIONS_CACHE_FILE);
+    const forceRefresh = req.query.refresh === '1';
+
+    if (!forceRefresh && fs.existsSync(cachePath)) {
+        try {
+            const cached = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+            if (
+                cached.version === SUGGESTIONS_CACHE_VERSION &&
+                cached.msgCount === chatMessages.length &&
+                cached.lastDate === lastDate &&
+                cached.userName === userName &&
+                cached.aiParticipant === aiParticipant &&
+                Array.isArray(cached.suggestions)
+            ) {
+                return res.json({ suggestions: cached.suggestions, source: cached.source || 'cache' });
+            }
+        } catch { /* fall through to regenerate */ }
+    }
+
+    const analysis = analyzeChatHighlights(chatMessages);
+    if (analysis.richCount < 4) {
+        return res.json({ suggestions: [], source: 'too_short' });
+    }
+
+    const cacheKey = `${chatDir}:${userName}:${aiParticipant}`;
+    if (suggestionsInFlight.has(cacheKey)) {
+        try {
+            const shared = await suggestionsInFlight.get(cacheKey);
+            return res.json(shared);
+        } catch {
+            return res.json({ suggestions: buildDeterministicSuggestions(analysis, { aiParticipant, isGroup }), source: 'highlights' });
+        }
+    }
+
+    const taskPromise = (async () => {
+        let suggestions = [];
+        let source = 'highlights';
+
+        try {
+            const excerptText = formatContext(analysis.excerpt);
+            const topicHint = analysis.topTopics.length ? `Recurring topics: ${analysis.topTopics.join(', ')}` : '';
+            const peakHint = analysis.peakDates.length ? `Most active dates: ${analysis.peakDates.map(p => `${p.date} (${p.count} msgs)`).join(', ')}` : '';
+            const prompt = `Analyze this real WhatsApp chat excerpt carefully.
+- User perspective (asking): ${userName}
+- Contact / chat being talked to: ${aiParticipant} (${isGroup ? 'Group chat' : '1-on-1 chat'})
+- Date span: ${analysis.firstDate || '?'} to ${analysis.lastDate || '?'}
+- ${topicHint}
+- ${peakHint}
+
+Conversation highlights:
+${excerptText}
+
+Instructions:
+1. Identify the genuine relationship type (friends, sibling, parent/family, couple, ex, colleague, customer/work, or group).
+2. Identify the exact language & tone (e.g., Hindi, Hinglish, English, Spanish, formal, casual, playful).
+3. Find 3 REAL conversation highlights, unforgettable moments, shared plans, recurring debates, or specific topics that actually appear above.
+4. Write 3 short, natural conversation starters or questions (max 10 words each) strictly from ${userName}'s side speaking directly to ${isGroup ? 'the group' : aiParticipant}, matching the exact language & relationship boundary of this chat.
+5. NEVER invent generic romance or overly affectionate greetings unless this specific chat clearly uses them, never ask to summarize the chat, and never invent topics/events not shown above.
+
+Return STRICT JSON only: {"suggestions": ["...", "...", "..."]}`;
+
+            const ac = new AbortController();
+            const timer = setTimeout(() => ac.abort(), 9000);
+            let raw = '';
+            try {
+                await callLLM({
+                    feature: 'suggestions',
+                    messages: [{ role: 'user', content: prompt }],
+                    systemPrompt: 'Output valid JSON only with key "suggestions" containing an array of 3 strings.',
+                    userId: req.user?.id || null,
+                    signal: ac.signal,
+                    maxTokens: 320,
+                    onToken: (t) => { raw += t; }
+                });
+            } finally {
+                clearTimeout(timer);
+            }
+
+            const jsonMatch = raw.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+                const obj = JSON.parse(jsonMatch[0]);
+                if (Array.isArray(obj.suggestions)) {
+                    suggestions = obj.suggestions
+                        .map(s => String(s || '').replace(/\s+/g, ' ').trim())
+                        .filter(s => s.length >= 4 && s.length <= 90)
+                        .slice(0, 3);
+                    if (suggestions.length > 0) source = 'ai';
+                }
+            }
+        } catch (err) {
+            console.warn('[SUGGESTIONS] LLM analysis skipped, using chat highlight extractor:', err.message || err);
+        }
+
+        if (suggestions.length === 0) {
+            suggestions = buildDeterministicSuggestions(analysis, { aiParticipant, isGroup });
+            source = 'highlights';
+        }
+
+        try {
+            fs.writeFileSync(cachePath, JSON.stringify({
+                version: SUGGESTIONS_CACHE_VERSION,
+                msgCount: chatMessages.length,
+                lastDate,
+                userName,
+                aiParticipant,
+                source,
+                suggestions,
+                generatedAt: Date.now()
+            }));
+        } catch { /* ignore disk write error */ }
+
+        return { suggestions, source };
+    })();
+
+    suggestionsInFlight.set(cacheKey, taskPromise);
+    try {
+        const result = await taskPromise;
+        res.json(result);
+    } finally {
+        suggestionsInFlight.delete(cacheKey);
+    }
 });
 
 // ---------- "On This Day" Memories ----------

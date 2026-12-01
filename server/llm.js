@@ -266,6 +266,8 @@ async function callLLM({ feature, messages, systemPrompt, userId, onToken, signa
     let route = getRoute(feature);
     if (!route && feature === 'assistant') {
         route = getRoute('chat');
+    } else if (!route && feature === 'suggestions') {
+        route = getRoute('compatibility') || getRoute('chat');
     }
     if (!route) throw new LLMError(`No route configured for "${feature}"`, 'NO_ROUTE');
 
