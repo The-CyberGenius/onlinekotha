@@ -3719,5 +3719,58 @@ html.dark .sidebar-filter-btn:hover {
     background: transparent !important;
 }
 
+/* Clean Inline Star / Bookmark Button (Desktop Hover / Active Saved / Subtle Mobile) */
+.kotha-bookmark-btn {
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1;
+    color: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: opacity 0.16s ease, width 0.16s ease, margin 0.16s ease, transform 0.15s ease, color 0.15s ease;
+}
+@media (hover: hover) {
+    .kotha-bookmark-btn:not(.is-bookmarked) {
+        opacity: 0;
+        width: 0;
+        margin-right: 0;
+        overflow: hidden;
+        pointer-events: none;
+    }
+    [id^="msg-"]:hover .kotha-bookmark-btn:not(.is-bookmarked),
+    .kotha-bookmark-btn:focus-visible {
+        opacity: 0.8;
+        width: 14px;
+        margin-right: 4px;
+        overflow: visible;
+        pointer-events: auto;
+    }
+}
+@media (hover: none) {
+    .kotha-bookmark-btn:not(.is-bookmarked) {
+        opacity: 0.38;
+        width: 14px;
+        margin-right: 4px;
+    }
+}
+.kotha-bookmark-btn:hover {
+    color: #f59e0b !important;
+    opacity: 1 !important;
+    transform: scale(1.15);
+}
+.kotha-bookmark-btn.is-bookmarked {
+    opacity: 1 !important;
+    width: 14px !important;
+    margin-right: 4px !important;
+    color: #f59e0b !important;
+    pointer-events: auto !important;
+}
+
 
 

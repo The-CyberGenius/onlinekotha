@@ -830,7 +830,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${nameHtml}
                     ${mediaHtml}
                     ${contentHtml}
-                    <div style="color:var(${timeVar})" class="text-[10px] flex items-center justify-end font-semibold mt-1 ml-auto select-none pt-0.5 ${isStickerOnly ? 'bg-black/50 text-white px-2 py-0.5 rounded-full backdrop-blur-sm' : ''}">
+                    <div style="color:var(${timeVar})" class="kotha-time-row text-[10px] flex items-center justify-end font-semibold mt-1 ml-auto select-none pt-0.5 ${isStickerOnly ? 'bg-black/50 text-white px-2 py-0.5 rounded-full backdrop-blur-sm' : ''}">
                         ${msg.time}
                         ${isMe ? `<svg class="w-3.5 h-3.5 ml-1 text-blue-500" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>` : ''}
                     </div>
@@ -913,11 +913,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const bubble = msgEl && msgEl.firstElementChild;
                 if (bubble) {
                     const isSaved = bookmarkedSet.has(String(msg.id));
-                    bubble.classList.add('group');
-                    if (!bubble.style.position) bubble.style.position = 'relative';
                     const starBtn = document.createElement('button');
                     starBtn.type = 'button';
-                    starBtn.className = `kotha-bookmark-btn absolute -top-2 right-2 w-6 h-6 rounded-full bg-white/95 dark:bg-gray-800/95 border border-gray-200 dark:border-gray-700 shadow-xs text-[12px] leading-none flex items-center justify-center transition cursor-pointer ${isSaved ? 'is-bookmarked opacity-100 text-amber-500' : 'opacity-65 md:opacity-0 md:group-hover:opacity-100 text-gray-400 hover:text-amber-500'}`;
+                    starBtn.className = `kotha-bookmark-btn${isSaved ? ' is-bookmarked' : ''}`;
                     starBtn.title = isSaved ? 'Remove saved moment' : 'Save favorite moment';
                     starBtn.setAttribute('aria-pressed', isSaved ? 'true' : 'false');
                     starBtn.textContent = isSaved ? '★' : '☆';
@@ -925,7 +923,12 @@ document.addEventListener('DOMContentLoaded', () => {
                         ev.stopPropagation();
                         window.kothaToggleBookmark(msg.id, starBtn);
                     };
-                    bubble.appendChild(starBtn);
+                    const timeRow = bubble.querySelector('.kotha-time-row');
+                    if (timeRow) {
+                        timeRow.insertBefore(starBtn, timeRow.firstChild);
+                    } else {
+                        bubble.appendChild(starBtn);
+                    }
                 }
             }
             while (wrapper.firstChild) frag.appendChild(wrapper.firstChild);
