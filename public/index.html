@@ -759,14 +759,26 @@
         @media (max-width: 768px) {
             #nav {
                 top: 10px;
-                width: calc(100% - 20px);
+                width: calc(100% - 16px);
             }
             .nav-inner {
-                padding: 6px 12px;
-                gap: 8px;
+                padding: 6px 10px;
+                gap: 6px;
+            }
+            .brand {
+                gap: 6px !important;
+                font-size: 16px !important;
+                flex-shrink: 0 !important;
             }
             .nav-right {
-                gap: 6px !important;
+                gap: 5px !important;
+                min-width: 0;
+                flex-shrink: 1;
+            }
+            .icon-btn {
+                width: 34px !important;
+                height: 34px !important;
+                flex-shrink: 0 !important;
             }
             #nav-login,
             #nav-cta,
@@ -775,13 +787,19 @@
                 flex-shrink: 0 !important;
             }
             #nav-login {
-                font-size: 13px !important;
-                padding: 4px 6px !important;
+                font-size: 12.5px !important;
+                padding: 4px 5px !important;
             }
             #nav-cta {
-                padding: 0 12px !important;
-                font-size: 13px !important;
+                padding: 0 10px !important;
+                font-size: 12.5px !important;
                 min-height: 34px !important;
+                max-width: 128px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            #nav-cta svg {
+                display: none !important;
             }
         }
 

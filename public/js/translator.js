@@ -188,15 +188,20 @@
         const style = document.createElement('style');
         style.id = 'kotha-translator-css';
         style.textContent = `
-            /* Hide Google Translate default banner/popups cleanly */
+            /* Hide Google Translate default banner/popups/spinners cleanly */
             body { top: 0 !important; position: static !important; }
             .goog-te-banner-frame.skiptranslate,
             iframe.goog-te-banner-frame,
+            iframe.VIpgJd-ZVi9od-ORHb-OEVmcd,
+            .VIpgJd-ZVi9od-ORHb-OEVmcd,
+            .VIpgJd-ZVi9od-aZ2wEe-OiiCO,
+            .goog-te-spinner-pos,
             body > .skiptranslate,
             #goog-gt-tt,
+            #goog-gt-vt,
             .goog-te-balloon-frame,
             .goog-tooltip,
-            .goog-tooltip:hover { display: none !important; visibility: hidden !important; height: 0 !important; }
+            .goog-tooltip:hover { display: none !important; visibility: hidden !important; height: 0 !important; opacity: 0 !important; pointer-events: none !important; }
             .goog-text-highlight { background: transparent !important; box-shadow: none !important; }
             #google_translate_element_hidden { position: fixed; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
 
@@ -477,8 +482,8 @@
         const active = getActiveLang();
         const badge = active === 'en' ? 'EN' : active.split('-')[0].toUpperCase();
 
-        // 1. Landing Page Navbar (#nav-right)
-        const navRight = document.getElementById('nav-right');
+        // 1. Landing Page Navbar (.nav-right or #nav-right)
+        const navRight = document.querySelector('.nav-right, #nav-right');
         const themeBtn = document.getElementById('theme-toggle');
         if (navRight && !document.getElementById('kotha-nav-lang-btn')) {
             const btn = document.createElement('button');
