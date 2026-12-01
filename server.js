@@ -194,6 +194,142 @@ app.use('/api/auth', authRouter);
 const userRouter = require('./server/routes/user.routes');
 app.use('/api/user', userRouter);
 
+// Fast in-memory IP → Local Language lookup for non-intrusive translation prompt
+const COUNTRY_LANG_MAP = {
+    AD: { code: 'ca', name: 'Catalan', native: 'Català' },
+    AE: { code: 'ar', name: 'Arabic', native: 'العربية' },
+    AF: { code: 'fa', name: 'Persian / Dari', native: 'فارسی' },
+    AL: { code: 'sq', name: 'Albanian', native: 'Shqip' },
+    AM: { code: 'hy', name: 'Armenian', native: 'Հայերեն' },
+    AO: { code: 'pt', name: 'Portuguese', native: 'Português' },
+    AR: { code: 'es', name: 'Spanish', native: 'Español' },
+    AT: { code: 'de', name: 'German', native: 'Deutsch' },
+    AZ: { code: 'az', name: 'Azerbaijani', native: 'Azərbaycan' },
+    BA: { code: 'bs', name: 'Bosnian', native: 'Bosanski' },
+    BD: { code: 'bn', name: 'Bengali', native: 'বাংলা' },
+    BE: { code: 'fr', name: 'French', native: 'Français' },
+    BG: { code: 'bg', name: 'Bulgarian', native: 'Български' },
+    BH: { code: 'ar', name: 'Arabic', native: 'العربية' },
+    BO: { code: 'es', name: 'Spanish', native: 'Español' },
+    BR: { code: 'pt', name: 'Portuguese', native: 'Português' },
+    BY: { code: 'be', name: 'Belarusian', native: 'Беларуская' },
+    CH: { code: 'de', name: 'German', native: 'Deutsch' },
+    CL: { code: 'es', name: 'Spanish', native: 'Español' },
+    CN: { code: 'zh-CN', name: 'Chinese', native: '中文' },
+    CO: { code: 'es', name: 'Spanish', native: 'Español' },
+    CR: { code: 'es', name: 'Spanish', native: 'Español' },
+    CU: { code: 'es', name: 'Spanish', native: 'Español' },
+    CZ: { code: 'cs', name: 'Czech', native: 'Čeština' },
+    DE: { code: 'de', name: 'German', native: 'Deutsch' },
+    DK: { code: 'da', name: 'Danish', native: 'Dansk' },
+    DO: { code: 'es', name: 'Spanish', native: 'Español' },
+    DZ: { code: 'ar', name: 'Arabic', native: 'العربية' },
+    EC: { code: 'es', name: 'Spanish', native: 'Español' },
+    EE: { code: 'et', name: 'Estonian', native: 'Eesti' },
+    EG: { code: 'ar', name: 'Arabic', native: 'العربية' },
+    ES: { code: 'es', name: 'Spanish', native: 'Español' },
+    ET: { code: 'am', name: 'Amharic', native: 'አማርኛ' },
+    FI: { code: 'fi', name: 'Finnish', native: 'Suomi' },
+    FR: { code: 'fr', name: 'French', native: 'Français' },
+    GE: { code: 'ka', name: 'Georgian', native: 'ქართული' },
+    GR: { code: 'el', name: 'Greek', native: 'Ελληνικά' },
+    GT: { code: 'es', name: 'Spanish', native: 'Español' },
+    HK: { code: 'zh-TW', name: 'Chinese (Traditional)', native: '繁體中文' },
+    HN: { code: 'es', name: 'Spanish', native: 'Español' },
+    HR: { code: 'hr', name: 'Croatian', native: 'Hrvatski' },
+    HU: { code: 'hu', name: 'Hungarian', native: 'Magyar' },
+    ID: { code: 'id', name: 'Indonesian', native: 'Bahasa Indonesia' },
+    IL: { code: 'iw', name: 'Hebrew', native: 'עברית' },
+    IN: { code: 'hi', name: 'Hindi', native: 'हिन्दी' },
+    IQ: { code: 'ar', name: 'Arabic', native: 'العربية' },
+    IR: { code: 'fa', name: 'Persian', native: 'فارسی' },
+    IS: { code: 'is', name: 'Icelandic', native: 'Íslenska' },
+    IT: { code: 'it', name: 'Italian', native: 'Italiano' },
+    JO: { code: 'ar', name: 'Arabic', native: 'العربية' },
+    JP: { code: 'ja', name: 'Japanese', native: '日本語' },
+    KE: { code: 'sw', name: 'Swahili', native: 'Kiswahili' },
+    KH: { code: 'km', name: 'Khmer', native: 'ខ្មែរ' },
+    KR: { code: 'ko', name: 'Korean', native: '한국어' },
+    KW: { code: 'ar', name: 'Arabic', native: 'العربية' },
+    KZ: { code: 'kk', name: 'Kazakh', native: 'Қазақша' },
+    LB: { code: 'ar', name: 'Arabic', native: 'العربية' },
+    LK: { code: 'si', name: 'Sinhala', native: 'සිංහල' },
+    LT: { code: 'lt', name: 'Lithuanian', native: 'Lietuvių' },
+    LV: { code: 'lv', name: 'Latvian', native: 'Latviešu' },
+    LY: { code: 'ar', name: 'Arabic', native: 'العربية' },
+    MA: { code: 'ar', name: 'Arabic', native: 'العربية' },
+    MD: { code: 'ro', name: 'Romanian', native: 'Română' },
+    MM: { code: 'my', name: 'Myanmar (Burmese)', native: 'မြန်မာ' },
+    MN: { code: 'mn', name: 'Mongolian', native: 'Монгол' },
+    MX: { code: 'es', name: 'Spanish', native: 'Español' },
+    MY: { code: 'ms', name: 'Malay', native: 'Bahasa Melayu' },
+    NI: { code: 'es', name: 'Spanish', native: 'Español' },
+    NL: { code: 'nl', name: 'Dutch', native: 'Nederlands' },
+    NO: { code: 'no', name: 'Norwegian', native: 'Norsk' },
+    NP: { code: 'ne', name: 'Nepali', native: 'नेपाली' },
+    OM: { code: 'ar', name: 'Arabic', native: 'العربية' },
+    PA: { code: 'es', name: 'Spanish', native: 'Español' },
+    PE: { code: 'es', name: 'Spanish', native: 'Español' },
+    PH: { code: 'tl', name: 'Filipino', native: 'Tagalog' },
+    PK: { code: 'ur', name: 'Urdu', native: 'اردو' },
+    PL: { code: 'pl', name: 'Polish', native: 'Polski' },
+    PR: { code: 'es', name: 'Spanish', native: 'Español' },
+    PS: { code: 'ar', name: 'Arabic', native: 'العربية' },
+    PT: { code: 'pt', name: 'Portuguese', native: 'Português' },
+    PY: { code: 'es', name: 'Spanish', native: 'Español' },
+    QA: { code: 'ar', name: 'Arabic', native: 'العربية' },
+    RO: { code: 'ro', name: 'Romanian', native: 'Română' },
+    RS: { code: 'sr', name: 'Serbian', native: 'Српски' },
+    RU: { code: 'ru', name: 'Russian', native: 'Русский' },
+    SA: { code: 'ar', name: 'Arabic', native: 'العربية' },
+    SD: { code: 'ar', name: 'Arabic', native: 'العربية' },
+    SE: { code: 'sv', name: 'Swedish', native: 'Svenska' },
+    SI: { code: 'sl', name: 'Slovenian', native: 'Slovenščina' },
+    SK: { code: 'sk', name: 'Slovak', native: 'Slovenčina' },
+    SN: { code: 'fr', name: 'French', native: 'Français' },
+    SO: { code: 'so', name: 'Somali', native: 'Soomaali' },
+    SV: { code: 'es', name: 'Spanish', native: 'Español' },
+    SY: { code: 'ar', name: 'Arabic', native: 'العربية' },
+    TH: { code: 'th', name: 'Thai', native: 'ไทย' },
+    TJ: { code: 'tg', name: 'Tajik', native: 'Тоҷикӣ' },
+    TN: { code: 'ar', name: 'Arabic', native: 'العربية' },
+    TR: { code: 'tr', name: 'Turkish', native: 'Türkçe' },
+    TW: { code: 'zh-TW', name: 'Chinese (Traditional)', native: '繁體中文' },
+    TZ: { code: 'sw', name: 'Swahili', native: 'Kiswahili' },
+    UA: { code: 'uk', name: 'Ukrainian', native: 'Українська' },
+    UY: { code: 'es', name: 'Spanish', native: 'Español' },
+    UZ: { code: 'uz', name: 'Uzbek', native: 'Oʻzbek' },
+    VE: { code: 'es', name: 'Spanish', native: 'Español' },
+    VN: { code: 'vi', name: 'Vietnamese', native: 'Tiếng Việt' },
+    YE: { code: 'ar', name: 'Arabic', native: 'العربية' },
+};
+const regionDisplayNames = (() => {
+    try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch { return null; }
+})();
+
+app.get('/api/geo-lang', (req, res) => {
+    res.set('Cache-Control', 'private, max-age=3600');
+    const rawIp = req.ip || (req.headers['x-forwarded-for'] || '').split(',')[0].trim() || '';
+    const cleanIp = rawIp.replace(/^::ffff:/, '').trim();
+    const geo = cleanIp ? geoip.lookup(cleanIp) : null;
+    const country = geo?.country || null;
+    let countryName = country || '';
+    if (country && regionDisplayNames) {
+        try { countryName = regionDisplayNames.of(country) || country; } catch { }
+    }
+    const mapped = country ? (COUNTRY_LANG_MAP[country] || null) : null;
+    const acceptLangHeader = String(req.headers['accept-language'] || '').split(',')[0].trim().split(';')[0];
+    const primaryBrowserCode = acceptLangHeader ? acceptLangHeader.split('-')[0].toLowerCase() : '';
+    return res.json({
+        ok: true,
+        country,
+        countryName,
+        lang: mapped,
+        browserLang: primaryBrowserCode && primaryBrowserCode !== 'en' ? acceptLangHeader : null,
+        suggest: Boolean(mapped && mapped.code !== 'en'),
+    });
+});
+
 // ---------- Admin (must come BEFORE static so /admin routes aren't shadowed) ----------
 app.use('/api/admin', adminRouter);
 

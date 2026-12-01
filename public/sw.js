@@ -1,6 +1,6 @@
 // Service Worker for Kotha PWA
-const CACHE_NAME = 'kotha-v88';
-const DYNAMIC_CACHE = 'kotha-dynamic-v88';
+const CACHE_NAME = 'kotha-v89';
+const DYNAMIC_CACHE = 'kotha-dynamic-v89';
 const STATIC_ASSETS = [
     '/css/style.css',
     '/js/tailwind.js',
@@ -10,6 +10,7 @@ const STATIC_ASSETS = [
     '/js/upload.js',
     '/js/story.js',
     '/js/features.js',
+    '/js/translator.js',
     '/img/favicon.svg',
     '/manifest.json',
 ];
