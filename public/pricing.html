@@ -7,11 +7,17 @@
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
     
     <script>
-        // Prevent Flash of Incorrect Theme (FOIT) - default to pop light theme
+        // Prevent Flash of Incorrect Theme (FOIT) - honor saved preference, default light
         (function () {
-            document.documentElement.classList.add('light');
-            document.documentElement.classList.remove('dark');
-            localStorage.setItem('kotha_theme', 'light');
+            var saved = null;
+            try { saved = localStorage.getItem('kotha_theme'); } catch (_) {}
+            if (saved === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.documentElement.classList.remove('light');
+            } else {
+                document.documentElement.classList.add('light');
+                document.documentElement.classList.remove('dark');
+            }
         })();
     </script>
     <meta charset="UTF-8">
@@ -200,9 +206,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         
-    <!-- Top-Tier Libraries: GSAP, ScrollTrigger, VanillaTilt, Lucide Icons -->
-            <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Performance: defer Tailwind (non-critical) -->
     <link rel="preload" href="/css/tailwind.min.css?v=1" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript>
@@ -210,17 +213,8 @@
     </noscript>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            if ('caches' in window) {
-                caches.keys().then(keys => {
-                    keys.forEach(k => {
-                        if (k.startsWith('kotha-') && !k.includes('v42')) {
-                            caches.delete(k);
-                        }
-                    });
-                }).catch(() => {});
-            }
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('/sw.js').then(reg => {
+                navigator.serviceWorker.register('/sw.js?v=93').then(reg => {
                     reg.update();
                 }).catch(() => { });
                 let refreshing = false;
@@ -571,8 +565,6 @@
 
         #nav.scrolled { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); 
             background: var(--bg-glass);
-            
-            -webkit-
             border-bottom: 1px solid var(--border);
         }
 
@@ -944,8 +936,6 @@
 
         .story-highlight {
             background: rgba(255, 255, 255, 0.16);
-            
-            -webkit-
             border: 1px solid rgba(255, 255, 255, 0.25);
             border-radius: 14px;
             padding: 10px 18px;
@@ -962,8 +952,6 @@
             right: 18px;
             z-index: 50;
             background: rgba(255, 255, 255, 0.18);
-            
-            -webkit-
             border: 1px solid rgba(255, 255, 255, 0.25);
             border-radius: 50%;
             width: 40px;
@@ -1809,8 +1797,6 @@
             position: absolute;
             inset: 0;
             background: rgba(0, 0, 0, .65);
-            
-            -webkit-
         }
 
         #auth-card {
@@ -1866,8 +1852,6 @@
             position: absolute;
             inset: 0;
             background: rgba(0, 0, 0, .65);
-            
-            -webkit-
         }
 
         #how-card {
@@ -2099,7 +2083,7 @@
                         <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
                     </svg>
                 </button>
-                <a href="/login.html?next=%2Fapp.html" id="nav-login" class="btn-link" style="display:none;">Log
+                <a href="/login?next=%2Fpricing" id="nav-login" class="btn-link">Log
                     in</a>
                 <div id="nav-user-profile" class="hidden" style="display: none; align-items: center; gap: 8px;">
                     <a href="/app" id="nav-avatar-container" title="Open App"
@@ -2246,7 +2230,7 @@
                             <span>Save Unlimited Chats</span>
                         </li>
                     </ul>
-                    <a href="/login.html?next=%2Fapp.html%3Fcheckout%3Dpro_monthly" class="btn checkout-btn"
+                    <a href="/login?next=%2Fpricing%3Fauto_checkout%3Dpro_monthly" class="btn checkout-btn"
                         data-plan="pro_monthly"
                         style="width: 100%; padding: 16px; border-radius: 10px; background: transparent; color: var(--text-primary); border: 1px solid var(--border-strong); font-weight: 600; font-size: 15px; transition: all 0.2s; text-align: center;"
                         onmouseover="this.style.background='var(--msg-ai-bg)'"
@@ -2317,7 +2301,7 @@
                             <span>Priority Support</span>
                         </li>
                     </ul>
-                    <a href="/login.html?next=%2Fapp.html%3Fcheckout%3Dpro_lifetime" id="btn-get-pro"
+                    <a href="/login?next=%2Fpricing%3Fauto_checkout%3Dpro_lifetime" id="btn-get-pro"
                         class="btn checkout-btn cta-primary" data-plan="pro_lifetime"
                         style="width: 100%; padding: 14px 16px; border-radius: 10px; font-weight: 600; font-size: 14.5px; transition: all 0.15s ease; text-align: center; border: none;">
                         Get Lifetime Deal
@@ -2362,7 +2346,7 @@
                 <div>
                     <p class="foot-head">Product</p>
                     <a href="/#how" class="foot-link">How it works</a><br>
-                    <a href="/#demo-story-mockup" class="foot-link">Try it live</a><br>
+                    <a href="/#live-playground" class="foot-link">Try it live</a><br>
                     <a href="/pricing" class="foot-link">Pricing</a><br>
                     <a href="/app" class="foot-link">Open Web App</a><br>
                     <a href="https://play.google.com/store/apps/details?id=com.onlinekotha.app&hl=en_IN" class="foot-link" target="_blank" rel="noopener noreferrer">Android App (Play Store)</a><br>
@@ -2378,9 +2362,9 @@
                 <div>
                     <p class="foot-head">Support</p>
                     <a href="/contact" class="foot-link">Contact Us</a><br>
-                    <a href="#faq" class="foot-link">FAQ</a><br>
-                    <a href="/login.html?next=%2Fapp.html" class="foot-link">Login</a><br>
-                    <a href="/login.html?next=%2Fapp.html#signup" class="foot-link">Sign up free</a>
+                    <a href="/#faq" class="foot-link">FAQ</a><br>
+                    <a href="/login?next=%2Fpricing" class="foot-link">Login</a><br>
+                    <a href="/login?next=%2Fpricing#signup" class="foot-link">Sign up free</a>
                 </div>
             </div>
             <div
@@ -2726,7 +2710,52 @@
                 sendDemo(text);
             });
         });
-        // ── Auth check — update CTAs for logged-in users ──
+        // ── Auth check & direct Dodo Checkout — zero redirect loops ──
+        async function startDirectCheckout(plan, btnEl) {
+            const origText = btnEl ? btnEl.textContent : '';
+            if (btnEl) {
+                btnEl.dataset.origText = origText;
+                btnEl.textContent = 'Opening checkout...';
+                btnEl.style.pointerEvents = 'none';
+                btnEl.style.opacity = '0.7';
+            }
+            try {
+                const resp = await fetch('/api/dodo/create-checkout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'same-origin',
+                    body: JSON.stringify({ plan })
+                });
+                const data = await resp.json().catch(() => ({}));
+                if (resp.status === 401) {
+                    if (typeof window.openAuthModal === 'function') {
+                        window.openAuthModal('/pricing?auto_checkout=' + encodeURIComponent(plan));
+                    } else {
+                        window.location.href = '/login?next=' + encodeURIComponent('/pricing?auto_checkout=' + plan);
+                    }
+                    return;
+                }
+                if (!resp.ok || !data.checkout_url) {
+                    throw new Error(data.error || 'Checkout unavailable right now. Please try again.');
+                }
+                window.location.href = data.checkout_url;
+            } catch (err) {
+                if (btnEl) {
+                    btnEl.textContent = btnEl.dataset.origText || origText || 'Try again';
+                    btnEl.style.pointerEvents = '';
+                    btnEl.style.opacity = '';
+                }
+                alert(err.message || 'Could not start checkout.');
+            }
+        }
+        window.addEventListener('pageshow', () => {
+            document.querySelectorAll('.checkout-btn').forEach(b => {
+                if (b.dataset.origText) b.textContent = b.dataset.origText;
+                b.style.pointerEvents = '';
+                b.style.opacity = '';
+            });
+        });
+
         (async () => {
             try {
                 const r = await fetch('/api/auth/me?_t=' + Date.now());
@@ -2735,6 +2764,7 @@
                     window.kothaUser = d.user;
                     const dest = '/app';
                     const label = 'Open App';
+                    const isPaid = d.user.effective_plan === 'paid' || d.user.plan === 'paid' || d.user.plan === 'pro' || d.user.plan === 'lifetime' || !!d.user.is_pro;
                     const navCta = document.getElementById('nav-cta');
                     if (navCta) {
                         navCta.href = dest;
@@ -2746,15 +2776,25 @@
                         if (adminLink) adminLink.classList.remove('hidden');
                         if (adminSep) adminSep.classList.remove('hidden');
                     }
-                    document.querySelectorAll('a[href^="/api/auth/google"], a[href^="/login.html"], a[href^="/app.html"], a[href^="/app"]').forEach(a => {
-                        if (a.id === 'nav-cta' || a.id === 'nav-logout-btn') return;
-                        if (a.classList.contains('checkout-btn')) {
-                            const plan = a.getAttribute('data-plan') || 'pro_lifetime';
-                            a.href = `/app?checkout=${plan}`;
+                    document.querySelectorAll('.checkout-btn').forEach(btn => {
+                        const plan = btn.getAttribute('data-plan') || 'pro_lifetime';
+                        if (isPaid) {
+                            btn.href = '/app';
+                            btn.textContent = 'Current Plan Active ✓';
                         } else {
-                            a.href = '/app?action=import';
+                            btn.href = '#checkout-' + plan;
+                            btn.addEventListener('click', (ev) => {
+                                ev.preventDefault();
+                                startDirectCheckout(plan, btn);
+                            });
                         }
                     });
+                    const params = new URLSearchParams(window.location.search);
+                    const autoPlan = params.get('auto_checkout') || params.get('checkout');
+                    if (!isPaid && (autoPlan === 'pro_monthly' || autoPlan === 'pro_lifetime')) {
+                        const targetBtn = document.querySelector(`.checkout-btn[data-plan="${autoPlan}"]`);
+                        startDirectCheckout(autoPlan, targetBtn);
+                    }
                     const navLogin = document.getElementById('nav-login');
                     const navProfile = document.getElementById('nav-user-profile');
                     const navAvatar = document.getElementById('nav-user-avatar');
@@ -2786,11 +2826,20 @@
                     }
                 } else {
                     window.kothaUser = null;
+                    document.querySelectorAll('.checkout-btn').forEach(btn => {
+                        const plan = btn.getAttribute('data-plan') || 'pro_lifetime';
+                        btn.addEventListener('click', (ev) => {
+                            if (typeof window.openAuthModal === 'function') {
+                                ev.preventDefault();
+                                window.openAuthModal('/pricing?auto_checkout=' + encodeURIComponent(plan));
+                            }
+                        });
+                    });
                     // Not logged in: Show Google One Tap cleanly with FedCM support
                     try {
                         const idRes = await fetch('/api/auth/google/client-id');
                         const idData = await idRes.json();
-                        if (false && idData && idData.clientId) {
+                        if (idData && idData.clientId) {
                             window.googleClientId = idData.clientId;
                             window.handleGoogleOneTap = async (response) => {
                                 if (!response || !response.credential) return;
@@ -2802,7 +2851,7 @@
                                     });
                                     const data = await res.json();
                                     if (data && data.ok) {
-                                        window.location.href = data.redirect || '/app.html?chat=kotha_assistant';
+                                        window.location.href = data.redirect || '/app?chat=kotha_assistant';
                                     }
                                 } catch (e) {
                                     console.error('One Tap Error', e);
@@ -2844,15 +2893,15 @@
             } catch { }
         })();
         // ── Auth Modal Management & Trigger ──
-        window.openAuthModal = function (nextUrl = '/app.html?chat=kotha_assistant') {
+        window.openAuthModal = function (nextUrl = '/pricing') {
             const modal = document.getElementById('auth-modal');
             const card = document.getElementById('auth-card');
             const googleBtn = document.getElementById('auth-modal-google-btn');
             const signupBtn = document.getElementById('auth-modal-signup-btn');
             const signinBtn = document.getElementById('auth-modal-signin-btn');
             if (googleBtn) googleBtn.href = `/api/auth/google?next=${encodeURIComponent(nextUrl)}`;
-            if (signupBtn) signupBtn.href = `/login.html?next=${encodeURIComponent(nextUrl)}#signup`;
-            if (signinBtn) signinBtn.href = `/login.html?next=${encodeURIComponent(nextUrl)}`;
+            if (signupBtn) signupBtn.href = `/login?next=${encodeURIComponent(nextUrl)}#signup`;
+            if (signinBtn) signinBtn.href = `/login?next=${encodeURIComponent(nextUrl)}`;
             if (modal && card) {
                 modal.style.display = 'flex';
                 modal.style.pointerEvents = 'auto';
@@ -2951,7 +3000,7 @@
                     Create or access your account to generate your Chat Wrapped &amp; explore AI memories securely.
                 </p>
                 <div class="space-y-3">
-                    <a id="auth-modal-google-btn" href="/api/auth/google?next=%2Fapp.html%3Fchat%3Dkotha_assistant"
+                    <a id="auth-modal-google-btn" href="/api/auth/google?next=%2Fpricing"
                         class="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-2xl font-bold text-sm bg-white hover:bg-slate-50 transition shadow-md cursor-pointer border border-white/20"
                         style="color:#0f172a !important;background-color:#ffffff !important;text-decoration:none;">
                         <svg width="18" height="18" viewBox="0 0 48 48">
@@ -2971,7 +3020,7 @@
                         <span class="px-3 text-[11px] font-semibold text-zinc-500 uppercase tracking-widest">or</span>
                         <div class="flex-1 border-t border-white/10"></div>
                     </div>
-                    <a id="auth-modal-signup-btn" href="/login.html?next=%2Fapp.html%3Fchat%3Dkotha_assistant#signup"
+                    <a id="auth-modal-signup-btn" href="/login?next=%2Fpricing#signup"
                         class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl font-bold text-xs text-white transition cursor-pointer border border-white/10 hover:border-indigo-500/50"
                         style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.25)); color:#ffffff !important; text-decoration:none;">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" class="inline-block">
@@ -2979,7 +3028,7 @@
                         </svg>
                         <span>Create New Account</span>
                     </a>
-                    <a id="auth-modal-signin-btn" href="/login.html?next=%2Fapp.html%3Fchat%3Dkotha_assistant"
+                    <a id="auth-modal-signin-btn" href="/login?next=%2Fpricing"
                         class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-xs text-zinc-400 hover:text-white transition cursor-pointer hover:bg-white/5"
                         style="color:#a1a1aa !important; text-decoration:none;">
                         <span>Sign In with PIN &rarr;</span>
@@ -3087,7 +3136,7 @@
             </form>
             <div id="demo-limit-cta" class="hidden" style="margin-top:12px;text-align:center;">
                 <p style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">Demo limit reached!</p>
-                <a href="/login.html?next=%2Fapp.html#signup"
+                <a href="/login?next=%2Fapp#signup"
                     style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;font-weight:700;font-size:11px;padding:8px 16px;border-radius:999px;">
                     Sign up free for unlimited
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
@@ -3226,45 +3275,7 @@
         });
     </script>
 
-    <!-- ═══════════ CRAZY DESIGNER / TECH ENGINE (GSAP + VanillaTilt + Ethereal Ambient Canvas + Lucide Icons) ═══════════ -->
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // 1. Initialize Lucide Icons
-            if (window.lucide && typeof lucide.createIcons === 'function') {
-                lucide.createIcons();
-            }
-
-            // 2. 3D Tilt Effect on Cards & Phone Mockup
-            if (window.VanillaTilt) {
-                VanillaTilt.init(document.querySelectorAll('.liquid-glass, .phone-mockup'), {
-                    max: 8,
-                    speed: 400,
-                    glare: true,
-                    "max-glare": 0.15,
-                    gyroscope: true
-                });
-            }
-
-            // Ambient Canvas removed for clean unslop craft
-        });
-    </script>
-
-    <script>
-        window.addEventListener('scroll', () => {
-            const assistant = document.getElementById('floating-assistant-widget');
-            if (assistant && !assistant.classList.contains('is-open')) {
-                if (window.scrollY > 300) {
-                    assistant.style.opacity = '1';
-                    assistant.style.transform = 'translateY(0)';
-                } else {
-                    assistant.style.opacity = '0';
-                    assistant.style.transform = 'translateY(20px)';
-                }
-            }
-        });
-    </script>
-
-        <script src="/js/translator.js?v=1" defer></script>
+    <script src="/js/translator.js?v=1" defer></script>
 </body>
 
 

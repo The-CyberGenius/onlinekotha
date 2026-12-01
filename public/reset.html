@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Set New Password — Kotha</title>
-    <meta name="description" content="Set a new secure password for your Kotha account.">
+    <title>Set New PIN — Kotha</title>
+    <meta name="description" content="Set a new secure PIN for your Kotha account.">
     <meta name="robots" content="noindex, follow">
-    <link rel="canonical" href="https://www.onlinekotha.com/reset.html">
-    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    <link rel="canonical" href="https://www.onlinekotha.com/reset">
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
     <link rel="stylesheet" href="/css/tailwind.min.css?v=1">
     <style>
         .auth-bg-mesh {
@@ -21,21 +21,21 @@
     
     <div class="hidden lg:flex w-1/2 auth-bg-mesh relative items-center justify-center overflow-hidden">
         <div class="relative z-10 flex flex-col items-center text-center p-12 max-w-lg">
-            <img src="./img/logo.svg" alt="Kotha Logo" class="w-32 h-32 mb-8 drop-shadow-2xl" />
-            <h1 class="text-4xl font-semibold text-white tracking-tight mb-4">Set New Password</h1>
-            <p class="text-lg text-indigo-200 font-medium">Create a strong new password to protect your beautifully preserved memories.</p>
+            <img src="/img/logo.svg" alt="Kotha Logo" class="w-32 h-32 mb-8 drop-shadow-2xl" />
+            <h1 class="text-4xl font-semibold text-white tracking-tight mb-4">Set New PIN</h1>
+            <p class="text-lg text-indigo-200 font-medium">Create a new 4 to 6 digit PIN to protect your preserved memories.</p>
         </div>
     </div>
 
     <div class="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 bg-white relative">
         <div class="w-full max-w-md animate-fade-in-up">
             <div class="lg:hidden text-center mb-10">
-                <img src="./img/logo.svg" alt="Kotha Logo" class="w-16 h-16 mx-auto mb-4 drop-shadow-xl" />
+                <img src="/img/logo.svg" alt="Kotha Logo" class="w-16 h-16 mx-auto mb-4 drop-shadow-xl" />
                 <h2 class="text-2xl font-semibold text-gray-900">Kotha</h2>
             </div>
             
             <div class="mb-8">
-                <h2 class="text-3xl font-semibold text-gray-900 mb-2">Create New Password</h2>
+                <h2 class="text-3xl font-semibold text-gray-900 mb-2">Create New PIN</h2>
                 <p class="text-gray-500">Your new PIN must be 4 to 6 digits long.</p>
             </div>
 
@@ -43,16 +43,16 @@
                 <!-- Floating Label Input: PIN -->
                 <div class="relative">
                     <input type="password" id="password" minlength="4" maxlength="6" inputmode="numeric" pattern="[0-9]*" class="block rounded-xl px-4 pb-2.5 pt-6 w-full text-sm text-gray-900 bg-gray-50 border-2 border-transparent focus:bg-white focus:outline-none focus:border-indigo-500 transition-colors peer shadow-sm" placeholder=" " required />
-                    <label for="password" class="absolute text-sm text-gray-500 duration-300 transform -translate-y-3 scale-75 top-4 z-10 origin-[0] left-4 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 peer-focus:text-indigo-600 font-bold uppercase tracking-wider cursor-text">New PIN</label>
+                    <label for="password" class="absolute text-sm text-gray-500 duration-300 transform -translate-y-3 scale-75 top-4 z-10 origin-[0] left-4 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-3 peer-focus:text-indigo-600 font-bold uppercase tracking-wider cursor-text">New 4–6 Digit PIN</label>
                 </div>
                 
                 <button type="submit" id="submit-btn" class="relative overflow-hidden w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl transition-all duration-300 hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/50 mt-4">
-                    Reset password
+                    Reset PIN
                 </button>
                 <p id="msg" class="text-sm font-semibold text-center hidden mt-4"></p>
                 
                 <div class="text-center mt-6">
-                    <a href="/login.html" class="text-sm font-bold text-indigo-600 hover:text-indigo-500 transition-colors">&larr; Back to login</a>
+                    <a href="/login" class="text-sm font-bold text-indigo-600 hover:text-indigo-500 transition-colors">&larr; Back to login</a>
                 </div>
             </form>
         </div>
@@ -85,22 +85,22 @@
                 });
                 
                 if (resp.ok) {
-                    msgEl.textContent = 'Password reset successfully!';
+                    msgEl.textContent = 'PIN reset successfully!';
                     msgEl.className = 'text-sm font-semibold text-center text-emerald-600 mt-4';
                     btn.textContent = 'Done';
-                    setTimeout(() => window.location.href = '/login.html', 1500);
+                    setTimeout(() => window.location.href = '/login', 1500);
                 } else {
                     const err = await resp.json();
                     msgEl.textContent = err.error || 'Failed to reset';
                     msgEl.className = 'text-sm font-semibold text-center text-red-600 mt-4';
                     btn.disabled = false;
-                    btn.textContent = 'Reset password';
+                    btn.textContent = 'Reset PIN';
                 }
             } catch (e) {
                 msgEl.textContent = 'Network error';
                 msgEl.className = 'text-sm font-semibold text-center text-red-600 mt-4';
                 btn.disabled = false;
-                btn.textContent = 'Reset password';
+                btn.textContent = 'Reset PIN';
             }
         });
     </script>

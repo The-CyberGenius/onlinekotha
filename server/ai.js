@@ -29,21 +29,23 @@ function getOwner(req) {
     return { userId: 0, guestId, dirKey: guestId, isGuest: true };
 }
 
-// Helper to get safe chat directory across user and guest subdirectories
-function getSafeChatDir(dirKey, chatFolder) {
-    if (!chatFolder) return null;
+// Helper to get safe chat directory scoped strictly to owner (admin scan only when isAdmin=true)
+function getSafeChatDir(dirKey, chatFolder, isAdmin = false) {
+    if (!dirKey || !chatFolder) return null;
     const baseDir = path.resolve(userDir(dirKey));
-    const cleanFolder = path.normalize(chatFolder).replace(/^(\.\.[\/\\])+/, '');
-    let chatDir = path.resolve(baseDir, cleanFolder);
-    if (!fs.existsSync(chatDir)) {
+    const cleanFolder = path.basename(String(chatFolder).trim());
+    if (!cleanFolder || cleanFolder === '.' || cleanFolder === '..') return null;
+    const chatDir = path.resolve(baseDir, cleanFolder);
+    if (!chatDir.startsWith(baseDir + path.sep)) return null;
+
+    if (!fs.existsSync(chatDir) && isAdmin) {
         const { SRC_DIR } = require('./upload');
         if (fs.existsSync(SRC_DIR)) {
             const subdirs = fs.readdirSync(SRC_DIR, { withFileTypes: true }).filter(d => d.isDirectory() && (d.name.startsWith('u_') || d.name.startsWith('gst_')));
             for (const sd of subdirs) {
-                const cand = path.join(SRC_DIR, sd.name, cleanFolder);
-                if (fs.existsSync(cand)) {
-                    chatDir = cand;
-                    break;
+                const cand = path.resolve(SRC_DIR, sd.name, cleanFolder);
+                if (cand.startsWith(path.resolve(SRC_DIR, sd.name) + path.sep) && fs.existsSync(cand)) {
+                    return cand;
                 }
             }
         }
@@ -552,14 +554,15 @@ router.post('/chat', aiGate, async (req, res) => {
         // Broadcast token to admin impersonator if connected
         if (req.user) {
             const sid = req.app.locals.onlineUsers?.get(req.user.id);
-            const io = req.app.locals.io;
+            const io = req.app.get('io') || req.app.locals.io;
             if (sid && io) {
-                io.to(sid).emit('ai:manual_message_token', {
+                const targets = sid instanceof Set ? Array.from(sid) : [sid];
+                targets.forEach(s => io.to(s).emit('ai:manual_message_token', {
                     chatFolder: chat,
                     token: cleanChunk,
                     contactName: contactName,
                     isNew: fullText === cleanChunk
-                });
+                }));
             }
         }
     });
@@ -604,14 +607,15 @@ router.post('/chat', aiGate, async (req, res) => {
         // Broadcast to admin impersonator if connected
         if (req.user) {
             const sid = req.app.locals.onlineUsers?.get(req.user.id);
-            const io = req.app.locals.io;
+            const io = req.app.get('io') || req.app.locals.io;
             if (sid && io) {
-                io.to(sid).emit('ai:manual_message', {
+                const targets = sid instanceof Set ? Array.from(sid) : [sid];
+                targets.forEach(s => io.to(s).emit('ai:manual_message', {
                     role: 'ai',
                     content: cleanText,
-                    chatFolder: chatFolder,
+                    chatFolder: chat,
                     nonce: 'ai_' + Date.now().toString()
-                });
+                }));
             }
         }
     } catch (err) {
@@ -755,16 +759,13 @@ router.get('/memories', async (req, res) => {
     const todayMonth = today.getMonth() + 1;
     const todayDay = today.getDate();
 
-    // Find messages from this day in previous years
-    // Chat dates are DD/MM/YY Indian format — parts[0]=day, parts[1]=month
+    // Find messages from this day across both YYYY-MM-DD and DD/MM/YY(YY) formats
     const memories = [];
     for (const msg of chatMessages) {
         if (!msg.date || msg.type === 'system') continue;
-        const parts = msg.date.split('/');
-        if (parts.length !== 3) continue;
-        const msgDay   = parseInt(parts[0]);
-        const msgMonth = parseInt(parts[1]);
-        if (msgMonth === todayMonth && msgDay === todayDay) {
+        const parsedDt = parseChatDateParts(msg.date);
+        if (!parsedDt) continue;
+        if (parsedDt.month === todayMonth && parsedDt.day === todayDay) {
             memories.push(msg);
         }
     }
@@ -843,12 +844,28 @@ router.get('/summary', async (req, res) => {
     });
 });
 
-// DD/MM/YY(YY) Indian WhatsApp format — parts[0]=day, parts[1]=month, parts[2]=year
+function parseChatDateParts(dateStr) {
+    if (!dateStr) return null;
+    const str = String(dateStr).trim();
+    if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(str)) {
+        const [y, m, d] = str.split('-').map(Number);
+        return { year: y, month: m, day: d };
+    }
+    const parts = str.split(/[\/\-\.]/);
+    if (parts.length === 3) {
+        if (parts[0].length === 4) {
+            return { year: Number(parts[0]), month: Number(parts[1]), day: Number(parts[2]) };
+        }
+        const y = parts[2].length === 2 ? Number(`20${parts[2]}`) : Number(parts[2]);
+        return { year: y, month: Number(parts[1]), day: Number(parts[0]) };
+    }
+    return null;
+}
+
 function parseDateStr(dateStr) {
-    const parts = dateStr.split('/');
-    if (parts.length !== 3) return 0;
-    const y = parts[2].length === 2 ? `20${parts[2]}` : parts[2];
-    return new Date(parseInt(y), parseInt(parts[1]) - 1, parseInt(parts[0])).getTime();
+    const p = parseChatDateParts(dateStr);
+    if (!p || isNaN(p.year) || isNaN(p.month) || isNaN(p.day)) return 0;
+    return new Date(p.year, p.month - 1, p.day).getTime();
 }
 
 
@@ -885,8 +902,8 @@ function computeStatisticalCompatibility(chatMessages) {
     };
 }
 
-// Compatibility Endpoint
-router.post("/chat/:folder/compatibility", async (req, res) => {
+// Compatibility Endpoint (protected by aiGate + burst limiter)
+router.post("/chat/:folder/compatibility", aiGate, async (req, res) => {
     let chatMessages = [];
     try {
         const chatFolder = req.params.folder;

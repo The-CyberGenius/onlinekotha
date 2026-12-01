@@ -11,10 +11,9 @@
 
     <script>
         (function(){
-            var t = localStorage.getItem('theme');
-            if (t === 'light') {
-                document.documentElement.classList.remove('dark');
-            } else if (t === 'dark' || window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            var t = null;
+            try { t = localStorage.getItem('kotha_theme') || localStorage.getItem('theme'); } catch (_) {}
+            if (t === 'dark') {
                 document.documentElement.classList.add('dark');
             } else {
                 document.documentElement.classList.remove('dark');
@@ -809,11 +808,11 @@
     <section class="section" id="architecture">
         <div class="section-label">04 &mdash; Architecture</div>
         <h2>How It Works Under the Hood</h2>
-        <p>Kotha is built as a <strong>privacy-first Progressive Web Application (PWA)</strong> with a Node.js/Express backend, Firebase Auth for authentication, and a cloud-based storage layer for encrypted user data.</p>
+        <p>Kotha is built as a <strong>privacy-first Progressive Web Application (PWA)</strong> with a Node.js/Express backend, SQLite isolated storage, and custom encrypted session authentication.</p>
 
         <h3>Parsing Pipeline</h3>
         <p>When a user uploads an archive, the parsing pipeline processes the text log line by line. It identifies message boundaries using timestamp patterns, extracts sender names, message bodies, and media file references. The parser handles multiple regional date formats, Unicode characters, right-to-left text, system messages, and multi-line messages.</p>
-        <p><strong>No parsing happens on a remote server.</strong> The file is processed in the browser using JavaScript, reducing latency and ensuring raw file content never travels over the network.</p>
+        <p>The parser works on WhatsApp <code>.txt</code> and <code>.zip</code> exports seamlessly, supporting both lightweight browser tools and persistent cloud vaults inside the main web app.</p>
 
         <h3>AI Personality Layer</h3>
         <p>The AI model receives a <strong>structured context window</strong> built from the user&apos;s actual conversation history. This context includes:</p>
@@ -824,14 +823,14 @@
             <li>Emoji frequency and type</li>
             <li>Conversation topics and recurring references</li>
         </ul>
-        <p>The model is instructed to respond in the voice of the contact &mdash; naturally, concisely, and without breaking character. The AI does <strong>not</strong> have access to the internet, cannot learn from your data, and cannot retain memory across sessions. Every session is grounded entirely in the uploaded conversation.</p>
+        <p>The model is instructed to respond in the voice of the contact &mdash; naturally, concisely, and without breaking character. The AI does <strong>not</strong> train on your personal chats across accounts; every reply is grounded strictly in your private conversation vault.</p>
 
         <h3>Infrastructure Stack</h3>
         <ul>
             <li><strong>Frontend:</strong> Vanilla HTML, CSS, JavaScript &mdash; no large framework dependency. Fast, lightweight, works offline as a PWA.</li>
             <li><strong>Backend:</strong> Node.js / Express hosted on AWS EC2 (Mumbai region) for low latency across South Asia.</li>
-            <li><strong>Auth:</strong> Firebase Authentication (Google OAuth + Email/Password).</li>
-            <li><strong>Storage:</strong> Encrypted cloud storage for parsed chat data; raw files are never retained.</li>
+            <li><strong>Auth:</strong> Custom Session Authentication (Google OAuth + Email/PIN).</li>
+            <li><strong>Storage:</strong> Isolated per-account storage on disk and SQLite for parsed chat data and media.</li>
             <li><strong>AI:</strong> Google Gemini API for personality-modeled conversations.</li>
             <li><strong>Payments:</strong> Dodo Payments for global subscriptions.</li>
         </ul>
@@ -952,7 +951,7 @@
     </section>
 
     <footer class="paper-footer">
-        <p>&copy; 2025 OnlineKotha &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; <a href="/refund">Refunds</a></p>
+        <p>&copy; 2026 OnlineKotha &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; <a href="/refund">Refunds</a></p>
         <p><a href="/">&#8592; Back to onlinekotha.com</a></p>
     </footer>
 
@@ -978,10 +977,10 @@
         var isDark = document.documentElement.classList.contains('dark');
         if (isDark) {
             document.documentElement.classList.remove('dark');
-            localStorage.setItem('theme', 'light');
+            try { localStorage.setItem('kotha_theme', 'light'); localStorage.setItem('theme', 'light'); } catch (_) {}
         } else {
             document.documentElement.classList.add('dark');
-            localStorage.setItem('theme', 'dark');
+            try { localStorage.setItem('kotha_theme', 'dark'); localStorage.setItem('theme', 'dark'); } catch (_) {}
         }
         syncIcons();
     });

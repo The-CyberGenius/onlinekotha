@@ -3378,10 +3378,10 @@ html.dark .kotha-cute-sub-action,
     }
 }
 
-/* PWA & iOS Install Prompts - Highest stacking priority & Apple spring animation */
+/* PWA & iOS Install Prompts - Keep below active modals (z-10000+) */
 #pwa-install-banner,
 #ios-install-banner {
-    z-index: 100005 !important;
+    z-index: 9000 !important;
     position: fixed !important;
     bottom: 24px !important;
     right: 24px !important;

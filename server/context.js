@@ -153,15 +153,22 @@ function selectContext(messages, query, opts = {}) {
         // Recency boost: most recent message i=n-1 → +recencyWeight max
         const recency = (i / Math.max(1, n - 1)) * recencyWeight;
 
-        // Date boost: if query mentions a month/year, heavily surface messages from that period
-        // Chat dates are in DD/MM/YY(YY) Indian format — parts[0]=day, parts[1]=month, parts[2]=year
+        // Date boost: supports both YYYY-MM-DD (parser.js normalized) and DD/MM/YY(YY)
         let dateBoost = 0;
         if (hasDateHints && m.date) {
-            const parts = m.date.split('/');
-            if (parts.length === 3) {
-                const mDay   = parseInt(parts[0]);
-                const mMonth = parseInt(parts[1]);
-                const mYear  = parseInt(parts[2].length === 2 ? `20${parts[2]}` : parts[2]);
+            let mDay, mMonth, mYear;
+            if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(m.date)) {
+                const p = m.date.split('-').map(Number);
+                mYear = p[0]; mMonth = p[1]; mDay = p[2];
+            } else {
+                const parts = m.date.split(/[\/\-\.]/);
+                if (parts.length === 3) {
+                    mDay = parseInt(parts[0]);
+                    mMonth = parseInt(parts[1]);
+                    mYear = parseInt(parts[2].length === 2 ? `20${parts[2]}` : parts[2]);
+                }
+            }
+            if (mYear && mMonth && mDay) {
                 if (dateHints.months.includes(mMonth)) dateBoost += 0.8;
                 if (dateHints.years.includes(mYear))   dateBoost += 0.4;
                 if (dateHints.day && dateHints.day === mDay) dateBoost += 0.3;

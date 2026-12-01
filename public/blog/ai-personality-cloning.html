@@ -10,7 +10,7 @@
 <title>How AI Learns to Talk Like Your Ex, Partner, or Loved Ones | Kotha</title>
 <script>
         (function(){
-            var t = localStorage.getItem('theme');
+            var t = (localStorage.getItem('kotha_theme') || localStorage.getItem('theme'));
             if (t === 'light') {
                 document.documentElement.classList.remove('dark');
             } else if (t === 'dark' || window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -329,7 +329,7 @@
 <div class="mt-12 p-6 rounded-2xl bg-gradient-to-br from-pink-500/10 to-indigo-500/5 border border-pink-500/15 text-center">
 <p class="text-[18px] font-bold text-gray-900 dark:text-white mb-2">Experience it yourself</p>
 <p class="text-[14px] text-gray-500 dark:text-zinc-400 mb-5">Upload a chat and start talking. Free forever.</p>
-<a class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-indigo-600 text-gray-900 dark:text-white font-bold text-[14px] px-6 py-3 rounded-xl shadow-lg shadow-indigo-500/25" href="/login.html#signup">
+<a class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-indigo-600 text-gray-900 dark:text-white font-bold text-[14px] px-6 py-3 rounded-xl shadow-lg shadow-indigo-500/25" href="/login#signup">
                 Try Kotha Free →
             </a>
 </div>
@@ -408,10 +408,10 @@
         var isDark = document.documentElement.classList.contains('dark');
         if (isDark) {
             document.documentElement.classList.remove('dark');
-            localStorage.setItem('theme', 'light');
+            localStorage.setItem('kotha_theme', 'light'); localStorage.setItem('theme', 'light');
         } else {
             document.documentElement.classList.add('dark');
-            localStorage.setItem('theme', 'dark');
+            localStorage.setItem('kotha_theme', 'dark'); localStorage.setItem('theme', 'dark');
         }
         syncIcons();
     });

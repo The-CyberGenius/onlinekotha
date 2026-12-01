@@ -267,6 +267,11 @@
             if (saveBtn) saveBtn.textContent = 'Save & Continue';
         }
 
+        const delAccBtn = document.getElementById('profile-delete-account-btn');
+        if (delAccBtn) {
+            delAccBtn.classList.toggle('hidden', !me || !me.user || me.user.plan === 'guest' || !!window.__IS_GUEST__);
+        }
+
         modal.classList.remove('hidden');
         requestAnimationFrame(() => {
             modal.classList.remove('opacity-0');
@@ -294,6 +299,40 @@
                 await fetch('/api/user/profile/skip', { method: 'POST', credentials: 'same-origin' });
                 me.user.phone_prompted = true;
             } catch {}
+        }
+    };
+
+    window.handleDeleteAccount = async function () {
+        if (!window.__USER__ || window.__IS_GUEST__) {
+            if (typeof window.openAuthModal === 'function') window.openAuthModal('Sign in to manage your account.');
+            return;
+        }
+        if (!confirm('Permanently delete your account, uploaded chats, media, and AI conversations? This cannot be undone.')) return;
+        const btn = document.getElementById('profile-delete-account-btn');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Deleting account...';
+        }
+        try {
+            const resp = await fetch('/api/user/account', { method: 'DELETE', credentials: 'same-origin' });
+            const data = await resp.json().catch(() => ({}));
+            if (!resp.ok) throw new Error(data.error || 'Could not delete account');
+            try {
+                Object.keys(localStorage).forEach(k => {
+                    if (k.startsWith('kotha_')) localStorage.removeItem(k);
+                });
+            } catch {}
+            window.location.replace('/');
+        } catch (err) {
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = 'Delete Account & All Data';
+            }
+            const errEl = document.getElementById('profile-modal-error');
+            if (errEl) {
+                errEl.textContent = err.message || 'Deletion failed';
+                errEl.classList.remove('hidden');
+            }
         }
     };
 
@@ -448,7 +487,10 @@
             if (info) info.textContent = 'Guest User';
 
             const emailDisplay = document.getElementById('my-email-display');
-            if (emailDisplay) emailDisplay.textContent = '5 Free AI Replies / Day';
+            if (emailDisplay) {
+                const remAi = guestStatus.aiMsgsRemaining ?? 5;
+                emailDisplay.textContent = `${remAi}/5 Free Preview Replies`;
+            }
 
             // Guest Global Chat indicator
             const globalOnlineCount = document.getElementById('global-online-count');

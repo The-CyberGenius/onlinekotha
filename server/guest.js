@@ -155,43 +155,53 @@ function recordGuestAIMessage(req, res) {
 function claimGuestData(guestId, userId) {
     if (!guestId || !userId) return;
     try {
-        // Link any guest chats to the user
+        const { SRC_DIR } = require('./upload');
+        const guestDir = path.join(SRC_DIR, `u_${guestId}`);
+        const userDir = path.join(SRC_DIR, `u_${userId}`);
+        if (!fs.existsSync(userDir)) fs.mkdirSync(userDir, { recursive: true });
+
+        // Resolve folder_name collisions BEFORE claiming user_id (avoids UNIQUE constraint abort)
+        const guestChats = db.prepare('SELECT id, folder_name FROM chats WHERE guest_id = ? AND (user_id = 0 OR user_id IS NULL)').all(guestId);
+        const renamedMap = new Map();
+        for (const gc of guestChats) {
+            const existsInUserDb = db.prepare('SELECT 1 FROM chats WHERE user_id = ? AND folder_name = ?').get(userId, gc.folder_name);
+            const existsOnDisk = fs.existsSync(path.join(userDir, gc.folder_name));
+            if (existsInUserDb || existsOnDisk) {
+                const newName = `${gc.folder_name}_${Date.now()}_${gc.id}`;
+                renamedMap.set(gc.folder_name, newName);
+                db.prepare('UPDATE chats SET folder_name = ? WHERE id = ?').run(newName, gc.id);
+                db.prepare('UPDATE conversations SET chat_folder = ? WHERE guest_id = ? AND chat_folder = ?').run(newName, guestId, gc.folder_name);
+            }
+        }
+
+        // Now safely claim chats, conversations & assistant messages
         db.prepare('UPDATE chats SET user_id = ? WHERE guest_id = ? AND (user_id = 0 OR user_id IS NULL)').run(userId, guestId);
         db.prepare('UPDATE conversations SET user_id = ? WHERE guest_id = ? AND (user_id = 0 OR user_id IS NULL)').run(userId, guestId);
         try {
             db.prepare('UPDATE kotha_assistant_messages SET user_id = ? WHERE guest_id = ? AND (user_id = 0 OR user_id IS NULL)').run(userId, guestId);
         } catch (e) {}
 
-        // Move files from u_<guestId> to u_<userId> on disk
-        const { SRC_DIR } = require('./upload');
-        const guestDir = path.join(SRC_DIR, `u_${guestId}`);
-        const userDir = path.join(SRC_DIR, `u_${userId}`);
-
+        // Move folders from u_<guestId> to u_<userId>
         if (fs.existsSync(guestDir)) {
-            if (!fs.existsSync(userDir)) {
-                fs.mkdirSync(userDir, { recursive: true });
-            }
             const entries = fs.readdirSync(guestDir, { withFileTypes: true });
             for (const entry of entries) {
                 const srcPath = path.join(guestDir, entry.name);
-                const destPath = path.join(userDir, entry.name);
+                const destFolderName = renamedMap.get(entry.name) || entry.name;
+                let destPath = path.join(userDir, destFolderName);
                 try {
                     if (fs.existsSync(destPath)) {
-                        const newFolderName = `${entry.name}_${Date.now()}`;
-                        const uniqueDest = path.join(userDir, newFolderName);
-                        fs.renameSync(srcPath, uniqueDest);
-                        db.prepare('UPDATE chats SET folder_name = ? WHERE user_id = ? AND folder_name = ?').run(newFolderName, userId, entry.name);
-                    } else {
-                        fs.renameSync(srcPath, destPath);
+                        const fallbackName = `${entry.name}_${Date.now()}`;
+                        destPath = path.join(userDir, fallbackName);
+                        db.prepare('UPDATE chats SET folder_name = ? WHERE user_id = ? AND folder_name = ?').run(fallbackName, userId, destFolderName);
+                        db.prepare('UPDATE conversations SET chat_folder = ? WHERE user_id = ? AND chat_folder = ?').run(fallbackName, userId, destFolderName);
                     }
+                    fs.renameSync(srcPath, destPath);
                 } catch (err) {
                     console.error(`Failed to move chat folder from ${srcPath} to ${destPath}:`, err);
                 }
             }
             try {
-                if (fs.readdirSync(guestDir).length === 0) {
-                    fs.rmdirSync(guestDir);
-                }
+                if (fs.readdirSync(guestDir).length === 0) fs.rmdirSync(guestDir);
             } catch (e) {}
         }
 

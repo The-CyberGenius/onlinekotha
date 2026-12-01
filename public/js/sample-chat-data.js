@@ -32,8 +32,8 @@
         { date: '2024-04-02', time: '04:19 PM', sender: 'Alex', text: 'You don’t even have to ask twice. 8 PM at Luigi’s?' },
         { date: '2024-04-02', time: '04:20 PM', sender: 'Sarah', text: 'Done! Deal sealed 🤝 Check out their menu: https://luigispizza.com/menu' },
 
-        { date: '2024-05-18', time: '02:14 PM', sender: 'Alex', text: 'Look at this dog I saw at the cafe today 🐶 <image: golden_puppy.jpg>' },
-        { date: '2024-05-18', time: '02:15 PM', sender: 'Sarah', text: 'OMGGG STOP!! What breed is that?? 😭❤️ <sticker: heart_eyes.webp>' },
+        { date: '2024-05-18', time: '02:14 PM', sender: 'Alex', text: 'Look at this golden retriever puppy that wandered up to our cafe table today 🐶📸' },
+        { date: '2024-05-18', time: '02:15 PM', sender: 'Sarah', text: 'OMGGG STOP!! Look at those paws!! 😍❤️' },
         { date: '2024-05-18', time: '02:16 PM', sender: 'Alex', text: 'Golden retriever puppy! Literally stole everyone’s attention.' },
         { date: '2024-05-18', time: '02:18 PM', sender: 'Sarah', text: 'We need an office dog urgently.' },
 

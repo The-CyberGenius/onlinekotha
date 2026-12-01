@@ -3,7 +3,7 @@
 (function () {
     // ===== "On This Day" Memories =====
     async function loadMemories() {
-        if (!window.currentChat) return;
+        if (!window.currentChat || window.currentChat === 'Sample Chat (Sarah & Alex)' || window.currentChat === 'kotha_assistant') return;
         try {
             const resp = await fetch(`/api/ai/memories?chat=${encodeURIComponent(window.currentChat)}`);
             if (!resp.ok) return;
@@ -662,18 +662,29 @@
         const dateSet = new Set();
         const dateMsgCounts = {};
 
+        function parseWrappedDate(str) {
+            if (!str) return null;
+            const s = String(str).trim();
+            if (/^\d{4}-\d{1,2}-\d{1,2}$/.test(s)) {
+                const [y, m, d] = s.split('-').map(Number);
+                return new Date(y, m - 1, d);
+            }
+            const p = s.split(/[\/\-\.]/);
+            if (p.length >= 3) {
+                if (p[0].length === 4) return new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]));
+                const yr = p[2].length === 2 ? Number('20' + p[2]) : Number(p[2]);
+                return new Date(yr, parseInt(p[1]) - 1, parseInt(p[0]));
+            }
+            const fb = new Date(s);
+            return isNaN(fb.getTime()) ? null : fb;
+        }
+
         messages.forEach(m => {
             if (!m.date) return;
             dateSet.add(m.date);
             dateMsgCounts[m.date] = (dateMsgCounts[m.date] || 0) + 1;
-            // Parse date for day-of-week (handles DD/MM/YYYY, MM/DD/YYYY, etc.)
-            const parts = m.date.split(/[\/\-\.]/);
-            if (parts.length >= 3) {
-                // Try DD/MM/YYYY first (WhatsApp default)
-                let d = new Date(parseInt(parts[2] < 100 ? '20' + parts[2] : parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
-                if (isNaN(d.getTime())) d = new Date(m.date);
-                if (!isNaN(d.getTime())) dayCounts[d.getDay()]++;
-            }
+            const d = parseWrappedDate(m.date);
+            if (d && !isNaN(d.getTime())) dayCounts[d.getDay()]++;
         });
 
         const totalDays = dateSet.size || 1;
@@ -691,17 +702,12 @@
         });
 
         // Chat streak (consecutive days)
-        const sortedDates = [...dateSet].sort((a, b) => {
-            const pa = a.split(/[\/\-\.]/), pb = b.split(/[\/\-\.]/);
-            const da = new Date(parseInt(pa[2] < 100 ? '20' + pa[2] : pa[2]), parseInt(pa[1]) - 1, parseInt(pa[0]));
-            const db = new Date(parseInt(pb[2] < 100 ? '20' + pb[2] : pb[2]), parseInt(pb[1]) - 1, parseInt(pb[0]));
-            return da - db;
-        });
+        const sortedDates = [...dateSet].sort((a, b) => (parseWrappedDate(a)?.getTime() || 0) - (parseWrappedDate(b)?.getTime() || 0));
         let maxStreak = 1, curStreak = 1;
         for (let i = 1; i < sortedDates.length; i++) {
-            const pa = sortedDates[i - 1].split(/[\/\-\.]/), pb = sortedDates[i].split(/[\/\-\.]/);
-            const da = new Date(parseInt(pa[2] < 100 ? '20' + pa[2] : pa[2]), parseInt(pa[1]) - 1, parseInt(pa[0]));
-            const db = new Date(parseInt(pb[2] < 100 ? '20' + pb[2] : pb[2]), parseInt(pb[1]) - 1, parseInt(pb[0]));
+            const da = parseWrappedDate(sortedDates[i - 1]);
+            const db = parseWrappedDate(sortedDates[i]);
+            if (!da || !db) { curStreak = 1; continue; }
             const diff = Math.round((db - da) / 86400000);
             if (diff === 1) { curStreak++; if (curStreak > maxStreak) maxStreak = curStreak; }
             else curStreak = 1;
@@ -796,7 +802,7 @@
 
         const modal = document.createElement('div');
         modal.id = 'kotha-share-modal';
-        modal.className = 'fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-4 transition-all duration-300 animate-in fade-in';
+        modal.className = 'fixed inset-0 z-[10010] bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-4 transition-all duration-300 animate-in fade-in';
 
         // WhatsApp SVG
         const waIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12.031 21.082c-1.637 0-3.21-.424-4.63-1.229l-5.182 1.36 1.385-5.051a9.982 9.982 0 0 1-1.34-4.992c0-5.512 4.49-10 10.016-10 5.51 0 9.998 4.488 9.998 10s-4.488 10-9.998 10l-.249-.088zm-4.485-3.08l.31.184c1.28.762 2.768 1.164 4.296 1.164 4.595 0 8.337-3.74 8.337-8.335s-3.742-8.336-8.337-8.336-8.338 3.741-8.338 8.336c0 1.577.42 3.1 1.223 4.42l.202.333-1.1 4 4.107-1.077zm4.61-9.967c-.201-.448-.415-.456-.6-.464-.154-.008-.33-.008-.507-.008a.965.965 0 0 0-.693.32c-.24.256-.91.888-.91 2.16 0 1.272.932 2.504 1.063 2.68.13.176 1.828 2.792 4.43 3.856 2.6 1.064 2.6.704 3.064.64.464-.064 1.498-.608 1.708-1.2.21-.592.21-1.104.148-1.2-.063-.104-.24-.168-.508-.304-.268-.136-1.583-.784-1.83-8.872-.246-.088-.426-.088-.61-.312L15 15.655c-.177.216-.364.24-.62.104-.256-.128-1.132-.416-2.158-1.328-.797-.712-1.336-1.592-1.494-1.85-.157-.256-.017-.392.112-.52.115-.112.268-.304.4-.464.131-.152.176-.256.264-.424.088-.168.044-.32-.02-.456-.064-.136-.61-1.472-.835-2.016z"/></svg>`;
@@ -962,9 +968,10 @@
         el.className = 'wrapped-overlay';
         el.style.cssText = 'display:flex;align-items:center;justify-content:center;';
         el.innerHTML = `
-            <div style="display:flex;flex-direction:column;align-items:center;gap:18px;color:#fff;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:16px;color:#fff;">
                 <div class="wrapped-spinner" style="width:54px;height:54px;border:4px solid rgba(255,255,255,0.15);border-top-color:#a78bfa;border-radius:50%;animation:wrappedSpin 0.8s linear infinite;"></div>
                 <div style="font-weight:800;letter-spacing:0.5px;font-size:13px;">Building your Wrapped…</div>
+                <button type="button" onclick="document.getElementById('wrapped-loader')?.remove()" style="padding:6px 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.08);color:#e2e8f0;font-size:12px;font-weight:600;cursor:pointer;">Cancel</button>
             </div>`;
         document.body.appendChild(el);
     }
@@ -977,15 +984,18 @@
     // ── Preload Wrapped ──
     window.kothaWrappedCache = {};
     window.preloadWrappedStory = function(chatName) {
-        if (!chatName) return;
+        if (!chatName || chatName === 'kotha_assistant') return;
         const raw = window.kothaGetAllMessages ? window.kothaGetAllMessages() : [];
         const msgs = raw.filter(m => m.sender && m.type !== 'system');
         if (msgs.length < 5) return;
 
         const stats = computeWrappedStats(msgs);
-        const compatPromise = fetch(`/api/ai/chat/${encodeURIComponent(chatName)}/compatibility`, { method: 'POST' })
-            .then(res => res.json())
-            .catch(() => null);
+        const isClientSample = chatName === 'Sample Chat (Sarah & Alex)';
+        const compatPromise = isClientSample
+            ? Promise.resolve({ score: 94, summary: 'Warm late-night banter, mutual initiation, and high playful chemistry!' })
+            : fetch(`/api/ai/chat/${encodeURIComponent(chatName)}/compatibility`, { method: 'POST' })
+                .then(res => res.json())
+                .catch(() => null);
 
         window.kothaWrappedCache[chatName] = { stats, compatPromise };
 
@@ -1040,9 +1050,12 @@
              compatPromise = cache.compatPromise;
         } else {
              stats = computeWrappedStats(msgs);
-             compatPromise = fetch(`/api/ai/chat/${encodeURIComponent(targetChat)}/compatibility`, { method: 'POST' })
-                 .then(res => res.json())
-                 .catch(() => null);
+             const isClientSample = targetChat === 'Sample Chat (Sarah & Alex)';
+             compatPromise = isClientSample
+                 ? Promise.resolve({ score: 94, summary: 'Warm late-night banter, mutual initiation, and high playful chemistry!' })
+                 : fetch(`/api/ai/chat/${encodeURIComponent(targetChat)}/compatibility`, { method: 'POST' })
+                     .then(res => res.json())
+                     .catch(() => null);
         }
         
         ['btn-wrapped', 'btn-wrapped-2'].forEach(id => {
@@ -1167,6 +1180,7 @@
             ctx.fillStyle = 'rgba(255,255,255,0.4)';
             ctx.letterSpacing = '3px';
             ctx.fillText('TOTAL MESSAGES EXCHANGED', 120, cardY + 40);
+            ctx.letterSpacing = '0px';
 
             ctx.font = '900 110px -apple-system, sans-serif';
             const numGrad = ctx.createLinearGradient(120, cardY + 70, 120, cardY + 200);

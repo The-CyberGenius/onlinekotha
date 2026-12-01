@@ -8,17 +8,17 @@
         <meta property="og:title" content="Contact Us — Kotha">
     <meta property="og:description" content="Get in touch with the Kotha team for support, press, and feedback.">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://www.onlinekotha.com/contact.html">
+    <meta property="og:url" content="https://www.onlinekotha.com/contact">
     <meta property="og:image" content="https://www.onlinekotha.com/og-image.jpg?v=5">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:domain" content="onlinekotha.com">
-    <meta name="twitter:url" content="https://www.onlinekotha.com/contact.html">
+    <meta name="twitter:url" content="https://www.onlinekotha.com/contact">
     <meta name="twitter:site" content="@onlinekotha">
     <meta name="twitter:title" content="Contact Us — Kotha">
     <meta name="twitter:description" content="Get in touch with the Kotha team.">
     <meta name="twitter:image" content="https://www.onlinekotha.com/og-image.jpg?v=5">
-    <link rel="canonical" href="https://www.onlinekotha.com/contact.html">
-    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    <link rel="canonical" href="https://www.onlinekotha.com/contact">
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         *{font-family:'Inter',-apple-system,sans-serif;box-sizing:border-box;margin:0;padding:0}
@@ -147,25 +147,31 @@
         </div>
     </div>
 
-    <footer-note>© <span id="yr"></span> Kotha · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="/refund.html">Refund Policy</a></footer-note>
+    <footer-note>© <span id="yr"></span> Kotha · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refund">Refund Policy</a></footer-note>
 </main>
 <script>
     document.getElementById('yr').textContent = new Date().getFullYear();
     document.getElementById('contact-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = e.target.querySelector('button[type=submit]');
+        const origText = btn.textContent;
         btn.textContent = 'Sending…';
         btn.disabled = true;
-        // Send to backend
         try {
-            await fetch('/api/contact', {
+            const res = await fetch('/api/contact', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify(Object.fromEntries(new FormData(e.target)))
             });
-        } catch {}
-        e.target.style.display = 'none';
-        document.getElementById('form-success').style.display = 'block';
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || 'Could not send message. Please try again.');
+            e.target.style.display = 'none';
+            document.getElementById('form-success').style.display = 'block';
+        } catch (err) {
+            btn.disabled = false;
+            btn.textContent = origText;
+            alert(err.message || 'Network error. Please email oksshiva@gmail.com directly.');
+        }
     });
 </script>
     <script src="/js/translator.js?v=1" defer></script>

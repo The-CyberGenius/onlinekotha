@@ -18,7 +18,15 @@ const dmUpload = multer({
             cb(null, `dm_u${uid}_${Date.now()}_${Math.random().toString(36).slice(2,8)}_${cleanName}`);
         }
     }),
-    limits: { fileSize: 50 * 1024 * 1024 }
+    limits: { fileSize: 50 * 1024 * 1024 },
+    fileFilter: (req, file, cb) => {
+        const mime = (file.mimetype || '').toLowerCase();
+        const ext = path.extname(file.originalname || '').toLowerCase();
+        if (mime.includes('svg') || mime.includes('html') || mime.includes('javascript') || ['.svg', '.html', '.htm', '.js', '.mjs'].includes(ext)) {
+            return cb(new Error('Disallowed file type'));
+        }
+        cb(null, true);
+    }
 });
 
 const { db, updateLastActive } = require('./server/db');
@@ -117,7 +125,12 @@ app.use(helmet({
 }));
 app.use(compression({
     filter: (req, res) => {
-        if (req.headers['accept'] && req.headers['accept'].includes('text/event-stream')) {
+        if (
+            (req.headers['accept'] && req.headers['accept'].includes('text/event-stream')) ||
+            req.path.startsWith('/api/ai/chat') ||
+            req.path.startsWith('/api/demo-chat') ||
+            req.path.startsWith('/api/global-chat/stream')
+        ) {
             return false;
         }
         return compression.filter(req, res);
@@ -140,7 +153,7 @@ app.use((req, res, next) => {
     if (req.user && req.user.is_admin) return next();
     if (req.path.startsWith('/api/admin') || req.path === '/admin' || req.path === '/admin.html') return next();
 
-    const clientIp = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || req.ip || '').split(',')[0].trim();
+    const clientIp = (req.ip || req.socket.remoteAddress || '').replace(/^::ffff:/, '').trim();
     if (firewall.isBlocked(clientIp)) {
         if (req.accepts('html') && !req.path.startsWith('/api/')) {
             return res.status(403).send(`
@@ -474,7 +487,7 @@ app.get('/healthz', (req, res) => res.json({ ok: true, time: Date.now() }));
 // Static frontend (landing /, login, admin, css, js, etc.) with caching
 app.get('/admin.html', (req, res) => {
     if (!req.user || (!req.user.is_admin && !req.user.original_admin_id)) {
-        return res.redirect('/login.html?redirect=/admin.html');
+        return res.redirect('/login?next=/admin.html');
     }
     res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     res.sendFile(path.join(__dirname, 'public', 'admin.html'));
@@ -532,13 +545,14 @@ function canAccessDMMedia(user, filename) {
 
     // 3. Check if user is participant (user_a, user_b, or sender) in the conversation
     try {
+        const escapedFile = filename.replace(/[\\%_]/g, '\\$&');
         const msg = db.prepare(`
             SELECT m.id, m.sender_id, c.user_a, c.user_b
             FROM dm_messages m
             JOIN dm_conversations c ON c.id = m.conv_id
-            WHERE m.media_url LIKE ? OR m.media_url LIKE ?
+            WHERE m.media_url LIKE ? ESCAPE '\\' OR m.media_url LIKE ? ESCAPE '\\'
             LIMIT 1
-        `).get(`%${filename}`, `%${filename}?%`);
+        `).get(`%${escapedFile}`, `%${escapedFile}?%`);
 
         if (msg) {
             if (user.id === msg.user_a || user.id === msg.user_b || user.id === msg.sender_id) {
@@ -608,6 +622,7 @@ function getOwnerId(req, res) {
 // Media: serve only the requesting user's files
 const mediaRouter = require('./server/routes/media.routes');
 app.use('/media', mediaRouter);
+app.use('/api/media', mediaRouter);
 
 const chatRouter = require('./server/routes/chat.routes');
 app.use('/api', chatRouter);
@@ -839,20 +854,20 @@ app.post('/api/dm/conversations/:id/messages', requireUser, (req, res) => {
 
     const now    = Date.now();
     const result = db.prepare(
-        'INSERT INTO dm_messages (conv_id, sender_id, body, type, media_url, created_at, read_at, reply_to_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-    ).run(convId, req.user.id, body, type, media_url, now, now, reply_to_id);
+        'INSERT INTO dm_messages (conv_id, sender_id, body, type, media_url, created_at, read_at, reply_to_id) VALUES (?, ?, ?, ?, ?, ?, NULL, ?)'
+    ).run(convId, req.user.id, body, type, media_url, now, reply_to_id);
 
     const msg = {
         id: result.lastInsertRowid, conv_id: convId,
         sender_id: req.user.id, body, type, media_url: media_url,
-        created_at: now, read_at: now, reply_to_id,
+        created_at: now, read_at: null, reply_to_id,
         display_name: req.user.display_name || req.user.email.split('@')[0],
         avatar_url: req.user.avatar_url,
     };
 
-    // Attach replied-to message data
+    // Attach replied-to message data strictly within this conversation
     if (reply_to_id) {
-        const replied = db.prepare('SELECT dm.body, dm.type, dm.sender_id, u.display_name as reply_sender_name FROM dm_messages dm JOIN users u ON u.id = dm.sender_id WHERE dm.id = ?').get(reply_to_id);
+        const replied = db.prepare('SELECT dm.body, dm.type, dm.sender_id, u.display_name as reply_sender_name FROM dm_messages dm JOIN users u ON u.id = dm.sender_id WHERE dm.id = ? AND dm.conv_id = ?').get(reply_to_id, convId);
         if (replied) {
             msg.reply_to_body = replied.body;
             msg.reply_to_type = replied.type;
@@ -1006,9 +1021,9 @@ io.on('connection', (socket) => {
             avatar_url: socket.user.avatar_url,
         };
 
-        // Attach replied-to message data if replying
+        // Attach replied-to message data strictly within this conversation
         if (reply_to_id) {
-            const replied = db.prepare('SELECT dm.body, dm.type, dm.sender_id, u.display_name as reply_sender_name FROM dm_messages dm JOIN users u ON u.id = dm.sender_id WHERE dm.id = ?').get(reply_to_id);
+            const replied = db.prepare('SELECT dm.body, dm.type, dm.sender_id, u.display_name as reply_sender_name FROM dm_messages dm JOIN users u ON u.id = dm.sender_id WHERE dm.id = ? AND dm.conv_id = ?').get(reply_to_id, conv_id);
             if (replied) {
                 msg.reply_to_body = replied.body;
                 msg.reply_to_type = replied.type;

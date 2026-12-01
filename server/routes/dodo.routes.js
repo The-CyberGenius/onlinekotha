@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const crypto = require('crypto');
-const db = require('../db');
+const { db } = require('../db');
 const { requireUser } = require('../auth');
 const integrations = require('../integrations');
 
@@ -47,7 +47,7 @@ router.post('/create-checkout', requireUser, async (req, res) => {
                 product_id: targetProductId,
                 quantity: 1,
                 payment_link: true,
-                return_url: `${req.protocol}://${req.get('host')}/app.html?payment=success`,
+                return_url: `${req.protocol}://${req.get('host')}/app?payment=success`,
                 metadata: {
                     user_id: req.user.id,
                     plan: plan
@@ -135,35 +135,47 @@ router.post('/webhook', (req, res) => {
 
     try {
         const eventType = event.type || event.event_type;
-        const data = event.data || event.payload;
+        const data = event.data || event.payload || {};
+        const metadata = data.metadata || {};
+        const userId = metadata.user_id ? Number(metadata.user_id) : null;
+        const planSlug = String(metadata.plan || 'pro_monthly');
+        const orderId = String(data.order_id || data.payment_id || data.id || `dodo_${Date.now()}`);
+        const paymentId = data.payment_id || data.id || orderId;
+        const webhookEventId = String(event.id || `${eventType}_${paymentId}`);
+
+        // Idempotent webhook tracking
+        const seen = db.prepare('SELECT id FROM webhook_events WHERE id = ?').get(webhookEventId);
+        if (seen) {
+            return res.status(200).send('Webhook already processed');
+        }
+        try {
+            db.prepare('INSERT INTO webhook_events (id, provider, created_at) VALUES (?, ?, ?)').run(webhookEventId, 'dodo', Date.now());
+        } catch {}
 
         if (eventType === 'payment.succeeded' || eventType === 'subscription.active' || eventType === 'order.paid') {
-            const metadata = data.metadata || {};
-            const userId = metadata.user_id;
-
             if (userId) {
                 db.prepare(`
-                    INSERT INTO payments (payment_id, user_id, amount, status, provider, created_at)
-                    VALUES (?, ?, ?, ?, 'dodo', ?)
-                    ON CONFLICT(payment_id) DO NOTHING
+                    INSERT INTO payments (user_id, provider, order_id, payment_id, amount, currency, plan, status, created_at)
+                    VALUES (?, 'dodo', ?, ?, ?, ?, ?, 'captured', ?)
+                    ON CONFLICT(order_id) DO NOTHING
                 `).run(
-                    data.payment_id || data.id,
                     userId,
-                    data.amount || data.total_amount || 0,
-                    'success',
+                    orderId,
+                    paymentId,
+                    Number(data.amount || data.total_amount || 0),
+                    String(data.currency || 'USD').toUpperCase(),
+                    planSlug,
                     Date.now()
                 );
 
-                db.prepare(`UPDATE users SET is_pro = 1 WHERE id = ?`).run(userId);
-                console.log(`User ${userId} upgraded to PRO via Dodo webhook.`);
+                const renewsAt = planSlug.includes('lifetime') ? null : (Date.now() + 32 * 24 * 60 * 60 * 1000);
+                db.prepare(`UPDATE users SET plan = 'paid', plan_renews_at = ? WHERE id = ?`).run(renewsAt, userId);
+                console.log(`User ${userId} upgraded to PAID (${planSlug}) via Dodo webhook.`);
             }
-        } else if (eventType === 'subscription.revoked' || eventType === 'order.refunded') {
-            const metadata = data.metadata || {};
-            const userId = metadata.user_id;
-            
+        } else if (eventType === 'subscription.revoked' || eventType === 'subscription.cancelled' || eventType === 'order.refunded') {
             if (userId) {
-                db.prepare(`UPDATE users SET is_pro = 0 WHERE id = ?`).run(userId);
-                console.log(`User ${userId} PRO revoked via Dodo webhook.`);
+                db.prepare(`UPDATE users SET plan = 'free', plan_renews_at = NULL WHERE id = ?`).run(userId);
+                console.log(`User ${userId} plan reverted to FREE via Dodo webhook (${eventType}).`);
             }
         }
 

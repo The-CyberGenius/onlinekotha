@@ -42,18 +42,11 @@
   ],
   "screenshots": [
     {
-      "src": "/screenshot-mobile.png",
-      "sizes": "472x1024",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Kotha Chat Analytics Dashboard"
-    },
-    {
       "src": "/img/screenshot-desktop.png",
       "sizes": "1024x665",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Kotha Analytics Analytics View"
+      "label": "Kotha Analytics Dashboard View"
     }
   ],
   "categories": ["social", "entertainment", "utilities"],

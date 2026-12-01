@@ -4,16 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>WhatsApp Chat Viewer Online (.txt &amp; .zip) — Read Exported Chats Cleanly | OnlineKotha</title>
-    <meta name="description" content="View exported WhatsApp .txt and .zip chat logs as clean, searchable WhatsApp-style bubbles. Jump to any date, inspect old memories, or save them to your private OnlineKotha vault.">
+    <meta name="description" content="View exported WhatsApp .txt and .zip chat archives as clean, searchable WhatsApp-style bubbles right in your browser. Toggle who you are, filter by sender or date, and unlock AI memory chat.">
     <link rel="canonical" href="https://www.onlinekotha.com/whatsapp-chat-viewer">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="WhatsApp Chat Viewer Online (.txt & .zip) — OnlineKotha">
-    <meta property="og:description" content="Turn messy exported WhatsApp .txt files into readable chat bubbles with instant date search, sender filters, and AI memory replay.">
+    <meta property="og:title" content="WhatsApp Chat Viewer Online (.txt &amp; .zip) — OnlineKotha">
+    <meta property="og:description" content="Turn messy exported WhatsApp .txt or .zip files into readable chat bubbles with instant date jump, sender filters, and AI memory replay.">
     <meta property="og:url" content="https://www.onlinekotha.com/whatsapp-chat-viewer">
     <meta property="og:image" content="https://www.onlinekotha.com/og-image.jpg?v=5">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="WhatsApp Chat Viewer Online — OnlineKotha">
-    <meta name="twitter:description" content="Read exported WhatsApp .txt & .zip files cleanly with timeline search and private AI replay.">
+    <meta name="twitter:description" content="Read exported WhatsApp .txt &amp; .zip files cleanly with timeline jump and private AI replay.">
     <meta name="twitter:image" content="https://www.onlinekotha.com/og-image.jpg?v=5">
     <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,7 +22,7 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GKQ286KWDG"></script>
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
     <script>
-        (function(){const t=localStorage.getItem('kotha_theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.add('light');document.documentElement.classList.remove('dark');}})();
+        (function(){var t=null;try{t=localStorage.getItem('kotha_theme');}catch(_){}if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.add('light');document.documentElement.classList.remove('dark');}})();
     </script>
     <script type="application/ld+json">
     {
@@ -35,20 +35,20 @@
           "applicationCategory": "UtilitiesApplication",
           "url": "https://www.onlinekotha.com/whatsapp-chat-viewer",
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-          "description": "Free online WhatsApp chat viewer for .txt and .zip exports with clean message bubbles, date search, and private vault storage."
+          "description": "Free online WhatsApp chat viewer for .txt and .zip exports with clean message bubbles, sender switching, date jump, and private AI vault handoff."
         },
         {
           "@type": "FAQPage",
           "mainEntity": [
             {
               "@type": "Question",
-              "name": "How do I view an exported WhatsApp .txt file like normal chat bubbles?",
-              "acceptedAnswer": { "@type": "Answer", "text": "Drop your exported WhatsApp .txt file into the quick viewer above to inspect bubbles immediately in your browser, or upload your .txt or .zip directly into OnlineKotha to save, search by date, and unlock Chat Wrapped." }
+              "name": "How do I view an exported WhatsApp .txt or .zip file like normal chat bubbles?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Drop your exported WhatsApp .txt or .zip file directly into the viewer above to inspect messages locally in your browser, filter by sender or date, or continue inside OnlineKotha for AI Memory Chat and Chat Wrapped." }
             },
             {
               "@type": "Question",
               "name": "Can it open large multi-year WhatsApp exports?",
-              "acceptedAnswer": { "@type": "Answer", "text": "Yes. The full OnlineKotha web app indexes 50,000+ messages with On This Day memories, keyword search, and AI personality chat." }
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes. The viewer renders paginated message slices smoothly in your browser and lets you search or jump to any date in full multi-year archives." }
             }
           ]
         }
@@ -68,23 +68,29 @@
         .nav-links a { color:var(--muted); text-decoration:none; font-weight:500; }
         .nav-links a:hover { color:var(--text); }
         @media(max-width:768px){ .nav-links{display:none;} }
-        .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 20px; border-radius:10px; font-weight:600; font-size:14px; text-decoration:none; cursor:pointer; border:1px solid transparent; transition:all .15s; }
+        .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 18px; border-radius:10px; font-weight:600; font-size:13.5px; text-decoration:none; cursor:pointer; border:1px solid transparent; transition:all .15s; font-family:inherit; }
         .btn-primary { background:var(--text); color:var(--bg); }
         .btn-secondary { background:var(--card); color:var(--text); border-color:var(--border); }
-        .hero { padding:56px 0 36px; text-align:center; }
+        .icon-btn { width:36px; height:36px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+        .hero { padding:52px 0 32px; text-align:center; }
         .pill { display:inline-block; padding:5px 12px; border-radius:8px; background:var(--bg-soft); border:1px solid var(--border); font-size:12px; font-weight:600; color:var(--muted); margin-bottom:16px; }
-        h1 { font-size:clamp(2rem,4.5vw,3.1rem); font-weight:700; letter-spacing:-0.03em; line-height:1.12; margin-bottom:16px; }
-        .lead { max-width:640px; margin:0 auto 28px; color:var(--muted); font-size:16px; }
-        .tool-box { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:24px; max-width:860px; margin:0 auto 48px; }
-        .dropzone { border:1.5px dashed var(--border); border-radius:14px; padding:28px 20px; text-align:center; background:var(--bg-soft); cursor:pointer; }
+        h1 { font-size:clamp(2rem,4.5vw,3rem); font-weight:700; letter-spacing:-0.03em; line-height:1.12; margin-bottom:14px; }
+        .lead { max-width:640px; margin:0 auto 24px; color:var(--muted); font-size:15.5px; }
+        .tool-box { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px; max-width:920px; margin:0 auto 48px; }
+        .dropzone { border:1.5px dashed var(--border); border-radius:14px; padding:28px 20px; text-align:center; background:var(--bg-soft); cursor:pointer; transition:border-color .15s, background .15s; }
+        .dropzone.is-dragover { border-color:var(--accent); background:rgba(99,102,241,0.06); }
         .viewer-shell { margin-top:20px; border:1px solid var(--border); border-radius:14px; overflow:hidden; display:none; }
-        .viewer-head { padding:12px 16px; background:var(--bg-soft); border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
-        .viewer-search { padding:7px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:13px; min-width:210px; }
-        .viewer-feed { max-height:380px; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; background:var(--bg); }
-        .bubble { max-width:78%; padding:9px 13px; border-radius:12px; font-size:13.5px; line-height:1.45; }
-        .bubble.in { align-self:flex-start; background:var(--bubble-in); color:var(--text); }
-        .bubble.out { align-self:flex-end; background:var(--bubble-out); color:var(--bubble-out-text); }
-        .bubble-meta { font-size:11px; opacity:0.7; margin-top:4px; }
+        .viewer-head { padding:14px 16px; background:var(--bg-soft); border-bottom:1px solid var(--border); display:flex; flex-direction:column; gap:10px; }
+        .viewer-top-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+        .viewer-controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+        .v-ctrl { padding:7px 11px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:12.5px; font-family:inherit; }
+        .viewer-feed { max-height:430px; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:10px; background:var(--bg); }
+        .date-pill { align-self:center; font-size:11.5px; font-weight:600; color:var(--muted); background:var(--bg-soft); border:1px solid var(--border); padding:3px 11px; border-radius:999px; margin:6px 0; }
+        .bubble { max-width:78%; padding:9px 13px; border-radius:12px; font-size:13.5px; line-height:1.45; word-break:break-word; }
+        .bubble.in { align-self:flex-start; background:var(--bubble-in); color:var(--text); border-bottom-left-radius:4px; }
+        .bubble.out { align-self:flex-end; background:var(--bubble-out); color:var(--bubble-out-text); border-bottom-right-radius:4px; }
+        .bubble-meta { font-size:11px; opacity:0.72; margin-top:4px; }
+        .pager-bar { display:none; justify-content:center; align-items:center; gap:10px; padding:10px; background:var(--bg-soft); border-top:1px solid var(--border); font-size:12.5px; }
         .sec { padding:48px 0; border-top:1px solid var(--border); }
         .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
         @media(max-width:800px){ .grid3{grid-template-columns:1fr;} }
@@ -105,6 +111,7 @@
                 <a href="/blog">Guides</a>
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" id="tool-theme-btn" class="icon-btn" aria-label="Toggle dark mode" title="Toggle Dark Mode">🌓</button>
                 <a href="/app?action=import" class="btn btn-primary" style="padding:8px 15px;font-size:13px;">Open Full App</a>
             </div>
         </div>
@@ -114,33 +121,49 @@
         <section class="hero">
             <span class="pill">Free WhatsApp .txt &amp; .zip Viewer</span>
             <h1>Read Exported WhatsApp Chats Like Clean Bubbles</h1>
-            <p class="lead">Stop squinting at messy raw Notepad text files. Preview any WhatsApp <code>.txt</code> export right here in your browser, search old messages, or upload full <code>.zip</code> archives into OnlineKotha for AI Memory Chat &amp; Wrapped.</p>
+            <p class="lead">Drop any WhatsApp <code>.txt</code> or <code>.zip</code> export to read conversations in clean bubbles, switch who you are, jump to any date, or hand off smoothly into OnlineKotha AI.</p>
             <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-                <a href="/app?action=import" class="btn btn-primary">Import .zip or .txt in Full Vault &rarr;</a>
-                <a href="/app?action=demo" class="btn btn-secondary">Try Live AI &amp; Sample Chat</a>
+                <a href="/app?action=import" class="btn btn-primary">Import in Full AI Vault &rarr;</a>
+                <a href="/app?action=demo" class="btn btn-secondary">Try Live AI Sample Chat</a>
             </div>
         </section>
 
-        <section class="tool-box" aria-label="Quick local WhatsApp .txt chat preview">
+        <section class="tool-box" aria-label="Quick local WhatsApp .txt and .zip chat viewer">
             <div class="dropzone" id="dropzone" onclick="document.getElementById('txt-input').click()">
-                <input type="file" id="txt-input" accept=".txt" hidden>
-                <div style="font-weight:600;font-size:15px;margin-bottom:6px;">Quick Browser Preview: Drop a WhatsApp <code>_chat.txt</code> file here</div>
-                <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Parsed locally on your device for quick reading. Have a <code>.zip</code> export or want to talk to your contact's AI? Use the Full Vault button above.</p>
+                <input type="file" id="txt-input" accept=".txt,.zip" hidden>
+                <div style="font-weight:600;font-size:15px;margin-bottom:6px;">Drag &amp; Drop a WhatsApp <code>.zip</code> or <code>.txt</code> Export</div>
+                <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Parsed 100% locally in your browser. Zero server upload required unless you choose to open it in the AI app.</p>
                 <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();document.getElementById('txt-input').click()">Choose .txt File</button>
-                    <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();loadSampleChat()">Load Sample Chat</button>
+                    <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();document.getElementById('txt-input').click()">Choose .zip / .txt</button>
+                    <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();loadSampleChat()">Load Sample Memory</button>
                 </div>
+                <div id="parse-status" style="font-size:12px;color:var(--accent);margin-top:10px;display:none;"></div>
             </div>
 
             <div class="viewer-shell" id="viewer-shell">
                 <div class="viewer-head">
-                    <div id="viewer-summary" style="font-size:13px;font-weight:600;"></div>
-                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                        <input type="search" id="viewer-search" class="viewer-search" placeholder="Filter messages or sender...">
-                        <a href="/app?action=import" class="btn btn-primary" style="padding:7px 14px;font-size:12.5px;">Save &amp; Unlock AI + Wrapped</a>
+                    <div class="viewer-top-row">
+                        <div id="viewer-summary" style="font-size:13px;font-weight:600;"></div>
+                        <button type="button" id="handoff-app-btn" class="btn btn-primary" style="padding:7px 14px;font-size:12.5px;">Open in AI Vault &amp; Wrapped &rarr;</button>
+                    </div>
+                    <div class="viewer-controls">
+                        <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px;">
+                            Who am I:
+                            <select id="viewer-me-select" class="v-ctrl"></select>
+                        </label>
+                        <select id="viewer-sender-filter" class="v-ctrl">
+                            <option value="">All Senders</option>
+                        </select>
+                        <input type="date" id="viewer-date-jump" class="v-ctrl" title="Jump to date">
+                        <input type="search" id="viewer-search" class="v-ctrl" style="flex:1;min-width:170px;" placeholder="Filter keywords...">
                     </div>
                 </div>
                 <div class="viewer-feed" id="viewer-feed"></div>
+                <div class="pager-bar" id="pager-bar">
+                    <button type="button" id="prev-page-btn" class="btn btn-secondary" style="padding:5px 12px;font-size:12px;">&larr; Previous 250</button>
+                    <span id="page-label"></span>
+                    <button type="button" id="next-page-btn" class="btn btn-secondary" style="padding:5px 12px;font-size:12px;">Next 250 &rarr;</button>
+                </div>
             </div>
         </section>
 
@@ -178,17 +201,47 @@
 
     <script>
         document.getElementById('yr').textContent = new Date().getFullYear();
+        document.getElementById('tool-theme-btn')?.addEventListener('click', () => {
+            const root = document.documentElement;
+            const toDark = !root.classList.contains('dark');
+            root.classList.toggle('dark', toDark);
+            root.classList.toggle('light', !toDark);
+            try { localStorage.setItem('kotha_theme', toDark ? 'dark' : 'light'); } catch (_) {}
+        });
+
         let parsedMessages = [];
         let primarySender = '';
+        let activeFile = null;
+        let currentPage = 0;
+        const PAGE_SIZE = 250;
+
+        function setStatus(msg) {
+            const el = document.getElementById('parse-status');
+            if (!el) return;
+            el.style.display = msg ? 'block' : 'none';
+            el.textContent = msg || '';
+        }
+
+        function normalizeDateKey(rawDate) {
+            const parts = rawDate.split(/[\/.\-]/);
+            if (parts.length !== 3) return '';
+            let p0 = parseInt(parts[0], 10), p1 = parseInt(parts[1], 10), y = parts[2].trim();
+            if (y.length === 2) y = '20' + y;
+            if (parts[0].length === 4) return parts[0] + '-' + String(p1).padStart(2, '0') + '-' + String(parseInt(parts[2], 10)).padStart(2, '0');
+            // Default DD/MM unless p1 > 12
+            let d = p0, m = p1;
+            if (p1 > 12) { m = p0; d = p1; }
+            return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        }
 
         function parseWhatsAppTxt(text) {
             const lines = text.split(/\r?\n/);
-            const regex = /^[\[\u200e\u200f]*(\d{1,4}[\/\.\-]\d{1,2}[\/\.\-]\d{2,4}[,\s]+\d{1,2}:\d{2}(?::\d{2})?(?:\s*[aApP][mM])?)[\]\u200e\u200f]*[\s\-–]+([^:]+?):\s([\s\S]*)$/;
+            const regex = /^[\[\u200e\u200f]*(\d{1,4}[\/\.\-]\d{1,2}[\/\.\-]\d{2,4})[,\s]+(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[aApP][mM])?)[\]\u200e\u200f]*[\s\-–]+([^:]+?):\s([\s\S]*)$/;
             const out = [];
             for (const line of lines) {
                 const m = line.match(regex);
                 if (m) {
-                    out.push({ time: m[1].trim(), sender: m[2].trim(), text: m[3] });
+                    out.push({ rawDate: m[1].trim(), isoDate: normalizeDateKey(m[1].trim()), time: m[1].trim() + ', ' + m[2].trim(), sender: m[3].trim(), text: m[4] });
                 } else if (out.length && line.trim()) {
                     out[out.length - 1].text += '\n' + line;
                 }
@@ -196,13 +249,36 @@
             return out;
         }
 
-        function renderFeed(filterText) {
+        function getFilteredList() {
+            const q = (document.getElementById('viewer-search').value || '').toLowerCase().trim();
+            const senderFilter = document.getElementById('viewer-sender-filter').value;
+            return parsedMessages.filter(m => {
+                if (senderFilter && m.sender !== senderFilter) return false;
+                if (q && !m.text.toLowerCase().includes(q) && !m.sender.toLowerCase().includes(q)) return false;
+                return true;
+            });
+        }
+
+        function renderFeed() {
             const feed = document.getElementById('viewer-feed');
-            const q = (filterText || '').toLowerCase();
-            const list = q ? parsedMessages.filter(m => m.text.toLowerCase().includes(q) || m.sender.toLowerCase().includes(q)) : parsedMessages;
-            const capped = list.slice(0, 250);
+            const list = getFilteredList();
+            const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+            if (currentPage >= totalPages) currentPage = totalPages - 1;
+            if (currentPage < 0) currentPage = 0;
+
+            const start = currentPage * PAGE_SIZE;
+            const slice = list.slice(start, start + PAGE_SIZE);
             feed.innerHTML = '';
-            capped.forEach(m => {
+
+            let lastDate = '';
+            slice.forEach(m => {
+                if (m.rawDate && m.rawDate !== lastDate) {
+                    const sep = document.createElement('div');
+                    sep.className = 'date-pill';
+                    sep.textContent = m.rawDate;
+                    feed.appendChild(sep);
+                    lastDate = m.rawDate;
+                }
                 const div = document.createElement('div');
                 div.className = 'bubble ' + (m.sender === primarySender ? 'out' : 'in');
                 const body = document.createElement('div');
@@ -214,43 +290,159 @@
                 div.appendChild(meta);
                 feed.appendChild(div);
             });
-            if (list.length > 250) {
-                const note = document.createElement('div');
-                note.style.cssText = 'text-align:center;font-size:12.5px;color:var(--muted);padding:12px;';
-                note.textContent = 'Showing first 250 of ' + list.length.toLocaleString() + ' matching messages. Import into OnlineKotha Vault to index 100% of your history.';
-                feed.appendChild(note);
+
+            const pager = document.getElementById('pager-bar');
+            if (list.length > PAGE_SIZE) {
+                pager.style.display = 'flex';
+                document.getElementById('page-label').textContent = 'Showing ' + (start + 1).toLocaleString() + '–' + Math.min(list.length, start + slice.length).toLocaleString() + ' of ' + list.length.toLocaleString();
+                document.getElementById('prev-page-btn').disabled = currentPage === 0;
+                document.getElementById('next-page-btn').disabled = currentPage >= totalPages - 1;
+            } else {
+                pager.style.display = 'none';
             }
+        }
+
+        function populateSenderControls(msgs) {
+            const counts = {};
+            msgs.forEach(m => { counts[m.sender] = (counts[m.sender] || 0) + 1; });
+            const senders = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+
+            const meSel = document.getElementById('viewer-me-select');
+            const fSel = document.getElementById('viewer-sender-filter');
+            meSel.innerHTML = '';
+            fSel.innerHTML = '<option value="">All Senders</option>';
+            senders.forEach(s => {
+                const o1 = document.createElement('option');
+                o1.value = s; o1.textContent = s + ' (' + counts[s].toLocaleString() + ')';
+                meSel.appendChild(o1);
+                const o2 = document.createElement('option');
+                o2.value = s; o2.textContent = s;
+                fSel.appendChild(o2);
+            });
+            primarySender = senders[senders.length > 1 ? 1 : 0] || (msgs[msgs.length - 1] && msgs[msgs.length - 1].sender) || '';
+            meSel.value = primarySender;
         }
 
         function showMessages(msgs, label) {
             parsedMessages = msgs;
+            currentPage = 0;
             if (!msgs.length) {
-                alert('No standard WhatsApp timestamps detected in this file. Try opening your .zip or .txt inside OnlineKotha Web App.');
+                setStatus('No standard WhatsApp timestamps found. Try opening your full archive in the AI Vault app.');
                 return;
             }
-            primarySender = msgs[msgs.length - 1].sender;
+            setStatus('');
+            populateSenderControls(msgs);
             document.getElementById('viewer-summary').textContent = label + ' — ' + msgs.length.toLocaleString() + ' messages parsed locally';
             document.getElementById('viewer-shell').style.display = 'block';
-            renderFeed('');
+            renderFeed();
         }
 
-        document.getElementById('txt-input').addEventListener('change', (e) => {
-            const file = e.target.files[0];
+        async function loadJSZipLazy() {
+            if (window.JSZip) return window.JSZip;
+            setStatus('Loading zip extractor...');
+            await new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+                s.onload = resolve;
+                s.onerror = () => reject(new Error('Could not load ZIP extractor'));
+                document.head.appendChild(s);
+            });
+            return window.JSZip;
+        }
+
+        async function handleFileInput(file) {
             if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => showMessages(parseWhatsAppTxt(String(reader.result || '')), file.name);
-            reader.readAsText(file);
+            activeFile = file;
+            try {
+                if (file.name.toLowerCase().endsWith('.zip')) {
+                    const JSZip = await loadJSZipLazy();
+                    setStatus('Unpacking archive locally...');
+                    const zip = await JSZip.loadAsync(file);
+                    const txtEntry = Object.values(zip.files).find(f => !f.dir && f.name.toLowerCase().endsWith('.txt') && !f.name.startsWith('__MACOSX'));
+                    if (!txtEntry) {
+                        setStatus('No .txt chat log found inside this .zip archive.');
+                        return;
+                    }
+                    const content = await txtEntry.async('string');
+                    showMessages(parseWhatsAppTxt(content), file.name);
+                } else {
+                    const content = await file.text();
+                    showMessages(parseWhatsAppTxt(content), file.name);
+                }
+            } catch (err) {
+                setStatus(err.message || 'Could not read file.');
+            }
+        }
+
+        const dz = document.getElementById('dropzone');
+        dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('is-dragover'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('is-dragover'));
+        dz.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dz.classList.remove('is-dragover');
+            const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (f) handleFileInput(f);
+        });
+        document.getElementById('txt-input').addEventListener('change', (e) => {
+            const f = e.target.files[0];
+            if (f) handleFileInput(f);
+        });
+        document.getElementById('viewer-me-select').addEventListener('change', (e) => {
+            primarySender = e.target.value;
+            renderFeed();
+        });
+        document.getElementById('viewer-sender-filter').addEventListener('change', () => { currentPage = 0; renderFeed(); });
+        document.getElementById('viewer-search').addEventListener('input', () => { currentPage = 0; renderFeed(); });
+        document.getElementById('viewer-date-jump').addEventListener('change', (e) => {
+            const val = e.target.value;
+            if (!val) return;
+            const list = getFilteredList();
+            const idx = list.findIndex(m => m.isoDate === val);
+            if (idx === -1) { setStatus('No messages found on ' + val); return; }
+            setStatus('');
+            currentPage = Math.floor(idx / PAGE_SIZE);
+            renderFeed();
+        });
+        document.getElementById('prev-page-btn').addEventListener('click', () => { currentPage--; renderFeed(); });
+        document.getElementById('next-page-btn').addEventListener('click', () => { currentPage++; renderFeed(); });
+
+        document.getElementById('handoff-app-btn').addEventListener('click', async () => {
+            if (!activeFile || !window.indexedDB) {
+                window.location.href = activeFile ? '/app?action=import' : '/app?action=demo';
+                return;
+            }
+            try {
+                const db = await new Promise((resolve, reject) => {
+                    const req = indexedDB.open('kotha_handoff', 1);
+                    req.onupgradeneeded = () => {
+                        if (!req.result.objectStoreNames.contains('pending')) req.result.createObjectStore('pending');
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+                const buf = await activeFile.arrayBuffer();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction('pending', 'readwrite');
+                    tx.objectStore('pending').put({ name: activeFile.name, type: activeFile.type, buffer: buf }, 'ok_pending_import');
+                    tx.oncomplete = resolve;
+                    tx.onerror = () => reject(tx.error);
+                });
+                db.close();
+                window.location.href = '/app?action=import&handoff=1';
+            } catch {
+                window.location.href = '/app?action=import';
+            }
         });
 
-        document.getElementById('viewer-search').addEventListener('input', (e) => renderFeed(e.target.value));
-
         window.loadSampleChat = function () {
+            activeFile = null;
             const sample = [
                 '14/10/2023, 22:14 - Maa: Khana kha liya beta? Der ho gayi aaj.',
                 '14/10/2023, 22:16 - Aarav: Haan Maa abhi pohcha ghar, sab theek hai.',
                 '14/10/2023, 22:17 - Maa: Dhyan rakha kar apna. Kal subah phone karna aaram se.',
                 '15/10/2023, 09:05 - Aarav: Good morning Maa, chai pee li?',
-                '15/10/2023, 09:08 - Maa: Haan beta, tu apna tiffin leke jana mat bhoolna.'
+                '15/10/2023, 09:08 - Maa: Haan beta, tu apna tiffin leke jana mat bhoolna.',
+                '15/10/2023, 09:11 - Aarav: Leke ja raha hoon pakka, love you Maa ❤️'
             ].join('\n');
             showMessages(parseWhatsAppTxt(sample), 'Sample Family Memory');
         };

@@ -9,10 +9,9 @@
     <title>Blog — Kotha | WhatsApp Chat AI, Personality Cloning & Ex Chat Simulator</title>
     <script>
         (function(){
-            var t = localStorage.getItem('theme');
-            if (t === 'light') {
-                document.documentElement.classList.remove('dark');
-            } else if (t === 'dark' || window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            var t = null;
+            try { t = localStorage.getItem('kotha_theme') || (localStorage.getItem('kotha_theme') || localStorage.getItem('theme')); } catch (_) {}
+            if (t === 'dark') {
                 document.documentElement.classList.add('dark');
             } else {
                 document.documentElement.classList.remove('dark');
@@ -1303,7 +1302,7 @@
 <section class="py-20 px-5 text-center cta-section">
     <h2 class="text-[28px] font-black tracking-tight mb-4 cta-heading">Ready to try Kotha?</h2>
     <p class="cta-sub text-[14px] mb-8">Import your chat history and start talking to your memories.</p>
-    <a href="/login.html#signup" class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-bold text-[14px] px-7 py-3.5 rounded-xl shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition">
+    <a href="/login#signup" class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-bold text-[14px] px-7 py-3.5 rounded-xl shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition">
         Get Started Free
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
     </a>
@@ -1347,10 +1346,10 @@
         var isDark = document.documentElement.classList.contains('dark');
         if (isDark) {
             document.documentElement.classList.remove('dark');
-            localStorage.setItem('theme', 'light');
+            try { localStorage.setItem('kotha_theme', 'light'); localStorage.setItem('kotha_theme', 'light'); localStorage.setItem('theme', 'light'); } catch (_) {}
         } else {
             document.documentElement.classList.add('dark');
-            localStorage.setItem('theme', 'dark');
+            try { localStorage.setItem('kotha_theme', 'dark'); localStorage.setItem('kotha_theme', 'dark'); localStorage.setItem('theme', 'dark'); } catch (_) {}
         }
         syncIcons();
     });

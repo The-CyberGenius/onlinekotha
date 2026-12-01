@@ -91,11 +91,12 @@
         } else if (isImgType && m.media_url) {
             extraClass = '!p-1'; // tighter padding for images
             const caption = m.body && !/^(favicon\.svg|image\.(jpg|png|svg|jpeg|webp)|voice note|_chat\.txt)$/i.test(m.body.trim()) ? m.body : '';
+            const safeMedia = esc(m.media_url);
             contentHtml = `
             <div class="relative group/media overflow-hidden rounded-2xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 p-1.5 shadow-sm backdrop-blur-sm transition-all duration-300 hover:shadow-md hover:border-indigo-400/50 w-[240px] sm:w-[260px] h-[220px] sm:h-[240px] flex flex-col justify-between">
                 <div class="relative overflow-hidden rounded-xl bg-white/80 dark:bg-black/40 flex items-center justify-center flex-1 w-full p-2.5">
-                    <img src="${m.media_url}" 
-                         alt="${caption || 'Media'}" 
+                    <img src="${safeMedia}" 
+                         alt="${esc(caption || 'Media')}" 
                          class="w-full h-full object-contain rounded-lg cursor-zoom-in transition-transform duration-300 group-hover/media:scale-105" 
                          onclick="window.kothaOpenLightbox(this.src)" 
                          loading="lazy"
@@ -105,15 +106,17 @@
             </div>`;
         } else if (m.type === 'video' && m.media_url) {
             extraClass = '!p-1';
+            const safeMedia = esc(m.media_url);
             contentHtml = `
             <div class="relative group/media overflow-hidden rounded-2xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 p-1.5 shadow-sm backdrop-blur-sm transition-all duration-300 w-[240px] sm:w-[260px] h-[220px] sm:h-[240px] flex flex-col justify-between">
                 <div class="relative overflow-hidden rounded-xl bg-black flex items-center justify-center flex-1 w-full">
-                    <video src="${m.media_url}" style="width: 100%; height: 100%; object-fit: contain;" controls preload="metadata" playsinline class="block shadow-sm"></video>
+                    <video src="${safeMedia}" style="width: 100%; height: 100%; object-fit: contain;" controls preload="metadata" playsinline class="block shadow-sm"></video>
                 </div>
                 ${m.body ? `<div class="px-2 pb-1 pt-1.5 text-[13px] leading-snug break-words truncate shrink-0">${linkify(m.body)}</div>` : ''}
             </div>`;
         } else if (m.type === 'audio' && m.media_url) {
-            const avatarUrl = isMe ? (me?.avatar_url || '/images/default-avatar.png') : (document.getElementById('dm-chat-avatar')?.src || '/images/default-avatar.png');
+            const avatarUrl = esc(isMe ? (me?.avatar_url || '/images/default-avatar.png') : (document.getElementById('dm-chat-avatar')?.src || '/images/default-avatar.png'));
+            const safeMedia = esc(m.media_url);
             extraClass = '!pr-2 !pl-1.5 !pt-1.5 !pb-1';
             contentHtml = `
             <div class="kotha-audio-player flex items-center gap-2" style="width: 250px;">
@@ -135,25 +138,26 @@
                         <span class="audio-time"><span class="current-time">0:00</span> <span class="time-separator hidden">/</span> <span class="total-time"></span></span>
                     </div>
                 </div>
-                <audio src="${m.media_url}" preload="metadata" onloadedmetadata="window.kothaAudioLoaded(this)" ontimeupdate="window.kothaUpdateAudioTime(this)" onended="window.kothaAudioEnded(this)" onerror="window.kothaAudioError(this)" class="hidden"></audio>
+                <audio src="${safeMedia}" preload="metadata" onloadedmetadata="window.kothaAudioLoaded(this)" ontimeupdate="window.kothaUpdateAudioTime(this)" onended="window.kothaAudioEnded(this)" onerror="window.kothaAudioError(this)" class="hidden"></audio>
             </div>
             `;
         } else if (m.type === 'document' && m.media_url) {
+            const safeMedia = esc(m.media_url);
             const isPdf = m.media_url.toLowerCase().split('?')[0].endsWith('.pdf') || (m.body && m.body.toLowerCase().endsWith('.pdf'));
             if (isPdf) {
                 contentHtml = `
-                <a href="${m.media_url}" target="_blank" class="block w-[240px] bg-white dark:bg-[#202c33] rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden hover:opacity-90 transition shadow-sm">
+                <a href="${safeMedia}" target="_blank" rel="noopener" class="block w-[240px] bg-white dark:bg-[#202c33] rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden hover:opacity-90 transition shadow-sm">
                     <div class="h-24 bg-red-50 dark:bg-red-950/30 flex flex-col items-center justify-center relative">
                         <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-red-500"><path d="M14 2H6a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V8l-6-6z"/><path d="M14 3v5h5M16 13H8M16 17H8M10 9H8"/></svg>
                         <span class="absolute bottom-2 right-2 text-[10px] font-bold bg-red-500 text-white px-1.5 py-0.5 rounded shadow-sm tracking-wider">PDF</span>
                     </div>
                     <div class="p-3 bg-gray-50 dark:bg-[#111b21] border-t border-gray-100 dark:border-gray-800">
-                        <div class="text-[13px] font-semibold text-gray-800 dark:text-gray-200 truncate" title="${m.body || 'Document.pdf'}">${m.body || 'Document.pdf'}</div>
+                        <div class="text-[13px] font-semibold text-gray-800 dark:text-gray-200 truncate" title="${esc(m.body || 'Document.pdf')}">${esc(m.body || 'Document.pdf')}</div>
                         <div class="text-[10px] text-gray-500 mt-0.5 uppercase tracking-wide">Document</div>
                     </div>
                 </a>`;
             } else {
-                contentHtml = `<a href="${m.media_url}" target="_blank" class="flex items-center gap-2 bg-black/10 dark:bg-white/10 p-2.5 rounded-lg hover:bg-black/20 dark:hover:bg-white/20 transition underline shadow-sm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0"><path d="M14 2H6a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V8l-6-6z"/><path d="M14 3v5h5M16 13H8M16 17H8M10 9H8"/></svg><span class="truncate max-w-[180px] text-[13px]">${m.body || 'Document'}</span></a>`;
+                contentHtml = `<a href="${safeMedia}" target="_blank" rel="noopener" class="flex items-center gap-2 bg-black/10 dark:bg-white/10 p-2.5 rounded-lg hover:bg-black/20 dark:hover:bg-white/20 transition underline shadow-sm"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0"><path d="M14 2H6a2 2 0 0 0-2 2v16c0 1.1.9 2 2 2h12a2 2 0 0 0 2-2V8l-6-6z"/><path d="M14 3v5h5M16 13H8M16 17H8M10 9H8"/></svg><span class="truncate max-w-[180px] text-[13px]">${esc(m.body || 'Document')}</span></a>`;
             }
         } else {
             contentHtml = `<div class="text-[15px] leading-snug break-words" style="word-break: break-word;">${linkify(m.body || '')}</div>`;
@@ -457,10 +461,10 @@
                     const toast = document.createElement('div');
                     toast.innerHTML = `
                         <div style="display:flex;align-items:center;gap:12px;">
-                            <img src="${msg.avatar_url || '../img/favicon-96.png'}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
+                            <img src="${esc(msg.avatar_url || '../img/favicon-96.png')}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;">
                             <div>
-                                <div style="font-weight:700;font-size:14px;color:#111827;">${title}</div>
-                                <div style="font-size:12px;color:#4b5563;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;">${bodyText}</div>
+                                <div style="font-weight:700;font-size:14px;color:#111827;">${esc(title)}</div>
+                                <div style="font-size:12px;color:#4b5563;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;">${esc(bodyText)}</div>
                             </div>
                         </div>
                     `;

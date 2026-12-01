@@ -272,9 +272,9 @@
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-1.5">
                             <h2 class="text-[13px] font-bold text-gray-900 dark:text-gray-100 tracking-tight leading-tight truncate" id="sidebar-user-display-name">Guest Preview</h2>
-                            <span id="compact-plan-badge" class="hidden px-1.5 py-0.5 rounded text-[8.5px] font-extrabold tracking-wider uppercase shrink-0 cursor-pointer transition hover:scale-105 active:scale-95" onclick="event.stopPropagation(); window.openUpgradeModal ? window.openUpgradeModal() : (window.location.href='/pricing.html')" title="Click to upgrade to Kotha Pro">GUEST</span>
+                            <span id="compact-plan-badge" class="hidden px-1.5 py-0.5 rounded text-[8.5px] font-extrabold tracking-wider uppercase shrink-0 cursor-pointer transition hover:scale-105 active:scale-95" onclick="event.stopPropagation(); window.openUpgradeModal ? window.openUpgradeModal() : (window.location.href='/pricing')" title="Click to upgrade to Kotha Pro">GUEST</span>
                         </div>
-                        <p class="text-[10px] text-gray-500 dark:text-gray-400 font-medium truncate mt-0.5" id="my-email-display">5 Free AI Replies / Day</p>
+                        <p class="text-[10px] text-gray-500 dark:text-gray-400 font-medium truncate mt-0.5" id="my-email-display">Free Preview · 5 AI Replies</p>
                     </div>
                 </div>
                 <!-- Controls & Actions -->
@@ -411,18 +411,21 @@
                 </div>
 
                 <!-- Instant Filter Buttons (Reactive, 1-tap filtering) -->
-                <div class="grid grid-cols-4 gap-1.5 mb-2.5">
-                    <button type="button" class="sidebar-filter-btn active flex items-center justify-center py-1.5 px-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer" data-type="all">
+                <div class="grid grid-cols-5 gap-1 mb-2.5">
+                    <button type="button" class="sidebar-filter-btn active flex items-center justify-center py-1.5 px-1 rounded-lg text-[10.5px] font-semibold border transition cursor-pointer" data-type="all">
                         <span>All</span>
                     </button>
-                    <button type="button" class="sidebar-filter-btn flex items-center justify-center py-1.5 px-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer" data-type="links">
+                    <button type="button" class="sidebar-filter-btn flex items-center justify-center py-1.5 px-1 rounded-lg text-[10.5px] font-semibold border transition cursor-pointer" data-type="links">
                         <span>🔗 Links</span>
                     </button>
-                    <button type="button" class="sidebar-filter-btn flex items-center justify-center py-1.5 px-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer" data-type="media">
+                    <button type="button" class="sidebar-filter-btn flex items-center justify-center py-1.5 px-1 rounded-lg text-[10.5px] font-semibold border transition cursor-pointer" data-type="media">
                         <span>📷 Media</span>
                     </button>
-                    <button type="button" class="sidebar-filter-btn flex items-center justify-center py-1.5 px-1 rounded-lg text-[11px] font-semibold border transition cursor-pointer" data-type="stickers">
-                        <span>✨ Stickers</span>
+                    <button type="button" class="sidebar-filter-btn flex items-center justify-center py-1.5 px-1 rounded-lg text-[10.5px] font-semibold border transition cursor-pointer" data-type="stickers">
+                        <span>✨ Stk</span>
+                    </button>
+                    <button type="button" class="sidebar-filter-btn flex items-center justify-center py-1.5 px-1 rounded-lg text-[10.5px] font-semibold border transition cursor-pointer" data-type="bookmarks">
+                        <span>⭐ Saved</span>
                     </button>
                 </div>
 
@@ -906,6 +909,10 @@
                         <span>✨ Stickers</span>
                         <span class="chip-count text-[10px] px-1.5 py-0.2 rounded-full font-bold" id="chip-count-stickers">0</span>
                     </button>
+                    <button type="button" data-filter-type="bookmarks" class="chat-filter-chip flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold transition-all cursor-pointer whitespace-nowrap text-[11.5px]" title="Show saved moments">
+                        <span>⭐ Saved</span>
+                        <span class="chip-count text-[10px] px-1.5 py-0.2 rounded-full font-bold" id="chip-count-bookmarks">0</span>
+                    </button>
                 </div>
                 <!-- Active Indicator & Clear Filter -->
                 <div id="chat-filter-badge" class="hidden shrink-0 flex items-center gap-1.5 pl-2 border-l border-gray-200 dark:border-gray-700">
@@ -937,6 +944,8 @@
             <div id="bottom-ai-bar"
                 class="w-full px-3 md:px-5 pb-3 pt-2 z-20 shrink-0 bg-[#f0f2f5] dark:bg-[#202c33] transition-colors">
                 <div class="max-w-3xl mx-auto">
+                    <!-- Quick AI Starter Prompt Chips -->
+                    <div id="ai-starter-chips" class="hidden flex items-center gap-1.5 overflow-x-auto pb-2 no-scrollbar"></div>
                     <!-- Reply Preview Box -->
                     <div id="reply-preview-container"
                         class="hidden bg-[#f0f2f5] dark:bg-[#202c33] border-t border-gray-300 dark:border-gray-700 rounded-t-lg px-4 py-2.5 flex items-center justify-between gap-3">
@@ -1283,17 +1292,8 @@
     <script src="/js/features.js?v=59"></script>
     <script src="/js/dm.js?v=58"></script>
     <script>
-        if ('caches' in window) {
-            caches.keys().then(keys => {
-                keys.forEach(k => {
-                    if (k.startsWith('kotha-') && !k.includes('v78')) {
-                        caches.delete(k);
-                    }
-                });
-            }).catch(() => {});
-        }
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('/sw.js?v=78').then(reg => {
+            navigator.serviceWorker.register('/sw.js?v=93').then(reg => {
                 reg.update();
             }).catch(() => { });
             let refreshing = false;
@@ -1334,7 +1334,7 @@
                 <div class="absolute top-0 right-0 p-3 text-[9px] text-white/20 font-bold uppercase tracking-widest">
                     onlinekotha.com</div>
 
-                <h4 class="text-lg font-black text-white leading-tight mb-4 animate-pulse" id="stat-chat-title">Chat
+                <h4 class="text-lg font-black text-white leading-tight mb-4" id="stat-chat-title">Chat
                     stats</h4>
 
                 <div class="space-y-4 mb-4">
@@ -1431,7 +1431,7 @@
             </p>
 
             <!-- Google Sign In (Active Provider) -->
-            <a id="modal-google-btn" href="/api/auth/google?next=%2Fapp.html%3Fchat%3Dkotha_assistant" class="flex items-center justify-center gap-3 w-full bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 hover:border-indigo-500 text-gray-800 dark:text-gray-100 font-bold text-sm py-3 rounded-xl shadow-sm transition-all cursor-pointer">
+            <a id="modal-google-btn" href="/api/auth/google?next=%2Fapp%3Fchat%3Dkotha_assistant" class="flex items-center justify-center gap-3 w-full bg-white dark:bg-gray-800 border-2 border-gray-200 dark:border-gray-700 hover:border-indigo-500 text-gray-800 dark:text-gray-100 font-bold text-sm py-3 rounded-xl shadow-sm transition-all cursor-pointer">
                 <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6.2 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 16 19 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6.2 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.4-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C41.9 35.4 44 30 44 24c0-1.3-.1-2.3-.4-3.5z"/></svg>
                 Continue with Google
             </a>
@@ -1565,7 +1565,7 @@
                         <p id="profile-plan-name" class="text-xs font-extrabold truncate">Free Plan</p>
                     </div>
                 </div>
-                <button type="button" id="profile-upgrade-btn" onclick="closeProfileModal(true); setTimeout(() => window.openUpgradeModal ? window.openUpgradeModal() : (window.location.href='/pricing.html'), 250);" style="background: linear-gradient(135deg, #f59e0b 0%, #ea580c 45%, #6366f1 100%) !important; color: #ffffff !important; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35) !important;" class="px-3.5 py-1.5 rounded-xl text-white text-[12px] font-bold tracking-wide hover:brightness-110 hover:scale-105 active:scale-95 transition-all duration-200 shrink-0 cursor-pointer flex items-center gap-1.5 border-none">
+                <button type="button" id="profile-upgrade-btn" onclick="closeProfileModal(true); setTimeout(() => window.openUpgradeModal ? window.openUpgradeModal() : (window.location.href='/pricing'), 250);" style="background: linear-gradient(135deg, #f59e0b 0%, #ea580c 45%, #6366f1 100%) !important; color: #ffffff !important; box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35) !important;" class="px-3.5 py-1.5 rounded-xl text-white text-[12px] font-bold tracking-wide hover:brightness-110 hover:scale-105 active:scale-95 transition-all duration-200 shrink-0 cursor-pointer flex items-center gap-1.5 border-none">
                     <span style="color:#ffffff !important; font-weight:700;">Upgrade to Pro</span>
                     <span style="color:#fef08a !important;">✦</span>
                 </button>
@@ -1625,6 +1625,12 @@
                         class="w-full text-xs font-bold modal-sub hover:text-gray-900 dark:hover:text-white py-1.5 transition cursor-pointer">
                         Skip for now →
                     </button>
+                    <div class="pt-2 border-t border-gray-200/70 dark:border-gray-800/70">
+                        <button type="button" id="profile-delete-account-btn" onclick="if(window.handleDeleteAccount) window.handleDeleteAccount()"
+                            class="hidden w-full text-xs font-semibold text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 py-2 rounded-xl transition cursor-pointer">
+                            Delete Account &amp; All Data
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>

@@ -61,21 +61,10 @@ router.get('/chats', requireUserOrGuest, (req, res) => {
             foldersSet.add(r.folder_name);
             continue;
         }
-        if (r.user_id && r.user_id > 0) {
+        if (r.user_id && r.user_id > 0 && req.user && r.user_id === req.user.id) {
             const claimedDir = path.join(SRC_DIR, `u_${r.user_id}`, r.folder_name);
             if (findChatFile(claimedDir)) {
                 foldersSet.add(r.folder_name);
-                continue;
-            }
-        }
-        if (fs.existsSync(SRC_DIR)) {
-            const subdirs = fs.readdirSync(SRC_DIR, { withFileTypes: true }).filter(d => d.isDirectory() && (d.name.startsWith('u_') || d.name.startsWith('gst_')));
-            for (const sd of subdirs) {
-                const cand = path.join(SRC_DIR, sd.name, r.folder_name);
-                if (findChatFile(cand)) {
-                    foldersSet.add(r.folder_name);
-                    break;
-                }
             }
         }
     }
@@ -168,16 +157,22 @@ router.get('/messages', requireUserOrGuest, async (req, res) => {
             }
         } catch(e) {}
 
-        if (!fs.existsSync(finalChatDir) && fs.existsSync(SRC_DIR)) {
+        const isAdmin = Boolean(req.user && (req.user.is_admin || req.user.original_admin_id));
+        if (!fs.existsSync(finalChatDir) && isAdmin && fs.existsSync(SRC_DIR)) {
             const subdirs = fs.readdirSync(SRC_DIR, { withFileTypes: true }).filter(d => d.isDirectory() && (d.name.startsWith('u_') || d.name.startsWith('gst_')));
             for (const sd of subdirs) {
-                const cand = path.join(SRC_DIR, sd.name, chatName);
-                if (fs.existsSync(cand)) {
+                const cand = path.resolve(SRC_DIR, sd.name, path.basename(chatName));
+                if (cand.startsWith(path.resolve(SRC_DIR, sd.name) + path.sep) && fs.existsSync(cand)) {
                     finalChatDir = cand;
                     break;
                 }
             }
         }
+    }
+
+    if (req.user && !req.user.is_impersonating) {
+        const deletedRow = db.prepare('SELECT 1 FROM chats WHERE user_id = ? AND folder_name = ? AND deleted_by_user = 1').get(req.user.id, chatName);
+        if (deletedRow) return res.status(404).json({ error: 'Chat not found' });
     }
 
     try {
@@ -191,13 +186,15 @@ router.get('/messages', requireUserOrGuest, async (req, res) => {
 });
 
 router.delete('/chats/:name', requireUser, (req, res) => {
-    const myDir = userDir(req.user.id);
-    const chatDir = path.join(myDir, req.params.name);
-    if (!path.normalize(chatDir).startsWith(myDir)) return res.status(403).json({ error: 'Invalid path' });
-    if (!fs.existsSync(chatDir)) return res.status(404).json({ error: 'Chat not found' });
-    // Soft delete — mark as deleted so admin still has access
-    db.prepare('UPDATE chats SET deleted_by_user = 1 WHERE user_id = ? AND folder_name = ?')
-        .run(req.user.id, req.params.name);
+    const myDir = path.resolve(userDir(req.user.id));
+    const safeName = path.basename(String(req.params.name || ''));
+    const chatDir = path.resolve(myDir, safeName);
+    if (!chatDir.startsWith(myDir + path.sep)) return res.status(403).json({ error: 'Invalid path' });
+    if (fs.existsSync(chatDir)) {
+        try { fs.rmSync(chatDir, { recursive: true, force: true }); } catch (e) {}
+    }
+    db.prepare('DELETE FROM conversations WHERE user_id = ? AND chat_folder = ?').run(req.user.id, safeName);
+    db.prepare('DELETE FROM chats WHERE user_id = ? AND folder_name = ?').run(req.user.id, safeName);
     res.json({ ok: true });
 });
 

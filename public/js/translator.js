@@ -282,7 +282,7 @@
             #kotha-lang-search {
                 width: 100%; padding: 9px 12px; border-radius: 10px;
                 border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a;
-                font-size: 13.5px; outline: none;
+                font-size: 16px; outline: none;
             }
             html.dark #kotha-lang-search {
                 background: #1e2230; color: #f8fafc; border-color: rgba(255,255,255,0.14);
@@ -536,7 +536,7 @@
                 const hBtn = document.createElement('button');
                 hBtn.id = 'app-header-lang-btn';
                 hBtn.type = 'button';
-                hBtn.className = 'notranslate w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 flex items-center justify-center text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-all active:scale-90 shrink-0 shadow-sm border border-gray-200/60 dark:border-gray-700/50 cursor-pointer';
+                hBtn.className = 'notranslate md:hidden w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 flex items-center justify-center text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-all active:scale-90 shrink-0 shadow-sm border border-gray-200/60 dark:border-gray-700/50 cursor-pointer';
                 hBtn.setAttribute('translate', 'no');
                 hBtn.title = 'Translate App (130+ languages)';
                 hBtn.innerHTML = globeSvg(14);

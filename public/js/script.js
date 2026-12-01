@@ -32,7 +32,9 @@ window.closeUpgradeModal = function() {
         }
         setTimeout(() => {
             modal.classList.add('hidden');
-        }, 400);
+            modal.style.removeProperty('display');
+            modal.style.display = 'none';
+        }, 250);
     }
 };
 
@@ -49,34 +51,72 @@ document.addEventListener('DOMContentLoaded', () => {
     const payMonthlyBtn = document.getElementById('modal-pay-monthly-btn');
 
     async function handlePayment(planType) {
-        if (window.__IS_GUEST__) {
+        // Wait briefly for auth-init if still resolving /api/auth/me
+        let tries = 0;
+        while (typeof window.__IS_GUEST__ === 'undefined' && tries < 30) {
+            await new Promise(r => setTimeout(r, 100));
+            tries++;
+        }
+
+        if (window.__IS_GUEST__ || !window.__USER__ || !window.__USER__.id) {
             window.closeUpgradeModal();
-            window.openAuthModal("Please log in to upgrade to Pro.");
+            window.openAuthModal("Sign in or create a free account to upgrade to Pro.");
+            return;
+        }
+
+        if (window.__USER__.effective_plan === 'paid') {
+            window.closeUpgradeModal();
+            if (window.kothaToast) window.kothaToast("You're already on Kotha Pro!");
             return;
         }
 
         const btn = planType === 'pro_lifetime' ? payBtn : payMonthlyBtn;
-        const originalText = btn.innerHTML;
-        btn.innerHTML = '<span class="text-[14px] font-bold mx-auto">Redirecting to checkout...</span>';
-        btn.disabled = true;
-        btn.classList.add('opacity-75');
-
-        // Pass metadata to Dodo checkout link so the webhook knows who paid
-        const userId = window.__USER__ ? window.__USER__.id : '';
-        const email = window.__USER__ ? window.__USER__.email : '';
-        
-        // Construct the checkout URL
-        let checkoutUrl = '';
-        if (planType === 'pro_lifetime') {
-            checkoutUrl = `https://checkout.dodopayments.com/buy/pdt_0NmeknVE7dw1eni6bdKN1?quantity=1&metadata_user_id=${userId}&metadata_plan=${planType}&customer_email=${encodeURIComponent(email)}`;
-        } else {
-            checkoutUrl = `https://checkout.dodopayments.com/buy/pdt_0NmImonOlRx3cxyGfsvry?quantity=1&metadata_user_id=${userId}&metadata_plan=${planType}&customer_email=${encodeURIComponent(email)}`;
+        const originalText = btn ? btn.innerHTML : '';
+        if (btn) {
+            btn.innerHTML = '<span class="text-[14px] font-bold mx-auto">Connecting to checkout...</span>';
+            btn.disabled = true;
+            btn.classList.add('opacity-75');
         }
 
-        setTimeout(() => {
-            window.location.href = checkoutUrl;
-        }, 300);
+        try {
+            const resp = await fetch('/api/dodo/create-checkout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ plan: planType })
+            });
+            const data = await resp.json().catch(() => ({}));
+            if (resp.ok && data.url) {
+                window.location.href = data.url;
+                return;
+            }
+            throw new Error(data.error || 'Payment gateway unavailable right now.');
+        } catch (err) {
+            if (btn) {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                btn.classList.remove('opacity-75');
+            }
+            // Fallback to safe direct checkout link only when Dodo API key is unconfigured on server
+            const userId = window.__USER__?.id || '';
+            const email = window.__USER__?.email || '';
+            if (userId && err.message && err.message.includes('not configured')) {
+                const pid = planType === 'pro_lifetime' ? 'pdt_0NmeknVE7dw1eni6bdKN1' : 'pdt_0NmImonOlRx3cxyGfsvry';
+                window.location.href = `https://checkout.dodopayments.com/buy/${pid}?quantity=1&metadata_user_id=${userId}&metadata_plan=${planType}&customer_email=${encodeURIComponent(email)}`;
+                return;
+            }
+            if (window.kothaToast) window.kothaToast(err.message || 'Could not start checkout');
+            else alert(err.message || 'Could not start checkout');
+        }
     }
+
+    window.addEventListener('pageshow', () => {
+        [payBtn, payMonthlyBtn].forEach(b => {
+            if (b && b.disabled) {
+                b.disabled = false;
+                b.classList.remove('opacity-75');
+            }
+        });
+    });
 
     const headerRenameBtn = document.getElementById('header-rename-btn');
     if (headerRenameBtn) {
@@ -120,14 +160,31 @@ document.addEventListener('DOMContentLoaded', () => {
         payMonthlyBtn.addEventListener('click', () => handlePayment('pro_monthly'));
     }
 
-    // Auto-trigger checkout if URL param is present
+    // Auto-trigger checkout or payment verification if URL param is present
     const urlParams = new URLSearchParams(window.location.search);
+    const paymentStatus = urlParams.get('payment');
+    if (paymentStatus === 'success') {
+        setTimeout(async () => {
+            try {
+                const r = await fetch('/api/auth/me');
+                const d = await r.json();
+                if (d.user) window.__USER__ = d.user;
+            } catch {}
+            if (window.kothaToast) {
+                window.kothaToast(window.__USER__?.effective_plan === 'paid'
+                    ? 'Welcome to Kotha Pro! All unlimited features are active.'
+                    : 'Payment received! Your Pro access activates within seconds.');
+            }
+            const cleanUrl = window.location.pathname;
+            window.history.replaceState({}, '', cleanUrl);
+        }, 500);
+    }
     const checkoutPlan = urlParams.get('checkout');
     if (checkoutPlan === 'pro_lifetime' || checkoutPlan === 'pro_monthly' || checkoutPlan === '1') {
         const plan = checkoutPlan === '1' ? 'pro_lifetime' : checkoutPlan;
         setTimeout(() => {
             handlePayment(plan);
-        }, 1000);
+        }, 400);
     }
     
     // Auto-trigger demo or import modal from URL
@@ -206,9 +263,54 @@ document.addEventListener('DOMContentLoaded', () => {
     window.getAllMessages = () => allMessages;
     let displayedMessages = [];
     let otherPersonName = "Contact";
-    let currentFilterType = 'all'; // 'all' | 'links' | 'media' | 'stickers'
+    let currentFilterType = 'all'; // 'all' | 'links' | 'media' | 'stickers' | 'bookmarks'
     let currentFilterDate = null;
     let activeSenderFilter = null;
+
+    function getBookmarkStorageKey(chatName) {
+        return 'kotha_bookmarks_' + (chatName || currentChat || 'default');
+    }
+    function getBookmarkedIds(chatName) {
+        try {
+            const raw = localStorage.getItem(getBookmarkStorageKey(chatName));
+            const arr = raw ? JSON.parse(raw) : [];
+            return new Set(Array.isArray(arr) ? arr.map(String) : []);
+        } catch {
+            return new Set();
+        }
+    }
+    window.kothaToggleBookmark = function(msgId, btnEl) {
+        if (!currentChat || msgId === undefined || msgId === null) return false;
+        const key = getBookmarkStorageKey(currentChat);
+        const set = getBookmarkedIds(currentChat);
+        const sid = String(msgId);
+        let added = false;
+        if (set.has(sid)) {
+            set.delete(sid);
+        } else {
+            set.add(sid);
+            added = true;
+        }
+        try {
+            localStorage.setItem(key, JSON.stringify([...set]));
+        } catch {}
+        if (btnEl) {
+            btnEl.classList.toggle('is-bookmarked', added);
+            btnEl.setAttribute('aria-pressed', added ? 'true' : 'false');
+            btnEl.title = added ? 'Remove saved moment' : 'Save favorite moment';
+            btnEl.innerHTML = added ? '★' : '☆';
+            btnEl.style.color = added ? '#f59e0b' : '';
+            btnEl.style.opacity = added ? '1' : '';
+        }
+        if (typeof window.updateFilterCounts === 'function') window.updateFilterCounts();
+        if (currentFilterType === 'bookmarks' && typeof window.setChatFilter === 'function') {
+            window.setChatFilter('bookmarks');
+        }
+        if (window.kothaToast) {
+            window.kothaToast(added ? 'Saved to Starred Moments ⭐' : 'Removed from Starred Moments');
+        }
+        return added;
+    };
 
     function isLinkMessage(msg) {
         if (!msg || !msg.text) return false;
@@ -423,8 +525,9 @@ document.addEventListener('DOMContentLoaded', () => {
     window.kothaSidebarOpen = () => toggleSidebar(true);
     window.kothaSidebarClose = () => toggleSidebar(false);
 
-    // Mobile default: If user arrives on mobile and no chat is requested in URL, open the Chat List sidebar first
-    if (isMobile() && !(new URLSearchParams(window.location.search).get('chat'))) {
+    // Mobile default: open Chat List sidebar only if neither ?chat= nor ?action=demo is requested
+    const _initParams = new URLSearchParams(window.location.search);
+    if (isMobile() && !_initParams.get('chat') && _initParams.get('action') !== 'demo' && _initParams.get('chat') !== 'sample_demo') {
         toggleSidebar(true);
     }
 
@@ -478,13 +581,26 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function isSwipeBlocked(target) {
+        if (target && target.closest && target.closest('#onboarding-overlay, #wrapped-modal, #auth-modal, #upgrade-modal, #upload-modal, #mobile-popup-overlay, #analytics-modal, #settings-modal, #profile-modal, .kotha-story-overlay, [data-story-viewer], input, textarea, select')) {
+            return true;
+        }
+        const blockingIds = ['onboarding-overlay', 'wrapped-modal', 'auth-modal', 'upgrade-modal', 'upload-modal', 'mobile-popup-overlay', 'analytics-modal', 'profile-modal'];
+        for (const id of blockingIds) {
+            const el = document.getElementById(id);
+            if (el && !el.classList.contains('hidden') && el.style.display !== 'none') return true;
+        }
+        return false;
+    }
+
     // Swipe left to close sidebar
     let sidebarTouchStartX = 0;
     sidebar.addEventListener('touchstart', e => {
-        if (e.touches.length > 1) return;
+        if (e.touches.length > 1 || isSwipeBlocked(e.target)) { sidebarTouchStartX = -1; return; }
         sidebarTouchStartX = e.touches[0].clientX;
     }, {passive: true});
     sidebar.addEventListener('touchend', e => {
+        if (sidebarTouchStartX < 0 || isSwipeBlocked(e.target)) return;
         const deltaX = e.changedTouches[0].clientX - sidebarTouchStartX;
         if (deltaX < -50) { // Swiped left by 50px
             toggleSidebar(false);
@@ -495,11 +611,12 @@ document.addEventListener('DOMContentLoaded', () => {
     let edgeTouchStartX = 0;
     let edgeTouchStartY = 0;
     document.addEventListener('touchstart', e => {
-        if (e.touches.length > 1) return;
+        if (e.touches.length > 1 || isSwipeBlocked(e.target)) { edgeTouchStartX = 9999; return; }
         edgeTouchStartX = e.touches[0].clientX;
         edgeTouchStartY = e.touches[0].clientY;
     }, {passive: true});
     document.addEventListener('touchend', e => {
+        if (edgeTouchStartX >= 30 || isSwipeBlocked(e.target)) return;
         const deltaX = e.changedTouches[0].clientX - edgeTouchStartX;
         const deltaY = Math.abs(e.changedTouches[0].clientY - edgeTouchStartY);
         if (edgeTouchStartX < 30 && deltaX > 50 && deltaY < 50) {
@@ -699,7 +816,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return `
             <div class="flex justify-center mb-4" id="msg-${msg.id}">
                 <div class="glass-panel text-gray-600 text-[11px] px-4 py-2 font-medium rounded-full shadow-sm truncate max-w-xs md:max-w-md">
-                    ${msg.text || msg.attachment}
+                    ${escapeHTML(msg.text || msg.attachment)}
                 </div>
             </div>`;
         }
@@ -755,14 +872,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 const month = parseInt(parts[1]);
                 let yearStr = parts[2].trim().split(/\s+/)[0].replace(/\D/g, '');
                 if (yearStr.length > 4) yearStr = yearStr.substring(0, 4);
-                let year = yearStr.length === 2 ? 2000 + parseInt(yearStr) : parseInt(yearStr);
-                d = new Date(year, month - 1, day);
-                // Fallback to MM/DD/YY if the parsed date is in the future
-                if (d > new Date()) {
-                    const altD = new Date(year, day - 1, month);
-                    if (altD <= new Date()) {
-                        d = altD;
-                    }
+                const parsedD = parseMsgDate(raw);
+                if (parsedD) {
+                    d = new Date(parsedD.y, parsedD.mon - 1, parsedD.day);
+                } else {
+                    let year = yearStr.length === 2 ? 2000 + parseInt(yearStr) : parseInt(yearStr);
+                    d = new Date(year, month - 1, day);
                 }
             }
         }
@@ -774,6 +889,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const generateChatsHtml = (snippet) => {
         const frag = document.createDocumentFragment();
+        const bookmarkedSet = getBookmarkedIds(currentChat);
         snippet.forEach((msg, idx) => {
             if (msg.date && msg.date !== lastRenderedDate) {
                 const dateSep = document.createElement('div');
@@ -792,6 +908,26 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const wrapper = document.createElement('div');
             wrapper.innerHTML = renderMessage(msg, idx, isConsecutive);
+            if (msg.type !== 'system' && msg.id !== undefined && msg.id !== null) {
+                const msgEl = wrapper.firstElementChild;
+                const bubble = msgEl && msgEl.firstElementChild;
+                if (bubble) {
+                    const isSaved = bookmarkedSet.has(String(msg.id));
+                    bubble.classList.add('group');
+                    if (!bubble.style.position) bubble.style.position = 'relative';
+                    const starBtn = document.createElement('button');
+                    starBtn.type = 'button';
+                    starBtn.className = `kotha-bookmark-btn absolute -top-2 right-2 w-6 h-6 rounded-full bg-white/95 dark:bg-gray-800/95 border border-gray-200 dark:border-gray-700 shadow-xs text-[12px] leading-none flex items-center justify-center transition cursor-pointer ${isSaved ? 'is-bookmarked opacity-100 text-amber-500' : 'opacity-65 md:opacity-0 md:group-hover:opacity-100 text-gray-400 hover:text-amber-500'}`;
+                    starBtn.title = isSaved ? 'Remove saved moment' : 'Save favorite moment';
+                    starBtn.setAttribute('aria-pressed', isSaved ? 'true' : 'false');
+                    starBtn.textContent = isSaved ? '★' : '☆';
+                    starBtn.onclick = (ev) => {
+                        ev.stopPropagation();
+                        window.kothaToggleBookmark(msg.id, starBtn);
+                    };
+                    bubble.appendChild(starBtn);
+                }
+            }
             while (wrapper.firstChild) frag.appendChild(wrapper.firstChild);
         });
         return frag;
@@ -998,29 +1134,34 @@ document.addEventListener('DOMContentLoaded', () => {
             if (parts.length !== 3) return null;
             let yStr = parts[0].trim();
             if (yStr.length > 4) yStr = yStr.substring(0, 4);
-            y = parseInt(yStr);
-            mon = parseInt(parts[1]);
-            day = parseInt(parts[2]);
+            y = parseInt(yStr, 10);
+            mon = parseInt(parts[1], 10);
+            day = parseInt(parts[2], 10);
         } else if (dateStr.includes('/')) {
             const parts = dateStr.split('/');
             if (parts.length !== 3) return null;
-            day = parseInt(parts[0]);
-            mon = parseInt(parts[1]);
-            y = parts[2].length === 2 ? 2000 + parseInt(parts[2]) : parseInt(parts[2]);
-            
-            // Fallback to MM/DD/YY if the parsed date is in the future
-            const d = new Date(y, mon - 1, day);
-            if (d > new Date()) {
-                const altD = new Date(y, day - 1, mon);
-                if (altD <= new Date()) {
-                    const temp = day;
-                    day = mon;
-                    mon = temp;
+            const mIdx = (datePartsOrder && typeof datePartsOrder.monthIdx === 'number') ? datePartsOrder.monthIdx : 0;
+            const dIdx = (datePartsOrder && typeof datePartsOrder.dayIdx === 'number') ? datePartsOrder.dayIdx : 1;
+            mon = parseInt(parts[mIdx], 10);
+            day = parseInt(parts[dIdx], 10);
+            const yStr = parts[2].trim();
+            y = yStr.length === 2 ? 2000 + parseInt(yStr, 10) : parseInt(yStr, 10);
+
+            if (mon > 12 && day <= 12) {
+                const temp = day; day = mon; mon = temp;
+            } else {
+                const d = new Date(y, mon - 1, day);
+                if (d > new Date()) {
+                    const altD = new Date(y, day - 1, mon);
+                    if (altD <= new Date() && day <= 12) {
+                        const temp = day; day = mon; mon = temp;
+                    }
                 }
             }
         } else {
             return null;
         }
+        if (isNaN(day) || isNaN(mon) || isNaN(y)) return null;
         return { day, mon, y };
     }
 
@@ -1033,19 +1174,32 @@ document.addEventListener('DOMContentLoaded', () => {
             _scrollRaf = requestAnimationFrame(() => {
                 _scrollRaf = null;
 
-                // ── Floating date + header date ── 
-                // OPTIMIZED: Use array index instead of DOM querySelectorAll scan
+                // ── Floating date + header date ──
+                // Scan rendered DOM children by offsetTop (<= ~150 nodes) to stay exact with variable heights
                 if (floatingDate && displayedMessages.length > 0) {
-                    // Estimate visible message index from scroll position ratio
-                    const scrollRatio = scrollArea.scrollTop / Math.max(1, scrollArea.scrollHeight - scrollArea.clientHeight);
-                    const estimatedIdx = renderStart + Math.floor((renderEnd - renderStart) * scrollRatio);
-                    const clampedIdx = Math.max(renderStart, Math.min(estimatedIdx, renderEnd - 1));
+                    const viewportTop = scrollArea.scrollTop + 44;
+                    let rawDate = null;
+                    let lastSepDate = null;
+                    const kids = chatContainer ? chatContainer.children : null;
+                    if (kids && kids.length > 0) {
+                        for (let i = 0; i < kids.length; i++) {
+                            const k = kids[i];
+                            if (k.classList && k.classList.contains('date-separator')) {
+                                lastSepDate = k.getAttribute('data-date') || lastSepDate;
+                            }
+                            if ((k.offsetTop + k.offsetHeight) >= viewportTop) {
+                                rawDate = k.getAttribute('data-date') || lastSepDate;
+                                break;
+                            }
+                        }
+                    }
+                    if (!rawDate) {
+                        rawDate = (displayedMessages[renderStart] && displayedMessages[renderStart].date) || null;
+                    }
 
-                    // Find date from displayedMessages array — O(1) vs O(n) DOM scan
-                    const visibleMsg = displayedMessages[clampedIdx];
                     let closestDate = null;
-                    if (visibleMsg && visibleMsg.date) {
-                        const pd = parseMsgDate(visibleMsg.date);
+                    if (rawDate) {
+                        const pd = parseMsgDate(rawDate);
                         if (pd) {
                             const dateObj = new Date(pd.y, pd.mon - 1, pd.day);
                             const monthName = dateObj.toLocaleString('en-IN', { month: 'long' });
@@ -1498,8 +1652,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 statsInfo.innerHTML = `Loaded <span class="font-bold text-blue-600 dark:text-blue-400">${allMessages.length.toLocaleString()}</span> messages dynamically.`;
 
-                // Add Sender Filters to the Participant Container automatically (toggle on/off)
-                let activeSenderFilter = null;
+                // Use module-level activeSenderFilter (avoid local variable shadowing!)
+                activeSenderFilter = null;
                 const senderBtns = [];
                 
                 if (senders.length > 0 && participantContainer) {
@@ -1604,7 +1758,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         btn.className = defaultClass;
                         btn.style.fontSize = '10px';
                         const formatCount = count > 9999 ? (count/1000).toFixed(1) + 'k' : count.toLocaleString();
-                        btn.innerHTML = `<div class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center font-bold text-[7.5px] shrink-0">${(sName || '?').charAt(0).toUpperCase()}</div> <span class="font-semibold text-[10.5px] leading-none max-w-[95px] truncate">${sName}</span> <span class="opacity-60 text-[8.5px] font-bold ml-0.5 leading-none">${formatCount}</span>`;
+                        btn.innerHTML = `<div class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center font-bold text-[7.5px] shrink-0">${escapeHTML((sName || '?').charAt(0).toUpperCase())}</div> <span class="font-semibold text-[10.5px] leading-none max-w-[95px] truncate">${escapeHTML(sName)}</span> <span class="opacity-60 text-[8.5px] font-bold ml-0.5 leading-none">${formatCount}</span>`;
                         
                         btn.onclick = () => {
                             if (activeSenderFilter === sName) {
@@ -1641,7 +1795,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                     avDiv.className = 'w-3.5 h-3.5 rounded-full bg-white text-indigo-600 flex items-center justify-center font-bold';
                                     avDiv.style.fontSize = '7.5px';
                                 }
-                                statsInfo.innerHTML = `Showing <span class="font-bold text-indigo-600 dark:text-indigo-400">${displayedMessages.length.toLocaleString()}</span> msgs by ${sName}.`;
+                                statsInfo.innerHTML = `Showing <span class="font-bold text-indigo-600 dark:text-indigo-400">${displayedMessages.length.toLocaleString()}</span> msgs by ${escapeHTML(sName)}.`;
                             }
                             renderChats(-1, -1);
                             const end = displayedMessages.length;
@@ -1659,20 +1813,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.updateFilterCounts = function() {
                     if (!allMessages || !allMessages.length) return;
                     let linkCount = 0, mediaCount = 0, stickerCount = 0;
+                    const bookmarkedSet = getBookmarkedIds(currentChat);
+                    let bookmarkCount = 0;
                     for (let i = 0; i < allMessages.length; i++) {
                         const m = allMessages[i];
                         if (isLinkMessage(m)) linkCount++;
                         if (isMediaMessage(m)) mediaCount++;
                         if (isStickerMessage(m)) stickerCount++;
+                        if (m.id !== undefined && m.id !== null && bookmarkedSet.has(String(m.id))) bookmarkCount++;
                     }
                     const elAll = document.getElementById('chip-count-all');
                     const elLinks = document.getElementById('chip-count-links');
                     const elMedia = document.getElementById('chip-count-media');
                     const elStickers = document.getElementById('chip-count-stickers');
+                    const elBookmarks = document.getElementById('chip-count-bookmarks');
                     if (elAll) elAll.textContent = allMessages.length.toLocaleString();
                     if (elLinks) elLinks.textContent = linkCount.toLocaleString();
                     if (elMedia) elMedia.textContent = mediaCount.toLocaleString();
                     if (elStickers) elStickers.textContent = stickerCount.toLocaleString();
+                    if (elBookmarks) elBookmarks.textContent = bookmarkCount.toLocaleString();
                 };
                 window.updateFilterCounts();
 
@@ -1710,12 +1869,14 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     });
 
-                    const hasActiveFilter = (currentFilterType !== 'all' || !!currentFilterDate);
+                    const hasActiveFilter = (currentFilterType !== 'all' || !!currentFilterDate || !!activeSenderFilter);
                     const resetBtn = document.getElementById('reset-filters');
                     if (resetBtn) {
                         if (hasActiveFilter) resetBtn.classList.remove('hidden');
                         else resetBtn.classList.add('hidden');
                     }
+
+                    const bookmarkedSet = currentFilterType === 'bookmarks' ? getBookmarkedIds(currentChat) : null;
 
                     // Filter allMessages into displayedMessages
                     displayedMessages = allMessages.filter(msg => {
@@ -1723,6 +1884,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (currentFilterType === 'links' && !isLinkMessage(msg)) return false;
                         if (currentFilterType === 'media' && !isMediaMessage(msg)) return false;
                         if (currentFilterType === 'stickers' && !isStickerMessage(msg)) return false;
+                        if (currentFilterType === 'bookmarks' && !(msg.id !== undefined && msg.id !== null && bookmarkedSet.has(String(msg.id)))) return false;
                         if (currentFilterDate) {
                             const parsed = parseMsgDate(msg.date);
                             if (!parsed) return false;
@@ -1744,6 +1906,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             if (currentFilterType === 'links') label = `${displayedMessages.length.toLocaleString()} links`;
                             else if (currentFilterType === 'media') label = `${displayedMessages.length.toLocaleString()} media`;
                             else if (currentFilterType === 'stickers') label = `${displayedMessages.length.toLocaleString()} stickers`;
+                            else if (currentFilterType === 'bookmarks') label = `${displayedMessages.length.toLocaleString()} saved`;
+                            else if (activeSenderFilter) label = `${displayedMessages.length.toLocaleString()} by ${activeSenderFilter}`;
                             if (currentFilterDate) label += (label ? ' · ' : '') + currentFilterDate;
                             badgeText.textContent = label;
                         } else {
@@ -1771,6 +1935,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.clearChatFilters = function() {
                     currentFilterType = 'all';
                     currentFilterDate = null;
+                    activeSenderFilter = null;
+                    const defaultChipClass = 'bg-white dark:bg-[#1a252d] border border-gray-200 dark:border-gray-700/80 rounded-full px-2.5 py-1 font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 shadow-2xs active:scale-95 kotha-member-chip';
+                    document.querySelectorAll('.kotha-member-chip').forEach(b => {
+                        b.className = defaultChipClass;
+                        b.style.fontSize = '10.5px';
+                        const avDiv = b.querySelector('div');
+                        if (avDiv) {
+                            avDiv.className = 'w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center font-bold';
+                            avDiv.style.fontSize = '7.5px';
+                        }
+                    });
                     const dateInput = document.getElementById('filter-date-input');
                     if (dateInput) dateInput.value = '';
                     window.setChatFilter('all', null);
@@ -2067,11 +2242,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         <p class="text-[12px] text-gray-500 dark:text-gray-400 font-normal truncate leading-tight">${subTextHtml}</p>
                     </div>
                 </div>
-                <div class="flex items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition">
-                    <button class="chat-rename-btn w-7 h-7 rounded-lg flex items-center justify-center text-gray-300 hover:text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 transition" title="Rename chat" data-chat="${chat}">
+                <div class="flex items-center gap-0.5 shrink-0 opacity-75 md:opacity-0 md:group-hover:opacity-100 transition">
+                    <button class="chat-rename-btn w-7 h-7 rounded-lg flex items-center justify-center text-gray-400 md:text-gray-300 hover:text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-950/30 transition" title="Rename chat" data-chat="${chat}">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                     </button>
-                    <button class="chat-del-btn w-7 h-7 rounded-lg flex items-center justify-center text-gray-300 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition" title="Delete chat" data-chat="${chat}">
+                    <button class="chat-del-btn w-7 h-7 rounded-lg flex items-center justify-center text-gray-400 md:text-gray-300 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 transition" title="Delete chat" data-chat="${chat}">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                     </button>
                 </div>
@@ -2081,6 +2256,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (renameBtn) {
                 renameBtn.addEventListener('click', async (e) => {
                     e.stopPropagation();
+                    if (window.__IS_GUEST__ === true) {
+                        if (typeof window.openAuthModal === 'function') {
+                            window.openAuthModal('Sign in free to rename, delete, or organize your uploaded chats!');
+                        }
+                        return;
+                    }
                     const newName = prompt(`Rename "${displayName}" to:`, displayName);
                     if (!newName || !newName.trim() || newName.trim() === displayName) return;
                     const cleanNewName = newName.trim();
@@ -2090,6 +2271,10 @@ document.addEventListener('DOMContentLoaded', () => {
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ newName: cleanNewName })
                         });
+                        if (r.status === 401) {
+                            if (typeof window.openAuthModal === 'function') window.openAuthModal('Sign in free to rename chats!');
+                            return;
+                        }
                         if (!r.ok) throw new Error('Rename failed');
                         if (!window._chatMetaCache) window._chatMetaCache = {};
                         if (!window._chatMetaCache[chat]) window._chatMetaCache[chat] = {};
@@ -2101,7 +2286,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                         renderChatList(loadedChats || [], currentChat);
                     } catch (err) {
-                        alert('Rename failed: ' + err.message);
+                        if (window.kothaToast) window.kothaToast('Could not rename chat: ' + err.message);
                     }
                 });
             }
@@ -2111,9 +2296,19 @@ document.addEventListener('DOMContentLoaded', () => {
             if (delBtn) {
                 delBtn.addEventListener('click', async (e) => {
                     e.stopPropagation();
+                    if (window.__IS_GUEST__ === true) {
+                        if (typeof window.openAuthModal === 'function') {
+                            window.openAuthModal('Sign in free to manage or permanently delete chats!');
+                        }
+                        return;
+                    }
                     if (!confirm(`Are you sure you want to delete "${displayName}"?`)) return;
                     try {
                         const res = await fetch(`/api/chats/${encodeURIComponent(chat)}`, { method: 'DELETE' });
+                        if (res.status === 401) {
+                            if (typeof window.openAuthModal === 'function') window.openAuthModal('Sign in free to delete uploaded chats!');
+                            return;
+                        }
                         if (!res.ok) throw new Error('Delete failed');
                         loadedChats = loadedChats.filter(c => c !== chat);
                         if (chat === currentChat) {
@@ -2121,7 +2316,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                         renderChatList(loadedChats, currentChat);
                     } catch (error) {
-                        alert('Failed to delete chat: ' + error.message);
+                        if (window.kothaToast) window.kothaToast('Failed to delete chat: ' + error.message);
                     }
                 });
             }
@@ -2481,11 +2676,15 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                     </div>
 
-                    <!-- Prominent Import CTA -->
+                    <!-- Prominent Import & Live Demo CTAs -->
                     <div class="w-full flex flex-col gap-2 mb-4">
                         <button id="empty-upload-btn" class="w-full bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 active:scale-[0.98] text-white font-bold text-[13.5px] rounded-xl px-4 py-3 transition-all shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 cursor-pointer">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
                             <span>Import WhatsApp Chat (.zip / .txt)</span>
+                        </button>
+                        <button id="empty-demo-btn" class="w-full font-bold text-[12.5px] rounded-xl px-3.5 py-2.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-700/50 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            <span>Try Interactive Sample AI Chat (No Upload)</span>
                         </button>
                         <button id="empty-dm-btn" class="w-full font-semibold text-[11.5px] rounded-xl px-3 py-2 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -2732,7 +2931,7 @@ document.addEventListener('DOMContentLoaded', () => {
             {
                 icon: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="1.5"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>',
                 title: 'Talk with AI',
-                desc: 'AI learns how your contact texts — their slang, emojis, humor — and responds just like them. Click the sparkle button to start!',
+                desc: 'AI learns how your contact texts — their slang, emojis, humor — and responds just like them. Type in the bar below to start!',
             },
         ];
         let step = 0;
@@ -2876,8 +3075,11 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.appendChild(picker);
         const rect = btn.getBoundingClientRect();
         picker.style.position = 'fixed';
-        picker.style.left = `${rect.left + window.scrollX - 70}px`;
-        picker.style.top = `${rect.top + window.scrollY - 46}px`;
+        const pickerW = Math.min(250, picker.offsetWidth || 236);
+        const clampedLeft = Math.max(8, Math.min(rect.left - 70, window.innerWidth - pickerW - 8));
+        const clampedTop = Math.max(8, Math.min(rect.top - 48, window.innerHeight - 56));
+        picker.style.left = `${clampedLeft}px`;
+        picker.style.top = `${clampedTop}px`;
 
         activePicker = picker;
 
@@ -3462,9 +3664,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     const openAnalyticsModal = () => {
+        if (!allMessages || allMessages.length === 0) {
+            if (window.kothaToast) window.kothaToast('Open a chat first to view analytics');
+            return;
+        }
         const totalMsgs = allMessages.filter(m => m.type !== 'system').length;
-        const totalMedia = allMessages.filter(m => m.attachment && m.type !== 'system').length;
-        const totalLinks = allMessages.filter(m => m.text && m.text.includes('http')).length;
+        const totalMedia = allMessages.filter(m => isMediaMessage(m)).length;
+        const totalLinks = allMessages.filter(m => isLinkMessage(m)).length;
         const firstDate = allMessages.find(m => m.date)?.date || '-';
 
         document.getElementById('stat-chat-title').innerText = `Chat with ${otherPersonName}`;
@@ -3508,7 +3714,7 @@ document.addEventListener('DOMContentLoaded', () => {
             contributorsHtml += `
                 <div>
                     <div class="flex justify-between items-center text-xs mb-1">
-                        <span class="font-bold text-white/90 truncate max-w-[180px]">${sName}</span>
+                        <span class="font-bold text-white/90 truncate max-w-[180px]">${escapeHTML(sName)}</span>
                         <span class="font-extrabold ${cClass} px-2 py-0.5 rounded text-[10px]">${count.toLocaleString()} (${pct}%)</span>
                     </div>
                     <div class="w-full h-1.5 rounded-full bg-white/5 overflow-hidden">
@@ -3533,11 +3739,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         });
-        let maxWIdx = 5, maxWCnt = 0;
+        let maxWIdx = -1, maxWCnt = 0;
         weekdayTallies.forEach((cnt, idx) => {
             if (cnt > maxWCnt) { maxWCnt = cnt; maxWIdx = idx; }
         });
-        const peakWeekday = weekdayNames[maxWIdx];
+        const peakWeekday = maxWIdx === -1 ? '-' : weekdayNames[maxWIdx];
 
         // 2. Night Owls (11 PM – 5 AM)
         let nightCount = 0;
@@ -3693,8 +3899,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Live filter chat list matching folder name, display name, contact name and participants
+        let matchingChatCount = 0;
         if (loadedChats && loadedChats.length > 0) {
             const filteredChats = loadedChats.filter(c => matchesChatQuery(c, normVal));
+            matchingChatCount = filteredChats.length;
             renderChatList(filteredChats, currentChat);
         }
 
@@ -3717,9 +3925,9 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Deep search in loaded messages (supports any special characters, punctuation, emojis and text)
+        // Deep search in loaded messages while keeping matching chats visible if any match!
         if (globalSpaceSection) globalSpaceSection.classList.add('hidden');
-        if (chatsListSection) chatsListSection.classList.add('hidden');
+        if (chatsListSection) chatsListSection.classList.toggle('hidden', matchingChatCount === 0);
         if (participantContainer) participantContainer.classList.add('hidden');
         if (searchResultsContainer) searchResultsContainer.classList.remove('hidden');
 
@@ -3811,6 +4019,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.documentElement.classList.toggle('dark');
         const isDark = document.documentElement.classList.contains('dark');
         localStorage.setItem('kotha_dark', isDark ? '1' : '0');
+        localStorage.setItem('kotha_theme', isDark ? 'dark' : 'light');
         updateDmIcon();
         window.dispatchEvent(new CustomEvent('kotha-theme-change', { detail: { dark: isDark } }));
     }
@@ -3826,6 +4035,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     window.jumpToMsg = (id) => {
+        if ((currentFilterType && currentFilterType !== 'all') || currentFilterDate || activeSenderFilter) {
+            if (typeof window.clearChatFilters === 'function') window.clearChatFilters();
+        }
         displayedMessages = allMessages; // Make sure we are in main view
         const idx = displayedMessages.findIndex(m => String(m.id) === String(id));
         if (idx !== -1) {
@@ -3876,7 +4088,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         const mobQuery = mobInput ? mobInput.value.trim() : '';
                         const query = deskQuery || mobQuery;
                         if (query.length >= 1) {
-                            const textEl = bubble.querySelector('p');
+                            const textEl = bubble.querySelector('p:not(.sender-name)') || bubble.querySelector('p');
                             if (textEl && normalizeSearchText(textEl.textContent).includes(normalizeSearchText(query))) {
                                 textEl.innerHTML = highlightMatch(textEl.textContent, query);
                             }
@@ -4531,8 +4743,39 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    window.openMobileFilterModal = function() {
+        const overlay = document.getElementById('mobile-popup-overlay');
+        const filterModal = document.getElementById('mobile-filter-modal');
+        const filterContent = document.getElementById('mobile-filter-content');
+        const smartFilters = document.getElementById('smart-filters-container');
+        if (!overlay || !filterModal || !filterContent || !smartFilters) {
+            const bar = document.getElementById('chat-filter-bar');
+            if (bar) bar.classList.toggle('hidden');
+            return;
+        }
+        if (typeof window.updateFilterCounts === 'function') window.updateFilterCounts();
+        smartFilters.classList.remove('hidden');
+        smartFilters.style.display = 'block';
+        filterContent.innerHTML = '';
+        filterContent.appendChild(smartFilters);
+        overlay.classList.remove('hidden');
+        overlay.style.setProperty('display', 'flex', 'important');
+        filterModal.classList.remove('hidden');
+        filterModal.style.display = 'block';
+    };
+
     // In-Chat Filter Bar Toggle (Header and Quick Action button)
     window.toggleChatFilterBar = (force) => {
+        if (isMobile() && typeof window.openMobileFilterModal === 'function' && force !== false) {
+            const fm = document.getElementById('mobile-filter-modal');
+            const isOpen = fm && !fm.classList.contains('hidden') && fm.style.display !== 'none';
+            if (isOpen) {
+                if (typeof window.closeMobileFilterModal === 'function') window.closeMobileFilterModal();
+            } else {
+                window.openMobileFilterModal();
+            }
+            return;
+        }
         const bar = document.getElementById('chat-filter-bar');
         const headerBtn = document.getElementById('header-filter-btn');
         const qaBtn = document.querySelector('.qa-btn[data-target="btn-filters-toggle"]');

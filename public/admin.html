@@ -1754,17 +1754,18 @@
                         return;
                     }
                     
+                    const escA = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
                     list.innerHTML = data.messages.map(msg => `
                         <div style="background:var(--bg-page);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 2px rgba(0,0,0,0.02);">
                             <div style="display:flex;justify-content:space-between;align-items:flex-start;">
                                 <div>
-                                    <h4 style="margin:0;font-size:14px;font-weight:700;color:var(--text-primary);">${msg.name}</h4>
-                                    <a href="mailto:${msg.email}" style="font-size:12px;color:var(--accent);text-decoration:none;">${msg.email}</a>
+                                    <h4 style="margin:0;font-size:14px;font-weight:700;color:var(--text-primary);">${escA(msg.name)}</h4>
+                                    <a href="mailto:${escA(msg.email)}" style="font-size:12px;color:var(--accent);text-decoration:none;">${escA(msg.email)}</a>
                                 </div>
-                                <span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:99px;background:${msg.status === 'resolved' ? '#dcfce7' : '#fef3c7'};color:${msg.status === 'resolved' ? '#16a34a' : '#d97706'};">${msg.status.toUpperCase()}</span>
+                                <span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:99px;background:${msg.status === 'resolved' ? '#dcfce7' : '#fef3c7'};color:${msg.status === 'resolved' ? '#16a34a' : '#d97706'};">${escA((msg.status || 'pending').toUpperCase())}</span>
                             </div>
-                            <div style="font-size:12px;font-weight:600;color:var(--text-secondary);">Topic: ${msg.topic || 'General'}</div>
-                            <div style="font-size:13px;color:var(--text-primary);line-height:1.5;background:var(--card-bg);padding:10px;border-radius:8px;border:1px solid var(--border);flex-grow:1;white-space:pre-wrap;">${msg.message.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+                            <div style="font-size:12px;font-weight:600;color:var(--text-secondary);">Topic: ${escA(msg.topic || 'General')}</div>
+                            <div style="font-size:13px;color:var(--text-primary);line-height:1.5;background:var(--card-bg);padding:10px;border-radius:8px;border:1px solid var(--border);flex-grow:1;white-space:pre-wrap;">${escA(msg.message)}</div>
                             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
                                 <span style="font-size:11px;color:var(--text-muted);">${new Date(msg.created_at).toLocaleString()}</span>
                                 <div style="display:flex;gap:6px;">

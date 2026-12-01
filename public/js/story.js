@@ -601,7 +601,7 @@
         _bindEvents() {
             const d = this.dom;
 
-            // Close
+            // Close on backdrop tap
             d.ov.addEventListener("click", (e) => { if (e.target === d.ov) this.close(); });
 
             if (d.closeBtn) {
@@ -617,9 +617,6 @@
                     this.close();
                 });
             }
-            d.ov.addEventListener('click', (e) => {
-                if (e.target === d.ov) this.close();
-            });
             document.addEventListener('keydown', this._onKey = (e) => {
                 if (e.key === 'Escape') this.close();
                 if (e.key === 'ArrowRight') this._next();
@@ -630,24 +627,33 @@
             d.navL.addEventListener('click', () => this._prev());
             d.navR.addEventListener('click', () => this._next());
 
-            // Touch swipe
+            // Touch swipe (skip buttons/header controls)
             let tx0 = 0, ty0 = 0;
             d.vp.addEventListener('touchstart', (e) => {
+                if (e.target && e.target.closest('button, a, .ok-hdr')) return;
                 tx0 = e.touches[0].clientX;
                 ty0 = e.touches[0].clientY;
             }, { passive: true });
             d.vp.addEventListener('touchend', (e) => {
+                if (!tx0 || (e.target && e.target.closest('button, a, .ok-hdr'))) { tx0 = 0; return; }
                 const dx = e.changedTouches[0].clientX - tx0;
                 const dy = e.changedTouches[0].clientY - ty0;
+                tx0 = 0;
                 if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 40) {
                     dx < 0 ? this._next() : this._prev();
                 }
             }, { passive: true });
 
-            // Long-press to pause
+            // Long-press to pause (exempt interactive header & share buttons)
             let pressTimer;
-            const startPause = () => { pressTimer = setTimeout(() => { this.isPaused = true; }, 150); };
-            const endPause   = () => { clearTimeout(pressTimer); if (this.isPaused) { this.isPaused = false; this.lastTick = Date.now(); } };
+            const startPause = (e) => {
+                if (e.target && e.target.closest('button, a, .ok-hdr')) return;
+                pressTimer = setTimeout(() => { this.isPaused = true; }, 180);
+            };
+            const endPause = () => {
+                clearTimeout(pressTimer);
+                if (this.isPaused) { this.isPaused = false; this.lastTick = Date.now(); }
+            };
             d.vp.addEventListener('mousedown',  startPause);
             d.vp.addEventListener('mouseup',    endPause);
             d.vp.addEventListener('touchstart', startPause, { passive: true });

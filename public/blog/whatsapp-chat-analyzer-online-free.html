@@ -9,7 +9,7 @@
 <title>Free WhatsApp Chat Analyzer Online — Stats & Insights | Kotha</title>
 <script>
         (function(){
-            var t = localStorage.getItem('theme');
+            var t = (localStorage.getItem('kotha_theme') || localStorage.getItem('theme'));
             if (t === 'light') {
                 document.documentElement.classList.remove('dark');
             } else if (t === 'dark' || window.matchMedia('(prefers-color-scheme: dark)').matches) {

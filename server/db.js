@@ -8,6 +8,7 @@ if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 const DB_PATH = path.join(DATA_DIR, 'kotha.db');
 const db = new Database(DB_PATH);
 db.pragma('journal_mode = WAL');
+db.pragma('busy_timeout = 5000');
 db.pragma('foreign_keys = ON');
 
 db.exec(`
@@ -29,17 +30,8 @@ CREATE TABLE IF NOT EXISTS users (
 );
 `);
 
-try {
-    db.exec(`ALTER TABLE users ADD COLUMN last_active_at INTEGER;`);
-} catch (err) {
-    // Column might already exist, safe to ignore
-}
+try { db.exec(`ALTER TABLE users ADD COLUMN last_active_at INTEGER;`); } catch (err) {}
 try { db.exec(`ALTER TABLE users ADD COLUMN is_suspended INTEGER DEFAULT 0;`); } catch(e) {}
-
-try { db.exec(`ALTER TABLE chats ADD COLUMN is_group INTEGER DEFAULT 0;`); } catch(e) {}
-try { db.exec(`ALTER TABLE chats ADD COLUMN participants TEXT;`); } catch(e) {}
-try { db.exec(`ALTER TABLE chats ADD COLUMN user_participant TEXT;`); } catch(e) {}
-try { db.exec(`ALTER TABLE conversations ADD COLUMN ai_participant TEXT;`); } catch(e) {}
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS blocked_ips (
@@ -346,6 +338,10 @@ safeAddColumn('guest_sessions', 'admin_inspected_at', 'INTEGER');
 safeAddColumn('guest_sessions', 'preferred_lang', 'TEXT');
 safeAddColumn('users', 'admin_inspected_at', 'INTEGER');
 safeAddColumn('users', 'preferred_lang', 'TEXT');
+safeAddColumn('chats', 'is_group', 'INTEGER DEFAULT 0');
+safeAddColumn('chats', 'participants', 'TEXT');
+safeAddColumn('chats', 'user_participant', 'TEXT');
+safeAddColumn('conversations', 'ai_participant', 'TEXT');
 
 try { db.prepare('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id) WHERE google_id IS NOT NULL').run(); } catch {}
 
@@ -465,7 +461,7 @@ db.prepare("INSERT OR IGNORE INTO users (id, email, password_hash, created_at, p
 
 // Default settings
 const defaults = {
-    daily_spend_cap_usd: '0',
+    daily_spend_cap_usd: '5',
     trial_duration_hours: '72',
     free_user_daily_messages: '12',
     paid_user_daily_messages: '500',

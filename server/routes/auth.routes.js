@@ -76,6 +76,7 @@ router.post('/signup', authLimiter, async (req, res) => {
 
         const { token, expiresAt } = createSession(user.id);
         res.cookie('session', token, { ...COOKIE_OPTS, expires: new Date(expiresAt) });
+        res.clearCookie('kotha_guest_id', { path: '/' });
         
         // Send async welcome email
         sendWelcomeEmail(user.email, user.display_name).catch(err => console.error('Welcome email failed:', err.message));
@@ -141,6 +142,7 @@ router.post('/login', authLimiter, (req, res) => {
         if (guestId && row) claimGuestData(guestId, row.id);
 
         res.cookie('session', token, { ...COOKIE_OPTS, expires: new Date(expiresAt) });
+        res.clearCookie('kotha_guest_id', { path: '/' });
         res.json({ ok: true });
     } catch (err) {
         res.status(401).json({ error: err.message || 'Invalid email or PIN' });

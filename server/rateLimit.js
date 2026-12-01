@@ -9,10 +9,15 @@ function countWords(str) {
 }
 
 function checkBurstLimit(key, maxMsgs, windowMs) {
-    if (maxMsgs === undefined) maxMsgs = Number(getSetting('burst_limit_messages', '30'));
+    if (maxMsgs === undefined) maxMsgs = Number(getSetting('burst_limit_messages', '10'));
     if (windowMs === undefined) windowMs = Number(getSetting('burst_limit_seconds', '30')) * 1000;
 
     const now = Date.now();
+    if (userMsgBurstTracker.size > 500) {
+        for (const [k, rec] of userMsgBurstTracker) {
+            if (now > rec.resetAt) userMsgBurstTracker.delete(k);
+        }
+    }
     let record = userMsgBurstTracker.get(key);
     if (!record || now > record.resetAt) {
         record = { count: 1, resetAt: now + windowMs };

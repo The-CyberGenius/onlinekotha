@@ -19,8 +19,8 @@ const EXT_LIST = 'jpg|jpeg|png|webp|gif|heic|mp4|mov|avi|mkv|3gp|m4a|opus|mp3|wa
 // iOS attachment: <attached: filename.ext> or <adjunto: filename.ext> or <anexo: filename.ext> or <pièce jointe : filename.ext>
 const IOS_ATTACH_REGEX = new RegExp(`<[^:>]+:\\s*([^>]+?\\.(?:${EXT_LIST}))\\s*>`, 'i');
 
-// Android attachment: filename.ext (file attached) or filename.ext (archivo adjunto) or filename.ext（附件）
-const ANDROID_ATTACH_REGEX = new RegExp(`^([a-zA-Z0-9_\\-\\.\\s\\(\\)]+?\\.(?:${EXT_LIST}))\\s*(?:\\([^)]+\\)|（[^）]+）)\\s*(.*)$`, 'i');
+// Android attachment: supports Unicode filenames (accented, Hindi, CJK, spaces, etc.)
+const ANDROID_ATTACH_REGEX = new RegExp(`^([^\\r\\n\\/\\\\<>:"|?*]+?\\.(?:${EXT_LIST}))\\s*(?:\\([^)]+\\)|（[^）]+）)\\s*(.*)$`, 'i');
 
 const MEDIA_EXT = {
     image: ['.jpg', '.jpeg', '.png', '.gif', '.heic'],
@@ -195,8 +195,8 @@ async function parseChatFile(chatFilePath) {
         if (parsed) {
             if (currentMessage) messages.push(currentMessage);
             currentMessage = { id: messages.length, ...parsed };
-        } else if (currentMessage && currentMessage.type === 'text') {
-            currentMessage.text += '\n' + line;
+        } else if (currentMessage && currentMessage.type !== 'system') {
+            currentMessage.text = currentMessage.text ? (currentMessage.text + '\n' + line) : line;
         }
     }
 

@@ -79,26 +79,25 @@ function getLiveUserContext(session, req) {
         const plan = effectivePlan(u);
         const isPro = plan === 'paid';
 
-        let usedToday = 0;
-        let freeDailyMax = 5;
-        let remainingToday = null;
+        let usedTotal = 0;
+        let freeLifetimeMax = 12;
+        let remaining = null;
 
         try {
-            const startOfDay = new Date();
-            startOfDay.setHours(0, 0, 0, 0);
-            const row = db.prepare(
+            const logRow = db.prepare("SELECT COUNT(*) AS n FROM usage_log WHERE user_id = ? AND feature = 'chat' AND error IS NULL").get(u.id);
+            const convRow = db.prepare(
                 `SELECT COUNT(*) AS n FROM conv_messages cm
                  JOIN conversations c ON c.id = cm.conversation_id
-                 WHERE c.user_id = ? AND cm.role = 'user' AND cm.created_at >= ?`
-            ).get(u.id, startOfDay.getTime());
-            usedToday = row ? row.n : 0;
-            freeDailyMax = Number(getSetting('free_user_daily_messages', '5'));
-            remainingToday = isPro ? null : Math.max(0, freeDailyMax - usedToday);
+                 WHERE c.user_id = ? AND cm.role = 'assistant'`
+            ).get(u.id);
+            usedTotal = Math.max(logRow ? logRow.n : 0, convRow ? convRow.n : 0);
+            freeLifetimeMax = Number(getSetting('free_lifetime_messages', '12'));
+            remaining = isPro ? null : Math.max(0, freeLifetimeMax - usedTotal);
         } catch (e) {}
 
         let chatImportsUsed = 0;
         try {
-            const countRow = db.prepare('SELECT COUNT(*) as n FROM saved_chats WHERE user_id = ?').get(u.id);
+            const countRow = db.prepare('SELECT COUNT(*) as n FROM chats WHERE user_id = ? AND (deleted_by_user = 0 OR deleted_by_user IS NULL)').get(u.id);
             chatImportsUsed = countRow ? countRow.n : 0;
         } catch (e) {}
 
@@ -107,45 +106,45 @@ function getLiveUserContext(session, req) {
                 plan: isPro ? 'pro' : 'free',
                 is_logged_in: true,
                 email: u.email,
-                ai_messages_used_today: usedToday,
-                ai_messages_limit_today: isPro ? 'unlimited' : freeDailyMax,
-                ai_messages_remaining_today: remainingToday,
+                ai_messages_used: usedTotal,
+                ai_messages_limit: isPro ? 'unlimited' : freeLifetimeMax,
+                ai_messages_remaining: remaining,
                 unlimited_ai: isPro,
                 chat_imports_used: chatImportsUsed,
-                chat_import_limit: isPro ? 'unlimited' : 5,
+                chat_import_limit: isPro ? 'unlimited' : Number(getSetting('free_max_chats', '5')),
             },
             app: {
                 name: 'OnlineKotha',
                 ai_name: 'Kotha',
                 website: 'https://www.onlinekotha.com/',
                 pricing: {
-                    free: { price: '$0', imports: 5, ai_per_day: 5 },
-                    pro: { price: '$6/month', imports: 'unlimited', ai_per_day: 'unlimited' },
-                    lifetime: { price: '$49 one-time', imports: 'unlimited', ai_per_day: 'unlimited', priority_support: true },
+                    free: { price: '$0', imports: 5, ai_replies_included: 12 },
+                    pro: { price: '$6/month', imports: 'unlimited', ai_replies: 'unlimited' },
+                    lifetime: { price: '$49 one-time', imports: 'unlimited', ai_replies: 'unlimited', priority_support: true },
                 },
             },
         };
     } else {
         // Guest user
+        const guestMax = Number(getSetting('guest_max_messages', '5'));
         return {
             user: {
                 plan: 'guest',
                 is_logged_in: false,
-                ai_messages_used_today: 0,
-                ai_messages_limit_today: 5,
-                ai_messages_remaining_today: 5,
+                ai_messages_limit: guestMax,
+                ai_messages_remaining: guestMax,
                 unlimited_ai: false,
                 chat_imports_used: 0,
-                chat_import_limit: 1,
+                chat_import_limit: Number(getSetting('guest_max_chats', '1')),
             },
             app: {
                 name: 'OnlineKotha',
                 ai_name: 'Kotha',
                 website: 'https://www.onlinekotha.com/',
                 pricing: {
-                    free: { price: '$0', imports: 5, ai_per_day: 5 },
-                    pro: { price: '$6/month', imports: 'unlimited', ai_per_day: 'unlimited' },
-                    lifetime: { price: '$49 one-time', imports: 'unlimited', ai_per_day: 'unlimited', priority_support: true },
+                    free: { price: '$0', imports: 5, ai_replies_included: 12 },
+                    pro: { price: '$6/month', imports: 'unlimited', ai_replies: 'unlimited' },
+                    lifetime: { price: '$49 one-time', imports: 'unlimited', ai_replies: 'unlimited', priority_support: true },
                 },
             },
         };

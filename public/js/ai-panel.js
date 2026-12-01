@@ -446,13 +446,69 @@
     //  Shows the "Which person are you?" modal whenever
     //  user_participant is not yet saved (or is stale).
     // ─────────────────────────────────────────────
+    window.kothaRenderStarterChips = function (chatFolder) {
+        const container = document.getElementById('ai-starter-chips');
+        const bottomInput = document.getElementById('bottom-ai-input');
+        const sendBtn = document.getElementById('bottom-ai-send');
+        if (!container || !chatFolder || chatFolder === '__global__') {
+            if (container) container.classList.add('hidden');
+            return;
+        }
+        const isSample = chatFolder === 'sample_demo' || (window.__SAMPLE_CHAT_DATA__ && chatFolder === window.__SAMPLE_CHAT_DATA__.name);
+        const contact = isSample ? 'Sarah' : (contactNameMap[chatFolder] || 'them');
+        let prompts;
+        if (chatFolder === 'kotha_assistant') {
+            prompts = [
+                'How do I export my WhatsApp chat?',
+                'What makes Kotha AI sound realistic?',
+                'Show me what Chat Wrapped includes'
+            ];
+        } else if (isSample) {
+            prompts = [
+                'Hey Sarah, remember our coffee run? 😂',
+                'What was my worst habit according to you?',
+                'Roast our Friday night texts honestly!'
+            ];
+        } else {
+            prompts = [
+                `Hey ${contact}, miss talking like before ❤️`,
+                `Quote our funniest inside joke`,
+                `Summarize how we used to talk`
+            ];
+        }
+        container.innerHTML = '';
+        prompts.forEach(pText => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'shrink-0 px-3 py-1 rounded-full text-[11.5px] font-semibold bg-white/95 dark:bg-[#2a3942] border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 shadow-2xs transition cursor-pointer whitespace-nowrap active:scale-95';
+            chip.textContent = pText;
+            chip.onclick = () => {
+                if (bottomInput) {
+                    bottomInput.value = pText;
+                    bottomInput.dispatchEvent(new Event('input', { bubbles: true }));
+                    if (sendBtn) {
+                        sendBtn.disabled = false;
+                        sendBtn.click();
+                    }
+                    container.classList.add('hidden');
+                }
+            };
+            container.appendChild(chip);
+        });
+        container.classList.remove('hidden');
+    };
+
     window.ensureIdentity = async function (chatFolder, forceShow = false) {
-        if (chatFolder === '__global__') return true;
+        if (chatFolder === '__global__') {
+            window.kothaRenderStarterChips(null);
+            return true;
+        }
         if (chatFolder === 'sample_demo' || (window.__SAMPLE_CHAT_DATA__ && chatFolder === window.__SAMPLE_CHAT_DATA__.name)) {
             contactNameMap[chatFolder] = 'Sarah';
             if (typeof window.kothaSetMyName === 'function') {
                 window.kothaSetMyName('Alex', 'Sarah');
             }
+            window.kothaRenderStarterChips(chatFolder);
             return true;
         }
         if (chatFolder === 'kotha_assistant') {
@@ -461,6 +517,7 @@
                 const uName = (window.__USER__ && (window.__USER__.display_name || window.__USER__.email?.split('@')[0])) || 'You';
                 window.kothaSetMyName(uName, 'Kotha Assistant');
             }
+            if (typeof window.kothaRenderStarterChips === 'function') window.kothaRenderStarterChips(chatFolder);
             return true;
         }
         try {
@@ -479,6 +536,7 @@
                     window.kothaSetMyName(savedUser, otherPerson);
                 }
                 if (otherPerson) contactNameMap[chatFolder] = otherPerson;
+                window.kothaRenderStarterChips(chatFolder);
                 return true;
             }
 
@@ -666,7 +724,7 @@
             formData.append('file', file);
 
             try {
-                const resp = await fetch('/api/media/upload', {
+                const resp = await fetch('/media/chat-upload', {
                     method: 'POST',
                     body: formData
                 });
@@ -876,11 +934,13 @@
                     let isLimit = false;
                     let requireAuth = false;
                     let needsUpgrade = false;
+                    let isDemoLimit = false;
                     try { 
                         const data = await resp.json();
                         errMsg = data.error || errMsg; 
                         if (data.requireAuth) requireAuth = true;
                         if (data.upgrade) needsUpgrade = true;
+                        if (data.isDemoLimit) isDemoLimit = true;
                         if (data.upgrade || resp.status === 429 || errMsg.toLowerCase().includes('limit')) isLimit = true;
                     } catch { }
                     typingEl.remove();
@@ -891,33 +951,40 @@
                         demoWrap.className = 'flex justify-center my-3 animate-message';
                         demoWrap.innerHTML = `
                             <div class="glass-chat-them rounded-2xl p-4 max-w-[85%] border border-indigo-500/30 bg-indigo-500/10 text-center shadow-lg">
-                                <div class="text-sm font-bold text-indigo-400 mb-1">✨ Sarah &amp; Alex Demo Limit Reached (5/5)</div>
-                                <p class="text-xs text-gray-300 dark:text-gray-300 mb-3 leading-relaxed">You've reached the free demo limit! Ready to relive your real memories and chat with your own WhatsApp contacts?</p>
-                                <button type="button" data-action="open-upload" onclick="if(typeof window.openUploadModal === 'function'){ window.openUploadModal(); } else { document.getElementById('open-upload-btn')?.click(); }" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-md transition cursor-pointer">
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-                                    Upload Your WhatsApp Chat
-                                </button>
+                                <div class="text-sm font-bold text-indigo-600 dark:text-indigo-400 mb-1">Sarah &amp; Alex Demo Limit Reached (5/5)</div>
+                                <p class="text-xs text-gray-700 dark:text-gray-300 mb-3 leading-relaxed">Loved the preview? Upload your own WhatsApp chat or sign up free to save your archive &amp; unlock 12 AI replies.</p>
+                                <div class="flex flex-wrap gap-2 justify-center">
+                                    <button type="button" data-action="open-upload" onclick="if(typeof window.openUploadModal === 'function'){ window.openUploadModal(); } else { document.getElementById('open-upload-btn')?.click(); }" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-md transition cursor-pointer">
+                                        Upload Your Chat
+                                    </button>
+                                    <button type="button" onclick="window.openAuthModal && window.openAuthModal('Create a free account to unlock 12 AI replies & save chats permanently.')" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-indigo-500/30 text-indigo-600 dark:text-indigo-300 rounded-xl text-xs font-semibold transition cursor-pointer">
+                                        Sign Up Free
+                                    </button>
+                                </div>
                             </div>`;
                         chatContainer.appendChild(demoWrap);
                         _scrollToBottom();
                         return resolve();
                     }
 
-                    if (requireAuth || (!needsUpgrade && errMsg.toLowerCase().includes('guest'))) {
+                    const isGuestCap = window.__IS_GUEST__ && (requireAuth || isDemoLimit || isLimit || errMsg.toLowerCase().includes('guest') || errMsg.toLowerCase().includes('sign up'));
+                    if (isGuestCap) {
                         msgQueue = [];
                         if (typeof window.openAuthModal === 'function') {
                             window.openAuthModal(errMsg);
                         } else {
                             appendErrorBubble(errMsg);
                         }
-                    } else if (needsUpgrade || isLimit || errMsg.includes('Google 503') || errMsg.includes('high demand') || errMsg.includes('503')) {
+                    } else if (errMsg.includes('Google 503') || errMsg.includes('high demand') || errMsg.includes('503')) {
+                        appendErrorBubble('AI model is momentarily busy. Please resend your message.');
+                    } else if (needsUpgrade || isLimit) {
                         msgQueue = [];
                         const upgradeCard = document.createElement('div');
                         upgradeCard.className = 'flex justify-center my-3 animate-message';
                         upgradeCard.innerHTML = `
                             <div class="rounded-2xl p-4 max-w-[85%] border border-amber-500/30 bg-amber-500/10 text-center shadow-md">
-                                <div class="text-sm font-bold text-amber-500 mb-1">Free AI Limit Reached</div>
-                                <p class="text-xs text-gray-600 dark:text-gray-300 mb-3 leading-relaxed">${escapeHTML(errMsg)}</p>
+                                <div class="text-sm font-bold text-amber-600 dark:text-amber-400 mb-1">Free AI Limit Reached</div>
+                                <p class="text-xs text-gray-700 dark:text-gray-300 mb-3 leading-relaxed">${escapeHTML(errMsg)}</p>
                                 <button type="button" onclick="window.openUpgradeModal && window.openUpgradeModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-md transition cursor-pointer">
                                     Upgrade to Kotha Pro
                                 </button>
@@ -989,7 +1056,7 @@
                             if (data.finishReason === 'STOP_PAUSED') {
                                 typingEl.remove();
                                 feedTypewriter('');
-                                finishTypewriter();
+                                finishStream();
                                 return resolve();
                             }
                             if (responseBubble) {
@@ -1055,11 +1122,7 @@
                                     }
                                 }, 100);
                             } else if (errMsg.includes('Google 503') || errMsg.includes('high demand') || errMsg.includes('503')) {
-                                if (typeof window.openUpgradeModal === 'function') {
-                                    window.openUpgradeModal();
-                                } else {
-                                    appendErrorBubble('Server busy. Please try again or upgrade to Pro.');
-                                }
+                                appendErrorBubble('AI model is momentarily busy due to high traffic. Please resend your message.');
                                 onTypewriterComplete = null;
                                 stopTypewriterInstantly();
                                 _dotStop();
@@ -1078,11 +1141,7 @@
             } catch (err) {
                 typingEl.remove();
                 if (err.message && (err.message.includes('503') || err.message.includes('Google'))) {
-                    if (typeof window.openUpgradeModal === 'function') {
-                        window.openUpgradeModal();
-                    } else {
-                        appendErrorBubble('Server busy. Please try again or upgrade to Pro.');
-                    }
+                    appendErrorBubble('AI model is momentarily busy. Please try sending again in a few seconds.');
                 } else {
                     appendErrorBubble('Network error. Try again?');
                 }
@@ -1091,7 +1150,10 @@
                 _dotStop();
                 resolve();
             } finally {
-                bottomInput.focus();
+                const modalOpen = document.querySelector('#auth-modal[style*="flex"], #upgrade-modal:not(.hidden), #upload-modal:not(.hidden)');
+                if (!modalOpen && window.innerWidth >= 768) {
+                    bottomInput.focus();
+                }
             }
         });
     }
@@ -1225,7 +1287,7 @@
     function toast(msg, duration = 2400) {
         const t = document.createElement('div');
         t.textContent = msg;
-        t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1f2937;color:white;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:600;z-index:200;box-shadow:0 8px 24px rgba(0,0,0,0.2);opacity:0;transition:opacity 200ms;max-width:90vw;text-align:center;white-space:nowrap;';
+        t.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1f2937;color:white;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:600;z-index:10020;box-shadow:0 8px 24px rgba(0,0,0,0.25);opacity:0;transition:opacity 200ms;max-width:90vw;text-align:center;white-space:nowrap;';
         document.body.appendChild(t);
         requestAnimationFrame(() => t.style.opacity = '1');
         setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 250); }, duration);
@@ -1304,8 +1366,8 @@
                 conversationMap[chatFolder] = cid;
                 const msgs = chatContainer.querySelectorAll('.flex.justify-start,.flex.justify-end,.flex.justify-center');
                 msgs.forEach(m => m.remove());
+                list.querySelectorAll('.conv-load-btn').forEach(b => b.classList.toggle('bg-indigo-50', Number(b.dataset.cid) === cid));
                 await _loadConvMessages(cid, chatFolder);
-                await window.kothaLoadAiHistory(chatFolder);
             });
         });
 
@@ -1327,12 +1389,11 @@
         });
 
         picker.querySelector('#ai-new-conv-btn').addEventListener('click', () => {
-            delete conversationMap[chatFolder];
+            conversationMap[chatFolder] = '__new__';
             const msgs = chatContainer.querySelectorAll('.flex.justify-start,.flex.justify-end,.flex.justify-center');
             msgs.forEach(m => m.remove());
-            window.kothaLoadAiHistory(chatFolder);
             bottomInput.focus();
-            toast('New conversation started');
+            toast('New conversation started — send a message below');
         });
     }
 
@@ -1382,6 +1443,7 @@
             const convs = await resp.json();
             await _renderConvPicker(convs, chatFolder);
             if (convs && convs.length > 0) {
+                if (conversationMap[chatFolder] === '__new__') return;
                 if (!conversationMap[chatFolder]) {
                     conversationMap[chatFolder] = convs[0].id;
                 }

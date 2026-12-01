@@ -9,13 +9,24 @@ const { sendWelcomeEmail } = require('./email');
 
 const router = express.Router();
 
+function safeNextPath(raw, fallback = '/app') {
+    if (typeof raw !== 'string') return fallback;
+    const s = raw.trim();
+    if (!s.startsWith('/') || s.startsWith('//') || s.startsWith('/\\')) return fallback;
+    return s;
+}
+
 function getBaseUrl(req) {
+    const fixedBase = integ.get('integ.app.base_url') || process.env.PUBLIC_BASE_URL;
+    if (fixedBase && process.env.NODE_ENV === 'production') {
+        return fixedBase.replace(/\/+$/, '');
+    }
     if (req) {
         const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-        const host = req.headers['x-forwarded-host'] || req.get('host');
+        const host = req.get('host');
         if (host) return `${proto}://${host}`;
     }
-    return integ.get('integ.app.base_url') || process.env.PUBLIC_BASE_URL || 'http://localhost:3000';
+    return (fixedBase || 'http://localhost:3000').replace(/\/+$/, '');
 }
 
 // Register Passport strategy lazily on each OAuth start. Idempotent.
@@ -116,7 +127,7 @@ router.get('/status', (req, res) => {
 
 router.get('/google', (req, res, next) => {
     if (!ensureStrategy(req)) return res.status(503).send('Google OAuth not configured');
-    const next_ = typeof req.query.next === 'string' && req.query.next.startsWith('/') ? req.query.next : '/app';
+    const next_ = safeNextPath(req.query.next, '/app');
     passport.authenticate('google', {
         scope: ['profile', 'email'],
         state: next_,
@@ -129,9 +140,10 @@ router.get('/google/callback', (req, res, next) => {
     passport.authenticate('google', { session: false }, (err, user) => {
         if (err) {
             console.error('OAuth callback error:', err);
-            return res.redirect(`/login.html?error=${encodeURIComponent(err.message || 'auth_failed')}`);
+            return res.redirect(`/login?error=${encodeURIComponent(err.message || 'auth_failed')}`);
         }
-        if (!user) return res.redirect('/login.html?error=no_user');
+        if (!user) return res.redirect('/login?error=no_user');
+        if (user.is_suspended) return res.redirect('/login?error=suspended');
 
         const { claimGuestData } = require('./guest');
         const guestId = req.cookies && req.cookies.kotha_guest_id;
@@ -146,8 +158,9 @@ router.get('/google/callback', (req, res, next) => {
             ...(IS_PROD && { secure: true }),
             expires: new Date(expiresAt),
         });
+        res.clearCookie('kotha_guest_id', { path: '/' });
 
-        const state = typeof req.query.state === 'string' && req.query.state.startsWith('/') ? req.query.state : (user.is_admin ? '/admin.html' : '/app');
+        const state = safeNextPath(req.query.state, user.is_admin ? '/admin.html' : '/app');
         
         if (user._isNewUser) {
             sendWelcomeEmail(user.email, user.display_name).catch(err => console.error('OAuth welcome email failed:', err.message));
@@ -193,7 +206,9 @@ router.post('/google/onetap', async (req, res) => {
                 console.error('Google One-Tap tokeninfo fallback error:', fetchErr);
             }
         }
-        if (!payload) return res.status(400).json({ error: 'Invalid token' });
+        if (!payload || payload.email_verified === false || payload.email_verified === 'false') {
+            return res.status(400).json({ error: 'Invalid or unverified Google token' });
+        }
 
         const googleId = payload.sub;
         const email = (payload.email || '').toLowerCase().trim();
@@ -212,15 +227,18 @@ router.post('/google/onetap', async (req, res) => {
                 user = db.prepare('SELECT * FROM users WHERE id = ?').get(user.id);
             }
         }
+        if (user && user.is_suspended) {
+            return res.status(403).json({ error: 'This account has been suspended.' });
+        }
         if (!user) {
             const ip = req.ip || req.socket.remoteAddress;
             checkIpAccountLimit(ip, email);
 
             const now = Date.now();
-            const trialHours = Number(getSetting('trial_duration_hours', '24'));
+            const trialHours = Number(getSetting('trial_duration_hours', '72'));
             const trialExpiresAt = now + trialHours * 60 * 60 * 1000;
-            const adminEmail = (process.env.ADMIN_EMAIL || '').toLowerCase().trim();
-            const isAdmin = adminEmail && email === adminEmail ? 1 : 0;
+            const adminEmails = (process.env.ADMIN_EMAIL || '').split(',').map(e => e.toLowerCase().trim()).filter(Boolean);
+            const isAdmin = adminEmails.includes(email) ? 1 : 0;
 
             let country = null;
             if (ip) {

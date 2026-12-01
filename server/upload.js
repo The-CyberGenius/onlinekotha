@@ -140,9 +140,14 @@ const fileStorage = multer.diskStorage({
     destination: (req, file, cb) => {
         const uploadId = (req.query.uploadId || req.body.uploadId || req.uploadSessionId || `up_${Date.now()}`).replace(/[^a-zA-Z0-9_-]/g, '');
         req.uploadSessionId = uploadId;
-        const rawRel = (req.query.relPath || file.originalname || '').replace(/\\/g, '/').replace(/^\/+/, '');
-        const relDir = path.dirname(rawRel);
-        const targetDir = path.join(TMP_DIR, uploadId, 'files', relDir);
+        const cleanParts = (req.query.relPath || file.originalname || '').replace(/\\/g, '/').split('/').filter(s => s && s !== '.' && s !== '..');
+        cleanParts.pop(); // keep directory parts only
+        const relDir = cleanParts.join('/');
+        const baseTmp = path.resolve(TMP_DIR, uploadId, 'files');
+        const targetDir = path.resolve(baseTmp, relDir);
+        if (!targetDir.startsWith(baseTmp + path.sep) && targetDir !== baseTmp) {
+            return cb(new Error('Invalid path'));
+        }
         ensureDir(targetDir);
         cb(null, targetDir);
     },

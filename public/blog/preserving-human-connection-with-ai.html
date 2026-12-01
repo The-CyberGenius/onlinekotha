@@ -10,7 +10,7 @@
 <title>Beyond Tech: Preserving Human Connection in the AI Era | OnlineKotha</title>
 <script>
         (function(){
-            var t = localStorage.getItem('theme');
+            var t = (localStorage.getItem('kotha_theme') || localStorage.getItem('theme'));
             if (t === 'light') {
                 document.documentElement.classList.remove('dark');
             } else if (t === 'dark' || window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -370,10 +370,10 @@
         var isDark = document.documentElement.classList.contains('dark');
         if (isDark) {
             document.documentElement.classList.remove('dark');
-            localStorage.setItem('theme', 'light');
+            localStorage.setItem('kotha_theme', 'light'); localStorage.setItem('theme', 'light');
         } else {
             document.documentElement.classList.add('dark');
-            localStorage.setItem('theme', 'dark');
+            localStorage.setItem('kotha_theme', 'dark'); localStorage.setItem('theme', 'dark');
         }
         syncIcons();
     });

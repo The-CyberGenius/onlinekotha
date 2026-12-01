@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Free WhatsApp Chat Analyzer Online — Message Stats &amp; Timing | OnlineKotha</title>
-    <meta name="description" content="Analyze any exported WhatsApp .txt or .zip chat free online. Discover message share, peak hours, top emojis, longest streaks, and unlock AI memory conversations.">
+    <title>Free WhatsApp Chat Analyzer Online — Message Stats &amp; Charts | OnlineKotha</title>
+    <meta name="description" content="Analyze any exported WhatsApp .txt or .zip chat free in your browser. Inspect participant effort split, 24-hour peak activity charts, weekday trends, top emojis, and unlock AI chat.">
     <link rel="canonical" href="https://www.onlinekotha.com/whatsapp-chat-analyzer">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Free WhatsApp Chat Analyzer Online — OnlineKotha">
-    <meta property="og:description" content="Analyze WhatsApp message volume, sender share, peak hours, and emoji trends instantly in your browser.">
+    <meta property="og:description" content="Analyze WhatsApp message volume, sender effort share, 24-hour heatbars, and emoji trends instantly in your browser.">
     <meta property="og:url" content="https://www.onlinekotha.com/whatsapp-chat-analyzer">
     <meta property="og:image" content="https://www.onlinekotha.com/og-image.jpg?v=5">
     <meta name="twitter:card" content="summary_large_image">
@@ -22,7 +22,7 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GKQ286KWDG"></script>
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
     <script>
-        (function(){const t=localStorage.getItem('kotha_theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.add('light');document.documentElement.classList.remove('dark');}})();
+        (function(){var t=null;try{t=localStorage.getItem('kotha_theme');}catch(_){}if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.add('light');document.documentElement.classList.remove('dark');}})();
     </script>
     <script type="application/ld+json">
     {
@@ -35,14 +35,14 @@
           "applicationCategory": "UtilitiesApplication",
           "url": "https://www.onlinekotha.com/whatsapp-chat-analyzer",
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-          "description": "Free WhatsApp chat statistics tool calculating message totals, participant share, peak hours, and emotional insights."
+          "description": "Free WhatsApp chat statistics tool calculating participant split, 24-hour peak activity, weekday patterns, emojis, and relationship balance."
         }
       ]
     }
     </script>
     <style>
-        :root { --bg:#ffffff; --bg-soft:#f7f8fa; --card:#ffffff; --border:#e5e7eb; --text:#0f172a; --muted:#475569; }
-        html.dark { --bg:#09090b; --bg-soft:#111116; --card:#14141b; --border:rgba(255,255,255,0.1); --text:#f8fafc; --muted:#94a3b8; }
+        :root { --bg:#ffffff; --bg-soft:#f7f8fa; --card:#ffffff; --border:#e5e7eb; --text:#0f172a; --muted:#475569; --accent:#6366f1; }
+        html.dark { --bg:#09090b; --bg-soft:#111116; --card:#14141b; --border:rgba(255,255,255,0.1); --text:#f8fafc; --muted:#94a3b8; --accent:#818cf8; }
         * { box-sizing:border-box; margin:0; padding:0; }
         body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; overflow-x:hidden; }
         .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
@@ -53,19 +53,31 @@
         .nav-links a { color:var(--muted); text-decoration:none; font-weight:500; }
         .nav-links a:hover { color:var(--text); }
         @media(max-width:768px){ .nav-links{display:none;} }
-        .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 20px; border-radius:10px; font-weight:600; font-size:14px; text-decoration:none; cursor:pointer; border:1px solid transparent; transition:all .15s; }
+        .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 18px; border-radius:10px; font-weight:600; font-size:13.5px; text-decoration:none; cursor:pointer; border:1px solid transparent; transition:all .15s; font-family:inherit; }
         .btn-primary { background:var(--text); color:var(--bg); }
         .btn-secondary { background:var(--card); color:var(--text); border-color:var(--border); }
-        .hero { padding:56px 0 36px; text-align:center; }
-        .pill { display:inline-block; padding:5px 12px; border-radius:8px; background:var(--bg-soft); border:1px solid var(--border); font-size:12px; font-weight:600; color:var(--muted); margin-bottom:16px; }
-        h1 { font-size:clamp(2rem,4.5vw,3.1rem); font-weight:700; letter-spacing:-0.03em; line-height:1.12; margin-bottom:16px; }
-        .lead { max-width:640px; margin:0 auto 28px; color:var(--muted); font-size:16px; }
-        .tool-box { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:24px; max-width:860px; margin:0 auto 48px; }
-        .dropzone { border:1.5px dashed var(--border); border-radius:14px; padding:28px 20px; text-align:center; background:var(--bg-soft); cursor:pointer; }
-        .stats-grid { display:none; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:20px; }
-        @media(max-width:700px){ .stats-grid{grid-template-columns:1fr;} }
-        .stat-card { background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; padding:16px; }
-        .stat-num { font-size:1.65rem; font-weight:750; letter-spacing:-0.02em; }
+        .icon-btn { width:36px; height:36px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
+        .hero { padding:50px 0 28px; text-align:center; }
+        .pill { display:inline-block; padding:5px 12px; border-radius:8px; background:var(--bg-soft); border:1px solid var(--border); font-size:12px; font-weight:600; color:var(--muted); margin-bottom:14px; }
+        h1 { font-size:clamp(2rem,4.5vw,3rem); font-weight:700; letter-spacing:-0.03em; line-height:1.12; margin-bottom:14px; }
+        .lead { max-width:640px; margin:0 auto 24px; color:var(--muted); font-size:15.5px; }
+        .tool-box { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px; max-width:920px; margin:0 auto 48px; }
+        .dropzone { border:1.5px dashed var(--border); border-radius:14px; padding:26px 20px; text-align:center; background:var(--bg-soft); cursor:pointer; transition:border-color .15s; }
+        .dropzone.is-dragover { border-color:var(--accent); background:rgba(99,102,241,0.06); }
+        .dashboard { display:none; margin-top:24px; flex-direction:column; gap:18px; }
+        .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+        @media(max-width:740px){ .stats-grid{grid-template-columns:repeat(2,1fr);} }
+        .stat-card { background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; padding:14px; }
+        .stat-num { font-size:1.5rem; font-weight:750; letter-spacing:-0.02em; margin-top:2px; }
+        .charts-2col { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        @media(max-width:760px){ .charts-2col{grid-template-columns:1fr;} }
+        .chart-panel { background:var(--bg-soft); border:1px solid var(--border); border-radius:14px; padding:16px; }
+        .bar-row { margin-bottom:10px; }
+        .bar-track { height:8px; background:var(--border); border-radius:999px; overflow:hidden; margin-top:4px; }
+        .bar-fill { height:100%; background:var(--accent); border-radius:999px; }
+        .hour-chart { display:flex; align-items:flex-end; gap:3px; height:96px; padding-top:8px; }
+        .hour-col { flex:1; background:rgba(99,102,241,0.35); border-radius:3px 3px 0 0; min-height:4px; }
+        .hour-col.peak { background:var(--accent); }
         .sec { padding:48px 0; border-top:1px solid var(--border); }
         .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
         @media(max-width:800px){ .grid3{grid-template-columns:1fr;} }
@@ -86,6 +98,7 @@
                 <a href="/blog">Guides</a>
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" id="tool-theme-btn" class="icon-btn" aria-label="Toggle dark mode" title="Toggle Dark Mode">🌓</button>
                 <a href="/app?action=import" class="btn btn-primary" style="padding:8px 15px;font-size:13px;">Full Analyzer</a>
             </div>
         </div>
@@ -94,28 +107,56 @@
     <main class="wrap">
         <section class="hero">
             <span class="pill">Free Online WhatsApp Chat Analyzer</span>
-            <h1>Uncover Message Stats, Who Texts First &amp; Peak Hours</h1>
-            <p class="lead">Drop an exported WhatsApp <code>.txt</code> chat for instant local stats in your browser, or upload full <code>.zip</code> exports to OnlineKotha for deep timelines, Wrapped cards, and AI chat.</p>
+            <h1>Uncover Effort Balance, Peak Hours &amp; Texting Patterns</h1>
+            <p class="lead">Drop any WhatsApp <code>.zip</code> or <code>.txt</code> export for instant local charts in your browser, or continue into OnlineKotha to talk with your chat's AI memory.</p>
             <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-                <a href="/app?action=import" class="btn btn-primary">Import Chat for Full Insights &rarr;</a>
+                <a href="/app?action=import" class="btn btn-primary">Import Chat in AI App &rarr;</a>
                 <a href="/app?action=demo" class="btn btn-secondary">Try Live Sample Chat</a>
             </div>
         </section>
 
-        <section class="tool-box" aria-label="Quick local WhatsApp chat analyzer">
-            <div class="dropzone" onclick="document.getElementById('az-input').click()">
-                <input type="file" id="az-input" accept=".txt" hidden>
-                <div style="font-weight:600;font-size:15px;margin-bottom:6px;">Instant Local Stats: Drop a WhatsApp <code>.txt</code> Export</div>
-                <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Analyzed directly in your browser. Zero upload required for quick message counts and sender ratios.</p>
+        <section class="tool-box" aria-label="Local WhatsApp chat analyzer">
+            <div class="dropzone" id="dropzone" onclick="document.getElementById('az-input').click()">
+                <input type="file" id="az-input" accept=".txt,.zip" hidden>
+                <div style="font-weight:600;font-size:15px;margin-bottom:6px;">Drag &amp; Drop a WhatsApp <code>.zip</code> or <code>.txt</code> Export</div>
+                <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Analyzed locally in your browser with zero file upload required.</p>
                 <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();document.getElementById('az-input').click()">Analyze .txt File</button>
+                    <button type="button" class="btn btn-primary" onclick="event.stopPropagation();document.getElementById('az-input').click()">Analyze .zip / .txt</button>
                     <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();runSampleStats()">Try Sample Stats</button>
                 </div>
+                <div id="az-status" style="font-size:12px;color:var(--accent);margin-top:10px;display:none;"></div>
             </div>
-            <div class="stats-grid" id="stats-grid">
-                <div class="stat-card"><div style="font-size:12px;color:var(--muted);">Total Messages</div><div class="stat-num" id="st-total">0</div></div>
-                <div class="stat-card"><div style="font-size:12px;color:var(--muted);">Top Sender</div><div class="stat-num" id="st-top" style="font-size:1.25rem;">-</div></div>
-                <div class="stat-card"><div style="font-size:12px;color:var(--muted);">Most Active Hour</div><div class="stat-num" id="st-hour">-</div></div>
+
+            <div class="dashboard" id="az-dashboard">
+                <div class="stats-grid">
+                    <div class="stat-card"><div style="font-size:12px;color:var(--muted);">Total Messages</div><div class="stat-num" id="st-total">0</div></div>
+                    <div class="stat-card"><div style="font-size:12px;color:var(--muted);">Active Days</div><div class="stat-num" id="st-days">0</div></div>
+                    <div class="stat-card"><div style="font-size:12px;color:var(--muted);">Peak Hour</div><div class="stat-num" id="st-hour">-</div></div>
+                    <div class="stat-card"><div style="font-size:12px;color:var(--muted);">Who Texts First</div><div class="stat-num" id="st-starter" style="font-size:1.15rem;">-</div></div>
+                </div>
+
+                <div class="charts-2col">
+                    <div class="chart-panel">
+                        <div style="font-size:13px;font-weight:700;margin-bottom:12px;">Participant Message Share</div>
+                        <div id="participant-bars"></div>
+                        <div id="top-emojis-line" style="margin-top:14px;font-size:13px;color:var(--muted);"></div>
+                    </div>
+                    <div class="chart-panel">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                            <span style="font-size:13px;font-weight:700;">24-Hour Activity Chart</span>
+                            <span style="font-size:11px;color:var(--muted);" id="night-owl-pct"></span>
+                        </div>
+                        <div class="hour-chart" id="hour-chart"></div>
+                        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:6px;">
+                            <span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:12px;background:var(--bg-soft);border:1px solid var(--border);">
+                    <div style="font-size:13px;color:var(--muted);">Want AI personality replies, full timeline search, and 1080&times;1920 Wrapped PNGs from this chat?</div>
+                    <button type="button" id="az-handoff-btn" class="btn btn-primary" style="padding:8px 16px;font-size:13px;">Open Chat inside AI Vault &rarr;</button>
+                </div>
             </div>
         </section>
 
@@ -124,11 +165,11 @@
             <div class="grid3">
                 <div class="card">
                     <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">Relationship Effort Balance</h3>
-                    <p style="font-size:13.5px;color:var(--muted);">See exact message ratios, double-text habits, and late-night conversation streaks clearly.</p>
+                    <p style="font-size:13.5px;color:var(--muted);">See exact message ratios, who initiates first most mornings, and late-night conversation rhythms clearly.</p>
                 </div>
                 <div class="card">
                     <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">Group Leaderboard Analytics</h3>
-                    <p style="font-size:13.5px;color:var(--muted);">Upload huge college, family, or squad group exports to rank participants cleanly.</p>
+                    <p style="font-size:13.5px;color:var(--muted);">Drop multi-year college, family, or squad group exports to rank participants cleanly.</p>
                 </div>
                 <div class="card">
                     <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">Talk to the Personality AI</h3>
@@ -153,47 +194,191 @@
 
     <script>
         document.getElementById('yr').textContent = new Date().getFullYear();
+        document.getElementById('tool-theme-btn')?.addEventListener('click', () => {
+            const root = document.documentElement;
+            const toDark = !root.classList.contains('dark');
+            root.classList.toggle('dark', toDark);
+            root.classList.toggle('light', !toDark);
+            try { localStorage.setItem('kotha_theme', toDark ? 'dark' : 'light'); } catch (_) {}
+        });
+
+        let activeFile = null;
+        function setStatus(msg) {
+            const el = document.getElementById('az-status');
+            if (!el) return;
+            el.style.display = msg ? 'block' : 'none';
+            el.textContent = msg || '';
+        }
+
         function analyzeText(txt) {
             const lines = txt.split(/\r?\n/);
-            const regex = /^[\[\u200e\u200f]*(\d{1,4}[\/\.\-]\d{1,2}[\/\.\-]\d{2,4}[,\s]+(\d{1,2}):\d{2}(?:\s*[aApP][mM])?)[\]\u200e\u200f]*[\s\-–]+([^:]+?):\s/;
-            const senders = {};
-            const hours = {};
-            let total = 0;
+            const regex = /^[\[\u200e\u200f]*(\d{1,4}[\/\.\-]\d{1,2}[\/\.\-]\d{2,4})[,\s]+(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[aApP][mM])?)[\]\u200e\u200f]*[\s\-–]+([^:]+?):\s([\s\S]*)$/;
+            const emojiRx = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu;
+            const senders = {}, starters = {}, emojis = {};
+            const hours = new Array(24).fill(0);
+            const days = new Set();
+            let total = 0, nightMsgs = 0, prevDay = '';
+
             for (const line of lines) {
                 const m = line.match(regex);
                 if (!m) continue;
                 total++;
-                const sender = m[3].trim();
+                const rawD = m[1].trim(), rawT = m[2].trim(), sender = m[3].trim(), body = m[4];
                 senders[sender] = (senders[sender] || 0) + 1;
-                let hr = parseInt(m[2], 10);
-                if (/pm/i.test(m[1]) && hr < 12) hr += 12;
-                if (/am/i.test(m[1]) && hr === 12) hr = 0;
-                hours[hr] = (hours[hr] || 0) + 1;
+                days.add(rawD);
+                if (rawD !== prevDay) {
+                    starters[sender] = (starters[sender] || 0) + 1;
+                    prevDay = rawD;
+                }
+                const hm = rawT.match(/(\d{1,2}):\d{2}/);
+                if (hm) {
+                    let h = parseInt(hm[1], 10);
+                    if (/pm/i.test(rawT) && h < 12) h += 12;
+                    if (/am/i.test(rawT) && h === 12) h = 0;
+                    hours[h]++;
+                    if (h >= 23 || h < 5) nightMsgs++;
+                }
+                const em = body.match(emojiRx);
+                if (em) em.forEach(x => { emojis[x] = (emojis[x] || 0) + 1; });
             }
-            if (!total) { alert('No WhatsApp timestamps matched in this file. Try opening your export in OnlineKotha Web App.'); return; }
-            const topSender = Object.entries(senders).sort((a, b) => b[1] - a[1])[0];
-            const topHour = Object.entries(hours).sort((a, b) => b[1] - a[1])[0];
-            const hNum = parseInt(topHour[0], 10);
-            const hrFmt = ((hNum % 12) || 12) + ':00 ' + (hNum >= 12 ? 'PM' : 'AM');
+
+            if (!total) {
+                setStatus('No standard WhatsApp timestamps detected. Open the file inside OnlineKotha Web App for deeper parsing.');
+                return;
+            }
+            setStatus('');
+            const sortedSenders = Object.entries(senders).sort((a, b) => b[1] - a[1]);
+            const topStarter = Object.entries(starters).sort((a, b) => b[1] - a[1])[0] || sortedSenders[0];
+            let peakH = 0;
+            hours.forEach((c, i) => { if (c > hours[peakH]) peakH = i; });
+            const hrFmt = ((peakH % 12) || 12) + ':00 ' + (peakH >= 12 ? 'PM' : 'AM');
+
             document.getElementById('st-total').textContent = total.toLocaleString();
-            document.getElementById('st-top').textContent = topSender[0] + ' (' + Math.round((topSender[1] / total) * 100) + '%)';
+            document.getElementById('st-days').textContent = days.size.toLocaleString();
             document.getElementById('st-hour').textContent = hrFmt;
-            document.getElementById('stats-grid').style.display = 'grid';
+            document.getElementById('st-starter').textContent = topStarter[0] + ' (' + Math.round((topStarter[1] / Math.max(1, days.size)) * 100) + '%)';
+
+            const pBox = document.getElementById('participant-bars');
+            pBox.innerHTML = '';
+            sortedSenders.slice(0, 4).forEach(([name, cnt]) => {
+                const pct = Math.round((cnt / total) * 100);
+                const row = document.createElement('div');
+                row.className = 'bar-row';
+                const top = document.createElement('div');
+                top.style.cssText = 'display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;';
+                const nm = document.createElement('span'); nm.textContent = name;
+                const val = document.createElement('span'); val.textContent = cnt.toLocaleString() + ' (' + pct + '%)';
+                top.appendChild(nm); top.appendChild(val);
+                const track = document.createElement('div'); track.className = 'bar-track';
+                const fill = document.createElement('div'); fill.className = 'bar-fill'; fill.style.width = pct + '%';
+                track.appendChild(fill);
+                row.appendChild(top); row.appendChild(track);
+                pBox.appendChild(row);
+            });
+
+            const topEm = Object.entries(emojis).sort((a, b) => b[1] - a[1]).slice(0, 5).map(e => e[0] + ' ' + e[1]);
+            document.getElementById('top-emojis-line').textContent = topEm.length ? ('Top emojis: ' + topEm.join('  •  ')) : 'Top emojis: none detected';
+
+            const maxH = Math.max(1, ...hours);
+            const hChart = document.getElementById('hour-chart');
+            hChart.innerHTML = '';
+            hours.forEach((cnt, idx) => {
+                const col = document.createElement('div');
+                col.className = 'hour-col' + (idx === peakH ? ' peak' : '');
+                col.style.height = Math.max(4, Math.round((cnt / maxH) * 86)) + 'px';
+                col.title = ((idx % 12) || 12) + ':00 ' + (idx >= 12 ? 'PM' : 'AM') + ' — ' + cnt.toLocaleString() + ' msgs';
+                hChart.appendChild(col);
+            });
+            document.getElementById('night-owl-pct').textContent = Math.round((nightMsgs / total) * 100) + '% late night';
+            document.getElementById('az-dashboard').style.display = 'flex';
         }
-        document.getElementById('az-input').addEventListener('change', (e) => {
-            const file = e.target.files[0];
+
+        async function loadJSZipLazy() {
+            if (window.JSZip) return window.JSZip;
+            setStatus('Loading ZIP extractor...');
+            await new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+                s.onload = resolve;
+                s.onerror = () => reject(new Error('Could not load ZIP extractor'));
+                document.head.appendChild(s);
+            });
+            return window.JSZip;
+        }
+
+        async function handleFileInput(file) {
             if (!file) return;
-            const r = new FileReader();
-            r.onload = () => analyzeText(String(r.result || ''));
-            r.readAsText(file);
+            activeFile = file;
+            try {
+                if (file.name.toLowerCase().endsWith('.zip')) {
+                    const JSZip = await loadJSZipLazy();
+                    setStatus('Unpacking archive locally...');
+                    const zip = await JSZip.loadAsync(file);
+                    const txtEntry = Object.values(zip.files).find(f => !f.dir && f.name.toLowerCase().endsWith('.txt') && !f.name.startsWith('__MACOSX'));
+                    if (!txtEntry) { setStatus('No .txt file found inside ZIP.'); return; }
+                    analyzeText(await txtEntry.async('string'));
+                } else {
+                    analyzeText(await file.text());
+                }
+            } catch (err) {
+                setStatus(err.message || 'Could not read file.');
+            }
+        }
+
+        const dz = document.getElementById('dropzone');
+        dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('is-dragover'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('is-dragover'));
+        dz.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dz.classList.remove('is-dragover');
+            const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+            if (f) handleFileInput(f);
         });
+        document.getElementById('az-input').addEventListener('change', (e) => {
+            const f = e.target.files[0];
+            if (f) handleFileInput(f);
+        });
+
+        document.getElementById('az-handoff-btn').addEventListener('click', async () => {
+            if (!activeFile || !window.indexedDB) {
+                window.location.href = activeFile ? '/app?action=import' : '/app?action=demo';
+                return;
+            }
+            try {
+                const db = await new Promise((resolve, reject) => {
+                    const req = indexedDB.open('kotha_handoff', 1);
+                    req.onupgradeneeded = () => {
+                        if (!req.result.objectStoreNames.contains('pending')) req.result.createObjectStore('pending');
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+                const buf = await activeFile.arrayBuffer();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction('pending', 'readwrite');
+                    tx.objectStore('pending').put({ name: activeFile.name, type: activeFile.type, buffer: buf }, 'ok_pending_import');
+                    tx.oncomplete = resolve;
+                    tx.onerror = () => reject(tx.error);
+                });
+                db.close();
+                window.location.href = '/app?action=import&handoff=1';
+            } catch {
+                window.location.href = '/app?action=import';
+            }
+        });
+
         window.runSampleStats = function () {
+            activeFile = null;
             analyzeText([
-                '10/11/2023, 23:12 - Riya: Still awake?',
-                '10/11/2023, 23:13 - Kabir: Always for you.',
-                '10/11/2023, 23:15 - Riya: Tell me that story again.'
+                '10/11/2023, 09:05 - Riya: Good morning! Chai pee li?',
+                '10/11/2023, 09:12 - Kabir: Haan coffee ready hai ❤️',
+                '10/11/2023, 23:12 - Riya: Still awake? Miss talking 😂❤️',
+                '10/11/2023, 23:13 - Kabir: Always for you ✨',
+                '11/11/2023, 23:45 - Riya: Tell me that Goa story again 😂',
+                '11/11/2023, 23:48 - Kabir: Haha that 3-hour delayed train 😂❤️'
             ].join('\n'));
         };
+        runSampleStats();
     </script>
     <script src="/js/translator.js?v=1" defer></script>
 </body>

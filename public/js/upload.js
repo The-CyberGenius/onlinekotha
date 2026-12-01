@@ -72,6 +72,7 @@
             m.classList.add('opacity-0');
             setTimeout(() => {
                 m.classList.add('hidden');
+                m.style.removeProperty('display');
                 m.style.display = 'none';
             }, 200);
         }
@@ -241,7 +242,7 @@
         if (progressStatus) progressStatus.textContent = 'Done!';
     }
 
-    openBtn.addEventListener('click', openModal);
+    // #open-upload-btn already handled via global document delegation above
     closeBtn.addEventListener('click', closeModal);
     modal.addEventListener('click', e => {
         if (e.target === modal) {
@@ -464,20 +465,28 @@
             });
         }
 
-        // All chunks uploaded: assemble & process on server
+        // All chunks uploaded: assemble & process on server (120s timeout safety)
         startProcessingUI();
 
-        const completeResp = await fetch('/api/upload/chunk-complete', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                uploadId,
-                totalChunks,
-                fileName,
-                originalName,
-                totalSize
-            })
-        });
+        const abortCtrl = new AbortController();
+        const tid = setTimeout(() => abortCtrl.abort(), 120000);
+        let completeResp;
+        try {
+            completeResp = await fetch('/api/upload/chunk-complete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                signal: abortCtrl.signal,
+                body: JSON.stringify({
+                    uploadId,
+                    totalChunks,
+                    fileName,
+                    originalName,
+                    totalSize
+                })
+            });
+        } finally {
+            clearTimeout(tid);
+        }
 
         const data = await completeResp.json().catch(() => ({}));
         if (!completeResp.ok || !data.ok) {
@@ -588,11 +597,19 @@
 
         startProcessingUI();
 
-        const completeResp = await fetch('/api/upload/files-complete', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ uploadId, folderName: firstFolder })
-        });
+        const abortCtrl = new AbortController();
+        const tid = setTimeout(() => abortCtrl.abort(), 120000);
+        let completeResp;
+        try {
+            completeResp = await fetch('/api/upload/files-complete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                signal: abortCtrl.signal,
+                body: JSON.stringify({ uploadId, folderName: firstFolder })
+            });
+        } finally {
+            clearTimeout(tid);
+        }
 
         const data = await completeResp.json().catch(() => ({}));
         if (!completeResp.ok || !data.ok) {
@@ -673,7 +690,7 @@
             } else if (err.upgrade) {
                 closeModal();
                 if (window.openUpgradeModal) {
-                    window.openUpgradeModal();
+                    window.openUpgradeModal(err.message);
                 } else {
                     showError(err.message || 'Free plan limit reached. Upgrade to Pro for unlimited chats!');
                 }
@@ -700,5 +717,45 @@
         } catch (e) { /* no shared file */ }
         history.replaceState({}, '', '/app');
     }
+
+    // ── IndexedDB Handoff from SEO Tools (/whatsapp-chat-viewer, /whatsapp-wrapped, etc.) ──
+    async function handlePendingIndexedDBImport() {
+        const params = new URLSearchParams(location.search);
+        if (params.get('action') !== 'import' && params.get('handoff') !== '1') return;
+        if (!window.indexedDB) return;
+        try {
+            const db = await new Promise((resolve, reject) => {
+                const req = indexedDB.open('kotha_handoff', 1);
+                req.onupgradeneeded = () => {
+                    if (!req.result.objectStoreNames.contains('pending')) {
+                        req.result.createObjectStore('pending');
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+            const record = await new Promise((resolve) => {
+                const tx = db.transaction('pending', 'readonly');
+                const getReq = tx.objectStore('pending').get('ok_pending_import');
+                getReq.onsuccess = () => resolve(getReq.result || null);
+                getReq.onerror = () => resolve(null);
+            });
+            if (record && (record.blob || record.buffer || record instanceof File)) {
+                const delTx = db.transaction('pending', 'readwrite');
+                delTx.objectStore('pending').delete('ok_pending_import');
+                const file = record instanceof File
+                    ? record
+                    : new File([record.blob || record.buffer], record.name || 'whatsapp_chat.txt', { type: record.type || 'text/plain' });
+                db.close();
+                openModal();
+                uploadFiles([file]);
+                history.replaceState({}, '', '/app');
+            } else {
+                db.close();
+            }
+        } catch (_) {}
+    }
+
     handleSharedFile();
+    setTimeout(handlePendingIndexedDBImport, 300);
 })();

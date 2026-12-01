@@ -9,20 +9,20 @@
     <title>Sign In to Kotha — AI Chat Memory & Intelligence Platform</title>
     <meta name="description" content="Sign in to Kotha to view and preserve your chat backups, explore conversation analytics, and interact with context-aware AI securely.">
     <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://www.onlinekotha.com/login.html">
+    <link rel="canonical" href="https://www.onlinekotha.com/login">
     <meta property="og:title" content="Sign In — Kotha Chat Memory Platform">
     <meta property="og:description" content="Access your chat exports, search across years of messages, and explore AI memories on Kotha.">
-    <meta property="og:url" content="https://www.onlinekotha.com/login.html">
+    <meta property="og:url" content="https://www.onlinekotha.com/login">
     <meta property="og:image" content="https://www.onlinekotha.com/og-image.jpg?v=5">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:domain" content="onlinekotha.com">
-    <meta name="twitter:url" content="https://www.onlinekotha.com/login.html">
+    <meta name="twitter:url" content="https://www.onlinekotha.com/login">
     <meta name="twitter:site" content="@onlinekotha">
     <meta name="twitter:title" content="Sign In — Kotha Chat Memory Platform">
     <meta name="twitter:description" content="Access your chat exports and explore AI memories on Kotha.">
     <meta name="twitter:image" content="https://www.onlinekotha.com/og-image.jpg?v=5">
     <meta name="theme-color" content="#ffffff">
-    <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
     <link rel="stylesheet" href="/css/tailwind.min.css?v=1">
 
     <style>
@@ -167,10 +167,10 @@
                     </div>
                     <div>
                         <div class="flex justify-between items-center mb-1.5">
-                            <label class="block text-[11px] font-medium text-slate-600">6-Digit PIN</label>
-                            <a href="/forgot.html" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700">Forgot PIN?</a>
+                            <label class="block text-[11px] font-medium text-slate-600">4–6 Digit PIN</label>
+                            <a href="/forgot" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700">Forgot PIN?</a>
                         </div>
-                        <input type="password" id="signin-pin" maxlength="6" inputmode="numeric" pattern="[0-9]*" required placeholder="••••••"
+                        <input type="password" id="signin-pin" minlength="4" maxlength="6" inputmode="numeric" pattern="[0-9]*" required placeholder="••••••"
                             class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl px-3.5 py-2.5 text-slate-900 placeholder-slate-400 outline-none transition focus:ring-4 focus:ring-indigo-500/10 font-mono tracking-widest text-center">
                     </div>
                     <button type="submit" id="signin-submit-btn"
@@ -192,10 +192,10 @@
                             class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl px-3.5 py-2.5 text-slate-900 placeholder-slate-400 outline-none transition focus:ring-4 focus:ring-indigo-500/10">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-medium text-slate-600 mb-1">Create 6-Digit PIN</label>
-                        <input type="password" id="signup-pin" maxlength="6" inputmode="numeric" pattern="[0-9]*" required placeholder="e.g. 143143"
+                        <label class="block text-[11px] font-medium text-slate-600 mb-1">Create 4–6 Digit PIN</label>
+                        <input type="password" id="signup-pin" minlength="4" maxlength="6" inputmode="numeric" pattern="[0-9]*" required placeholder="e.g. 143143"
                             class="w-full bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white rounded-xl px-3.5 py-2.5 text-slate-900 placeholder-slate-400 outline-none transition focus:ring-4 focus:ring-indigo-500/10 font-mono tracking-widest text-center">
-                        <p class="text-[10px] text-slate-400 mt-1">Easy to remember numeric PIN.</p>
+                        <p class="text-[10px] text-slate-400 mt-1">Easy to remember 4–6 digit numeric PIN.</p>
                     </div>
                     <div>
                         <label class="block text-[11px] font-medium text-slate-600 mb-1">Mobile Number (Optional)</label>
@@ -229,7 +229,7 @@
                 <!-- Bottom Guest Callout -->
                 <div class="pt-4 mt-5 border-t border-slate-100 text-center">
                     <a href="/app" class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50/80 hover:bg-indigo-100 py-2 px-3.5 rounded-xl transition">
-                        <span>✨ Try Guest Preview (1 Free Chat &amp; 10 AI Msgs)</span>
+                        <span>✨ Try Guest Preview (1 Free Chat &amp; 5 Free AI Replies)</span>
                         <span>→</span>
                     </a>
                 </div>
@@ -238,9 +238,9 @@
             <!-- Mobile Bottom Links (< 1024px) -->
             <div class="auth-mobile-footer text-center text-xs text-slate-400 pt-6 pb-2">
                 <span>&copy; 2026 Kotha &middot; </span>
-                <a href="/privacy.html" class="hover:underline">Privacy</a>
+                <a href="/privacy" class="hover:underline">Privacy</a>
                 <span> &middot; </span>
-                <a href="/terms.html" class="hover:underline">Terms</a>
+                <a href="/terms" class="hover:underline">Terms</a>
             </div>
         </div>
 

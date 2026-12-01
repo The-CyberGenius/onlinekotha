@@ -9,7 +9,7 @@
     <title>Blog — Kotha | WhatsApp Chat AI, Personality Cloning & Ex Chat Simulator</title>
     <script>
         (function(){
-            var t = localStorage.getItem('theme');
+            var t = (localStorage.getItem('kotha_theme') || localStorage.getItem('theme'));
             if (t === 'light') {
                 document.documentElement.classList.remove('dark');
             } else if (t === 'dark' || window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -41,12 +41,12 @@
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:domain" content="onlinekotha.com">
-    <meta name="twitter:url" content="https://www.onlinekotha.com/blog.html">
+    <meta name="twitter:url" content="https://www.onlinekotha.com/blog">
     <meta name="twitter:site" content="@onlinekotha">
     <meta name="twitter:title" content="Kotha Blog — AI Chat Simulator & WhatsApp Guides">
     <meta name="twitter:description" content="Guides and insights on converting WhatsApp chats into AI simulations, chatting with ex or loved ones, and digital memory preservation.">
     <meta name="twitter:image" content="https://www.onlinekotha.com/og-image.jpg?v=5">
-    <link rel="canonical" href="https://www.onlinekotha.com/blog.html">
+    <link rel="canonical" href="https://www.onlinekotha.com/blog">
     <meta name="theme-color" content="#0a0a0f">
     <link rel="icon" type="image/svg+xml" href="/logo.svg?v=2">
     <link rel="alternate icon" type="image/svg+xml" href="/favicon.svg?v=2">
@@ -333,16 +333,16 @@
               "@type": "ListItem",
               "position": 2,
               "name": "Blog",
-              "item": "https://www.onlinekotha.com/blog.html"
+              "item": "https://www.onlinekotha.com/blog"
             }
           ]
         },
         {
           "@type": "Blog",
-          "@id": "https://www.onlinekotha.com/blog.html#blog",
+          "@id": "https://www.onlinekotha.com/blog#blog",
           "name": "Kotha Blog — WhatsApp Chat AI & Digital Memories",
           "description": "Guides, tutorials, and insights on converting WhatsApp chats into AI simulations, chatting with ex or loved ones, exporting chat logs, and digital memory preservation.",
-          "url": "https://www.onlinekotha.com/blog.html",
+          "url": "https://www.onlinekotha.com/blog",
           "publisher": {
             "@id": "https://www.onlinekotha.com/#organization"
           },
@@ -426,7 +426,7 @@
     </div>
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <!-- Article Card: how-to-export-whatsapp-chat-without-media.html -->
-        <a href="/blog/how-to-export-whatsapp-chat-without-media.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/how-to-export-whatsapp-chat-without-media" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors"
@@ -464,7 +464,7 @@
         </a>
 
         <!-- Article Card: how-to-read-exported-whatsapp-chat-txt-file.html -->
-        <a href="/blog/how-to-read-exported-whatsapp-chat-txt-file.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/how-to-read-exported-whatsapp-chat-txt-file" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors"
@@ -502,7 +502,7 @@
         </a>
 
         <!-- Article Card: whatsapp-chat-analyzer-online-free.html -->
-        <a href="/blog/whatsapp-chat-analyzer-online-free.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/whatsapp-chat-analyzer-online-free" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors"
@@ -541,7 +541,7 @@
         </a>
 
         <!-- Article Card: how-to-search-old-whatsapp-messages-by-date.html -->
-        <a href="/blog/how-to-search-old-whatsapp-messages-by-date.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/how-to-search-old-whatsapp-messages-by-date" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors"
@@ -579,7 +579,7 @@
         </a>
 
         <!-- Article Card: turn-whatsapp-chat-into-ai-memories.html -->
-        <a href="/blog/turn-whatsapp-chat-into-ai-memories.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/turn-whatsapp-chat-into-ai-memories" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors"
@@ -618,7 +618,7 @@
         </a>
 
         <!-- Article Card: is-it-safe-to-upload-whatsapp-chats-online.html -->
-        <a href="/blog/is-it-safe-to-upload-whatsapp-chats-online.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/is-it-safe-to-upload-whatsapp-chats-online" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors"
@@ -656,7 +656,7 @@
         </a>
 
         <!-- Article Card: changing-the-narrative-onlinekotha.html -->
-        <a href="/blog/changing-the-narrative-onlinekotha.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/changing-the-narrative-onlinekotha" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -702,7 +702,7 @@
         </a>
 
         <!-- Article Card: the-meaning-behind-the-name-kotha.html -->
-        <a href="/blog/the-meaning-behind-the-name-kotha.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/the-meaning-behind-the-name-kotha" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -748,7 +748,7 @@
         </a>
 
         <!-- Article Card: redefining-the-word-kotha.html -->
-        <a href="/blog/redefining-the-word-kotha.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/redefining-the-word-kotha" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -794,7 +794,7 @@
         </a>
 
         <!-- Article Card: reclaiming-kotha-a-digital-sanctuary.html -->
-        <a href="/blog/reclaiming-kotha-a-digital-sanctuary.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/reclaiming-kotha-a-digital-sanctuary" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -840,7 +840,7 @@
         </a>
 
         <!-- Article Card: the-vision-behind-onlinekotha.html -->
-        <a href="/blog/the-vision-behind-onlinekotha.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/the-vision-behind-onlinekotha" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -886,7 +886,7 @@
         </a>
 
         <!-- Article Card: emotional-purpose-of-onlinekotha.html -->
-        <a href="/blog/emotional-purpose-of-onlinekotha.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/emotional-purpose-of-onlinekotha" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -932,7 +932,7 @@
         </a>
 
         <!-- Article Card: preserving-human-connection-with-ai.html -->
-        <a href="/blog/preserving-human-connection-with-ai.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/preserving-human-connection-with-ai" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -978,7 +978,7 @@
         </a>
 
         <!-- Article Card: the-emotional-purpose-of-onlinekotha.html -->
-        <a href="/blog/the-emotional-purpose-of-onlinekotha.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/the-emotional-purpose-of-onlinekotha" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1024,7 +1024,7 @@
         </a>
 
         <!-- Article Card: kotha-app-smooth-experience.html -->
-        <a href="/blog/kotha-app-smooth-experience.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/kotha-app-smooth-experience" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1069,7 +1069,7 @@
         </a>
 
         <!-- Article Card: onlinekotha-app-experience.html -->
-        <a href="/blog/onlinekotha-app-experience.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/onlinekotha-app-experience" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1114,7 +1114,7 @@
         </a>
 
         <!-- Article Card: best-whatsapp-chat-analyzer-app.html -->
-        <a href="/blog/best-whatsapp-chat-analyzer-app.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/best-whatsapp-chat-analyzer-app" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1159,7 +1159,7 @@
         </a>
 
         <!-- Article Card: ai-whatsapp-chat-memory-preservation.html -->
-        <a href="/blog/ai-whatsapp-chat-memory-preservation.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/ai-whatsapp-chat-memory-preservation" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1204,7 +1204,7 @@
         </a>
 
         <!-- Article Card: why-kotha-is-the-best-ai-whatsapp-memory-app.html -->
-        <a href="/blog/why-kotha-is-the-best-ai-whatsapp-memory-app.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/why-kotha-is-the-best-ai-whatsapp-memory-app" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1249,7 +1249,7 @@
         </a>
 
         <!-- Article Card: ai-whatsapp-chat-memory-kotha.html -->
-        <a href="/blog/ai-whatsapp-chat-memory-kotha.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/ai-whatsapp-chat-memory-kotha" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1294,7 +1294,7 @@
         </a>
 
         <!-- Article Card: how-onlinekotha-redefines-memories.html -->
-        <a href="/blog/how-onlinekotha-redefines-memories.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/how-onlinekotha-redefines-memories" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1339,7 +1339,7 @@
         </a>
 
         <!-- Article Card: how-onlinekotha-com-transforms-chat-history.html -->
-        <a href="/blog/how-onlinekotha-com-transforms-chat-history.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/how-onlinekotha-com-transforms-chat-history" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1385,7 +1385,7 @@
         </a>
 
         <!-- Article Card: privacy-first-chat-preservation.html -->
-        <a href="/blog/privacy-first-chat-preservation.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/privacy-first-chat-preservation" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1430,7 +1430,7 @@
         </a>
 
         <!-- Article Card: whatsapp-chat-wrapped-guide.html -->
-        <a href="/blog/whatsapp-chat-wrapped-guide.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/whatsapp-chat-wrapped-guide" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1475,7 +1475,7 @@
         </a>
 
         <!-- Article Card: long-distance-relationship-chat-memories.html -->
-        <a href="/blog/long-distance-relationship-chat-memories.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/long-distance-relationship-chat-memories" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1521,7 +1521,7 @@
         </a>
 
         <!-- Article Card: preserving-chats-of-late-loved-ones.html -->
-        <a href="/blog/preserving-chats-of-late-loved-ones.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/preserving-chats-of-late-loved-ones" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1567,7 +1567,7 @@
         </a>
 
         <!-- Article Card: how-ai-understands-slang-and-texting-nuance.html -->
-        <a href="/blog/how-ai-understands-slang-and-texting-nuance.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/how-ai-understands-slang-and-texting-nuance" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1613,7 +1613,7 @@
         </a>
 
         <!-- Article Card: whatsapp-group-chat-friendship-analytics.html -->
-        <a href="/blog/whatsapp-group-chat-friendship-analytics.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/whatsapp-group-chat-friendship-analytics" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1658,7 +1658,7 @@
         </a>
 
         <!-- Article Card: breakup-closure-and-chat-history.html -->
-        <a href="/blog/breakup-closure-and-chat-history.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/breakup-closure-and-chat-history" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1703,7 +1703,7 @@
         </a>
 
         <!-- Article Card: ai-chat-with-ex.html -->
-        <a href="/blog/ai-chat-with-ex.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/ai-chat-with-ex" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1748,7 +1748,7 @@
         </a>
 
         <!-- Article Card: how-to-export-whatsapp-chat.html -->
-        <a href="/blog/how-to-export-whatsapp-chat.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/how-to-export-whatsapp-chat" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1793,7 +1793,7 @@
         </a>
 
         <!-- Article Card: ai-personality-cloning.html -->
-        <a href="/blog/ai-personality-cloning.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/ai-personality-cloning" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1839,7 +1839,7 @@
         </a>
 
         <!-- Article Card: whatsapp-chat-viewer-online.html -->
-        <a href="/blog/whatsapp-chat-viewer-online.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/whatsapp-chat-viewer-online" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1884,7 +1884,7 @@
         </a>
 
         <!-- Article Card: preserve-digital-memories.html -->
-        <a href="/blog/preserve-digital-memories.html" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/preserve-digital-memories" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1935,7 +1935,7 @@
 <section class="py-20 px-5 text-center cta-section">
     <h2 class="text-[28px] font-black tracking-tight mb-4 cta-heading">Ready to try Kotha?</h2>
     <p class="cta-sub text-[14px] mb-8">Import your chat history and start talking to your memories.</p>
-    <a href="/login.html#signup" class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-bold text-[14px] px-7 py-3.5 rounded-xl shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition">
+    <a href="/login#signup" class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-bold text-[14px] px-7 py-3.5 rounded-xl shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition">
         Get Started Free
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
     </a>
@@ -1979,10 +1979,10 @@
         var isDark = document.documentElement.classList.contains('dark');
         if (isDark) {
             document.documentElement.classList.remove('dark');
-            localStorage.setItem('theme', 'light');
+            localStorage.setItem('kotha_theme', 'light'); localStorage.setItem('theme', 'light');
         } else {
             document.documentElement.classList.add('dark');
-            localStorage.setItem('theme', 'dark');
+            localStorage.setItem('kotha_theme', 'dark'); localStorage.setItem('theme', 'dark');
         }
         syncIcons();
     });
