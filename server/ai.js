@@ -38,9 +38,25 @@ function getSafeChatDir(dirKey, chatFolder, isAdmin = false) {
     const chatDir = path.resolve(baseDir, cleanFolder);
     if (!chatDir.startsWith(baseDir + path.sep)) return null;
 
-    if (!fs.existsSync(chatDir) && isAdmin) {
+    if (!fs.existsSync(chatDir)) {
         const { SRC_DIR } = require('./upload');
-        if (fs.existsSync(SRC_DIR)) {
+        // Resolve chats originally imported as a guest and later linked to this authenticated user_id
+        try {
+            const uidNum = Number(dirKey);
+            const row = (!isNaN(uidNum) && uidNum > 0)
+                ? db.prepare('SELECT user_id, guest_id FROM chats WHERE user_id = ? AND folder_name = ? AND deleted_by_user = 0').get(uidNum, cleanFolder)
+                : db.prepare('SELECT user_id, guest_id FROM chats WHERE guest_id = ? AND folder_name = ? AND deleted_by_user = 0').get(String(dirKey), cleanFolder);
+            if (row) {
+                for (const ownerSeg of [row.guest_id ? `u_${row.guest_id}` : null, (row.user_id && row.user_id > 0) ? `u_${row.user_id}` : null]) {
+                    if (!ownerSeg) continue;
+                    const ownerBase = path.resolve(SRC_DIR, ownerSeg);
+                    const cand = path.resolve(ownerBase, cleanFolder);
+                    if (cand.startsWith(ownerBase + path.sep) && fs.existsSync(cand)) return cand;
+                }
+            }
+        } catch {}
+
+        if (isAdmin && fs.existsSync(SRC_DIR)) {
             const subdirs = fs.readdirSync(SRC_DIR, { withFileTypes: true }).filter(d => d.isDirectory() && (d.name.startsWith('u_') || d.name.startsWith('gst_')));
             for (const sd of subdirs) {
                 const cand = path.resolve(SRC_DIR, sd.name, cleanFolder);
