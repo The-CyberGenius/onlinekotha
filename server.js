@@ -430,10 +430,18 @@ app.get(['/login', '/login.html'], (req, res) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.sendFile(path.join(__dirname, 'public', 'login.html'));
 });
-
-app.get(['/forgot.html', '/reset.html', '/billing-success.html', '/verify-success.html', '/verify-failed.html'], (req, res, next) => {
+app.get(['/forgot', '/forgot.html'], (req, res) => {
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-    next();
+    res.sendFile(path.join(__dirname, 'public', 'forgot.html'));
+});
+app.get(['/reset', '/reset.html'], (req, res) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.sendFile(path.join(__dirname, 'public', 'reset.html'));
+});
+app.get(['/billing-success', '/billing-success.html', '/verify-success', '/verify-success.html', '/verify-failed', '/verify-failed.html'], (req, res) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    const clean = req.path.replace(/^\//, '').replace(/\.html$/, '') + '.html';
+    res.sendFile(path.join(__dirname, 'public', clean));
 });
 
 // Consolidate 14 overlapping thin brand-essay blog slugs → /paper (301 permanent)
