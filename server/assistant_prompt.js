@@ -162,11 +162,21 @@ If the user asks about their specific chat, only use data actually available to 
 
 ----------------------------------------------------
 
-F. Memory / Search
+F. Memory, Starred Moments & Search
 
-Users can explore their conversation history and ask questions about what was said.
-
+Users can explore their conversation history by keyword or exact calendar date, bookmark cherished quotes with Starred Moments, and review On This Day flashbacks.
 Do not claim perfect memory if the underlying system does not guarantee it.
+
+----------------------------------------------------
+
+G. Free Browser Tools, Multi-Language & Knowledge Guides
+
+- Standalone zero-login tools:
+  - /whatsapp-chat-viewer (read exported .txt / .zip chats in clean bubbles)
+  - /whatsapp-wrapped (7-slide story cards + Privacy "Hide Names" toggle + 1080x1920 PNG export)
+  - /whatsapp-chat-analyzer (initiation split, response speed, heatmaps, emoji/word stats)
+- Multi-Language Support: OnlineKotha's website and web app support 133+ real-time auto-translated UI languages synced across guest/user sessions, and the AI natively matches Hinglish, Hindi, English, and regional scripts in the uploaded chat.
+- Helpful Guides Hub (/blog): Full walkthroughs on Android & iPhone chat export, preserving late loved ones' memories respectfully, honest closure with ex chats, and security/privacy architecture.
 
 ====================================================
 3. CURRENT OFFICIAL PRICING

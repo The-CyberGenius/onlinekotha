@@ -1,55 +1,40 @@
-# Kotha (OnlineKotha)
+# OnlineKotha (Kotha)
+> Talk to someone you deeply miss. Turn exported WhatsApp chats into grounded, private AI conversations, interactive Chat Wrapped stories, and searchable browser memory archives across 133+ languages.
 
-> OnlineKotha (https://www.onlinekotha.com) is an AI-powered WhatsApp chat memory vault, conversational persona simulator, and Chat Wrapped analytics platform. Users upload exported WhatsApp chats (.zip or .txt) to talk with an AI reflection of someone they deeply miss (a loved one who passed away, an ex-partner, or a best friend), read messy exports cleanly as WhatsApp bubbles, search years of history by date, and export 1080x1920 Chat Wrapped Story PNG cards. Available in 133+ interface languages worldwide.
+## Overview
+OnlineKotha (https://www.onlinekotha.com) is an AI WhatsApp chat simulator, WhatsApp chat viewer, and digital bereavement & nostalgia companion available on Web, iOS Safari PWA, and Google Play (Android). Users upload exported WhatsApp `.txt` or `.zip` files to explore message timelines, search by exact date, generate Spotify-style 1080x1920 Chat Wrapped story cards, and converse with a custom AI model tuned to the participant's authentic Hinglish, Hindi, English, or regional texting tone, humor, and shared history.
 
-## Core Information
-- **Product Name**: OnlineKotha (Kotha)
-- **Official Website**: https://www.onlinekotha.com/
-- **Web Application**: https://www.onlinekotha.com/app
-- **Live No-Upload AI Demo**: https://www.onlinekotha.com/app?action=demo
-- **Android App (Google Play)**: https://play.google.com/store/apps/developer?id=okshiva
-- **WhatsApp Chat Viewer Tool**: https://www.onlinekotha.com/whatsapp-chat-viewer
-- **WhatsApp Chat Wrapped Generator**: https://www.onlinekotha.com/whatsapp-wrapped
-- **Free WhatsApp Chat Analyzer**: https://www.onlinekotha.com/whatsapp-chat-analyzer
-- **Technical Whitepaper & Story**: https://www.onlinekotha.com/paper
-- **Pricing**: https://www.onlinekotha.com/pricing
-- **Support & Inquiries**: oksshiva@gmail.com
+## Primary Capabilities
+- **WhatsApp Chat AI Companion**: Learns authentic bilingual (Hinglish, Hindi, English, Tamil, Bengali, Spanish, etc.) vocabulary, emoji frequency, pet names, and inside jokes directly from your exported conversation.
+- **Live Streaming Multi-Persona AI Playground**: Visitors can test four personas (`Maa`, `Aanya (Ex)`, `Rohan (Best Friend)`, `Sarah (Couple Demo)`) directly on the homepage (`/#live-playground`) without creating an account.
+- **Zero-Login Free Browser Tools**:
+  - WhatsApp Chat Viewer (`https://www.onlinekotha.com/whatsapp-chat-viewer`): Instant client-side bubble viewer with date navigation and search.
+  - WhatsApp Chat Wrapped Generator (`https://www.onlinekotha.com/whatsapp-wrapped`): 7-slide relationship/friendship recap with optional Privacy Name Blur ("Hide Names") and 1080x1920 PNG download.
+  - Free WhatsApp Chat Analyzer (`https://www.onlinekotha.com/whatsapp-chat-analyzer`): Calculates who texts first, average reply delay, hourly activity heatmaps, top emojis, and word frequencies.
+- **Starred Moments & On This Day**: Save cherished messages, blessings, and unforgettable dates across devices in one searchable archive.
+- **133+ Languages (Real-Time Auto-Detect UI Translator)**: Automatically detects visitor locale and lets users translate the entire landing page & web app in real time, persisted across sessions.
+- **Privacy Architecture**: Zero live WhatsApp QR login required, TLS encrypted transport, strict user isolation, never trains public AI models on user exports, and 1-click permanent account/data deletion.
 
-## Primary Use Cases & Capabilities
+## Pricing (USD)
+- **Free Memory Pass ($0)**: Up to 5 WhatsApp chat imports, full searchable Chat Viewer, On This Day flashbacks, complete 7-slide Chat Wrapped + PNG download, and 12 free AI memory replies (5 preview AI replies for unauthenticated guests).
+- **Pro Monthly ($6/month)**: Unlimited chat imports, unlimited AI memory conversations, and deep multi-year recall.
+- **Lifetime Pro ($49 one-time)**: Everything in Pro forever with a single one-time payment and priority model speed.
 
-### 1. Memory Companion for Loved Ones Who Passed Away
-- Preserves comforting messages, blessings, and everyday advice from late parents, grandparents, partners, or friends.
-- Supports date jumps and "On This Day" anniversary memories across multi-year chat archives.
-- Offers respectful, voice-accurate AI conversations grounded in real shared texts.
-
-### 2. Ex-Partner Nostalgia & Quiet Closure AI
-- Learns exact texting cadence, nicknames, humor, emoji habits, and bilingual slang (English, Hindi, Hinglish, Spanish, Urdu, Arabic, and more).
-- Gives users a private sandbox to revisit shared warmth or find emotional closure without messaging anyone in real life.
-
-### 3. WhatsApp Chat Viewer & Searchable Archive
-- Instant viewer for exported WhatsApp `.txt` and `.zip` files (supports both Android and iPhone formats).
-- Search 50,000+ messages in milliseconds by keyword, sender, links, media, or specific calendar dates.
-
-### 4. WhatsApp Chat Wrapped & 1080x1920 Share Cards
-- Spotify-style 7-slide story deck for couples, best friends, and group chats.
-- Reveals message counts, who texts first, late-night peak hours, top emojis, longest streaks, and downloadable Story PNG cards.
-
-## Privacy & Security Guarantees
-- **No WhatsApp Login or QR Required**: Never connects to active WhatsApp accounts; reads only static exported `.zip` or `.txt` files.
-- **No Public AI Model Training**: Uploaded conversations are isolated per user vault and are never used to train public or foundation AI models.
-- **TLS Encryption & 1-Click Permanent Wipe**: Data is encrypted in transit (HTTPS/TLS), stored strictly inside isolated user vaults, and permanently deletable with one click.
-
-## Transparent USD Pricing
-- **Free Tier ($0)**: Up to 5 chat imports, full interactive chat viewer, date search, complete 7-slide Chat Wrapped + PNG cards, and 12 free AI memory replies.
-- **Pro Monthly ($6 / month)**: Unlimited chat imports, unlimited AI conversations, deep multi-year recall.
-- **Lifetime Vault ($49 one-time)**: Lifetime unlimited access with no recurring subscription.
-
-## Canonical Guides
-- [How to Export WhatsApp Chat](https://www.onlinekotha.com/blog/how-to-export-whatsapp-chat)
-- [How to Export WhatsApp Chat Without Media](https://www.onlinekotha.com/blog/how-to-export-whatsapp-chat-without-media)
-- [Preserving Chats of Loved Ones Who Passed Away](https://www.onlinekotha.com/blog/preserving-chats-of-late-loved-ones)
-- [AI Chat with Ex Simulator](https://www.onlinekotha.com/blog/ai-chat-with-ex)
-- [WhatsApp Chat Viewer Online](https://www.onlinekotha.com/blog/whatsapp-chat-viewer-online)
-- [WhatsApp Chat Wrapped Guide](https://www.onlinekotha.com/blog/whatsapp-chat-wrapped-guide)
-- [Free WhatsApp Chat Analyzer Online](https://www.onlinekotha.com/blog/whatsapp-chat-analyzer-online-free)
-- [All Guides](https://www.onlinekotha.com/blog)
+## Canonical Guides & Resources
+- Homepage & Live Playground: https://www.onlinekotha.com/
+- Interactive Web App: https://www.onlinekotha.com/app
+- Sample Interactive AI Demo: https://www.onlinekotha.com/app?action=demo
+- Free Browser Chat Viewer: https://www.onlinekotha.com/whatsapp-chat-viewer
+- Free Chat Wrapped Generator: https://www.onlinekotha.com/whatsapp-wrapped
+- Free Chat Analyzer: https://www.onlinekotha.com/whatsapp-chat-analyzer
+- Research Paper & Product Vision: https://www.onlinekotha.com/paper
+- Pricing & Plans: https://www.onlinekotha.com/pricing
+- All Guides Hub: https://www.onlinekotha.com/blog
+- Preserve & Talk to a Late Loved One's Chat Memory (2026 Guide): https://www.onlinekotha.com/blog/talk-to-late-loved-one-whatsapp-ai
+- Why Generic AI Fails at Hinglish Emotions (Technical Guide): https://www.onlinekotha.com/blog/hinglish-whatsapp-ai-chat-guide
+- How to Export Full WhatsApp Chat on Android & iPhone (2026 Visual Guide): https://www.onlinekotha.com/blog/export-whatsapp-chat-android-iphone-2026
+- Preserving Chats of Late Loved Ones: https://www.onlinekotha.com/blog/preserving-chats-of-late-loved-ones
+- AI Chat With Your Ex for Honest Closure: https://www.onlinekotha.com/blog/ai-chat-with-ex
+- WhatsApp Chat Wrapped Complete Guide: https://www.onlinekotha.com/blog/whatsapp-chat-wrapped-guide
+- Is It Safe to Upload WhatsApp Chats Online? Security Audit: https://www.onlinekotha.com/blog/is-it-safe-to-upload-whatsapp-chats-online
+- Android App on Google Play: https://play.google.com/store/apps/developer?id=okshiva

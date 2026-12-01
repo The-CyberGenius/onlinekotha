@@ -236,57 +236,85 @@
         ::selection { background: #6366f1 !important; color: #ffffff !important; }
         ::-moz-selection { background: #6366f1 !important; color: #ffffff !important; }
     
-        /* Modern Uniform Grid Cards */
+        /* Modern Apple Liquid Glass Grid Cards */
+        html:not(.dark) body {
+            background-color: #f8fafc !important;
+            background-image:
+                radial-gradient(ellipse 65% 45% at 15% 0%, rgba(99, 102, 241, 0.08), transparent 60%),
+                radial-gradient(ellipse 55% 40% at 88% 12%, rgba(56, 189, 248, 0.06), transparent 60%) !important;
+        }
+        html.dark body, .dark body {
+            background-color: #080910 !important;
+            background-image:
+                radial-gradient(ellipse 70% 50% at 15% 0%, rgba(99, 102, 241, 0.14), transparent 60%),
+                radial-gradient(ellipse 60% 42% at 88% 12%, rgba(56, 189, 248, 0.09), transparent 60%) !important;
+        }
         .blog-card {
-            min-height: 290px;
+            min-height: 280px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             position: relative;
             overflow: hidden;
+            border-radius: 22px !important;
+            backdrop-filter: blur(22px) saturate(185%) !important;
+            -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.3s ease !important;
         }
         
         /* Light mode card */
         html:not(.dark) .blog-card {
-            background: #ffffff !important;
-            border: 1px solid #e5e7eb !important;
-            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.03) !important;
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.82), rgba(248, 250, 252, 0.68)) !important;
+            border: 1px solid rgba(15, 23, 42, 0.09) !important;
+            box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
         }
         html:not(.dark) .blog-card:hover {
-            border-color: #cbd5e1 !important;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04) !important;
+            border-color: rgba(99, 102, 241, 0.35) !important;
+            box-shadow: 0 20px 42px -12px rgba(15, 23, 42, 0.12), inset 0 1px 0 #ffffff !important;
             transform: translateY(-3px);
         }
         html:not(.dark) .view-pill {
-            background: #f1f5f9;
+            background: rgba(15, 23, 42, 0.04);
             color: #475569;
-            border: 1px solid #e2e8f0;
+            border: 1px solid rgba(15, 23, 42, 0.08);
         }
         html:not(.dark) .card-footer {
-            border-color: #f1f5f9 !important;
+            border-color: rgba(15, 23, 42, 0.07) !important;
             color: #64748b;
         }
 
         /* Dark mode card */
         html.dark .blog-card, .dark .blog-card {
-            background: rgba(18, 18, 26, 0.7) !important;
-            border: 1px solid rgba(255, 255, 255, 0.07) !important;
-            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5) !important;
+            background: linear-gradient(155deg, rgba(28, 30, 44, 0.66), rgba(14, 15, 24, 0.78)) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            box-shadow: 0 16px 38px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
         }
         html.dark .blog-card:hover, .dark .blog-card:hover {
-            background: rgba(24, 24, 36, 0.9) !important;
-            border-color: rgba(255, 255, 255, 0.16) !important;
-            box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.7) !important;
+            background: linear-gradient(155deg, rgba(34, 37, 54, 0.78), rgba(18, 20, 32, 0.86)) !important;
+            border-color: rgba(129, 140, 248, 0.36) !important;
+            box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
             transform: translateY(-3px);
         }
         html.dark .view-pill, .dark .view-pill {
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.06);
             color: #94a3b8;
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.10);
         }
         html.dark .card-footer, .dark .card-footer {
-            border-color: rgba(255, 255, 255, 0.06) !important;
+            border-color: rgba(255, 255, 255, 0.07) !important;
             color: #94a3b8;
+        }
+        .filter-pill {
+            padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+            border: 1px solid rgba(15, 23, 42, 0.09); background: rgba(255, 255, 255, 0.68);
+            color: #475569; cursor: pointer; transition: all 0.2s ease;
+        }
+        html.dark .filter-pill {
+            background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.12); color: #cbd5e1;
+        }
+        .filter-pill.active {
+            background: #6366f1 !important; border-color: transparent !important; color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
         }
 
         /* Line clamp utilities for neat multi-line titles */
@@ -348,33 +376,33 @@
           "blogPost": [
             {
               "@type": "BlogPosting",
+              "headline": "How to Preserve & Talk to a Late Loved One's WhatsApp Chat Memory Safely (2026 Guide)",
+              "url": "https://www.onlinekotha.com/blog/talk-to-late-loved-one-whatsapp-ai",
+              "description": "Compassionate 2026 guide on safeguarding fragile WhatsApp messages of deceased loved ones before telecom SIMs expire."
+            },
+            {
+              "@type": "BlogPosting",
+              "headline": "Why Generic AI Fails at Hinglish Emotions — How OnlineKotha Captures Real Texting Style",
+              "url": "https://www.onlinekotha.com/blog/hinglish-whatsapp-ai-chat-guide",
+              "description": "How OnlineKotha models Hinglish, inside jokes, and real emotional timing far beyond generic chatbots."
+            },
+            {
+              "@type": "BlogPosting",
+              "headline": "How to Export Full WhatsApp Chat History on Android & iPhone (2026 Visual Guide)",
+              "url": "https://www.onlinekotha.com/blog/export-whatsapp-chat-android-iphone-2026",
+              "description": "Export up to 40,000 text messages on Android or iPhone without losing dates or formatting."
+            },
+            {
+              "@type": "BlogPosting",
               "headline": "AI Chat With Your Ex: How to Turn WhatsApp Chats into an AI Simulation",
               "url": "https://www.onlinekotha.com/blog/ai-chat-with-ex",
               "description": "Discover how conversational AI learns from exported WhatsApp messages to simulate conversations with an ex-partner, boyfriend, or girlfriend."
             },
             {
               "@type": "BlogPosting",
-              "headline": "How to Export WhatsApp Chat History (Android & iPhone Guide)",
-              "url": "https://www.onlinekotha.com/blog/how-to-export-whatsapp-chat",
-              "description": "Complete guide on exporting full WhatsApp chat threads (.txt and .zip) on iPhone and Android."
-            },
-            {
-              "@type": "BlogPosting",
-              "headline": "WhatsApp Chat Viewer Online: Read & Search .txt / .zip Exports",
-              "url": "https://www.onlinekotha.com/blog/whatsapp-chat-viewer-online",
-              "description": "Free, browser-based WhatsApp chat reader to search and relive past conversations without installing extra software."
-            },
-            {
-              "@type": "BlogPosting",
               "headline": "WhatsApp Chat Wrapped: Visualizing Your Chat History & Relationship Stats",
               "url": "https://www.onlinekotha.com/blog/whatsapp-chat-wrapped-guide",
               "description": "Generate annual stats, first message timestamps, top texting hours, and relationship insights from WhatsApp exports."
-            },
-            {
-              "@type": "BlogPosting",
-              "headline": "Preserving Chats of Late Loved Ones: A Gentle Guide to Digital Memory Preservation",
-              "url": "https://www.onlinekotha.com/blog/preserving-chats-of-late-loved-ones",
-              "description": "A compassionate guide on preserving precious memories, voice, and conversations of deceased family members and partners."
             }
           ]
         }
@@ -420,28 +448,91 @@
         <a href="/whatsapp-wrapped" class="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 text-xs font-semibold text-gray-800 dark:text-zinc-200 hover:border-indigo-500 transition">WhatsApp Wrapped</a>
         <a href="/whatsapp-chat-analyzer" class="px-3 py-1.5 rounded-lg border border-gray-200 dark:border-white/10 text-xs font-semibold text-gray-800 dark:text-zinc-200 hover:border-indigo-500 transition">Free Chat Analyzer</a>
     </div>
+    <div class="flex flex-wrap items-center gap-2 mb-6" id="blog-filter-bar">
+        <button type="button" class="filter-pill active" data-filter="all">All Guides (23)</button>
+        <button type="button" class="filter-pill" data-filter="grief">Memorial &amp; Grief</button>
+        <button type="button" class="filter-pill" data-filter="ai">AI &amp; Relationships</button>
+        <button type="button" class="filter-pill" data-filter="wrapped">Wrapped &amp; Analytics</button>
+        <button type="button" class="filter-pill" data-filter="export">Export &amp; Security</button>
+    </div>
     <div class="flex items-center justify-between mb-8 pb-4 border-b border-gray-200 dark:border-white/10">
         <div class="flex items-center gap-2 text-sm font-semibold text-gray-500 dark:text-zinc-400">
             <span class="inline-block w-2 h-2 rounded-md bg-emerald-500 "></span>
-            <span>All Articles (20)</span>
+            <span id="blog-count-label">All Guides (23)</span>
         </div>
         <div class="text-xs text-gray-400 dark:text-zinc-500 font-medium">
-            Sorted by: <span class="text-gray-900 dark:text-white font-bold">Newest First</span>
+            Sorted by: <span class="text-gray-900 dark:text-white font-bold">2026 Editions First</span>
         </div>
     </div>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="blog-cards-grid">
+        <!-- NEW Flagship 2026 Card 1 -->
+        <a href="/blog/talk-to-late-loved-one-whatsapp-ai" data-cat="grief" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+            <div>
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold" style="background:rgba(245,158,11,0.12); color:#d97706;">Memorial &amp; Grief</span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">2026 Edition</span>
+                </div>
+                <h2 class="card-title text-[18px] sm:text-[19px] font-semibold leading-snug mb-3 line-clamp-2">
+                    Preserve &amp; Talk to a Late Loved One's WhatsApp Chat Memory Safely
+                </h2>
+                <p class="card-desc text-[13px] leading-relaxed mb-6 line-clamp-3">
+                    How telecom SIM expiration erases family messages after 90 days — and a respectful guide to preserving their everyday voice and warmth.
+                </p>
+            </div>
+            <div class="card-footer pt-4 border-t flex items-center justify-between text-[11px] font-medium mt-auto">
+                <span>Dec 2026 &middot; 7 min read</span>
+                <span class="card-arrow font-bold text-indigo-600 dark:text-indigo-400">Read &rarr;</span>
+            </div>
+        </a>
+
+        <!-- NEW Flagship 2026 Card 2 -->
+        <a href="/blog/hinglish-whatsapp-ai-chat-guide" data-cat="ai" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+            <div>
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold" style="background:rgba(99,102,241,0.12); color:#4f46e5;">AI &amp; Hinglish</span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Deep Dive</span>
+                </div>
+                <h2 class="card-title text-[18px] sm:text-[19px] font-semibold leading-snug mb-3 line-clamp-2">
+                    Why Generic AI Fails at Hinglish Emotions — How OnlineKotha Clones Real Tone
+                </h2>
+                <p class="card-desc text-[13px] leading-relaxed mb-6 line-clamp-3">
+                    Side-by-side comparison of raw exports, generic chatbots, and OnlineKotha across 50,000+ message memory, inside jokes, and slang.
+                </p>
+            </div>
+            <div class="card-footer pt-4 border-t flex items-center justify-between text-[11px] font-medium mt-auto">
+                <span>Dec 2026 &middot; 6 min read</span>
+                <span class="card-arrow font-bold text-indigo-600 dark:text-indigo-400">Read &rarr;</span>
+            </div>
+        </a>
+
+        <!-- NEW Flagship 2026 Card 3 -->
+        <a href="/blog/export-whatsapp-chat-android-iphone-2026" data-cat="export" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+            <div>
+                <div class="flex items-center justify-between gap-3 mb-4">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold" style="background:rgba(16,185,129,0.12); color:#059669;">2026 Tutorial</span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Step-by-Step</span>
+                </div>
+                <h2 class="card-title text-[18px] sm:text-[19px] font-semibold leading-snug mb-3 line-clamp-2">
+                    Export Full WhatsApp Chat History on Android &amp; iPhone (Under 30 Seconds)
+                </h2>
+                <p class="card-desc text-[13px] leading-relaxed mb-6 line-clamp-3">
+                    Unlock up to 40,000 text messages using Without Media on Android and iPhone .zip archives — plus instant browser viewer &amp; Wrapped tools.
+                </p>
+            </div>
+            <div class="card-footer pt-4 border-t flex items-center justify-between text-[11px] font-medium mt-auto">
+                <span>Dec 2026 &middot; 5 min read</span>
+                <span class="card-arrow font-bold text-indigo-600 dark:text-indigo-400">Read &rarr;</span>
+            </div>
+        </a>
         <!-- Article Card: how-to-export-whatsapp-chat-without-media.html -->
-        <a href="/blog/how-to-export-whatsapp-chat-without-media" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/how-to-export-whatsapp-chat-without-media" data-cat="export" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors"
                           style="background:#ecfdf5; color:#059669; border:1px solid #a7f3d0;">
                         <span>Guides</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>8,420 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
                 <h2 class="card-title text-[18px] sm:text-[19px] font-semibold leading-snug mb-3 transition-colors line-clamp-2">
                     How to Export WhatsApp Chat Without Media (Android & iPhone Guide)
@@ -469,17 +560,14 @@
         </a>
 
         <!-- Article Card: how-to-read-exported-whatsapp-chat-txt-file.html -->
-        <a href="/blog/how-to-read-exported-whatsapp-chat-txt-file" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/how-to-read-exported-whatsapp-chat-txt-file" data-cat="wrapped" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors"
                           style="background:#eef2ff; color:#4f46e5; border:1px solid #c7d2fe;">
                         <span>Tools</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>7,890 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
                 <h2 class="card-title text-[18px] sm:text-[19px] font-semibold leading-snug mb-3 transition-colors line-clamp-2">
                     How to Read Exported WhatsApp Chat .txt Files in Readable UI Online
@@ -507,7 +595,7 @@
         </a>
 
         <!-- Article Card: whatsapp-chat-analyzer-online-free.html -->
-        <a href="/blog/whatsapp-chat-analyzer-online-free" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/whatsapp-chat-analyzer-online-free" data-cat="wrapped" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors"
@@ -515,10 +603,7 @@
                         <span>📊</span>
                         <span>Analytics</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>9,115 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
                 <h2 class="card-title text-[18px] sm:text-[19px] font-semibold leading-snug mb-3 transition-colors line-clamp-2">
                     Free WhatsApp Chat Analyzer Online — Message Statistics &amp; Emojis
@@ -546,17 +631,14 @@
         </a>
 
         <!-- Article Card: how-to-search-old-whatsapp-messages-by-date.html -->
-        <a href="/blog/how-to-search-old-whatsapp-messages-by-date" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/how-to-search-old-whatsapp-messages-by-date" data-cat="wrapped" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors"
                           style="background:#fef3c7; color:#b45309; border:1px solid #fde68a;">
                         <span>Search &amp; Memory</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>6,740 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
                 <h2 class="card-title text-[18px] sm:text-[19px] font-semibold leading-snug mb-3 transition-colors line-clamp-2">
                     How to Search Old WhatsApp Messages by Date &amp; Year Instantly
@@ -584,7 +666,7 @@
         </a>
 
         <!-- Article Card: turn-whatsapp-chat-into-ai-memories.html -->
-        <a href="/blog/turn-whatsapp-chat-into-ai-memories" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/turn-whatsapp-chat-into-ai-memories" data-cat="ai" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors"
@@ -592,10 +674,7 @@
                         <span>✨</span>
                         <span>AI &amp; Tech</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>11,200 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
                 <h2 class="card-title text-[18px] sm:text-[19px] font-semibold leading-snug mb-3 transition-colors line-clamp-2">
                     How to Turn WhatsApp Chats into Interactive AI Memories &amp; Inside Jokes
@@ -623,17 +702,14 @@
         </a>
 
         <!-- Article Card: is-it-safe-to-upload-whatsapp-chats-online.html -->
-        <a href="/blog/is-it-safe-to-upload-whatsapp-chats-online" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/is-it-safe-to-upload-whatsapp-chats-online" data-cat="export" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors"
                           style="background:#ecfdf5; color:#059669; border:1px solid #a7f3d0;">
                         <span>Privacy &amp; Security</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>8,930 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
                 <h2 class="card-title text-[18px] sm:text-[19px] font-semibold leading-snug mb-3 transition-colors line-clamp-2">
                     Is It Safe to Upload Exported WhatsApp Chats Online? Security Explained
@@ -661,7 +737,7 @@
         </a>
 
         <!-- Article Card: preserving-human-connection-with-ai.html -->
-        <a href="/blog/preserving-human-connection-with-ai" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/preserving-human-connection-with-ai" data-cat="grief" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -670,10 +746,7 @@
                         <span>⚡</span>
                         <span>Technology & AI</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>4,471 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
 
                 <!-- Title (Equal 2.5 line min height for uniform sizing) -->
@@ -707,7 +780,7 @@
         </a>
 
         <!-- Article Card: best-whatsapp-chat-analyzer-app.html -->
-        <a href="/blog/best-whatsapp-chat-analyzer-app" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/best-whatsapp-chat-analyzer-app" data-cat="wrapped" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -715,10 +788,7 @@
                           style="background:#eef2ff; color:#4f46e5; border:1px solid #c7d2fe;">
                         <span>Official App</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>7,641 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
 
                 <!-- Title (Equal 2.5 line min height for uniform sizing) -->
@@ -752,7 +822,7 @@
         </a>
 
         <!-- Article Card: privacy-first-chat-preservation.html -->
-        <a href="/blog/privacy-first-chat-preservation" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/privacy-first-chat-preservation" data-cat="export" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -760,10 +830,7 @@
                           style="background:#eef2ff; color:#4f46e5; border:1px solid #c7d2fe;">
                         <span>Official App</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>6,596 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
 
                 <!-- Title (Equal 2.5 line min height for uniform sizing) -->
@@ -797,7 +864,7 @@
         </a>
 
         <!-- Article Card: whatsapp-chat-wrapped-guide.html -->
-        <a href="/blog/whatsapp-chat-wrapped-guide" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/whatsapp-chat-wrapped-guide" data-cat="wrapped" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -805,10 +872,7 @@
                           style="background:#eef2ff; color:#4f46e5; border:1px solid #c7d2fe;">
                         <span>Official App</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>6,300 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
 
                 <!-- Title (Equal 2.5 line min height for uniform sizing) -->
@@ -842,7 +906,7 @@
         </a>
 
         <!-- Article Card: long-distance-relationship-chat-memories.html -->
-        <a href="/blog/long-distance-relationship-chat-memories" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/long-distance-relationship-chat-memories" data-cat="ai" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -851,10 +915,7 @@
                         <span>💜</span>
                         <span>Heart & Closure</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>7,888 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
 
                 <!-- Title (Equal 2.5 line min height for uniform sizing) -->
@@ -888,7 +949,7 @@
         </a>
 
         <!-- Article Card: preserving-chats-of-late-loved-ones.html -->
-        <a href="/blog/preserving-chats-of-late-loved-ones" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/preserving-chats-of-late-loved-ones" data-cat="grief" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -897,10 +958,7 @@
                         <span>⚡</span>
                         <span>Technology & AI</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>6,368 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
 
                 <!-- Title (Equal 2.5 line min height for uniform sizing) -->
@@ -934,7 +992,7 @@
         </a>
 
         <!-- Article Card: how-ai-understands-slang-and-texting-nuance.html -->
-        <a href="/blog/how-ai-understands-slang-and-texting-nuance" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/how-ai-understands-slang-and-texting-nuance" data-cat="ai" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -943,10 +1001,7 @@
                         <span>⚡</span>
                         <span>Technology & AI</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>8,161 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
 
                 <!-- Title (Equal 2.5 line min height for uniform sizing) -->
@@ -980,7 +1035,7 @@
         </a>
 
         <!-- Article Card: whatsapp-group-chat-friendship-analytics.html -->
-        <a href="/blog/whatsapp-group-chat-friendship-analytics" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/whatsapp-group-chat-friendship-analytics" data-cat="wrapped" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -988,10 +1043,7 @@
                           style="background:#eef2ff; color:#4f46e5; border:1px solid #c7d2fe;">
                         <span>Official App</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>7,990 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
 
                 <!-- Title (Equal 2.5 line min height for uniform sizing) -->
@@ -1025,7 +1077,7 @@
         </a>
 
         <!-- Article Card: breakup-closure-and-chat-history.html -->
-        <a href="/blog/breakup-closure-and-chat-history" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/breakup-closure-and-chat-history" data-cat="ai" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1033,10 +1085,7 @@
                           style="background:#eef2ff; color:#4f46e5; border:1px solid #c7d2fe;">
                         <span>Official App</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>10,049 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
 
                 <!-- Title (Equal 2.5 line min height for uniform sizing) -->
@@ -1070,7 +1119,7 @@
         </a>
 
         <!-- Article Card: ai-chat-with-ex.html -->
-        <a href="/blog/ai-chat-with-ex" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/ai-chat-with-ex" data-cat="ai" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1078,10 +1127,7 @@
                           style="background:#eef2ff; color:#4f46e5; border:1px solid #c7d2fe;">
                         <span>Official App</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>10,758 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
 
                 <!-- Title (Equal 2.5 line min height for uniform sizing) -->
@@ -1115,7 +1161,7 @@
         </a>
 
         <!-- Article Card: how-to-export-whatsapp-chat.html -->
-        <a href="/blog/how-to-export-whatsapp-chat" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/how-to-export-whatsapp-chat" data-cat="export" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1123,10 +1169,7 @@
                           style="background:#eef2ff; color:#4f46e5; border:1px solid #c7d2fe;">
                         <span>Official App</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>12,569 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
 
                 <!-- Title (Equal 2.5 line min height for uniform sizing) -->
@@ -1160,7 +1203,7 @@
         </a>
 
         <!-- Article Card: ai-personality-cloning.html -->
-        <a href="/blog/ai-personality-cloning" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/ai-personality-cloning" data-cat="ai" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1169,10 +1212,7 @@
                         <span>⚡</span>
                         <span>Technology & AI</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>14,821 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
 
                 <!-- Title (Equal 2.5 line min height for uniform sizing) -->
@@ -1206,7 +1246,7 @@
         </a>
 
         <!-- Article Card: whatsapp-chat-viewer-online.html -->
-        <a href="/blog/whatsapp-chat-viewer-online" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/whatsapp-chat-viewer-online" data-cat="wrapped" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1214,10 +1254,7 @@
                           style="background:#eef2ff; color:#4f46e5; border:1px solid #c7d2fe;">
                         <span>Official App</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>18,899 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
 
                 <!-- Title (Equal 2.5 line min height for uniform sizing) -->
@@ -1251,7 +1288,7 @@
         </a>
 
         <!-- Article Card: preserve-digital-memories.html -->
-        <a href="/blog/preserve-digital-memories" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
+        <a href="/blog/preserve-digital-memories" data-cat="grief" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
                 <!-- Top Meta: Tag + Views -->
                 <div class="flex items-center justify-between gap-3 mb-4">
@@ -1260,10 +1297,7 @@
                         <span>📖</span>
                         <span>Guides & Tutorials</span>
                     </span>
-                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md">
-                        <svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                        <span>21,157 views</span>
-                    </span>
+                    <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
 
                 <!-- Title (Equal 2.5 line min height for uniform sizing) -->
@@ -1300,9 +1334,9 @@
 
 <!-- CTA -->
 <section class="py-20 px-5 text-center cta-section">
-    <h2 class="text-[28px] font-black tracking-tight mb-4 cta-heading">Ready to try Kotha?</h2>
-    <p class="cta-sub text-[14px] mb-8">Import your chat history and start talking to your memories.</p>
-    <a href="/login#signup" class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-bold text-[14px] px-7 py-3.5 rounded-xl shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition">
+    <h2 class="text-[28px] font-black tracking-tight mb-4 cta-heading">Ready to try OnlineKotha?</h2>
+    <p class="cta-sub text-[14px] mb-8">Import your chat history free and start exploring memories or AI conversations.</p>
+    <a href="/app?action=import" class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-bold text-[14px] px-7 py-3.5 rounded-full shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition" style="color:#ffffff !important;">
         Get Started Free
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
     </a>
@@ -1355,6 +1389,30 @@
     });
 })();
 </script>
+    <script>
+        (function () {
+            var filterBtns = document.querySelectorAll('#blog-filter-bar .filter-pill');
+            var cards = document.querySelectorAll('#blog-cards-grid .blog-card');
+            var countLabel = document.getElementById('blog-count-label');
+            if (!filterBtns.length || !cards.length) return;
+            filterBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var target = btn.getAttribute('data-filter') || 'all';
+                    filterBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+                    var shown = 0;
+                    cards.forEach(function (card) {
+                        var cat = card.getAttribute('data-cat') || 'all';
+                        var match = (target === 'all' || cat === target);
+                        card.style.display = match ? 'flex' : 'none';
+                        if (match) shown++;
+                    });
+                    if (countLabel) {
+                        countLabel.textContent = (target === 'all' ? 'All Guides' : btn.textContent.trim()) + ' (' + shown + ')';
+                    }
+                });
+            });
+        })();
+    </script>
     <script src="/js/translator.js?v=2" defer></script>
 </body>
 </html>
