@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free WhatsApp Chat Analyzer Online — Message Stats &amp; Timing | OnlineKotha</title>
+    <meta name="description" content="Analyze any exported WhatsApp .txt or .zip chat free online. Discover message share, peak hours, top emojis, longest streaks, and unlock AI memory conversations.">
+    <link rel="canonical" href="https://www.onlinekotha.com/whatsapp-chat-analyzer">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Free WhatsApp Chat Analyzer Online — OnlineKotha">
+    <meta property="og:description" content="Analyze WhatsApp message volume, sender share, peak hours, and emoji trends instantly in your browser.">
+    <meta property="og:url" content="https://www.onlinekotha.com/whatsapp-chat-analyzer">
+    <meta property="og:image" content="https://www.onlinekotha.com/og-image.jpg?v=5">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free WhatsApp Chat Analyzer Online — OnlineKotha">
+    <meta name="twitter:description" content="Analyze WhatsApp chat exports for free: sender balance, active days, peak hour, and AI memory replay.">
+    <meta name="twitter:image" content="https://www.onlinekotha.com/og-image.jpg?v=5">
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GKQ286KWDG"></script>
+    <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
+    <script>
+        (function(){const t=localStorage.getItem('kotha_theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.add('light');document.documentElement.classList.remove('dark');}})();
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "OnlineKotha WhatsApp Chat Analyzer",
+          "operatingSystem": "Web, Android, iOS",
+          "applicationCategory": "UtilitiesApplication",
+          "url": "https://www.onlinekotha.com/whatsapp-chat-analyzer",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "description": "Free WhatsApp chat statistics tool calculating message totals, participant share, peak hours, and emotional insights."
+        }
+      ]
+    }
+    </script>
+    <style>
+        :root { --bg:#ffffff; --bg-soft:#f7f8fa; --card:#ffffff; --border:#e5e7eb; --text:#0f172a; --muted:#475569; }
+        html.dark { --bg:#09090b; --bg-soft:#111116; --card:#14141b; --border:rgba(255,255,255,0.1); --text:#f8fafc; --muted:#94a3b8; }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; overflow-x:hidden; }
+        .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
+        nav { border-bottom:1px solid var(--border); background:var(--bg); position:sticky; top:0; z-index:40; }
+        .nav-inner { height:64px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+        .brand { display:inline-flex; align-items:center; gap:9px; font-weight:700; font-size:17px; color:var(--text); text-decoration:none; }
+        .nav-links { display:flex; align-items:center; gap:18px; font-size:13.5px; color:var(--muted); }
+        .nav-links a { color:var(--muted); text-decoration:none; font-weight:500; }
+        .nav-links a:hover { color:var(--text); }
+        @media(max-width:768px){ .nav-links{display:none;} }
+        .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 20px; border-radius:10px; font-weight:600; font-size:14px; text-decoration:none; cursor:pointer; border:1px solid transparent; transition:all .15s; }
+        .btn-primary { background:var(--text); color:var(--bg); }
+        .btn-secondary { background:var(--card); color:var(--text); border-color:var(--border); }
+        .hero { padding:56px 0 36px; text-align:center; }
+        .pill { display:inline-block; padding:5px 12px; border-radius:8px; background:var(--bg-soft); border:1px solid var(--border); font-size:12px; font-weight:600; color:var(--muted); margin-bottom:16px; }
+        h1 { font-size:clamp(2rem,4.5vw,3.1rem); font-weight:700; letter-spacing:-0.03em; line-height:1.12; margin-bottom:16px; }
+        .lead { max-width:640px; margin:0 auto 28px; color:var(--muted); font-size:16px; }
+        .tool-box { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:24px; max-width:860px; margin:0 auto 48px; }
+        .dropzone { border:1.5px dashed var(--border); border-radius:14px; padding:28px 20px; text-align:center; background:var(--bg-soft); cursor:pointer; }
+        .stats-grid { display:none; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:20px; }
+        @media(max-width:700px){ .stats-grid{grid-template-columns:1fr;} }
+        .stat-card { background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; padding:16px; }
+        .stat-num { font-size:1.65rem; font-weight:750; letter-spacing:-0.02em; }
+        .sec { padding:48px 0; border-top:1px solid var(--border); }
+        .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+        @media(max-width:800px){ .grid3{grid-template-columns:1fr;} }
+        .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; }
+        footer { border-top:1px solid var(--border); padding:32px 0; font-size:13px; color:var(--muted); text-align:center; }
+        footer a { color:var(--muted); text-decoration:none; margin:0 10px; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="wrap nav-inner">
+            <a href="/" class="brand"><img src="/img/logo.svg" alt="OnlineKotha Logo" width="26" height="26"><span>OnlineKotha</span></a>
+            <div class="nav-links">
+                <a href="/whatsapp-chat-viewer">Chat Viewer</a>
+                <a href="/whatsapp-wrapped">Chat Wrapped</a>
+                <a href="/whatsapp-chat-analyzer" style="color:var(--text);font-weight:600;">Chat Analyzer</a>
+                <a href="/pricing">Pricing</a>
+                <a href="/blog">Guides</a>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <a href="/app?action=import" class="btn btn-primary" style="padding:8px 15px;font-size:13px;">Full Analyzer</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="wrap">
+        <section class="hero">
+            <span class="pill">Free Online WhatsApp Chat Analyzer</span>
+            <h1>Uncover Message Stats, Who Texts First &amp; Peak Hours</h1>
+            <p class="lead">Drop an exported WhatsApp <code>.txt</code> chat for instant local stats in your browser, or upload full <code>.zip</code> exports to OnlineKotha for deep timelines, Wrapped cards, and AI chat.</p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <a href="/app?action=import" class="btn btn-primary">Import Chat for Full Insights &rarr;</a>
+                <a href="/app?action=demo" class="btn btn-secondary">Try Live Sample Chat</a>
+            </div>
+        </section>
+
+        <section class="tool-box" aria-label="Quick local WhatsApp chat analyzer">
+            <div class="dropzone" onclick="document.getElementById('az-input').click()">
+                <input type="file" id="az-input" accept=".txt" hidden>
+                <div style="font-weight:600;font-size:15px;margin-bottom:6px;">Instant Local Stats: Drop a WhatsApp <code>.txt</code> Export</div>
+                <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Analyzed directly in your browser. Zero upload required for quick message counts and sender ratios.</p>
+                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();document.getElementById('az-input').click()">Analyze .txt File</button>
+                    <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();runSampleStats()">Try Sample Stats</button>
+                </div>
+            </div>
+            <div class="stats-grid" id="stats-grid">
+                <div class="stat-card"><div style="font-size:12px;color:var(--muted);">Total Messages</div><div class="stat-num" id="st-total">0</div></div>
+                <div class="stat-card"><div style="font-size:12px;color:var(--muted);">Top Sender</div><div class="stat-num" id="st-top" style="font-size:1.25rem;">-</div></div>
+                <div class="stat-card"><div style="font-size:12px;color:var(--muted);">Most Active Hour</div><div class="stat-num" id="st-hour">-</div></div>
+            </div>
+        </section>
+
+        <section class="sec">
+            <h2 style="font-size:1.6rem;font-weight:700;margin-bottom:20px;text-align:center;">Beyond Numbers: Relive the Conversation</h2>
+            <div class="grid3">
+                <div class="card">
+                    <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">Relationship Effort Balance</h3>
+                    <p style="font-size:13.5px;color:var(--muted);">See exact message ratios, double-text habits, and late-night conversation streaks clearly.</p>
+                </div>
+                <div class="card">
+                    <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">Group Leaderboard Analytics</h3>
+                    <p style="font-size:13.5px;color:var(--muted);">Upload huge college, family, or squad group exports to rank participants cleanly.</p>
+                </div>
+                <div class="card">
+                    <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">Talk to the Personality AI</h3>
+                    <p style="font-size:13.5px;color:var(--muted);">Unlike plain statistics tools, OnlineKotha lets you chat with an AI clone shaped by their real messages.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="wrap">
+            <p style="margin-bottom:10px;">&copy; <span id="yr"></span> OnlineKotha. Understand and cherish every conversation.</p>
+            <div>
+                <a href="/">Home</a>
+                <a href="/whatsapp-chat-viewer">Chat Viewer</a>
+                <a href="/whatsapp-wrapped">Chat Wrapped</a>
+                <a href="/blog/whatsapp-chat-analyzer-online-free">Analyzer Guide</a>
+                <a href="/privacy">Privacy</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('yr').textContent = new Date().getFullYear();
+        function analyzeText(txt) {
+            const lines = txt.split(/\r?\n/);
+            const regex = /^[\[\u200e\u200f]*(\d{1,4}[\/\.\-]\d{1,2}[\/\.\-]\d{2,4}[,\s]+(\d{1,2}):\d{2}(?:\s*[aApP][mM])?)[\]\u200e\u200f]*[\s\-–]+([^:]+?):\s/;
+            const senders = {};
+            const hours = {};
+            let total = 0;
+            for (const line of lines) {
+                const m = line.match(regex);
+                if (!m) continue;
+                total++;
+                const sender = m[3].trim();
+                senders[sender] = (senders[sender] || 0) + 1;
+                let hr = parseInt(m[2], 10);
+                if (/pm/i.test(m[1]) && hr < 12) hr += 12;
+                if (/am/i.test(m[1]) && hr === 12) hr = 0;
+                hours[hr] = (hours[hr] || 0) + 1;
+            }
+            if (!total) { alert('No WhatsApp timestamps matched in this file. Try opening your export in OnlineKotha Web App.'); return; }
+            const topSender = Object.entries(senders).sort((a, b) => b[1] - a[1])[0];
+            const topHour = Object.entries(hours).sort((a, b) => b[1] - a[1])[0];
+            const hNum = parseInt(topHour[0], 10);
+            const hrFmt = ((hNum % 12) || 12) + ':00 ' + (hNum >= 12 ? 'PM' : 'AM');
+            document.getElementById('st-total').textContent = total.toLocaleString();
+            document.getElementById('st-top').textContent = topSender[0] + ' (' + Math.round((topSender[1] / total) * 100) + '%)';
+            document.getElementById('st-hour').textContent = hrFmt;
+            document.getElementById('stats-grid').style.display = 'grid';
+        }
+        document.getElementById('az-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const r = new FileReader();
+            r.onload = () => analyzeText(String(r.result || ''));
+            r.readAsText(file);
+        });
+        window.runSampleStats = function () {
+            analyzeText([
+                '10/11/2023, 23:12 - Riya: Still awake?',
+                '10/11/2023, 23:13 - Kabir: Always for you.',
+                '10/11/2023, 23:15 - Riya: Tell me that story again.'
+            ].join('\n'));
+        };
+    </script>
+</body>
+</html>

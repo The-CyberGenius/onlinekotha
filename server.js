@@ -205,54 +205,110 @@ app.get('/admin', (req, res) => {
     res.redirect('/admin.html');
 });
 
-// /app and /app.html → main viewer (app.html). Allows both authenticated users & guests!
-app.get(['/app', '/app.html'], (req, res) => {
+// /app → main viewer (app.html). Allows both authenticated users & guests!
+app.get('/app.html', (req, res) => {
+    const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+    return res.redirect(301, '/app' + qs);
+});
+
+app.get('/app', (req, res) => {
     res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     res.sendFile(path.join(__dirname, 'public', 'app.html'));
 });
 
-// ── Clean SEO Friendly URLs for Pages & Blog Hub ────────────────────────────
+// ── Canonical 301 Redirects (eliminate .html duplicate indexing) ────────────
+app.get('/index.html', (req, res) => {
+    const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+    return res.redirect(301, '/' + qs);
+});
+
+[
+    ['/blog.html', '/blog'],
+    ['/blog/index.html', '/blog'],
+    ['/pricing.html', '/pricing'],
+    ['/paper.html', '/paper'],
+    ['/privacy.html', '/privacy'],
+    ['/terms.html', '/terms'],
+    ['/contact.html', '/contact'],
+    ['/refund.html', '/refund'],
+    ['/whatsapp-chat-viewer.html', '/whatsapp-chat-viewer'],
+    ['/whatsapp-wrapped.html', '/whatsapp-wrapped'],
+    ['/whatsapp-chat-analyzer.html', '/whatsapp-chat-analyzer'],
+].forEach(([fromPath, toPath]) => {
+    app.get(fromPath, (req, res) => {
+        const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+        return res.redirect(301, toPath + qs);
+    });
+});
+
+// ── Clean SEO Friendly URLs for Tool Pages, Info Pages & Blog Hub ──────────
+[
+    ['/whatsapp-chat-viewer', 'whatsapp-chat-viewer.html'],
+    ['/whatsapp-wrapped', 'whatsapp-wrapped.html'],
+    ['/whatsapp-chat-analyzer', 'whatsapp-chat-analyzer.html'],
+    ['/pricing', 'pricing.html'],
+    ['/paper', 'paper.html'],
+    ['/privacy', 'privacy.html'],
+    ['/terms', 'terms.html'],
+    ['/contact', 'contact.html'],
+    ['/refund', 'refund.html'],
+].forEach(([routePath, fileName]) => {
+    app.get(routePath, (req, res) => {
+        res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+        res.sendFile(path.join(__dirname, 'public', fileName));
+    });
+});
+
 app.get(['/blog', '/blog/'], (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
     res.sendFile(path.join(__dirname, 'public', 'blog.html'));
 });
 
-app.get('/pricing', (req, res) => {
-    res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
-    res.sendFile(path.join(__dirname, 'public', 'pricing.html'));
-});
-
-app.get('/paper', (req, res) => {
-    res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
-    res.sendFile(path.join(__dirname, 'public', 'paper.html'));
-});
-
-app.get('/login', (req, res) => {
+// Non-indexable utility/auth pages
+app.get(['/login', '/login.html'], (req, res) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.sendFile(path.join(__dirname, 'public', 'login.html'));
 });
 
-app.get('/privacy', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'privacy.html'));
+app.get(['/forgot.html', '/reset.html', '/billing-success.html', '/verify-success.html', '/verify-failed.html'], (req, res, next) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    next();
 });
 
-app.get('/terms', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'terms.html'));
-});
-
-app.get('/contact', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'contact.html'));
-});
-
-app.get('/refund', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'refund.html'));
-});
+// Consolidate 14 overlapping thin brand-essay blog slugs → /paper (301 permanent)
+const CONSOLIDATED_BLOG_SLUGS = new Set([
+    'emotional-purpose-of-onlinekotha',
+    'the-emotional-purpose-of-onlinekotha',
+    'the-meaning-behind-the-name-kotha',
+    'redefining-the-word-kotha',
+    'reclaiming-kotha-a-digital-sanctuary',
+    'onlinekotha-app-experience',
+    'kotha-app-smooth-experience',
+    'how-onlinekotha-com-transforms-chat-history',
+    'how-onlinekotha-redefines-memories',
+    'changing-the-narrative-onlinekotha',
+    'the-vision-behind-onlinekotha',
+    'ai-whatsapp-chat-memory-kotha',
+    'ai-whatsapp-chat-memory-preservation',
+    'why-kotha-is-the-best-ai-whatsapp-memory-app',
+]);
 
 // Extensionless blog article URLs e.g. /blog/how-to-export-whatsapp-chat
 app.get('/blog/:slug', (req, res, next) => {
-    const slug = req.params.slug;
-    const targetFile = slug.endsWith('.html') ? slug : `${slug}.html`;
-    const fullPath = path.join(__dirname, 'public', 'blog', targetFile);
+    const rawSlug = req.params.slug;
+    const isHtml = rawSlug.endsWith('.html');
+    const cleanSlug = isHtml ? rawSlug.slice(0, -5) : rawSlug;
+
+    if (CONSOLIDATED_BLOG_SLUGS.has(cleanSlug)) {
+        return res.redirect(301, '/paper');
+    }
+
+    const fullPath = path.join(__dirname, 'public', 'blog', `${cleanSlug}.html`);
     if (fs.existsSync(fullPath)) {
+        if (isHtml) {
+            const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+            return res.redirect(301, `/blog/${cleanSlug}${qs}`);
+        }
         res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
         return res.sendFile(fullPath);
     }

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Wrapped Generator — Spotify-Style Chat Recap Cards | OnlineKotha</title>
+    <meta name="description" content="Create Spotify-style WhatsApp Chat Wrapped slides and downloadable 1080x1920 Story PNG cards for couples, best friends, and group chats. Free in seconds.">
+    <link rel="canonical" href="https://www.onlinekotha.com/whatsapp-wrapped">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="WhatsApp Wrapped Generator — OnlineKotha">
+    <meta property="og:description" content="Turn your WhatsApp chat export into 7 shareable Spotify-style Wrapped story cards with message counts, night-owl stats, and top emojis.">
+    <meta property="og:url" content="https://www.onlinekotha.com/whatsapp-wrapped">
+    <meta property="og:image" content="https://www.onlinekotha.com/og-image.jpg?v=5">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="WhatsApp Wrapped Generator — OnlineKotha">
+    <meta name="twitter:description" content="Turn any WhatsApp export into Spotify-style story cards and downloadable PNGs.">
+    <meta name="twitter:image" content="https://www.onlinekotha.com/og-image.jpg?v=5">
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GKQ286KWDG"></script>
+    <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
+    <script>
+        (function(){const t=localStorage.getItem('kotha_theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.add('light');document.documentElement.classList.remove('dark');}})();
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "OnlineKotha WhatsApp Wrapped",
+          "operatingSystem": "Web, Android, iOS",
+          "applicationCategory": "SocialNetworkingApplication",
+          "url": "https://www.onlinekotha.com/whatsapp-wrapped",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "description": "Free WhatsApp Wrapped story generator turning exported chats into 7 interactive recap slides and 1080x1920 PNG cards."
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How do I get my WhatsApp Wrapped?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Open any WhatsApp chat, tap Export Chat -> Without Media, and upload the .zip or .txt file into OnlineKotha to generate your 7-slide Wrapped deck and Story PNGs." }
+            },
+            {
+              "@type": "Question",
+              "name": "Does WhatsApp Wrapped work for couples and group chats?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes. Both 1-on-1 conversations and multi-member group chats produce message leaderboards, peak hours, emojis, and streaks." }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+    <style>
+        :root { --bg:#ffffff; --bg-soft:#f7f8fa; --card:#ffffff; --border:#e5e7eb; --text:#0f172a; --muted:#475569; }
+        html.dark { --bg:#09090b; --bg-soft:#111116; --card:#14141b; --border:rgba(255,255,255,0.1); --text:#f8fafc; --muted:#94a3b8; }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; overflow-x:hidden; }
+        .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
+        nav { border-bottom:1px solid var(--border); background:var(--bg); position:sticky; top:0; z-index:40; }
+        .nav-inner { height:64px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+        .brand { display:inline-flex; align-items:center; gap:9px; font-weight:700; font-size:17px; color:var(--text); text-decoration:none; }
+        .nav-links { display:flex; align-items:center; gap:18px; font-size:13.5px; color:var(--muted); }
+        .nav-links a { color:var(--muted); text-decoration:none; font-weight:500; }
+        .nav-links a:hover { color:var(--text); }
+        @media(max-width:768px){ .nav-links{display:none;} }
+        .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 20px; border-radius:10px; font-weight:600; font-size:14px; text-decoration:none; cursor:pointer; border:1px solid transparent; transition:all .15s; }
+        .btn-primary { background:var(--text); color:var(--bg); }
+        .btn-secondary { background:var(--card); color:var(--text); border-color:var(--border); }
+        .hero { padding:56px 0 36px; text-align:center; }
+        .pill { display:inline-block; padding:5px 12px; border-radius:8px; background:var(--bg-soft); border:1px solid var(--border); font-size:12px; font-weight:600; color:var(--muted); margin-bottom:16px; }
+        h1 { font-size:clamp(2rem,4.5vw,3.1rem); font-weight:700; letter-spacing:-0.03em; line-height:1.12; margin-bottom:16px; }
+        .lead { max-width:640px; margin:0 auto 28px; color:var(--muted); font-size:16px; }
+        .wrapped-preview-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; max-width:920px; margin:0 auto 48px; }
+        @media(max-width:800px){ .wrapped-preview-grid{grid-template-columns:1fr;} }
+        .story-card-sample { border-radius:20px; padding:28px 22px; color:#ffffff; min-height:260px; display:flex; flex-direction:column; justify-content:space-between; }
+        .sec { padding:48px 0; border-top:1px solid var(--border); }
+        .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+        @media(max-width:800px){ .grid3{grid-template-columns:1fr;} }
+        .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; }
+        footer { border-top:1px solid var(--border); padding:32px 0; font-size:13px; color:var(--muted); text-align:center; }
+        footer a { color:var(--muted); text-decoration:none; margin:0 10px; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="wrap nav-inner">
+            <a href="/" class="brand"><img src="/img/logo.svg" alt="OnlineKotha Logo" width="26" height="26"><span>OnlineKotha</span></a>
+            <div class="nav-links">
+                <a href="/whatsapp-chat-viewer">Chat Viewer</a>
+                <a href="/whatsapp-wrapped" style="color:var(--text);font-weight:600;">Chat Wrapped</a>
+                <a href="/whatsapp-chat-analyzer">Chat Analyzer</a>
+                <a href="/pricing">Pricing</a>
+                <a href="/blog">Guides</a>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <a href="/app?action=import" class="btn btn-primary" style="padding:8px 15px;font-size:13px;">Create Wrapped</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="wrap">
+        <section class="hero">
+            <span class="pill">Spotify-Style WhatsApp Story Recap</span>
+            <h1>Your WhatsApp Chat Wrapped in 30 Seconds</h1>
+            <p class="lead">Turn any 1-on-1 or group WhatsApp export into 7 interactive story slides and 1080&times;1920 PNG cards built to share on Instagram Stories, WhatsApp Status, or keep forever.</p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <a href="/app?action=import" class="btn btn-primary">Import Chat &amp; Build My Wrapped &rarr;</a>
+                <a href="/app?action=demo" class="btn btn-secondary">Preview Live Sample Wrapped</a>
+            </div>
+        </section>
+
+        <section class="wrapped-preview-grid" aria-label="Example Wrapped Story Cards">
+            <div class="story-card-sample" style="background:linear-gradient(145deg,#0f172a,#312e81);">
+                <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;opacity:0.75;">The Numbers</div>
+                <div>
+                    <div style="font-size:2.4rem;font-weight:800;letter-spacing:-0.03em;">12,842</div>
+                    <div style="font-size:14px;opacity:0.85;">messages across 574 days together</div>
+                </div>
+                <div style="font-size:12px;opacity:0.7;">Slide 1 of 7 &bull; Total History</div>
+            </div>
+            <div class="story-card-sample" style="background:linear-gradient(145deg,#064e3b,#0f766e);">
+                <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;opacity:0.75;">Late-Night Peak</div>
+                <div>
+                    <div style="font-size:2.2rem;font-weight:800;letter-spacing:-0.03em;">11:45 PM</div>
+                    <div style="font-size:14px;opacity:0.85;">when your deepest conversations came alive</div>
+                </div>
+                <div style="font-size:12px;opacity:0.7;">Slide 3 of 7 &bull; Peak Hour</div>
+            </div>
+            <div class="story-card-sample" style="background:linear-gradient(145deg,#4c1d95,#9d174d);">
+                <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;opacity:0.75;">Signature Vibe</div>
+                <div>
+                    <div style="font-size:2rem;font-weight:800;letter-spacing:-0.03em;">Top Emojis &amp; Streaks</div>
+                    <div style="font-size:14px;opacity:0.85;">Exportable 1080&times;1920 Instagram &amp; WhatsApp Story PNG</div>
+                </div>
+                <div style="font-size:12px;opacity:0.7;">Slide 6 of 7 &bull; Share Card Studio</div>
+            </div>
+        </section>
+
+        <section class="sec">
+            <h2 style="font-size:1.6rem;font-weight:700;margin-bottom:20px;text-align:center;">Included Inside Every Chat Wrapped</h2>
+            <div class="grid3">
+                <div class="card">
+                    <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">Couples &amp; Anniversaries</h3>
+                    <p style="font-size:13.5px;color:var(--muted);">Reveal total love/heart emojis, longest unbroken texting streak, and who usually starts the day first.</p>
+                </div>
+                <div class="card">
+                    <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">Best Friends &amp; Squad Groups</h3>
+                    <p style="font-size:13.5px;color:var(--muted);">See group chat message rankings, late-night chaos hours, and inside-joke word counts across multi-year groups.</p>
+                </div>
+                <div class="card">
+                    <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">1080&times;1920 PNG Card Studio</h3>
+                    <p style="font-size:13.5px;color:var(--muted);">Download high-resolution Story cards with Web Share API or 1-click PNG export directly from your phone.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="wrap">
+            <p style="margin-bottom:10px;">&copy; <span id="yr"></span> OnlineKotha. Keep the moments that matter.</p>
+            <div>
+                <a href="/">Home</a>
+                <a href="/whatsapp-chat-viewer">Chat Viewer</a>
+                <a href="/whatsapp-chat-analyzer">Chat Analyzer</a>
+                <a href="/blog/whatsapp-chat-wrapped-guide">Wrapped Guide</a>
+                <a href="/privacy">Privacy</a>
+            </div>
+        </div>
+    </footer>
+    <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>
