@@ -619,6 +619,13 @@ router.post('/chat', aiGate, async (req, res) => {
         }
 
         send('done', { citations, conversationId: convId });
+        if (typeof req.app?.locals?.emitAdminEvent === 'function') {
+            req.app.locals.emitAdminEvent('admin:usage', {
+                source: 'chat',
+                userId: req.user ? req.user.id : (req.guestId || 'guest'),
+                chat,
+            });
+        }
 
         // Broadcast to admin impersonator if connected
         if (req.user) {

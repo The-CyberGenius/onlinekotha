@@ -1,7 +1,13 @@
+const net = require('net');
 const { db } = require('./db');
 
 // In-memory set of blocked IPs for instant O(1) checks on every HTTP & WebSocket connection
 const blockedIps = new Set();
+
+function normalizeIp(ip) {
+    if (!ip) return '';
+    return String(ip).split(',')[0].trim().replace(/^::ffff:/i, '').toLowerCase();
+}
 
 function initFirewall() {
     try {
@@ -17,7 +23,8 @@ function initFirewall() {
         const rows = db.prepare('SELECT ip FROM blocked_ips').all();
         blockedIps.clear();
         for (const r of rows) {
-            if (r.ip) blockedIps.add(r.ip.trim());
+            const norm = normalizeIp(r.ip);
+            if (norm) blockedIps.add(norm);
         }
         console.log(`🛡️  Firewall active: ${blockedIps.size} blocked IP(s) loaded into memory`);
     } catch (err) {
@@ -29,16 +36,15 @@ function initFirewall() {
 initFirewall();
 
 function isBlocked(ip) {
-    if (!ip) return false;
-    const cleanIp = String(ip).split(',')[0].trim();
+    const cleanIp = normalizeIp(ip);
     if (!cleanIp || cleanIp === '127.0.0.1' || cleanIp === '::1' || cleanIp === 'localhost') return false;
     return blockedIps.has(cleanIp);
 }
 
 function blockIp(ip, reason = 'Blocked by administrator', blockedBy = 'admin') {
     if (!ip) return { ok: false, error: 'IP address is required' };
-    const cleanIp = String(ip).split(',')[0].trim();
-    if (!cleanIp) return { ok: false, error: 'Invalid IP address' };
+    const cleanIp = normalizeIp(ip);
+    if (!cleanIp || !net.isIP(cleanIp)) return { ok: false, error: 'Valid IPv4 or IPv6 address is required' };
     if (cleanIp === '127.0.0.1' || cleanIp === '::1' || cleanIp === 'localhost') {
         return { ok: false, error: 'Cannot block localhost' };
     }
@@ -60,11 +66,11 @@ function blockIp(ip, reason = 'Blocked by administrator', blockedBy = 'admin') {
 
 function unblockIp(ip) {
     if (!ip) return { ok: false, error: 'IP address is required' };
-    const cleanIp = String(ip).split(',')[0].trim();
+    const cleanIp = normalizeIp(ip);
     try {
-        db.prepare('DELETE FROM blocked_ips WHERE ip = ?').run(cleanIp);
+        const res = db.prepare('DELETE FROM blocked_ips WHERE LOWER(ip) = ? OR LOWER(ip) = ?').run(cleanIp, `::ffff:${cleanIp}`);
         blockedIps.delete(cleanIp);
-        return { ok: true, ip: cleanIp };
+        return { ok: true, ip: cleanIp, removed: res.changes > 0 };
     } catch (err) {
         console.error('Failed to unblock IP in db:', err);
         return { ok: false, error: err.message };
@@ -92,6 +98,7 @@ function clearAllBlocks() {
 }
 
 module.exports = {
+    normalizeIp,
     isBlocked,
     blockIp,
     unblockIp,

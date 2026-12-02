@@ -6,7 +6,7 @@ const path = require('path');
 const { db } = require('../db');
 const { requireUser, requireUserOrGuest } = require('../auth');
 const { getOrCreateGuestId } = require('../guest');
-const { getMessages } = require('../cache');
+const { getMessages, getChatMeta } = require('../cache');
 const { userDir } = require('../upload');
 const { findChatFile } = require('../parser');
 
@@ -98,16 +98,11 @@ router.get('/chats/meta', requireUserOrGuest, (req, res) => {
             try { parts = JSON.parse(r.participants); } catch(e){}
         }
 
-        // Check if fresh cache exists on disk to override stale DB participants
-        const cacheFile = path.join(myDir, r.folder_name, '_chat.cache.json');
-        if (fs.existsSync(cacheFile)) {
-            try {
-                const cData = JSON.parse(fs.readFileSync(cacheFile, 'utf8'));
-                if (cData.participants && Array.isArray(cData.participants) && cData.participants.length > 0) {
-                    parts = cData.participants;
-                    r.is_group = cData.isGroup ? 1 : 0;
-                }
-            } catch(e) {}
+        // Check lightweight sidecar metadata instead of parsing multi-MB message arrays
+        const meta = getChatMeta(path.join(myDir, r.folder_name));
+        if (meta && meta.participants && meta.participants.length > 0) {
+            parts = meta.participants;
+            r.is_group = meta.isGroup ? 1 : 0;
         }
 
         let dispName = (r.display_name || '').trim();

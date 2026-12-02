@@ -370,20 +370,27 @@
             }
             return;
         }
-        const box = searchInput?.closest('.dm-search-box');
-        box?.classList.toggle('hidden');
         searchInput?.focus();
     });
 
+    let _dmAudioCtx = null;
+    function getDmAudioCtx() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!_dmAudioCtx) _dmAudioCtx = new AC();
+        if (_dmAudioCtx.state === 'suspended') _dmAudioCtx.resume().catch(() => {});
+        return _dmAudioCtx;
+    }
+
     // ── Init ─────────────────────────────────────────────────
     async function init() {
-        // Resolve current user (correct endpoint is /api/auth/me).
-        // NOTE: even if this fails, we still start polling — openConv sets me.id
-        // from the messages response, so real-time must not depend on this.
         try {
+            if (window.__AUTH_READY__) {
+                await Promise.resolve(window.__AUTH_READY__);
+            }
             if (window.__USER__) {
                 me = window.__USER__;
-            } else {
+            } else if (!window.__IS_GUEST__) {
                 const r = await fetch('/api/auth/me');
                 const d = await r.json();
                 if (d && d.user) me = d.user;
@@ -438,19 +445,21 @@
             if (!isFromMe) {
                 // 1. Play "Pop" Sound using Web Audio API
                 try {
-                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(800, ctx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.08);
-                    gain.gain.setValueAtTime(0, ctx.currentTime);
-                    gain.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 0.02);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(ctx.currentTime);
-                    osc.stop(ctx.currentTime + 0.15);
+                    const ctx = getDmAudioCtx();
+                    if (ctx) {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(800, ctx.currentTime);
+                        osc.frequency.exponentialRampToValueAtTime(1200, ctx.currentTime + 0.08);
+                        gain.gain.setValueAtTime(0, ctx.currentTime);
+                        gain.gain.linearRampToValueAtTime(0.45, ctx.currentTime + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.15);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(ctx.currentTime);
+                        osc.stop(ctx.currentTime + 0.15);
+                    }
                 } catch(e) {}
 
                 const title = msg.display_name || 'New Message';

@@ -80,7 +80,16 @@ router.post('/signup', authLimiter, async (req, res) => {
         
         // Send async welcome email
         sendWelcomeEmail(user.email, user.display_name).catch(err => console.error('Welcome email failed:', err.message));
-        
+
+        if (typeof req.app?.locals?.emitAdminEvent === 'function') {
+            req.app.locals.emitAdminEvent('admin:activity', {
+                action: 'user_signup',
+                userId: user.id,
+                email: user.email,
+                country: country || 'XX',
+            });
+        }
+
         res.json({ ok: true, user });
     } catch (err) {
         res.status(400).json({ error: err.message || 'Signup failed' });

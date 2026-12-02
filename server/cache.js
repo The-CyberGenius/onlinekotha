@@ -4,6 +4,72 @@ const { parseChatFile, findChatFile } = require('./parser');
 
 const CACHE_VERSION = 12;
 const CACHE_NAME = '_chat.cache.json';
+const META_NAME = '_meta.cache.json';
+const MAX_LRU_CHATS = 24;
+
+// Bounded in-memory LRU cache keyed by chatDir -> { sourceMtime, sourceSize, data }
+const memCache = new Map();
+
+function getLru(chatDir, sourceMtime, sourceSize) {
+    const entry = memCache.get(chatDir);
+    if (!entry) return null;
+    if (entry.sourceMtime !== sourceMtime || entry.sourceSize !== sourceSize) {
+        memCache.delete(chatDir);
+        return null;
+    }
+    // Refresh recency
+    memCache.delete(chatDir);
+    memCache.set(chatDir, entry);
+    return entry.data;
+}
+
+function setLru(chatDir, sourceMtime, sourceSize, data) {
+    if (memCache.has(chatDir)) memCache.delete(chatDir);
+    memCache.set(chatDir, { sourceMtime, sourceSize, data });
+    while (memCache.size > MAX_LRU_CHATS) {
+        const oldestKey = memCache.keys().next().value;
+        memCache.delete(oldestKey);
+    }
+}
+
+function writeSidecarMeta(chatDir, metaObj) {
+    try {
+        fs.writeFileSync(path.join(chatDir, META_NAME), JSON.stringify(metaObj), 'utf8');
+    } catch (_) {}
+}
+
+function getChatMeta(chatDir) {
+    const metaPath = path.join(chatDir, META_NAME);
+    if (fs.existsSync(metaPath)) {
+        try {
+            const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+            if (meta && meta.version === CACHE_VERSION && Array.isArray(meta.participants)) {
+                return meta;
+            }
+        } catch (_) {}
+    }
+    const cachePath = path.join(chatDir, CACHE_NAME);
+    if (fs.existsSync(cachePath)) {
+        try {
+            const cached = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+            if (cached && cached.version === CACHE_VERSION && Array.isArray(cached.participants)) {
+                const metaObj = {
+                    version: CACHE_VERSION,
+                    sourceMtime: cached.sourceMtime,
+                    sourceSize: cached.sourceSize,
+                    format: cached.format,
+                    isGroup: Boolean(cached.isGroup),
+                    participants: cached.participants,
+                    participantStats: cached.participantStats || {},
+                    messageCount: Array.isArray(cached.messages) ? cached.messages.length : 0,
+                };
+                writeSidecarMeta(chatDir, metaObj);
+                return metaObj;
+            }
+        } catch (_) {}
+    }
+    return null;
+}
 
 async function getMessages(chatDir) {
     const chatFile = findChatFile(chatDir);
@@ -16,6 +82,15 @@ async function getMessages(chatDir) {
     const cachePath = path.join(chatDir, CACHE_NAME);
     const chatStat = fs.statSync(chatFile);
 
+    const memHit = getLru(chatDir, chatStat.mtimeMs, chatStat.size);
+    if (memHit) {
+        return {
+            ...memHit,
+            messages: memHit.messages.slice(),
+            cached: true,
+        };
+    }
+
     if (fs.existsSync(cachePath)) {
         try {
             const cached = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
@@ -25,13 +100,30 @@ async function getMessages(chatDir) {
                 cached.sourceSize === chatStat.size &&
                 Array.isArray(cached.messages)
             ) {
-                return { 
-                    messages: cached.messages, 
-                    cached: true, 
+                const payload = {
+                    messages: cached.messages,
                     format: cached.format,
                     isGroup: cached.isGroup || false,
                     participants: cached.participants || [],
-                    participantStats: cached.participantStats || {}
+                    participantStats: cached.participantStats || {},
+                };
+                setLru(chatDir, chatStat.mtimeMs, chatStat.size, payload);
+                if (!fs.existsSync(path.join(chatDir, META_NAME))) {
+                    writeSidecarMeta(chatDir, {
+                        version: CACHE_VERSION,
+                        sourceMtime: chatStat.mtimeMs,
+                        sourceSize: chatStat.size,
+                        format: cached.format,
+                        isGroup: Boolean(cached.isGroup),
+                        participants: cached.participants || [],
+                        participantStats: cached.participantStats || {},
+                        messageCount: cached.messages.length,
+                    });
+                }
+                return {
+                    ...payload,
+                    messages: payload.messages.slice(),
+                    cached: true,
                 };
             }
         } catch {
@@ -88,6 +180,7 @@ async function getMessages(chatDir) {
             participants,
             participantStats
         };
+        writeSidecarMeta(chatDir, { ...meta, messageCount: messages.length });
         ws.write(JSON.stringify(meta).slice(0, -1)); // remove closing brace
         ws.write(',"messages":[');
         let first = true;
@@ -107,6 +200,14 @@ async function getMessages(chatDir) {
         console.warn('Cache write failed:', err.message);
     }
 
+    setLru(chatDir, chatStat.mtimeMs, chatStat.size, {
+        messages,
+        format,
+        isGroup,
+        participants,
+        participantStats,
+    });
+
     try {
         const { db } = require('./db');
         const folderName = path.basename(chatDir);
@@ -120,7 +221,7 @@ async function getMessages(chatDir) {
         }
         const whereClause = isGuestDir ? 'folder_name = ? AND guest_id = ?' : 'folder_name = ? AND user_id = ?';
         const ownerKey = isGuestDir ? ownerVal : Number(ownerVal);
-        if (!isGuestDir && isNaN(ownerKey)) return { messages, cached: false, format, isGroup, participants, participantStats };
+        if (!isGuestDir && isNaN(ownerKey)) return { messages: messages.slice(), cached: false, format, isGroup, participants, participantStats };
 
         if (dispName) {
             db.prepare(`UPDATE chats SET is_group = ?, participants = ?, message_count = ?, display_name = ? WHERE ${whereClause}`)
@@ -131,12 +232,15 @@ async function getMessages(chatDir) {
         }
     } catch (e) {}
 
-    return { messages, cached: false, format, isGroup, participants, participantStats };
+    return { messages: messages.slice(), cached: false, format, isGroup, participants, participantStats };
 }
 
 function invalidateCache(chatDir) {
+    memCache.delete(chatDir);
     const cachePath = path.join(chatDir, CACHE_NAME);
+    const metaPath = path.join(chatDir, META_NAME);
     if (fs.existsSync(cachePath)) fs.unlinkSync(cachePath);
+    if (fs.existsSync(metaPath)) fs.unlinkSync(metaPath);
 }
 
-module.exports = { getMessages, invalidateCache };
+module.exports = { getMessages, getChatMeta, invalidateCache };

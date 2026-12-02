@@ -1,11 +1,11 @@
-// Runs before script.js. Gates the app to logged-in users.
-(async function () {
+// Runs before script.js. Gates the app to logged-in users and exposes shared auth promise.
+window.__AUTH_READY__ = (async function () {
     let me;
     try {
         me = await (await fetch('/api/auth/me?_t=' + Date.now())).json();
     } catch {
-        window.location.href = '/login.html?next=/app';
-        return;
+        window.location.href = '/login?next=/app';
+        return null;
     }
 
     if (!me.user) {
@@ -581,8 +581,8 @@
             if (link) {
                 link.classList.remove('hidden');
                 link.style.display = 'flex';
-                link.setAttribute('title', me.user.is_impersonating ? 'Back to Admin Panel' : 'Admin Panel');
-                link.setAttribute('href', '/admin.html');
+                link.setAttribute('title', me.user.is_impersonating ? 'Stop Impersonating & Return to Admin' : 'Admin Panel');
+                link.setAttribute('href', me.user.is_impersonating ? '/api/admin/impersonate/stop' : '/admin.html');
             }
         }
 
@@ -609,8 +609,8 @@
             if (adminLink) {
                 adminLink.classList.remove('hidden');
                 adminLink.style.display = 'flex';
-                adminLink.setAttribute('title', 'Return to Admin Panel');
-                adminLink.setAttribute('href', '/admin.html');
+                adminLink.setAttribute('title', 'Stop Impersonating & Return to Admin Panel');
+                adminLink.setAttribute('href', '/api/admin/impersonate/stop');
             }
             const exitBtn = document.getElementById('exit-impersonation-btn');
             if (exitBtn) exitBtn.classList.remove('hidden');
@@ -733,9 +733,8 @@
                         if (statusText) statusText.innerText = 'AI PAUSED';
                         if (pauseBtn) {
                             pauseBtn.innerText = 'RESUME AI';
-                            pauseBtn.classList.replace('bg-red-500/20', 'bg-emerald-500/20');
-                            pauseBtn.classList.replace('text-red-400', 'text-emerald-400');
-                            pauseBtn.classList.replace('hover:bg-red-500/40', 'hover:bg-emerald-500/40');
+                            pauseBtn.classList.remove('bg-red-500/10', 'text-red-500', 'dark:text-red-400', 'hover:bg-red-500/20');
+                            pauseBtn.classList.add('bg-emerald-500/20', 'text-emerald-400', 'hover:bg-emerald-500/30');
                         }
                         if (sendAsAiCont) sendAsAiCont.style.display = 'flex';
 

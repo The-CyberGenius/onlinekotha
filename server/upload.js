@@ -394,6 +394,15 @@ async function finalizeChatImport({ sessionDir, finalFilePath, fileName, origina
         recordGuestChatImport(req, res);
     }
 
+    if (typeof req.app?.locals?.emitAdminEvent === 'function') {
+        req.app.locals.emitAdminEvent('admin:activity', {
+            action: 'chat_uploaded',
+            userId: (req.user && req.user.id > 0) ? req.user.id : guestId,
+            displayName: finalDisplayName,
+            messageCount: message_count,
+        });
+    }
+
     return res.json({ ok: true, chat: folderName });
 }
 

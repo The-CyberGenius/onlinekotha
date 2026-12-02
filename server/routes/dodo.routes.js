@@ -144,12 +144,12 @@ router.post('/webhook', (req, res) => {
         const webhookEventId = String(event.id || `${eventType}_${paymentId}`);
 
         // Idempotent webhook tracking
-        const seen = db.prepare('SELECT id FROM webhook_events WHERE id = ?').get(webhookEventId);
+        const seen = db.prepare('SELECT event_id FROM webhook_events WHERE event_id = ?').get(webhookEventId);
         if (seen) {
             return res.status(200).send('Webhook already processed');
         }
         try {
-            db.prepare('INSERT INTO webhook_events (id, provider, created_at) VALUES (?, ?, ?)').run(webhookEventId, 'dodo', Date.now());
+            db.prepare('INSERT INTO webhook_events (event_id, event_type, processed_at) VALUES (?, ?, ?)').run(webhookEventId, String(eventType || 'dodo'), Date.now());
         } catch {}
 
         if (eventType === 'payment.succeeded' || eventType === 'subscription.active' || eventType === 'order.paid') {
@@ -171,11 +171,17 @@ router.post('/webhook', (req, res) => {
                 const renewsAt = planSlug.includes('lifetime') ? null : (Date.now() + 32 * 24 * 60 * 60 * 1000);
                 db.prepare(`UPDATE users SET plan = 'paid', plan_renews_at = ? WHERE id = ?`).run(renewsAt, userId);
                 console.log(`User ${userId} upgraded to PAID (${planSlug}) via Dodo webhook.`);
+                if (typeof req.app?.locals?.emitAdminEvent === 'function') {
+                    req.app.locals.emitAdminEvent('admin:revenue', { userId, plan: planSlug, amount: Number(data.amount || data.total_amount || 0), currency: String(data.currency || 'USD').toUpperCase() });
+                }
             }
         } else if (eventType === 'subscription.revoked' || eventType === 'subscription.cancelled' || eventType === 'order.refunded') {
             if (userId) {
                 db.prepare(`UPDATE users SET plan = 'free', plan_renews_at = NULL WHERE id = ?`).run(userId);
                 console.log(`User ${userId} plan reverted to FREE via Dodo webhook (${eventType}).`);
+                if (typeof req.app?.locals?.emitAdminEvent === 'function') {
+                    req.app.locals.emitAdminEvent('admin:revenue', { userId, plan: 'free', eventType });
+                }
             }
         }
 

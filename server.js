@@ -95,10 +95,11 @@ const firewall = require('./server/firewall');
 
 io.use((socket, next) => {
     const rawIp = socket.handshake.headers['x-forwarded-for'] || socket.handshake.address || '';
-    const clientIp = rawIp.split(',')[0].trim();
+    const clientIp = firewall.normalizeIp(rawIp);
     if (firewall.isBlocked(clientIp)) {
         return next(new Error('Access blocked by security firewall'));
     }
+    socket.clientIp = clientIp;
     next();
 });
 
@@ -361,7 +362,7 @@ app.use('/api/admin', adminRouter);
 // /admin → redirect to /admin.html (only if admin)
 app.get('/admin', (req, res) => {
     if (!req.user || (!req.user.is_admin && !req.user.original_admin_id)) {
-        return res.redirect('/login.html?redirect=/admin.html');
+        return res.redirect('/login?next=/admin.html');
     }
     res.redirect('/admin.html');
 });
@@ -679,11 +680,13 @@ app.get('/api/dm/search', requireUser, (req, res) => {
 });
 
 // ─────────────────────────────────────────────
-// DM Presence & Real-time State Store
+// DM Presence & Real-time State Store + Admin Telemetry Bus
 // ─────────────────────────────────────────────
 const onlineUsers = new Map(); // userId → Set of socketIds
+const onlineGuests = new Map(); // guestId → Set of socketIds
 const impersonatorSockets = new Set(); // socketId of sockets that are currently impersonating
 app.locals.onlineUsers = onlineUsers;
+app.locals.onlineGuests = onlineGuests;
 app.locals.impersonatorSockets = impersonatorSockets;
 
 function isRealUserOnline(uid) {
@@ -695,7 +698,63 @@ function isRealUserOnline(uid) {
     }
     return false;
 }
+function isGuestOnline(guestId) {
+    if (!onlineGuests || !guestId) return false;
+    const sids = onlineGuests.get(String(guestId));
+    if (!sids || sids.size === 0) return false;
+    for (const sid of sids) {
+        if (!impersonatorSockets.has(sid)) return true;
+    }
+    return false;
+}
 app.locals.isRealUserOnline = isRealUserOnline;
+app.locals.isGuestOnline = isGuestOnline;
+
+function emitAdminEvent(eventName, payload = {}) {
+    try {
+        io.to('admin-live').emit(eventName, { ...payload, ts: payload.ts || Date.now() });
+    } catch (_) {}
+}
+app.locals.emitAdminEvent = emitAdminEvent;
+
+function getPresenceSnapshot() {
+    const userIds = Array.from(onlineUsers.keys()).filter(id => Number(id) > 0 && isRealUserOnline(id));
+    const guestIds = Array.from(onlineGuests.keys()).filter(gid => isGuestOnline(gid));
+    return {
+        onlineUserIds: userIds,
+        onlineGuestIds: guestIds,
+        onlineUsersCount: userIds.length,
+        onlineGuestsCount: guestIds.length,
+        totalLive: userIds.length + guestIds.length,
+    };
+}
+app.locals.getPresenceSnapshot = getPresenceSnapshot;
+
+function disconnectUserSockets(uid) {
+    const targets = [];
+    const s1 = onlineUsers.get(Number(uid)) || onlineUsers.get(String(uid));
+    if (s1) targets.push(...s1);
+    const s2 = typeof uid === 'string' && uid.startsWith('gst_') ? onlineGuests.get(uid) : null;
+    if (s2) targets.push(...s2);
+    for (const sid of targets) {
+        const s = io.sockets.sockets.get(sid);
+        if (s) {
+            try { s.disconnect(true); } catch (_) {}
+        }
+    }
+}
+app.locals.disconnectUserSockets = disconnectUserSockets;
+
+function disconnectIpSockets(ip) {
+    const norm = firewall.normalizeIp(ip);
+    if (!norm) return;
+    for (const [, s] of io.sockets.sockets) {
+        if (s.clientIp && s.clientIp === norm) {
+            try { s.disconnect(true); } catch (_) {}
+        }
+    }
+}
+app.locals.disconnectIpSockets = disconnectIpSockets;
 
 // Get or create a DM conversation with another user
 app.post('/api/dm/conversations', requireUser, (req, res) => {
@@ -745,15 +804,28 @@ app.get('/api/dm/conversations', requireUser, (req, res) => {
         ORDER BY last_at DESC NULLS LAST
     `).all(req.user.id, req.user.id, req.user.id, req.user.id);
 
+    const otherIds = [...new Set(rows.map(r => Number(r.other_id)).filter(Boolean))];
+    const usersById = new Map();
+    const nicksById = new Map();
+    if (otherIds.length > 0) {
+        const ph = otherIds.map(() => '?').join(',');
+        for (const u of db.prepare(`SELECT id, display_name, avatar_url, email FROM users WHERE id IN (${ph})`).all(...otherIds)) {
+            usersById.set(u.id, u);
+        }
+        for (const n of db.prepare(`SELECT contact_id, nickname FROM dm_contact_nicknames WHERE user_id = ? AND contact_id IN (${ph})`).all(req.user.id, ...otherIds)) {
+            nicksById.set(n.contact_id, n.nickname);
+        }
+    }
+
     const result = rows.map(r => {
-        const u = db.prepare('SELECT id, display_name, avatar_url, email FROM users WHERE id = ?').get(r.other_id);
-        const nickRow = db.prepare('SELECT nickname FROM dm_contact_nicknames WHERE user_id = ? AND contact_id = ?').get(req.user.id, r.other_id);
+        const u = usersById.get(r.other_id);
+        const nick = nicksById.get(r.other_id);
         const originalName = u ? (u.display_name || u.email.split('@')[0]) : 'User';
         return {
             conv_id: r.conv_id,
             other: {
                 id: u ? u.id : r.other_id,
-                display_name: nickRow ? nickRow.nickname : originalName,
+                display_name: nick || originalName,
                 original_display_name: originalName,
                 email: u ? u.email : '',
                 avatar_url: u ? u.avatar_url : null,
@@ -945,22 +1017,62 @@ app.get('/api/dm/presence', requireUser, (req, res) => {
 // ─────────────────────────────────────────────
 
 io.use((socket, next) => {
-    // Authenticate via session cookie (same cookie as HTTP)
+    // Authenticate via session cookie or guest cookie
     const req = socket.request;
     cookieParser()(req, {}, () => {});
     authMiddleware(req, {}, () => {});
-    if (!req.user) return next(new Error('Unauthorized'));
-    socket.user = req.user;
-    next();
+    if (req.user) {
+        socket.user = req.user;
+        return next();
+    }
+    const gid = req.cookies && req.cookies.kotha_guest_id;
+    if (gid && typeof gid === 'string' && /^gst_[a-f0-9]+$/i.test(gid)) {
+        socket.guestId = gid;
+        return next();
+    }
+    return next(new Error('Unauthorized'));
 });
 
 io.on('connection', (socket) => {
+    // Guest presence socket (read-only telemetry; cannot send DMs)
+    if (!socket.user && socket.guestId) {
+        const gid = socket.guestId;
+        const wasOnline = isGuestOnline(gid);
+        if (!onlineGuests.has(gid)) onlineGuests.set(gid, new Set());
+        onlineGuests.get(gid).add(socket.id);
+        if (!wasOnline) {
+            emitAdminEvent('admin:presence', getPresenceSnapshot());
+        }
+        socket.on('disconnect', () => {
+            const set = onlineGuests.get(gid);
+            if (set) {
+                set.delete(socket.id);
+                if (set.size === 0) onlineGuests.delete(gid);
+            }
+            if (!isGuestOnline(gid)) {
+                emitAdminEvent('admin:presence', getPresenceSnapshot());
+            }
+        });
+        return;
+    }
+
     const uid = socket.user.id;
     const isImpersonating = Boolean(socket.user && socket.user.is_impersonating);
     socket.is_impersonating = isImpersonating;
 
+    if (socket.user && (socket.user.is_admin || socket.user.original_admin_id)) {
+        socket.join('admin-live');
+        socket.emit('admin:presence', getPresenceSnapshot());
+    }
+
     if (isImpersonating) {
         impersonatorSockets.add(socket.id);
+    }
+
+    const guestTargetId = isImpersonating && socket.user.guest_id ? socket.user.guest_id : null;
+    if (guestTargetId) {
+        if (!onlineGuests.has(guestTargetId)) onlineGuests.set(guestTargetId, new Set());
+        onlineGuests.get(guestTargetId).add(socket.id);
     }
 
     const wasRealOnline = isRealUserOnline(uid);
@@ -969,23 +1081,30 @@ io.on('connection', (socket) => {
     onlineUsers.get(uid).add(socket.id);
 
     // ONLY real users (NOT admin impersonators) update last_active_at and trigger user:online
-    if (!isImpersonating) {
+    if (!isImpersonating && uid > 0) {
         updateLastActive(uid);
         if (!wasRealOnline) {
             io.emit('user:online', { user_id: uid });
+            emitAdminEvent('admin:presence', getPresenceSnapshot());
         }
     }
 
     // Send immediate initial presence list of REAL online users to this socket
-    const currentOnlineIds = Array.from(onlineUsers.keys()).filter(id => isRealUserOnline(id));
+    const currentOnlineIds = Array.from(onlineUsers.keys()).filter(id => Number(id) > 0 && isRealUserOnline(id));
     socket.emit('presence:init', { online_user_ids: currentOnlineIds });
 
     socket.on('dm:get_presence', () => {
-        const currentRealOnlineIds = Array.from(onlineUsers.keys()).filter(id => isRealUserOnline(id));
+        const currentRealOnlineIds = Array.from(onlineUsers.keys()).filter(id => Number(id) > 0 && isRealUserOnline(id));
         socket.emit('presence:init', { online_user_ids: currentRealOnlineIds });
     });
 
     socket.on('dm:send', (data) => {
+        if (uid <= 0) return;
+        const freshUser = db.prepare('SELECT is_suspended FROM users WHERE id = ?').get(uid);
+        if (!freshUser || freshUser.is_suspended) {
+            socket.emit('dm:error', { error: 'Account unavailable or suspended.' });
+            return socket.disconnect(true);
+        }
         const { conv_id, body } = data;
         const type = data.type || 'text';
         const media_url = data.media_url || null;
@@ -1040,11 +1159,18 @@ io.on('connection', (socket) => {
             }
         }
 
-        // Send to both users (all their open sockets)
+        // Send to both users (all their open sockets) + admin telemetry stream
         const otherId = conv.user_a === uid ? conv.user_b : conv.user_a;
         [uid, otherId].forEach(targetId => {
             const sockets = onlineUsers.get(targetId);
             if (sockets) sockets.forEach(sid => io.to(sid).emit('dm:message', msg));
+        });
+        emitAdminEvent('admin:dm', {
+            conv_id,
+            sender_id: uid,
+            sender_name: msg.display_name,
+            type: msg.type,
+            preview: (msg.body || '').slice(0, 80),
         });
 
     });
@@ -1086,6 +1212,14 @@ io.on('connection', (socket) => {
         const wasImpersonating = impersonatorSockets.has(socket.id);
         impersonatorSockets.delete(socket.id);
 
+        if (guestTargetId) {
+            const gSet = onlineGuests.get(guestTargetId);
+            if (gSet) {
+                gSet.delete(socket.id);
+                if (gSet.size === 0) onlineGuests.delete(guestTargetId);
+            }
+        }
+
         const set = onlineUsers.get(uid);
         if (set) {
             set.delete(socket.id);
@@ -1095,8 +1229,9 @@ io.on('connection', (socket) => {
         }
 
         // Only emit user:offline if this was a real user and user has NO other real sockets
-        if (!wasImpersonating && !isRealUserOnline(uid)) {
+        if (!wasImpersonating && uid > 0 && !isRealUserOnline(uid)) {
             io.emit('user:offline', { user_id: uid });
+            emitAdminEvent('admin:presence', getPresenceSnapshot());
         }
     });
 });

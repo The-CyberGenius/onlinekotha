@@ -9,6 +9,7 @@ const TIME_PAT = `(?:(?:${MERIDIAN_WORDS})\\s*)?\\d{1,2}:\\d{2}(?::\\d{2})?(?:\\
 
 // Bracketed: [16:51, 3/22/23] or [3/22/23, 4:51 PM] or [2026/7/17 下午5:43:00]
 const BRACKET_REGEX = new RegExp(`^\\[([^\\]]+)\\]\\s*([^:]+?)(?:\\s*:\\s*(.*))?$`);
+const BRACKET_TIME_REGEX = new RegExp(`(?:(?:${MERIDIAN_WORDS})\\s*)?\\d{1,2}:\\d{2}(?::\\d{2})?(?:\\s*(?:${MERIDIAN_WORDS}))?`);
 
 // Standard: 3/22/23, 4:51 PM - Sender: Message OR 2026/7/17 下午5:43 - Sender: Message
 const STANDARD_REGEX = new RegExp(`^(${DATE_PAT})[,\\s]+(${TIME_PAT})[\\s\\-]*([^:]+?)(?:\\s*:\\s*(.*))?$`);
@@ -98,7 +99,7 @@ function parseLine(line, format) {
     if (format === 'bracket') {
         const inside = match[1].trim();
         // Extract time pattern: e.g. 23:18:22 or 4:51 PM or 下午5:43
-        const timeMatch = inside.match(new RegExp(`(?:(?:${MERIDIAN_WORDS})\\s*)?\\d{1,2}:\\d{2}(?::\\d{2})?(?:\\s*(?:${MERIDIAN_WORDS}))?`));
+        const timeMatch = inside.match(BRACKET_TIME_REGEX);
         if (timeMatch) {
             time = normalizeTime(timeMatch[0].trim());
             date = inside.replace(timeMatch[0], '')

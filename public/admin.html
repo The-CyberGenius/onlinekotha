@@ -729,68 +729,87 @@
             padding: 16px 18px;
         }
     
-        /* Dark Mode Variables */
+        /* Dark Mode & Liquid Glass Variables */
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.78);
+            --glass-border: rgba(15, 23, 42, 0.08);
+            --glass-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+            --accent-soft: rgba(37, 99, 235, 0.12);
+        }
+
         [data-theme="dark"] {
-            --bg-page: #0f172a;
-            --card-bg: #1e293b;
-            --border: #334155;
-            --border-hover: #475569;
+            --bg-page: #0b1120;
+            --card-bg: #162033;
+            --border: #2c3b55;
+            --border-hover: #475d82;
             --text-primary: #f8fafc;
             --text-secondary: #cbd5e1;
             --text-muted: #94a3b8;
             --accent: #3b82f6;
             --accent-hover: #60a5fa;
+            --accent-soft: rgba(59, 130, 246, 0.16);
             --danger: #f87171;
             --danger-bg: rgba(248, 113, 113, 0.15);
             --success: #34d399;
             --bg-alt: #1e293b;
-            --bg-hover: #334155;
+            --bg-hover: #28354d;
             --table-header: #0f172a;
             --input-bg: #0f172a;
             --btn-dark: #f8fafc;
             --btn-dark-text: #0f172a;
+            --glass-bg: rgba(22, 32, 51, 0.76);
+            --glass-border: rgba(148, 163, 184, 0.16);
+            --glass-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
         }
 
         [data-theme="very-dark"] {
             --bg-page: #000000;
-            --card-bg: #0a0a0a;
-            --border: #262626;
-            --border-hover: #404040;
+            --card-bg: #0c0c0e;
+            --border: #242429;
+            --border-hover: #3c3c45;
             --text-primary: #f5f5f5;
-            --text-secondary: #a3a3a3;
-            --text-muted: #737373;
+            --text-secondary: #b4b4bd;
+            --text-muted: #787882;
             --accent: #3b82f6;
             --accent-hover: #60a5fa;
+            --accent-soft: rgba(59, 130, 246, 0.16);
             --danger: #ef4444;
             --danger-bg: rgba(239, 68, 68, 0.15);
             --success: #22c55e;
-            --bg-alt: #171717;
-            --bg-hover: #262626;
+            --bg-alt: #16161a;
+            --bg-hover: #202026;
             --table-header: #000000;
-            --input-bg: #000000;
+            --input-bg: #050507;
             --btn-dark: #f5f5f5;
             --btn-dark-text: #000000;
+            --glass-bg: rgba(12, 12, 14, 0.8);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
 
         [data-theme="neon-dark"] {
-            --bg-page: #09090b;
-            --card-bg: #111115;
-            --border: #272730;
-            --border-hover: #3f3f4e;
+            --bg-page: #09090d;
+            --card-bg: #121218;
+            --border: #292938;
+            --border-hover: #42425c;
             --text-primary: #f4f4f5;
             --text-secondary: #a1a1aa;
             --text-muted: #71717a;
             --accent: #c084fc;
             --accent-hover: #d8b4fe;
+            --accent-soft: rgba(192, 132, 252, 0.16);
             --danger: #f43f5e;
             --danger-bg: rgba(244, 63, 94, 0.15);
             --success: #10b981;
-            --bg-alt: #18181b;
-            --bg-hover: #27272a;
-            --table-header: #09090b;
-            --input-bg: #09090b;
+            --bg-alt: #181822;
+            --bg-hover: #262634;
+            --table-header: #09090d;
+            --input-bg: #09090d;
             --btn-dark: #c084fc;
-            --btn-dark-text: #000000;
+            --btn-dark-text: #09090d;
+            --glass-bg: rgba(18, 18, 24, 0.78);
+            --glass-border: rgba(192, 132, 252, 0.18);
+            --glass-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
         }
         
         :is([data-theme="dark"], [data-theme="very-dark"], [data-theme="neon-dark"]) .stat-icon { background: rgba(59, 130, 246, 0.15); }
@@ -959,6 +978,302 @@
                 flex-direction: column;
                 align-items: stretch;
             }
+            #tab-email-logs .admin-table thead { display: none; }
+            #tab-email-logs .admin-table,
+            #tab-email-logs .admin-table tbody,
+            #tab-email-logs .admin-table tr,
+            #tab-email-logs .admin-table td { display: block; width: 100%; }
+            #tab-email-logs .admin-table tbody tr {
+                background: var(--card-bg);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                margin-bottom: 10px;
+                padding: 12px 14px;
+            }
+            #tab-email-logs .admin-table tbody td {
+                display: flex !important;
+                justify-content: space-between;
+                align-items: flex-start;
+                gap: 10px;
+                padding: 6px 0;
+                border-bottom: 1px solid var(--border);
+                white-space: normal;
+                text-align: right;
+            }
+            #tab-email-logs .admin-table tbody td:last-child { border-bottom: none; padding-bottom: 0; }
+            #tab-email-logs .admin-table tbody td::before {
+                content: attr(data-label);
+                font-weight: 700;
+                font-size: 10px;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                color: var(--text-muted);
+                flex-shrink: 0;
+                text-align: left;
+            }
+        }
+
+        /* ── Apple Liquid Glass & Modern Admin Telemetry UI ───── */
+        .admin-header, .stat-card, .admin-card, .analytics-sub-card, .table-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            border-color: var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .stat-card {
+            border-radius: 16px;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .stat-card:hover { transform: translateY(-2px); }
+
+        .admin-card { border-radius: 16px; }
+
+        .tab-content:not(.hidden) {
+            animation: adminPanelReveal 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes adminPanelReveal {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulseLiveDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: 0.65; }
+        }
+
+        /* Form Input Consistency & Modal Inputs */
+        .input-text {
+            width: 100%;
+            box-sizing: border-box;
+            background: var(--input-bg, var(--bg-page));
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .input-text:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+        }
+
+        /* Live Telemetry HUD & Ticker */
+        .live-hud-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding: 12px 16px;
+            border-radius: 16px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+        .live-hud-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .live-hud-metrics {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .live-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            background: var(--bg-page);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+        .live-pill-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+            animation: pulseLiveDot 1.8s infinite ease-in-out;
+        }
+        .live-ticker-strip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+        .live-ticker-strip::-webkit-scrollbar { display: none; }
+        .live-ticker-chip {
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            background: var(--bg-page);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        /* Mobile Quick Nav Button & Slide-Up Drawer */
+        .mobile-tab-bar { display: none; }
+        @media screen and (max-width: 768px) {
+            input, select, textarea, .input-text, .search-input-field, .analytics-search-input {
+                font-size: 16px !important;
+            }
+            .controls-row {
+                width: 100%;
+                max-width: 100%;
+                flex-wrap: wrap;
+                justify-content: stretch;
+            }
+            .controls-row > .search-container {
+                width: 100%;
+                min-width: 0;
+            }
+            .tabs-bar {
+                padding: 4px;
+                gap: 6px;
+                background: var(--glass-bg);
+                border: 1px solid var(--glass-border);
+                border-radius: 14px;
+                margin-bottom: 14px;
+            }
+            .tab-item {
+                padding: 9px 12px;
+                font-size: 13px;
+                border-radius: 10px;
+                border-bottom: none;
+                margin-bottom: 0;
+            }
+            .tab-item.tab-active {
+                background: var(--accent-soft);
+                color: var(--accent);
+            }
+            .mobile-tab-bar {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+            .admin-card { padding: 16px 14px; }
+        }
+
+        .mobile-drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1200;
+            background: rgba(15, 23, 42, 0.56);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .mobile-drawer-sheet {
+            width: 100%;
+            max-width: 520px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px 20px 0 0;
+            padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+            max-height: 78vh;
+            overflow-y: auto;
+            animation: adminPanelReveal 0.2s ease-out;
+        }
+        .mobile-drawer-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        .mobile-drawer-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-page);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+        }
+        .mobile-drawer-btn.active {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Non-blocking Toast & Modal System */
+        .admin-toast-container {
+            position: fixed;
+            right: 16px;
+            bottom: 18px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: min(360px, calc(100vw - 32px));
+            pointer-events: none;
+        }
+        .admin-toast {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+            animation: adminPanelReveal 0.18s ease-out;
+        }
+        .admin-toast.toast-success { border-color: rgba(16, 185, 129, 0.5); }
+        .admin-toast.toast-error { border-color: rgba(239, 68, 68, 0.55); }
+        .admin-dialog-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 1900;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .admin-dialog-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
+            animation: adminPanelReveal 0.18s ease-out;
         }
 
     </style>
@@ -1239,7 +1554,8 @@
                         <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                             <input type="text" id="manual-block-ip" placeholder="IP Address (e.g. 103.212.x.x)" style="padding:6px 10px; font-size:12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text-primary); font-family:monospace; min-width:170px;">
                             <input type="text" id="manual-block-reason" placeholder="Reason (e.g. Bot spam)" style="padding:6px 10px; font-size:12px; border:1px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text-primary); min-width:140px;">
-                            <button onclick="submitManualBlockIp()" class="btn-secondary" style="border-color:#ef4444; color:#ef4444; font-weight:600; padding:6px 12px; font-size:12px; cursor:pointer;">🛑 Block IP</button>
+                            <button id="manual-block-ip-btn" type="button" onclick="submitManualBlockIp()" class="btn-secondary" style="border-color:#ef4444; color:#ef4444; font-weight:600; padding:6px 12px; font-size:12px; cursor:pointer;">🛑 Block IP</button>
+                            <button id="clear-all-blocks-btn" type="button" onclick="clearAllFirewallBlocks()" class="btn-secondary" style="border-color:rgba(245,158,11,0.5); color:#f59e0b; font-weight:600; padding:6px 12px; font-size:12px; cursor:pointer;" title="Remove all blocked IPs">🧹 Clear All Blocks</button>
                         </div>
                     </div>
 
@@ -1478,8 +1794,9 @@
                         <label style="font-size:11px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px;text-transform:uppercase;">Message</label>
                         <textarea id="pg-message" rows="4" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;outline:none;resize:vertical;" placeholder="Type your test message here..." required></textarea>
                     </div>
-                    <div style="display:flex;align-items:center;gap:10px;">
-                        <button type="button" id="pg-send-btn" style="background:var(--text-primary);color:var(--card-bg);font-weight:600;font-size:12px;border:none;border-radius:8px;padding:8px 18px;cursor:pointer;">Send Message</button>
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <button type="button" id="pg-send-btn" style="background:var(--btn-dark);color:var(--btn-dark-text);font-weight:700;font-size:12px;border:none;border-radius:8px;padding:9px 18px;cursor:pointer;">▶ Stream Response</button>
+                        <button type="button" id="pg-stop-btn" class="hidden btn-outline-danger" style="height:34px;font-size:12px;">⏹ Stop Stream</button>
                     </div>
                 </form>
 
@@ -1695,7 +2012,8 @@
         </div>
     </div>
 
-    <script src="/js/admin.js?v=20261114001"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/admin.js?v=20261202001"></script>
     <script>
 
     // ── Theme Manager ────────────────────────────────────────────────────────
@@ -1781,25 +2099,39 @@
                 });
         }
 
-        window.resolveContactMessage = function(id) {
-            if (!confirm('Mark this message as resolved?')) return;
-            fetch(`/api/admin/contact-messages/${id}/resolve`, { method: 'POST' })
+        window.resolveContactMessage = async function(id) {
+            const ok = await window.adminConfirm('Resolve Inquiry', 'Mark this contact message as resolved?');
+            if (!ok) return;
+            fetch(`/api/admin/contact-messages/${encodeURIComponent(id)}/resolve`, { method: 'POST' })
                 .then(r => r.json())
                 .then(data => {
-                    if (data.ok) loadContactMessages();
-                    else alert('Failed to resolve');
-                }).catch(err => alert('Error resolving message'));
+                    if (data.ok) {
+                        window.adminToast('Message marked resolved', 'success');
+                        loadContactMessages();
+                    } else {
+                        window.adminToast(data.error || 'Failed to resolve', 'error');
+                    }
+                }).catch(() => window.adminToast('Error resolving message', 'error'));
         };
 
-        window.deleteContactMessage = function(id) {
-            if (!confirm('Permanently delete this message? This cannot be undone.')) return;
-            fetch(`/api/admin/contact-messages/${id}`, { method: 'DELETE' })
+        window.deleteContactMessage = async function(id) {
+            const ok = await window.adminConfirm('Delete Message', 'Permanently delete this contact inquiry? This cannot be undone.', { danger: true });
+            if (!ok) return;
+            fetch(`/api/admin/contact-messages/${encodeURIComponent(id)}`, { method: 'DELETE' })
                 .then(r => r.json())
                 .then(data => {
-                    if (data.ok) loadContactMessages();
-                    else alert('Failed to delete');
-                }).catch(err => alert('Error deleting message'));
+                    if (data.ok) {
+                        window.adminToast('Contact message deleted', 'success');
+                        loadContactMessages();
+                    } else {
+                        window.adminToast(data.error || 'Failed to delete', 'error');
+                    }
+                }).catch(() => window.adminToast('Error deleting message', 'error'));
         };
+
+        const escA = s => (typeof window.adminEsc === 'function'
+            ? window.adminEsc(s)
+            : String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
 
         // Analytics Tab handling
         let analyticsChartInstance = null;
@@ -1988,11 +2320,11 @@
                             const signupsBadge = row.signups > 0 
                                 ? `<span class="badge" style="background:rgba(192,132,252,0.18); color:#c084fc; border:1px solid rgba(192,132,252,0.4); font-weight:700; padding:1px 6px;">✨ +${row.signups}</span>` 
                                 : '<span style="color:var(--text-muted); font-size:11px;">0</span>';
-                            const durationBadge = `<span class="badge" style="background:rgba(245,158,11,0.12); color:#f59e0b; border:1px solid rgba(245,158,11,0.3); font-weight:700; font-size:11px;">⏱️ ${row.formatted_duration || '0s'}</span>`;
+                            const durationBadge = `<span class="badge" style="background:rgba(245,158,11,0.12); color:#f59e0b; border:1px solid rgba(245,158,11,0.3); font-weight:700; font-size:11px;">⏱️ ${escA(row.formatted_duration || '0s')}</span>`;
                             return `
                                 <tr>
                                     <td style="font-weight:600; font-size:12px;">
-                                        <div>${row.label || row.key}</div>
+                                        <div>${escA(row.label || row.key)}</div>
                                         <div style="width:100px; height:3px; background:var(--bg-page); border-radius:2px; margin-top:3px; overflow:hidden;">
                                             <div style="width:${barPct}%; height:100%; background:var(--accent); border-radius:2px;"></div>
                                         </div>
@@ -2058,17 +2390,17 @@
                             return;
                         }
                         list.innerHTML = data.data.map(p => {
-                            const pct = p.percentage || 0;
+                            const pct = Number(p.percentage) || 0;
                             return `
                                 <tr>
                                     <td style="padding:7px 0; font-size:12px;">
-                                        <div style="font-weight:600; color:var(--text-primary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:200px;">${p.page}</div>
+                                        <div style="font-weight:600; color:var(--text-primary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:200px;" title="${escA(p.page)}">${escA(p.page)}</div>
                                         <div style="width:100%; height:3px; background:var(--bg-page); border-radius:2px; margin-top:3px; overflow:hidden;">
                                             <div style="width:${pct}%; height:100%; background:#3b82f6; border-radius:2px;"></div>
                                         </div>
                                     </td>
                                     <td style="padding:7px 0; text-align:right;">
-                                        <span style="font-weight:700; font-family:monospace; font-size:12px;">${p.views.toLocaleString()}</span>
+                                        <span style="font-weight:700; font-family:monospace; font-size:12px;">${Number(p.views || 0).toLocaleString()}</span>
                                         <span style="font-size:10px; color:var(--text-muted); margin-left:4px;">(${pct}%)</span>
                                     </td>
                                 </tr>
@@ -2093,21 +2425,21 @@
                             return;
                         }
                         list.innerHTML = data.data.map(c => {
-                            const pct = c.percentage || 0;
+                            const pct = Number(c.percentage) || 0;
                             return `
                                 <tr>
                                     <td style="padding:7px 0;">
                                         <div style="display:flex; align-items:center; gap:6px;">
-                                            <span style="font-size:15px; line-height:1;">${c.flag || '🌐'}</span>
-                                            <span style="font-weight:700; font-size:12px; color:var(--text-primary);">${c.name || c.country_raw}</span>
-                                            <span style="font-size:10px; color:var(--text-muted); font-family:monospace;">(${c.country_code || 'XX'})</span>
+                                            <span style="font-size:15px; line-height:1;">${escA(c.flag || '🌐')}</span>
+                                            <span style="font-weight:700; font-size:12px; color:var(--text-primary);">${escA(c.name || c.country_raw)}</span>
+                                            <span style="font-size:10px; color:var(--text-muted); font-family:monospace;">(${escA(c.country_code || 'XX')})</span>
                                         </div>
                                         <div style="width:100%; height:3px; background:var(--bg-page); border-radius:2px; margin-top:3px; overflow:hidden;">
                                             <div style="width:${pct}%; height:100%; background:#10b981; border-radius:2px;"></div>
                                         </div>
                                     </td>
                                     <td style="padding:7px 0; text-align:right;">
-                                        <span style="font-weight:700; font-family:monospace; font-size:12px;">${c.visitors.toLocaleString()}</span>
+                                        <span style="font-weight:700; font-family:monospace; font-size:12px;">${Number(c.visitors || 0).toLocaleString()}</span>
                                         <span style="font-size:10px; color:var(--text-muted); margin-left:4px;">(${pct}%)</span>
                                     </td>
                                 </tr>
@@ -2136,14 +2468,15 @@
                             const chatBadge = chatCount > 0 
                                 ? `<span class="badge" style="background:rgba(16,185,129,0.18); color:#10b981; border:1px solid rgba(16,185,129,0.45); font-weight:800; font-size:11px; padding:2px 7px;">📁 ${chatCount} Chat${chatCount !== 1 ? 's' : ''} Uploaded</span>`
                                 : '<span style="color:var(--text-muted); font-size:11px;">No chats</span>';
-                            const durationBadge = `<span class="badge" style="background:rgba(245,158,11,0.14); color:#f59e0b; border:1px solid rgba(245,158,11,0.35); font-weight:700; font-size:11px;">⏱️ ${u.formatted_duration || '0s'}</span>`;
-                            const adminInspectBadge = u.admin_inspected_at ? `<div style="display:inline-flex;align-items:center;gap:3px;background:rgba(192,132,252,0.14);border:1px solid rgba(192,132,252,0.35);color:var(--accent);font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;margin-top:2px;"><span>🛡️</span> Admin: ${new Date(u.admin_inspected_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</div>` : '';
+                            const durationBadge = `<span class="badge" style="background:rgba(245,158,11,0.14); color:#f59e0b; border:1px solid rgba(245,158,11,0.35); font-weight:700; font-size:11px;">⏱️ ${escA(u.formatted_duration || '0s')}</span>`;
+                            const adminInspectBadge = u.admin_inspected_at ? `<div style="display:inline-flex;align-items:center;gap:3px;background:rgba(192,132,252,0.14);border:1px solid rgba(192,132,252,0.35);color:var(--accent);font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;margin-top:2px;"><span>🛡️</span> Admin: ${escA(new Date(u.admin_inspected_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}))}</div>` : '';
                             const cInfo = u.country_info || { name: 'Unknown', flag: '🌐' };
-                            const locStr = `${cInfo.flag} ${cInfo.name}`;
-                            const createdDate = u.created_at ? new Date(u.created_at).toLocaleString() : 'Recently';
-                            const landing = u.landing_page || '/';
-                            const ref = u.referrer ? ` · Ref: ${u.referrer}` : '';
-                            const initials = (u.display_name || u.email || '?').charAt(0).toUpperCase();
+                            const locStr = `${escA(cInfo.flag)} ${escA(cInfo.name)}`;
+                            const createdDate = u.created_at ? escA(new Date(u.created_at).toLocaleString()) : 'Recently';
+                            const landing = escA(u.landing_page || '/');
+                            const ref = u.referrer ? ` · Ref: ${escA(u.referrer)}` : '';
+                            const rawName = u.display_name || (u.email ? u.email.split('@')[0] : 'User');
+                            const initials = escA((rawName || '?').charAt(0).toUpperCase());
 
                             return `
                                 <tr>
@@ -2151,8 +2484,8 @@
                                         <div style="display:flex; align-items:center; gap:8px;">
                                             <div style="width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,#6366f1,#8b5cf6); color:#fff; font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${initials}</div>
                                             <div>
-                                                <div style="font-weight:700; font-size:12px; color:var(--text-primary);">${u.display_name || (u.email ? u.email.split('@')[0] : 'User')}</div>
-                                                <div style="font-size:11px; color:var(--text-muted); font-family:monospace;">${u.email || ''}</div>
+                                                <div style="font-weight:700; font-size:12px; color:var(--text-primary);">${escA(rawName)}</div>
+                                                <div style="font-size:11px; color:var(--text-muted); font-family:monospace;">${escA(u.email || '')}</div>
                                             </div>
                                         </div>
                                     </td>
@@ -2162,7 +2495,7 @@
                                     <td>${chatBadge}</td>
                                     <td style="font-size:11px; color:var(--text-secondary); max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${landing}${ref}">${landing}${ref}</td>
                                     <td style="text-align:right;">
-                                        <button onclick="window.location.href='/api/admin/impersonate/start?uid=${u.user_id}'" class="btn-subtle" style="padding:3px 8px; font-size:11px; font-weight:700; color:var(--accent); border-color:var(--accent); background:rgba(192,132,252,0.12);" title="Login to this user account in /app">🔑 Login</button>
+                                        <button type="button" onclick="window.location.href='/api/admin/impersonate/start?uid=${encodeURIComponent(u.user_id)}'" class="btn-subtle" style="padding:3px 8px; font-size:11px; font-weight:700; color:var(--accent); border-color:var(--accent); background:rgba(192,132,252,0.12);" title="Login to this user account in /app">🔑 Login</button>
                                     </td>
                                 </tr>
                             `;
@@ -2243,36 +2576,53 @@
                 const statusBadge = isBlocked 
                     ? `<span class="badge" style="background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.3);font-weight:700;">🛑 BLOCKED</span>`
                     : `<span class="badge" style="background:rgba(16,185,129,0.12);color:#10b981;border:1px solid rgba(16,185,129,0.3);font-weight:700;">🟢 ACTIVE</span>`;
-                const location = `${item.city ? item.city + ', ' : ''}${item.country || 'Unknown'}`;
-                const lastSeenStr = item.last_seen ? new Date(item.last_seen).toLocaleString() : '—';
-                const hitsBadge = item.total_hits > 100 
-                    ? `<span style="font-weight:800;color:var(--accent);font-family:monospace;font-size:13px;">${item.total_hits.toLocaleString()} 🔥</span>`
-                    : `<span style="font-weight:700;color:var(--text-primary);font-family:monospace;">${item.total_hits.toLocaleString()}</span>`;
+                const location = `${item.city ? escA(item.city) + ', ' : ''}${escA(item.country || 'Unknown')}`;
+                const lastSeenStr = item.last_seen ? escA(new Date(item.last_seen).toLocaleString()) : '—';
+                const totalHits = Number(item.total_hits || 0);
+                const hitsBadge = totalHits > 100 
+                    ? `<span style="font-weight:800;color:var(--accent);font-family:monospace;font-size:13px;">${totalHits.toLocaleString()} 🔥</span>`
+                    : `<span style="font-weight:700;color:var(--text-primary);font-family:monospace;">${totalHits.toLocaleString()}</span>`;
+                const ipSafe = escA(item.ip_address || '');
 
                 return `
                     <tr>
                         <td style="font-family:monospace; font-size:12px; font-weight:600;">
                             <div style="display:flex; align-items:center; gap:6px;">
-                                <span>${item.ip_address}</span>
-                                <button onclick="navigator.clipboard.writeText('${item.ip_address}'); alert('IP Copied: ${item.ip_address}');" title="Copy IP" style="border:none; background:transparent; cursor:pointer; font-size:11px; opacity:0.6;">📋</button>
+                                <span>${ipSafe}</span>
+                                <button type="button" data-fw-act="copy" data-ip="${ipSafe}" title="Copy IP" style="border:none; background:transparent; cursor:pointer; font-size:11px; opacity:0.6;">📋</button>
                             </div>
-                            ${item.reason ? `<div style="font-size:10px; color:var(--danger); font-family:sans-serif; margin-top:2px;">Reason: ${item.reason}</div>` : ''}
+                            ${item.reason ? `<div style="font-size:10px; color:var(--danger); font-family:sans-serif; margin-top:2px;">Reason: ${escA(item.reason)}</div>` : ''}
                         </td>
                         <td style="text-align:right;">${hitsBadge}</td>
-                        <td style="text-align:right; font-family:monospace;">${item.unique_visitors || 1}</td>
+                        <td style="text-align:right; font-family:monospace;">${Number(item.unique_visitors || 1)}</td>
                         <td>${location}</td>
                         <td style="font-size:11px; color:var(--text-muted);">${lastSeenStr}</td>
                         <td>${statusBadge}</td>
                         <td style="text-align:right;">
                             ${isBlocked 
-                                ? `<button onclick="unblockIp('${item.ip_address}')" class="btn-subtle" style="color:#10b981; border-color:rgba(16,185,129,0.3); font-weight:700; padding:3px 8px; font-size:11px; cursor:pointer;">Unblock</button>`
-                                : `<button onclick="promptBlockIp('${item.ip_address}')" class="btn-subtle btn-subtle-danger" style="font-weight:600; padding:3px 8px; font-size:11px; cursor:pointer;">Block IP</button>`
+                                ? `<button type="button" data-fw-act="unblock" data-ip="${ipSafe}" class="btn-subtle" style="color:#10b981; border-color:rgba(16,185,129,0.3); font-weight:700; padding:3px 8px; font-size:11px; cursor:pointer;">Unblock</button>`
+                                : `<button type="button" data-fw-act="block" data-ip="${ipSafe}" class="btn-subtle btn-subtle-danger" style="font-weight:600; padding:3px 8px; font-size:11px; cursor:pointer;">Block IP</button>`
                             }
                         </td>
                     </tr>
                 `;
             }).join('');
         };
+
+        document.getElementById('firewall-ip-list')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-fw-act]');
+            if (!btn) return;
+            const act = btn.dataset.fwAct;
+            const ip = btn.dataset.ip || '';
+            if (!ip) return;
+            if (act === 'copy') {
+                navigator.clipboard?.writeText(ip).then(() => window.adminToast('IP Copied: ' + ip, 'success'));
+            } else if (act === 'block') {
+                window.promptBlockIp(ip);
+            } else if (act === 'unblock') {
+                window.unblockIp(ip);
+            }
+        });
 
         window.switchFirewallTab = function(tab) {
             window._firewallTab = tab;
@@ -2300,8 +2650,12 @@
             renderFirewallTable();
         };
 
-        window.promptBlockIp = function(ip) {
-            const reason = prompt(`Block IP address "${ip}"?\n\nAny incoming request from this IP will be blocked immediately.\n\nReason (optional):`, 'Suspicious activity / Bot');
+        window.promptBlockIp = async function(ip) {
+            const reason = await window.adminPrompt(
+                'Block IP Address',
+                `Block "${ip}" immediately across HTTP and active sockets.`,
+                { defaultValue: 'Suspicious activity / Bot', placeholder: 'Reason (optional)...', confirmText: 'Block IP', danger: true }
+            );
             if (reason !== null) {
                 blockIp(ip, reason);
             }
@@ -2316,18 +2670,19 @@
             .then(r => r.json())
             .then(data => {
                 if (data.ok) {
-                    alert(`✅ IP ${ip} has been BLOCKED. All incoming requests from this IP are now denied.`);
+                    window.adminToast(`IP ${ip} blocked immediately`, 'success');
                     loadFirewallData();
                     loadAnalyticsVisitors(1);
                 } else {
-                    alert(`Error: ${data.error || 'Failed to block IP'}`);
+                    window.adminToast(data.error || 'Failed to block IP', 'error');
                 }
             })
-            .catch(err => alert('Failed to contact firewall API'));
+            .catch(() => window.adminToast('Failed to contact firewall API', 'error'));
         };
 
-        window.unblockIp = function(ip) {
-            if (!confirm(`Unblock IP address "${ip}"?`)) return;
+        window.unblockIp = async function(ip) {
+            const ok = await window.adminConfirm('Unblock IP Address', `Restore access for "${ip}"?`);
+            if (!ok) return;
             fetch('/api/admin/firewall/unblock', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -2336,14 +2691,31 @@
             .then(r => r.json())
             .then(data => {
                 if (data.ok) {
-                    alert(`✅ IP ${ip} has been UNBLOCKED.`);
+                    window.adminToast(`IP ${ip} unblocked`, 'success');
                     loadFirewallData();
                     loadAnalyticsVisitors(1);
                 } else {
-                    alert(`Error: ${data.error || 'Failed to unblock IP'}`);
+                    window.adminToast(data.error || 'Failed to unblock IP', 'error');
                 }
             })
-            .catch(err => alert('Failed to contact firewall API'));
+            .catch(() => window.adminToast('Failed to contact firewall API', 'error'));
+        };
+
+        window.clearAllFirewallBlocks = async function() {
+            const ok = await window.adminConfirm('Clear All Blocked IPs', 'Unblock every IP currently in the firewall blocklist?', { danger: true });
+            if (!ok) return;
+            fetch('/api/admin/firewall/clear-blocks', { method: 'DELETE' })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.ok) {
+                        window.adminToast(data.message || 'All blocks cleared', 'success');
+                        loadFirewallData();
+                        loadAnalyticsVisitors(1);
+                    } else {
+                        window.adminToast(data.error || 'Failed to clear blocks', 'error');
+                    }
+                })
+                .catch(() => window.adminToast('Failed to clear firewall blocks', 'error'));
         };
 
         window.submitManualBlockIp = function() {
@@ -2352,7 +2724,7 @@
             const ip = (ipInput?.value || '').trim();
             const reason = (reasonInput?.value || '').trim();
             if (!ip) {
-                alert('Please enter a valid IP address to block');
+                window.adminToast('Enter a valid IPv4/IPv6 address to block', 'error');
                 return;
             }
             blockIp(ip, reason || 'Manual administrative block');
@@ -2376,43 +2748,45 @@
                         }
 
                         list.innerHTML = data.data.map(v => {
+                            const safeVid = escA(v.visitor_id || '');
                             const userStatus = v.user_id 
-                                ? `<div><span class="badge" style="background:rgba(16,185,129,0.18); color:#10b981; border:1px solid rgba(16,185,129,0.4); font-weight:700; font-size:10px;">✨ Signed Up</span>${v.user_email ? `<div style="font-size:11px; color:var(--text-primary); font-family:monospace; margin-top:2px; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${v.user_email}">${v.user_email}</div>` : ''}</div>`
+                                ? `<div><span class="badge" style="background:rgba(16,185,129,0.18); color:#10b981; border:1px solid rgba(16,185,129,0.4); font-weight:700; font-size:10px;">✨ Signed Up</span>${v.user_email ? `<div style="font-size:11px; color:var(--text-primary); font-family:monospace; margin-top:2px; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escA(v.user_email)}">${escA(v.user_email)}</div>` : ''}</div>`
                                 : '<span style="color:#64748b; font-weight:600; font-size:11px;">Anonymous</span>';
-                            const landing = v.latest_session ? v.latest_session.landing_page : '-';
-                            const active = new Date(v.last_seen).toLocaleString();
+                            const landing = escA(v.latest_session ? v.latest_session.landing_page : '-');
+                            const active = escA(new Date(v.last_seen).toLocaleString());
                             const isBlocked = Boolean(v.is_blocked);
                             const cInfo = v.country_info || { name: v.country || 'Unknown', flag: '🌐' };
-                            const locStr = `${cInfo.flag} ${cInfo.name}${v.city ? ' · ' + v.city : ''}`;
-                            const durationBadge = `<span class="badge" style="background:rgba(245,158,11,0.12); color:#f59e0b; border:1px solid rgba(245,158,11,0.3); font-weight:700; font-size:11px;">⏱️ ${v.formatted_duration || '0s'}</span>`;
+                            const locStr = `${escA(cInfo.flag)} ${escA(cInfo.name)}${v.city ? ' · ' + escA(v.city) : ''}`;
+                            const durationBadge = `<span class="badge" style="background:rgba(245,158,11,0.12); color:#f59e0b; border:1px solid rgba(245,158,11,0.3); font-weight:700; font-size:11px;">⏱️ ${escA(v.formatted_duration || '0s')}</span>`;
                             const loginBtn = v.user_id 
-                                ? `<button onclick="window.location.href='/api/admin/impersonate/start?uid=${v.user_id}'" class="btn-subtle" style="padding:3px 7px; font-size:11px; font-weight:700; color:var(--accent); border-color:var(--accent); background:rgba(192,132,252,0.12);" title="Login to this user account in /app">🔑 Login</button>`
+                                ? `<button type="button" data-vis-act="impersonate" data-uid="${escA(v.user_id)}" class="btn-subtle" style="padding:3px 7px; font-size:11px; font-weight:700; color:var(--accent); border-color:var(--accent); background:rgba(192,132,252,0.12);" title="Login to this user account in /app">🔑 Login</button>`
                                 : '';
+                            const ipSafe = escA(v.ip_address || '');
 
                             return `
                                 <tr>
-                                    <td style="font-family:monospace; font-size:12px;" title="${v.visitor_id}">${v.visitor_id.substring(0,8)}</td>
+                                    <td style="font-family:monospace; font-size:12px;" title="${safeVid}">${safeVid.substring(0,8)}</td>
                                     <td>${userStatus}</td>
                                     <td style="font-family:monospace; font-size:12px; font-weight:600;">
                                         <div style="display:flex; align-items:center; gap:4px;">
-                                            <span>${v.ip_address}</span>
-                                            <button onclick="navigator.clipboard.writeText('${v.ip_address}'); alert('Copied IP: ${v.ip_address}');" title="Copy IP" style="border:none; background:transparent; cursor:pointer; font-size:10px; opacity:0.6;">📋</button>
+                                            <span>${ipSafe}</span>
+                                            ${ipSafe ? `<button type="button" data-vis-act="copy" data-ip="${ipSafe}" title="Copy IP" style="border:none; background:transparent; cursor:pointer; font-size:10px; opacity:0.6;">📋</button>` : ''}
                                         </div>
                                         ${isBlocked ? '<span style="color:var(--danger);font-size:10px;font-weight:700;">(Blocked)</span>' : ''}
                                     </td>
-                                    <td style="text-align:right; font-weight:700; color:var(--text-primary); font-family:monospace;">${(v.total_page_views || 0).toLocaleString()}</td>
+                                    <td style="text-align:right; font-weight:700; color:var(--text-primary); font-family:monospace;">${Number(v.total_page_views || 0).toLocaleString()}</td>
                                     <td style="white-space:nowrap;">${durationBadge}</td>
                                     <td style="font-size:12px; white-space:nowrap;">${locStr}</td>
                                     <td style="font-size:11px; color:var(--text-secondary); max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${landing}">${landing}</td>
-                                    <td style="font-size:11px; color:var(--text-muted);">${v.device || 'Desktop'} / ${v.os || 'OS'}</td>
+                                    <td style="font-size:11px; color:var(--text-muted);">${escA(v.device || 'Desktop')} / ${escA(v.os || 'OS')}</td>
                                     <td style="font-size:11px; color:var(--text-muted); white-space:nowrap;">${active}</td>
                                     <td>
                                         <div style="display:flex; gap:4px; align-items:center; justify-content:flex-end;">
-                                            <button onclick="viewVisitorTimeline('${v.visitor_id}')" class="btn-secondary" style="padding:3px 7px; font-size:11px;">View</button>
+                                            <button type="button" data-vis-act="timeline" data-vid="${safeVid}" class="btn-secondary" style="padding:3px 7px; font-size:11px;">View</button>
                                             ${loginBtn}
-                                            ${v.ip_address ? (isBlocked 
-                                                ? `<button onclick="unblockIp('${v.ip_address}')" class="btn-subtle" style="color:#10b981; border-color:rgba(16,185,129,0.3); font-weight:700; padding:3px 7px; font-size:11px; cursor:pointer;">Unblock</button>` 
-                                                : `<button onclick="promptBlockIp('${v.ip_address}')" class="btn-subtle btn-subtle-danger" style="padding:3px 7px; font-size:11px; cursor:pointer;">Block IP</button>`) : ''}
+                                            ${ipSafe ? (isBlocked 
+                                                ? `<button type="button" data-vis-act="unblock" data-ip="${ipSafe}" class="btn-subtle" style="color:#10b981; border-color:rgba(16,185,129,0.3); font-weight:700; padding:3px 7px; font-size:11px; cursor:pointer;">Unblock</button>` 
+                                                : `<button type="button" data-vis-act="block" data-ip="${ipSafe}" class="btn-subtle btn-subtle-danger" style="padding:3px 7px; font-size:11px; cursor:pointer;">Block IP</button>`) : ''}
                                         </div>
                                     </td>
                                 </tr>
@@ -2437,23 +2811,42 @@
                 });
         };
 
+        document.getElementById('analytics-visitor-list')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-vis-act]');
+            if (!btn) return;
+            const act = btn.dataset.visAct;
+            if (act === 'copy') {
+                const ip = btn.dataset.ip || '';
+                if (ip) navigator.clipboard?.writeText(ip).then(() => window.adminToast('Copied IP: ' + ip, 'success'));
+            } else if (act === 'timeline') {
+                if (typeof window.viewVisitorTimeline === 'function') window.viewVisitorTimeline(btn.dataset.vid);
+            } else if (act === 'impersonate') {
+                window.location.href = '/api/admin/impersonate/start?uid=' + encodeURIComponent(btn.dataset.uid || '');
+            } else if (act === 'block') {
+                window.promptBlockIp(btn.dataset.ip || '');
+            } else if (act === 'unblock') {
+                window.unblockIp(btn.dataset.ip || '');
+            }
+        });
+
         window.exportAnalyticsCSV = function() {
             window.location.href = '/api/admin/analytics/export';
         };
 
-        window.clearAnalyticsLogs = function() {
-            if(!confirm('Are you sure you want to clear all analytics data? This cannot be undone.')) return;
+        window.clearAnalyticsLogs = async function() {
+            const ok = await window.adminConfirm('Clear Analytics Logs', 'Are you sure you want to clear all analytics data? This cannot be undone.', { danger: true });
+            if (!ok) return;
             fetch('/api/admin/analytics/clear', { method: 'DELETE' })
                 .then(r => r.json())
                 .then(data => {
                     if (data.ok) {
-                        alert('Logs cleared successfully');
+                        window.adminToast('Analytics cleared', 'success');
                         loadAnalytics();
                     } else {
-                        alert('Failed to clear logs');
+                        window.adminToast(data.error || 'Failed to clear analytics', 'error');
                     }
                 })
-                .catch(err => alert('Error clearing logs'));
+                .catch(() => window.adminToast('Failed to clear analytics', 'error'));
         };
 
         window.viewVisitorTimeline = function(visitorId) {
@@ -2476,13 +2869,13 @@
             }[e.event_type] || e.event_type.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
         }</div>
     
-                                ${e.page ? `<div style="font-size:12px; color:var(--text-secondary);">Page: ${e.page}</div>` : ''}
+                                ${e.page ? `<div style="font-size:12px; color:var(--text-secondary);">Page: ${escA(e.page)}</div>` : ''}
                                 
                                 ${(() => {
                                     if(!e.metadata) return '';
                                     try {
                                         const m = JSON.parse(e.metadata);
-                                        const pairs = Object.entries(m).filter(([k,v]) => k !== 'user_id').map(([k,v]) => `${k}: ${v}`).join(' | ');
+                                        const pairs = Object.entries(m).filter(([k]) => k !== 'user_id').map(([k,v]) => `${escA(k)}: ${escA(v)}`).join(' | ');
                                         return pairs ? `<div style="font-size:11px; color:var(--text-muted); margin-top:4px; font-family:monospace; background:rgba(0,0,0,0.05); padding:4px 6px; border-radius:4px;">${pairs}</div>` : '';
                                     } catch(err) { return ''; }
                                 })()}
@@ -2496,13 +2889,13 @@
                                 <h2 style="margin:0; font-size:18px;">Visitor Timeline</h2>
                                 <button class="modal-close-btn" style="background:none; border:none; font-size:20px; cursor:pointer; color:var(--text-muted); padding:4px 8px; border-radius:6px; transition:all 0.15s;">&times;</button>
                             </div>
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px; font-size:13px; background:var(--bg-page); padding:16px; border-radius:8px;">
-                                <div><strong>ID:</strong> ${v.visitor_id}</div>
-                                <div><strong>IP:</strong> ${v.ip_address}</div>
-                                <div><strong>Location:</strong> ${v.city ? v.city+', ' : ''}${v.country}</div>
-                                <div><strong>Device:</strong> ${v.device} (${v.os})</div>
-                                <div><strong>Browser:</strong> ${v.browser}</div>
-                                <div><strong>User ID:</strong> ${v.user_id || 'None'}</div>
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:20px; font-size:13px; background:var(--bg-page); padding:14px; border-radius:10px; border:1px solid var(--border);">
+                                <div><strong>ID:</strong> <span style="font-family:monospace;">${escA(v.visitor_id)}</span></div>
+                                <div><strong>IP:</strong> <span style="font-family:monospace;">${escA(v.ip_address)}</span></div>
+                                <div><strong>Location:</strong> ${v.city ? escA(v.city)+', ' : ''}${escA(v.country)}</div>
+                                <div><strong>Device:</strong> ${escA(v.device)} (${escA(v.os)})</div>
+                                <div><strong>Browser:</strong> ${escA(v.browser)}</div>
+                                <div><strong>User ID:</strong> ${escA(v.user_id || 'None')}</div>
                             </div>
                             <h3 style="font-size:14px; margin-bottom:16px;">Event Timeline</h3>
                             <div style="max-height:400px; overflow-y:auto; padding-right:10px;">

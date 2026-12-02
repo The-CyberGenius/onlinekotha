@@ -1035,6 +1035,9 @@
                         }
                     } else if (errMsg.includes('Google 503') || errMsg.includes('high demand') || errMsg.includes('503')) {
                         appendErrorBubble('AI model is momentarily busy. Please resend your message.');
+                    } else if (chatFolder === 'kotha_assistant' && isLimit) {
+                        msgQueue = [];
+                        appendErrorBubble(errMsg || 'Daily Kotha Assistant limit reached. Upload any WhatsApp chat or check back shortly!');
                     } else if (needsUpgrade || isLimit) {
                         msgQueue = [];
                         const upgradeCard = document.createElement('div');
@@ -1208,10 +1211,14 @@
                 _dotStop();
                 resolve();
             } finally {
+                onTypewriterComplete = null;
+                stopTypewriterInstantly();
+                _dotStop();
                 const modalOpen = document.querySelector('#auth-modal[style*="flex"], #upgrade-modal:not(.hidden), #upload-modal:not(.hidden)');
                 if (!modalOpen && window.innerWidth >= 768) {
                     bottomInput.focus();
                 }
+                resolve();
             }
         });
     }
@@ -1424,6 +1431,7 @@
                 conversationMap[chatFolder] = cid;
                 const msgs = chatContainer.querySelectorAll('.flex.justify-start,.flex.justify-end,.flex.justify-center');
                 msgs.forEach(m => m.remove());
+                lastRenderedDate = null;
                 list.querySelectorAll('.conv-load-btn').forEach(b => b.classList.toggle('bg-indigo-50', Number(b.dataset.cid) === cid));
                 await _loadConvMessages(cid, chatFolder);
             });
@@ -1439,6 +1447,7 @@
                         delete conversationMap[chatFolder];
                         const msgs = chatContainer.querySelectorAll('.flex.justify-start,.flex.justify-end,.flex.justify-center');
                         msgs.forEach(m => m.remove());
+                        lastRenderedDate = null;
                     }
                     await window.kothaLoadAiHistory(chatFolder);
                     toast('Conversation deleted');
@@ -1450,6 +1459,7 @@
             conversationMap[chatFolder] = '__new__';
             const msgs = chatContainer.querySelectorAll('.flex.justify-start,.flex.justify-end,.flex.justify-center');
             msgs.forEach(m => m.remove());
+            lastRenderedDate = null;
             bottomInput.focus();
             toast('New conversation started — send a message below');
         });
@@ -1513,16 +1523,6 @@
     };
 
     window.kothaToast = toast;
-
-    // Disable browser context menu on chat messages — prevents "Share as image" etc.
-    const _noCtx = e => e.preventDefault();
-    chatContainer.addEventListener('contextmenu', _noCtx);
-    document.getElementById('chat-container')?.addEventListener('contextmenu', _noCtx);
-    scrollArea.addEventListener('contextmenu', e => {
-        // Allow context menu on inputs/textareas only
-        if (e.target.matches('input,textarea,select')) return;
-        e.preventDefault();
-    });
 
     // Init dot canvas on load (draws once, then loop stops — zero idle CPU)
     _dotInit();

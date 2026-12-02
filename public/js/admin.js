@@ -9,6 +9,112 @@
             .replace(/'/g, '&#039;');
     }
     const escapeHtml = escapeHTML;
+    window.adminEsc = escapeHTML;
+
+    function safeMediaUrl(url) {
+        if (!url || typeof url !== 'string') return '';
+        const clean = url.trim();
+        if (/^(https?:\/\/|\/uploads\/|\/api\/)/i.test(clean)) return clean;
+        return '';
+    }
+
+    // ── Non-Blocking Toast, Confirm & Prompt Modals ─────────────────
+    function ensureToastContainer() {
+        let c = document.getElementById('admin-toast-container');
+        if (!c) {
+            c = document.createElement('div');
+            c.id = 'admin-toast-container';
+            c.className = 'admin-toast-container';
+            document.body.appendChild(c);
+        }
+        return c;
+    }
+
+    window.adminToast = function (message, kind = 'info', duration = 3200) {
+        const container = ensureToastContainer();
+        const el = document.createElement('div');
+        el.className = `admin-toast toast-${kind}`;
+        const icon = kind === 'success' ? '✅' : (kind === 'error' ? '⚠️' : 'ℹ️');
+        el.innerHTML = `<span style="font-size:14px;line-height:1;">${icon}</span><span style="flex:1;line-height:1.35;">${escapeHTML(message)}</span>`;
+        container.appendChild(el);
+        setTimeout(() => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(6px)';
+            el.style.transition = 'opacity 0.2s, transform 0.2s';
+            setTimeout(() => el.remove(), 220);
+        }, duration);
+    };
+
+    window.adminConfirm = function (title, body, opts = {}) {
+        return new Promise((resolve) => {
+            const backdrop = document.createElement('div');
+            backdrop.className = 'admin-dialog-backdrop';
+            const btnStyle = opts.danger
+                ? 'background:#ef4444;color:#ffffff;border:none;'
+                : 'background:var(--btn-dark);color:var(--btn-dark-text);border:none;';
+            backdrop.innerHTML = `
+                <div class="admin-dialog-card">
+                    <h3 style="margin:0 0 8px;font-size:16px;font-weight:700;color:var(--text-primary);">${escapeHTML(title || 'Confirm Action')}</h3>
+                    <p style="margin:0 0 18px;font-size:13px;line-height:1.5;color:var(--text-secondary);white-space:pre-wrap;">${escapeHTML(body || '')}</p>
+                    <div style="display:flex;justify-content:flex-end;gap:8px;">
+                        <button type="button" data-dlg="cancel" class="btn-subtle" style="padding:8px 14px;font-size:12px;">Cancel</button>
+                        <button type="button" data-dlg="ok" style="${btnStyle}border-radius:8px;padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer;">${escapeHTML(opts.confirmText || (opts.danger ? 'Confirm Delete' : 'Confirm'))}</button>
+                    </div>
+                </div>
+            `;
+            const finish = (val) => {
+                document.removeEventListener('keydown', onKey);
+                backdrop.remove();
+                resolve(val);
+            };
+            const onKey = (e) => {
+                if (e.key === 'Escape') finish(false);
+            };
+            document.addEventListener('keydown', onKey);
+            backdrop.addEventListener('click', (e) => { if (e.target === backdrop) finish(false); });
+            backdrop.querySelector('[data-dlg="cancel"]').addEventListener('click', () => finish(false));
+            backdrop.querySelector('[data-dlg="ok"]').addEventListener('click', () => finish(true));
+            document.body.appendChild(backdrop);
+        });
+    };
+
+    window.adminPrompt = function (title, body, opts = {}) {
+        return new Promise((resolve) => {
+            const backdrop = document.createElement('div');
+            backdrop.className = 'admin-dialog-backdrop';
+            const btnStyle = opts.danger
+                ? 'background:#ef4444;color:#ffffff;border:none;'
+                : 'background:var(--btn-dark);color:var(--btn-dark-text);border:none;';
+            backdrop.innerHTML = `
+                <div class="admin-dialog-card">
+                    <h3 style="margin:0 0 8px;font-size:16px;font-weight:700;color:var(--text-primary);">${escapeHTML(title || 'Input')}</h3>
+                    <p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--text-secondary);white-space:pre-wrap;">${escapeHTML(body || '')}</p>
+                    <input id="admin-prompt-input" type="text" class="input-text" value="${escapeHTML(opts.defaultValue || '')}" placeholder="${escapeHTML(opts.placeholder || '')}" style="margin-bottom:16px;">
+                    <div style="display:flex;justify-content:flex-end;gap:8px;">
+                        <button type="button" data-dlg="cancel" class="btn-subtle" style="padding:8px 14px;font-size:12px;">Cancel</button>
+                        <button type="button" data-dlg="ok" style="${btnStyle}border-radius:8px;padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer;">${escapeHTML(opts.confirmText || 'Submit')}</button>
+                    </div>
+                </div>
+            `;
+            const inp = backdrop.querySelector('#admin-prompt-input');
+            const finish = (val) => {
+                document.removeEventListener('keydown', onKey);
+                backdrop.remove();
+                resolve(val);
+            };
+            const onKey = (e) => {
+                if (e.key === 'Escape') finish(null);
+                if (e.key === 'Enter' && document.activeElement === inp) finish(inp.value);
+            };
+            document.addEventListener('keydown', onKey);
+            backdrop.addEventListener('click', (e) => { if (e.target === backdrop) finish(null); });
+            backdrop.querySelector('[data-dlg="cancel"]').addEventListener('click', () => finish(null));
+            backdrop.querySelector('[data-dlg="ok"]').addEventListener('click', () => finish(inp.value));
+            document.body.appendChild(backdrop);
+            setTimeout(() => { inp?.focus(); inp?.select?.(); }, 20);
+        });
+    };
+
     function formatBytes(bytes) {
         if (!bytes || bytes === 0) return '0 B';
         const k = 1024, dm = 2, sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -33,7 +139,7 @@
     const meResp = await fetch('/api/auth/me');
     const me = await meResp.json();
     if (!me.user) {
-        window.location.href = '/login.html';
+        window.location.href = '/login.html?next=/admin.html';
         return;
     }
     const isAdminUser = Boolean(me.user.is_admin || me.user.original_admin_id || me.user.is_impersonating);
@@ -66,14 +172,142 @@
         window.location.replace('/login.html');
     });
 
-    // Tabs (with localStorage persistence)
+    // Inject Live Telemetry HUD + Mobile Quick Switcher cleanly into Admin container
+    function ensureLiveHudAndMobileNav() {
+        const statsGrid = document.querySelector('.stats-grid');
+        if (statsGrid && !document.getElementById('live-hud-bar')) {
+            const hud = document.createElement('div');
+            hud.id = 'live-hud-bar';
+            hud.className = 'live-hud-bar';
+            hud.innerHTML = `
+                <div class="live-hud-top">
+                    <div class="live-hud-metrics">
+                        <span class="live-pill" id="hud-socket-status"><span class="live-pill-dot" id="hud-socket-dot"></span><span>Connecting Live…</span></span>
+                        <span class="live-pill"><span>👥 Online Users:</span> <strong id="hud-online-users">0</strong></span>
+                        <span class="live-pill"><span>👻 Online Guests:</span> <strong id="hud-online-guests">0</strong></span>
+                        <span class="live-pill"><span>🌐 Visitors (5m):</span> <strong id="hud-live-visitors">0</strong></span>
+                        <span class="live-pill"><span>📊 Views Today:</span> <strong id="hud-today-views">0</strong></span>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <button type="button" id="live-pause-btn" class="btn-subtle" style="font-size:11px;padding:4px 10px;">⏸ Pause Feed</button>
+                        <button type="button" id="live-refresh-btn" class="btn-subtle" style="font-size:11px;padding:4px 10px;">↻ Sync Now</button>
+                    </div>
+                </div>
+                <div class="live-ticker-strip" id="live-ticker-list">
+                    <span class="live-ticker-chip">⚡ Live telemetry stream ready — real-time signups, chats, DMs, AI calls & visitors appear here</span>
+                </div>
+            `;
+            statsGrid.parentNode.insertBefore(hud, statsGrid);
+        }
+
+        const tabsBar = document.querySelector('.tabs-bar');
+        if (tabsBar && !document.getElementById('mobile-tab-bar')) {
+            const mobBar = document.createElement('div');
+            mobBar.id = 'mobile-tab-bar';
+            mobBar.className = 'mobile-tab-bar';
+            mobBar.innerHTML = `
+                <button type="button" id="mobile-nav-trigger" class="btn-subtle" style="width:100%;justify-content:space-between;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:700;background:var(--glass-bg);border-color:var(--glass-border);">
+                    <span style="display:flex;align-items:center;gap:8px;"><span>☰</span> <span id="mobile-active-tab-label">Users</span></span>
+                    <span style="font-size:11px;color:var(--text-muted);">All Sections ▾</span>
+                </button>
+            `;
+            tabsBar.parentNode.insertBefore(mobBar, tabsBar);
+
+            mobBar.querySelector('#mobile-nav-trigger').addEventListener('click', () => {
+                const activeBtn = document.querySelector('.tab-item.tab-active');
+                const activeTab = activeBtn?.dataset.tab || 'users';
+                const tabBtns = Array.from(document.querySelectorAll('.tab-item'));
+                const icons = {
+                    'website-activity': '📈',
+                    users: '👥',
+                    guests: '👻',
+                    providers: '🔌',
+                    models: '🧠',
+                    routes: '🧭',
+                    playground: '⚡',
+                    integrations: '🔗',
+                    settings: '⚙️',
+                    'dm-logs': '💬',
+                    'contact-messages': '📬',
+                    'email-logs': '✉️',
+                };
+                const drawer = document.createElement('div');
+                drawer.className = 'mobile-drawer-backdrop';
+                drawer.innerHTML = `
+                    <div class="mobile-drawer-sheet">
+                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                            <span style="font-size:15px;font-weight:800;color:var(--text-primary);">Admin Sections</span>
+                            <button type="button" class="drawer-close-btn btn-subtle" style="padding:5px 10px;">✕</button>
+                        </div>
+                        <div class="mobile-drawer-grid">
+                            ${tabBtns.map(b => {
+                                const t = b.dataset.tab;
+                                const label = (b.textContent || t).trim().replace(/\s+/g, ' ');
+                                return `<button type="button" data-pick-tab="${escapeHTML(t)}" class="mobile-drawer-btn ${t === activeTab ? 'active' : ''}"><span>${icons[t] || '•'}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(label)}</span></button>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+                drawer.addEventListener('click', (e) => { if (e.target === drawer) drawer.remove(); });
+                drawer.querySelector('.drawer-close-btn').addEventListener('click', () => drawer.remove());
+                drawer.querySelectorAll('[data-pick-tab]').forEach(pBtn => {
+                    pBtn.addEventListener('click', () => {
+                        const target = document.querySelector(`.tab-item[data-tab="${pBtn.dataset.pickTab}"]`);
+                        drawer.remove();
+                        if (target) target.click();
+                    });
+                });
+                document.body.appendChild(drawer);
+            });
+        }
+    }
+    ensureLiveHudAndMobileNav();
+
+    function resetDmViewerState() {
+        const viewer = document.getElementById('dm-log-viewer');
+        const listEl = document.getElementById('dm-log-list');
+        const pagEl = document.getElementById('dm-log-pagination');
+        if (viewer) {
+            viewer.classList.add('hidden');
+            viewer.style.display = 'none';
+        }
+        if (listEl && listEl.parentElement) {
+            listEl.parentElement.classList.remove('hidden');
+            listEl.parentElement.style.display = '';
+        }
+        if (pagEl) {
+            pagEl.classList.remove('hidden');
+            pagEl.style.display = 'flex';
+        }
+    }
+
     function activateTab(tabName) {
         document.querySelectorAll('.tab-item').forEach(b => {
             b.classList.remove('tab-active');
-            if (b.dataset.tab === tabName) b.classList.add('tab-active');
+            if (b.dataset.tab === tabName) {
+                b.classList.add('tab-active');
+                const mobLabel = document.getElementById('mobile-active-tab-label');
+                if (mobLabel) mobLabel.textContent = (b.textContent || tabName).trim().replace(/\s+/g, ' ');
+                b.scrollIntoView?.({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
         });
         document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
         document.getElementById(`tab-${tabName}`)?.classList.remove('hidden');
+    }
+
+    function triggerTabLoad(tab) {
+        if (tab === 'dm-logs') {
+            resetDmViewerState();
+            loadDmLogs(1, document.getElementById('dm-log-search')?.value.trim() || '');
+        } else if (tab === 'email-logs') {
+            if (typeof window.loadEmailLogs === 'function') window.loadEmailLogs();
+        } else if (tab === 'contact-messages') {
+            if (typeof window.loadContactMessages === 'function') window.loadContactMessages();
+        } else if (tab === 'website-activity') {
+            if (typeof window.loadAnalytics === 'function') window.loadAnalytics();
+        } else if (tab === 'playground') {
+            populatePlaygroundModels();
+        }
     }
 
     document.querySelectorAll('.tab-item').forEach(btn => {
@@ -81,23 +315,13 @@
             const tab = btn.dataset.tab;
             activateTab(tab);
             localStorage.setItem('admin-active-tab', tab);
+            triggerTabLoad(tab);
         });
     });
 
-    // Restore last active tab on page load
     const savedTab = localStorage.getItem('admin-active-tab');
     if (savedTab && document.getElementById(`tab-${savedTab}`)) {
         activateTab(savedTab);
-        // Trigger data load for tabs that need it
-        if (savedTab === 'contact-messages') {
-            setTimeout(() => document.querySelector('[data-tab="contact-messages"]')?.click(), 100);
-        } else if (savedTab === 'website-activity') {
-            setTimeout(() => document.querySelector('[data-tab="website-activity"]')?.click(), 100);
-        } else if (savedTab === 'dm-logs') {
-            setTimeout(() => document.querySelector('[data-tab="dm-logs"]')?.click(), 100);
-        } else if (savedTab === 'email-logs') {
-            setTimeout(() => { if (typeof loadEmailLogs === 'function') loadEmailLogs(); }, 100);
-        }
     }
 
     let knownProviders = {};
@@ -114,14 +338,41 @@
     }
 
     async function loadStats() {
-        const r = await (await fetch('/api/admin/usage/summary')).json();
-        document.getElementById('stat-today-cost').textContent = (r.todayCost || 0).toFixed(3);
-        document.getElementById('stat-total-cost').textContent = (r.totalCost || 0).toFixed(3);
-        document.getElementById('stat-total-calls').textContent = Number(r.totalCalls || 0).toLocaleString();
-        document.getElementById('stat-cap').textContent = (r.dailyCap || 0).toFixed(2);
-        const users = await (await fetch('/api/admin/users')).json();
-        const registeredUsers = Array.isArray(users) ? users.filter(u => !isGuestUser(u)) : [];
-        document.getElementById('stat-users').textContent = registeredUsers.length;
+        try {
+            const [r, snap] = await Promise.all([
+                fetch('/api/admin/usage/summary').then(x => x.json()),
+                fetch('/api/admin/realtime/snapshot').then(x => x.json()).catch(() => ({}))
+            ]);
+            document.getElementById('stat-today-cost').textContent = Number(r.todayCost || 0).toFixed(3);
+            document.getElementById('stat-total-cost').textContent = Number(r.totalCost || 0).toFixed(3);
+            document.getElementById('stat-total-calls').textContent = Number(r.totalCalls || 0).toLocaleString();
+            document.getElementById('stat-cap').textContent = Number(r.dailyCap || 0).toFixed(2);
+            const revEl = document.getElementById('stat-revenue');
+            if (revEl) {
+                revEl.textContent = Number(r.totalRevenue || 0).toFixed(2);
+                const revSub = revEl.closest('.stat-card')?.querySelector('.stat-sub');
+                if (revSub) {
+                    const usd = Number(r.revenueUsd || 0).toFixed(2);
+                    const inr = Number(r.revenueInr || 0).toLocaleString('en-IN');
+                    revSub.textContent = `$${usd} USD · ₹${inr} INR`;
+                }
+            }
+            if (snap && snap.ok) {
+                if (snap.registeredCount !== undefined) {
+                    document.getElementById('stat-users').textContent = Number(snap.registeredCount).toLocaleString();
+                }
+                const hu = document.getElementById('hud-online-users');
+                const hg = document.getElementById('hud-online-guests');
+                const hv = document.getElementById('hud-live-visitors');
+                const htv = document.getElementById('hud-today-views');
+                if (hu) hu.textContent = snap.presence?.onlineUsersCount ?? 0;
+                if (hg) hg.textContent = snap.presence?.onlineGuestsCount ?? 0;
+                if (hv) hv.textContent = snap.liveVisitors ?? 0;
+                if (htv) htv.textContent = (snap.todayViews ?? 0).toLocaleString();
+            }
+        } catch (err) {
+            console.error('loadStats error:', err);
+        }
     }
 
     async function loadKnown() {
@@ -167,16 +418,16 @@
             card.innerHTML = `
                 <div style="flex:1;min-width:180px;">
                     <div style="display:flex;align-items:center;gap:6px;">
-                        <span style="font-weight:700;color:var(--text-primary);font-size:13px;">${p.label || p.name}</span>
+                        <span style="font-weight:700;color:var(--text-primary);font-size:13px;">${escapeHTML(p.label || p.name)}</span>
                         <span class="badge ${p.enabled ? 'badge-paid' : ''}">${p.enabled ? 'Enabled' : 'Disabled'}</span>
                     </div>
-                    <div style="font-size:11px;color:var(--text-muted);margin-top:2px;font-family:monospace;">${p.key_masked}</div>
-                    <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">${p.base_url || ''} &middot; ${tested}</div>
+                    <div style="font-size:11px;color:var(--text-muted);margin-top:2px;font-family:monospace;">${escapeHTML(p.key_masked)}</div>
+                    <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">${escapeHTML(p.base_url || '')} &middot; ${tested}</div>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;">
-                    <button data-act="test" data-id="${p.id}" class="btn-subtle">Test</button>
-                    <button data-act="toggle" data-id="${p.id}" data-enabled="${p.enabled}" class="btn-subtle">${p.enabled ? 'Disable' : 'Enable'}</button>
-                    <button data-act="delete" data-id="${p.id}" class="btn-subtle btn-subtle-danger">Delete</button>
+                    <button data-act="test" data-id="${escapeHTML(p.id)}" class="btn-subtle">Test</button>
+                    <button data-act="toggle" data-id="${escapeHTML(p.id)}" data-enabled="${p.enabled ? '1' : '0'}" class="btn-subtle">${p.enabled ? 'Disable' : 'Enable'}</button>
+                    <button data-act="delete" data-id="${escapeHTML(p.id)}" class="btn-subtle btn-subtle-danger">Delete</button>
                 </div>
             `;
             list.appendChild(card);
@@ -190,25 +441,28 @@
                 try {
                     if (act === 'test') {
                         btn.textContent = 'Testing...';
-                        const r = await (await fetch(`/api/admin/providers/${id}/test`, { method: 'POST' })).json();
+                        const r = await (await fetch(`/api/admin/providers/${encodeURIComponent(id)}/test`, { method: 'POST' })).json();
                         await loadProviders();
-                        if (!r.ok) alert('Test failed: ' + (r.error || 'unknown'));
+                        if (!r.ok) window.adminToast('Test failed: ' + (r.error || 'unknown'), 'error');
+                        else window.adminToast('Provider API key verified!', 'success');
                     } else if (act === 'toggle') {
                         const enabled = btn.dataset.enabled === '1';
-                        await fetch(`/api/admin/providers/${id}`, {
+                        await fetch(`/api/admin/providers/${encodeURIComponent(id)}`, {
                             method: 'PATCH',
                             headers: { 'content-type': 'application/json' },
                             body: JSON.stringify({ enabled: !enabled }),
                         });
                         await loadProviders();
                     } else if (act === 'delete') {
-                        if (!confirm('Delete this provider and its keys?')) { btn.disabled = false; return; }
-                        await fetch(`/api/admin/providers/${id}`, { method: 'DELETE' });
+                        const ok = await window.adminConfirm('Delete Provider', 'Delete this provider and its encrypted API keys?', { danger: true });
+                        if (!ok) { btn.disabled = false; return; }
+                        await fetch(`/api/admin/providers/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                        window.adminToast('Provider deleted', 'success');
                         await loadProviders();
                         await loadModels();
                     }
                 } catch (err) {
-                    alert(err.message);
+                    window.adminToast(err.message, 'error');
                 } finally {
                     btn.disabled = false;
                 }
@@ -268,10 +522,10 @@
                 h.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-bottom:4px;border-bottom:1px solid var(--border);';
                 let extraBtn = '';
                 if (m.provider_name === 'openrouter') {
-                    extraBtn = `<button class="btn-fetch-openrouter btn-subtle" data-pid="${m.provider_id}" style="font-size:10px;padding:3px 8px;font-weight:700;color:var(--accent);cursor:pointer;">⚡ Fetch OpenRouter Models</button>`;
+                    extraBtn = `<button class="btn-fetch-openrouter btn-subtle" data-pid="${escapeHTML(m.provider_id)}" style="font-size:10px;padding:3px 8px;font-weight:700;color:var(--accent);cursor:pointer;">⚡ Fetch OpenRouter Models</button>`;
                 }
                 h.innerHTML = `
-                    <span style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.04em;">${m.provider_label}</span>
+                    <span style="font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.04em;">${escapeHTML(m.provider_label)}</span>
                     ${extraBtn}
                 `;
                 list.appendChild(h);
@@ -281,13 +535,13 @@
             row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg-page);border:1px solid var(--border);border-radius:8px;gap:8px;';
             row.innerHTML = `
                 <div style="flex:1;min-width:160px;">
-                    <div style="font-weight:600;color:var(--text-primary);font-size:12px;">${m.display_name || m.model_id}</div>
-                    <div style="font-size:10px;color:var(--text-muted);font-family:monospace;">${m.model_id}</div>
-                    <div style="font-size:10px;color:var(--text-muted);margin-top:1px;">in $${m.input_price_per_1m}/M &middot; out $${m.output_price_per_1m}/M</div>
+                    <div style="font-weight:600;color:var(--text-primary);font-size:12px;">${escapeHTML(m.display_name || m.model_id)}</div>
+                    <div style="font-size:10px;color:var(--text-muted);font-family:monospace;">${escapeHTML(m.model_id)}</div>
+                    <div style="font-size:10px;color:var(--text-muted);margin-top:1px;">in $${Number(m.input_price_per_1m || 0)}/M &middot; out $${Number(m.output_price_per_1m || 0)}/M</div>
                 </div>
                 <div style="display:flex;gap:4px;align-items:center;">
-                    <button data-mid="${m.id}" data-enabled="${m.enabled}" class="model-toggle btn-subtle" style="padding:3px 8px;font-size:10px;">${m.enabled ? 'ON' : 'OFF'}</button>
-                    <button data-mid="${m.id}" class="model-delete btn-subtle btn-subtle-danger" style="padding:3px 6px;font-size:10px;">✕</button>
+                    <button data-mid="${escapeHTML(m.id)}" data-enabled="${m.enabled ? '1' : '0'}" class="model-toggle btn-subtle" style="padding:3px 8px;font-size:10px;">${m.enabled ? 'ON' : 'OFF'}</button>
+                    <button data-mid="${escapeHTML(m.id)}" class="model-delete btn-subtle btn-subtle-danger" style="padding:3px 6px;font-size:10px;">✕</button>
                 </div>
             `;
             list.appendChild(row);
@@ -299,16 +553,16 @@
                 const oldText = btn.textContent;
                 btn.textContent = 'Fetching...';
                 try {
-                    const r = await fetch(`/api/admin/providers/${pid}/fetch-models`, { method: 'POST' });
+                    const r = await fetch(`/api/admin/providers/${encodeURIComponent(pid)}/fetch-models`, { method: 'POST' });
                     const res = await r.json();
                     if (res.ok) {
-                        alert(`Successfully synced! Added ${res.added} new models from OpenRouter.`);
+                        window.adminToast(`Synced ${res.added} new OpenRouter models!`, 'success');
                         await loadModels();
                     } else {
-                        alert('Fetch failed: ' + (res.error || 'unknown error'));
+                        window.adminToast('Fetch failed: ' + (res.error || 'unknown error'), 'error');
                     }
                 } catch(e) {
-                    alert('Fetch failed: ' + e.message);
+                    window.adminToast('Fetch failed: ' + e.message, 'error');
                 } finally {
                     btn.disabled = false;
                     btn.textContent = oldText;
@@ -318,7 +572,7 @@
         list.querySelectorAll('.model-toggle').forEach(btn => {
             btn.addEventListener('click', async () => {
                 const enabled = btn.dataset.enabled === '1';
-                await fetch(`/api/admin/models/${btn.dataset.mid}`, {
+                await fetch(`/api/admin/models/${encodeURIComponent(btn.dataset.mid)}`, {
                     method: 'PATCH',
                     headers: { 'content-type': 'application/json' },
                     body: JSON.stringify({ enabled: !enabled }),
@@ -328,8 +582,10 @@
         });
         list.querySelectorAll('.model-delete').forEach(btn => {
             btn.addEventListener('click', async () => {
-                if (!confirm('Delete this model?')) return;
-                await fetch(`/api/admin/models/${btn.dataset.mid}`, { method: 'DELETE' });
+                const ok = await window.adminConfirm('Delete Model', 'Remove this model from the catalog?', { danger: true });
+                if (!ok) return;
+                await fetch(`/api/admin/models/${encodeURIComponent(btn.dataset.mid)}`, { method: 'DELETE' });
+                window.adminToast('Model deleted', 'success');
                 await loadModels();
                 await loadRoutes();
             });
@@ -470,24 +726,27 @@ HARD RULES
 {{contextBlock}}
 --- end of history ---`;
 
+    const ROUTE_FEATURES = {
+        chat: 'AI Chat (talk to history)',
+        assistant: 'Kotha Assistant (official product guide & support)',
+        suggestions: 'Smart Suggestions (context-aware pills)',
+        compatibility: 'Compatibility & Deep Analysis',
+        embedding: 'Embeddings (semantic search)',
+        wrapped: 'Year in Wrapped (summary)',
+    };
+
     async function loadRoutes() {
         const [routes, models] = await Promise.all([
             (await fetch('/api/admin/routes')).json(),
             (await fetch('/api/admin/models')).json(),
         ]);
-        const enabledModels = models.filter(m => m.enabled);
-        const featureLabels = {
-            chat: 'AI Chat (talk to history)',
-            assistant: 'Kotha Assistant (official product guide & support)',
-            embedding: 'Embeddings (semantic search)',
-            wrapped: 'Year in Wrapped (summary)',
-        };
+        const enabledModels = models.filter(m => m.enabled && (m.provider_enabled === undefined || m.provider_enabled));
         const wrap = document.getElementById('routes-form');
         wrap.innerHTML = '';
-        for (const feature of Object.keys(featureLabels)) {
-            const r = routes[feature];
+        for (const feature of Object.keys(ROUTE_FEATURES)) {
+            const r = routes[feature] || {};
             const opts = ['<option value="">— none —</option>']
-                .concat(enabledModels.map(m => `<option value="${m.id}">${m.provider_label} · ${m.display_name || m.model_id}</option>`))
+                .concat(enabledModels.map(m => `<option value="${escapeHTML(m.id)}">${escapeHTML(m.provider_label)} · ${escapeHTML(m.display_name || m.model_id)}</option>`))
                 .join('');
             
             let promptHtml = '';
@@ -495,11 +754,11 @@ HARD RULES
                 promptHtml = `
                 <div style="margin-top:10px;">
                     <label style="font-size:11px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px;text-transform:uppercase;">System Prompt</label>
-                    <textarea data-feat="${feature}" data-param="system_prompt" rows="4" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:8px;font-size:12px;outline:none;font-family:monospace;background:var(--card-bg);" placeholder="Default roleplay prompt used if empty...">${r.system_prompt || ''}</textarea>
+                    <textarea data-feat="${feature}" data-param="system_prompt" rows="4" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:8px;font-size:12px;outline:none;font-family:monospace;background:var(--card-bg);" placeholder="Default roleplay prompt used if empty...">${escapeHTML(r.system_prompt || '')}</textarea>
                     <p style="font-size:10px;color:var(--text-muted);margin-top:2px;">Variables: {{contactName}}, {{userName}}, {{contextBlock}}, {{currentDate}}, {{currentTime}}</p>
                     <details style="margin-top:6px;font-size:11px;color:var(--text-muted);cursor:pointer;">
                         <summary style="font-weight:600;color:var(--accent);">View default prompt template</summary>
-                        <pre style="background:var(--bg-page);padding:10px;border-radius:8px;margin-top:4px;font-family:monospace;font-size:10px;overflow-x:auto;white-space:pre-wrap;max-height:180px;overflow-y:auto;">${DEFAULT_CHAT_PROMPT}</pre>
+                        <pre style="background:var(--bg-page);padding:10px;border-radius:8px;margin-top:4px;font-family:monospace;font-size:10px;overflow-x:auto;white-space:pre-wrap;max-height:180px;overflow-y:auto;">${escapeHTML(DEFAULT_CHAT_PROMPT)}</pre>
                     </details>
                 </div>
                 `;
@@ -507,7 +766,7 @@ HARD RULES
                 promptHtml = `
                 <div style="margin-top:10px;">
                     <label style="font-size:11px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px;text-transform:uppercase;">System Prompt</label>
-                    <textarea data-feat="${feature}" data-param="system_prompt" rows="2" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:8px;font-size:12px;outline:none;font-family:monospace;background:var(--card-bg);">${r.system_prompt || ''}</textarea>
+                    <textarea data-feat="${feature}" data-param="system_prompt" rows="2" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:8px;font-size:12px;outline:none;font-family:monospace;background:var(--card-bg);">${escapeHTML(r.system_prompt || '')}</textarea>
                 </div>
                 `;
             }
@@ -515,8 +774,8 @@ HARD RULES
             const div = document.createElement('div');
             div.style.cssText = 'background:var(--bg-page);border:1px solid var(--border);border-radius:10px;padding:14px;';
             div.innerHTML = `
-                <div style="font-weight:700;color:var(--text-primary);font-size:13px;margin-bottom:10px;">${featureLabels[feature]}</div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:10px;margin-bottom:10px;">
+                <div style="font-weight:700;color:var(--text-primary);font-size:13px;margin-bottom:10px;">${escapeHTML(ROUTE_FEATURES[feature])}</div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(185px, 1fr));gap:10px;margin-bottom:10px;">
                     <div>
                         <label style="font-size:11px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px;text-transform:uppercase;">Primary Model</label>
                         <select data-feat="${feature}" data-kind="primary" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px;outline:none;background:var(--card-bg);">${opts}</select>
@@ -532,6 +791,14 @@ HARD RULES
                     <div>
                         <label style="font-size:11px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px;text-transform:uppercase;">Fallback Model 3</label>
                         <select data-feat="${feature}" data-kind="fallback_3" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px;outline:none;background:var(--card-bg);">${opts}</select>
+                    </div>
+                    <div>
+                        <label style="font-size:11px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px;text-transform:uppercase;">Fallback Model 4</label>
+                        <select data-feat="${feature}" data-kind="fallback_4" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px;outline:none;background:var(--card-bg);">${opts}</select>
+                    </div>
+                    <div>
+                        <label style="font-size:11px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px;text-transform:uppercase;">Fallback Model 5</label>
+                        <select data-feat="${feature}" data-kind="fallback_5" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px;outline:none;background:var(--card-bg);">${opts}</select>
                     </div>
                 </div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:10px;">
@@ -572,8 +839,7 @@ HARD RULES
         msg.classList.add('hidden');
         
         try {
-            const featureLabels = { chat: 'chat', embedding: 'embedding', wrapped: 'wrapped' };
-            const promises = Object.keys(featureLabels).map(async (feature) => {
+            const promises = Object.keys(ROUTE_FEATURES).map(async (feature) => {
                 const pri = document.querySelector(`select[data-feat="${feature}"][data-kind="primary"]`)?.value;
                 const fb1 = document.querySelector(`select[data-feat="${feature}"][data-kind="fallback"]`)?.value;
                 const fb2 = document.querySelector(`select[data-feat="${feature}"][data-kind="fallback_2"]`)?.value;
@@ -584,8 +850,9 @@ HARD RULES
                 const maxTok = document.querySelector(`input[data-feat="${feature}"][data-param="max_tokens"]`);
                 const temp = document.querySelector(`input[data-feat="${feature}"][data-param="temperature"]`);
                 const sysPrompt = document.querySelector(`textarea[data-feat="${feature}"][data-param="system_prompt"]`);
+                const tempVal = temp && temp.value !== '' ? Number(temp.value) : 0.7;
                 
-                await fetch(`/api/admin/routes/${feature}`, {
+                const resp = await fetch(`/api/admin/routes/${encodeURIComponent(feature)}`, {
                     method: 'PUT',
                     headers: { 'content-type': 'application/json' },
                     body: JSON.stringify({
@@ -595,19 +862,23 @@ HARD RULES
                         fallback_model_id_3: fb3 ? Number(fb3) : null,
                         fallback_model_id_4: fb4 ? Number(fb4) : null,
                         fallback_model_id_5: fb5 ? Number(fb5) : null,
-
                         max_tokens: maxTok ? Number(maxTok.value) || 1024 : 1024,
-                        temperature: temp ? Number(temp.value) ?? 0.7 : 0.7,
+                        temperature: Number.isFinite(tempVal) ? tempVal : 0.7,
                         system_prompt: sysPrompt ? sysPrompt.value.trim() : null,
                     }),
                 });
+                if (!resp.ok) {
+                    const errBody = await resp.json().catch(() => ({}));
+                    throw new Error(`${feature}: ${errBody.error || resp.statusText}`);
+                }
             });
             
             await Promise.all(promises);
             msg.classList.remove('hidden');
+            window.adminToast('All 6 feature routes saved!', 'success');
             setTimeout(() => msg.classList.add('hidden'), 2500);
         } catch (err) {
-            alert('Error saving routing: ' + err.message);
+            window.adminToast('Error saving routing: ' + err.message, 'error');
         } finally {
             btn.disabled = false;
         }
@@ -653,13 +924,17 @@ HARD RULES
                     burst_limit_seconds: document.getElementById('s-burst-secs').value,
                 }),
             });
-            if (!res.ok) throw new Error('Save failed');
+            if (!res.ok) {
+                const errJson = await res.json().catch(() => ({}));
+                throw new Error(errJson.error || 'Save failed');
+            }
             const m = document.getElementById('settings-msg');
             m.classList.remove('hidden');
             setTimeout(() => m.classList.add('hidden'), 2500);
+            window.adminToast('Settings saved', 'success');
             await loadStats();
         } catch (err) {
-            alert('Error saving settings: ' + err.message);
+            window.adminToast('Error saving settings: ' + err.message, 'error');
         } finally {
             btn.disabled = false;
         }
@@ -856,16 +1131,18 @@ HARD RULES
         if (purgeGuestsBtn && !purgeGuestsBtn._bound) {
             purgeGuestsBtn._bound = true;
             purgeGuestsBtn.addEventListener('click', async () => {
-                if (!confirm('Purge all empty guest sessions?\n\nThis deletes guest sessions that have 0 uploaded chats and no activity.')) return;
+                const ok = await window.adminConfirm('Purge Empty Guests', 'Purge all empty guest sessions?\n\nThis deletes guest sessions that have 0 uploaded chats and no activity.', { danger: true });
+                if (!ok) return;
                 purgeGuestsBtn.disabled = true;
                 purgeGuestsBtn.textContent = 'Purging…';
                 try {
                     const res = await fetch('/api/admin/purge-guests', { method: 'POST' });
                     const d = await res.json();
-                    alert(d.ok ? `Successfully purged ${d.deleted} empty guest sessions.` : (d.error || 'Failed'));
+                    window.adminToast(d.ok ? `Purged ${d.deleted} empty guest sessions.` : (d.error || 'Failed'), d.ok ? 'success' : 'error');
                     await loadUsers();
+                    await loadStats();
                 } catch (err) {
-                    alert('Network error: ' + err.message);
+                    window.adminToast('Network error: ' + err.message, 'error');
                 } finally {
                     purgeGuestsBtn.disabled = false;
                     purgeGuestsBtn.textContent = 'Purge empty guests';
@@ -974,31 +1251,34 @@ HARD RULES
             let html = filterPillsHtml;
 
             for (const u of displayRows) {
-                const initials = (u.display_name || u.email || '?').charAt(0).toUpperCase();
+                const uidSafe = escapeHTML(u.id);
+                const rawDisplay = u.display_name || (u.email ? u.email.split('@')[0] : 'User');
+                const initials = escapeHTML((rawDisplay || '?').charAt(0).toUpperCase());
+                const safeAvatar = safeMediaUrl(u.avatar_url);
                 const av = isGuestSection
                     ? '<div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex-shrink:0;">G</div>'
-                    : (u.avatar_url
-                        ? '<img src="' + u.avatar_url + '" referrerpolicy="no-referrer" style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0;" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><div style="display:none;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex-shrink:0;">' + initials + '</div>'
+                    : (safeAvatar
+                        ? '<img src="' + escapeHTML(safeAvatar) + '" referrerpolicy="no-referrer" style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0;" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><div style="display:none;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex-shrink:0;">' + initials + '</div>'
                         : '<div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex-shrink:0;">' + initials + '</div>');
                 
                 const dot = u.is_online ? '<span style="display:inline-flex;align-items:center;gap:3px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:#10b981;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:4px;"><span style="width:5px;height:5px;border-radius:50%;background:#10b981;box-shadow:0 0 6px #10b981;"></span>ONLINE</span>' : '';
-                const phone = u.phone ? (u.phone_country_code || '') + ' ' + u.phone : (u.is_guest ? 'Guest mode' : 'No phone');
-                const loc = u.ip_address ? u.ip_address + (u.country ? ' · ' + getCountryName(u.country) : '') : 'No IP';
+                const phone = escapeHTML(u.phone ? (u.phone_country_code || '') + ' ' + u.phone : (u.is_guest ? 'Guest mode' : 'No phone'));
+                const loc = u.ip_address ? escapeHTML(u.ip_address) + (u.country ? ' · ' + escapeHTML(getCountryName(u.country)) : '') : 'No IP';
                 const costStr = Number(u.total_cost || 0).toFixed(3);
                 const authMethod = u.is_guest ? 'Guest' : (u.google_id ? 'Google' : 'Email');
-                const displayName = isGuestSection ? `Guest (${String(u.id).substring(4, 12)})` : (u.display_name || (u.email ? u.email.split('@')[0] : 'User'));
-                const subText = isGuestSection ? String(u.id) : (u.email || '');
+                const displayName = escapeHTML(isGuestSection ? `Guest (${String(u.id).substring(4, 12)})` : rawDisplay);
+                const subText = escapeHTML(isGuestSection ? String(u.id) : (u.email || ''));
                 const hasChats = (Number(u.chat_count) || 0) > 0;
                 const mcardStyle = hasChats 
                     ? 'background:linear-gradient(135deg,rgba(16,185,129,0.08) 0%,var(--card-bg) 60%);border:1px solid rgba(16,185,129,0.45);border-radius:14px;margin-bottom:10px;overflow:hidden;box-shadow:0 2px 10px rgba(16,185,129,0.08);'
                     : 'background:var(--card-bg);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.04);';
 
-                html += '<div data-uid="' + u.id + '" style="' + mcardStyle + '">';
+                html += '<div data-uid="' + uidSafe + '" style="' + mcardStyle + '">';
                 html += '<div class="mcard-hdr" style="display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;-webkit-tap-highlight-color:rgba(99,102,241,0.12);touch-action:manipulation;user-select:none;">';
                 html += av;
                 html += '<div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:600;color:var(--text-primary);display:flex;align-items:center;gap:4px;flex-wrap:wrap;"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;">' + displayName + '</span>' + dot + ' ' + getBadge(u);
                 if (hasChats) {
-                    html += '<span class="badge" style="background:rgba(16,185,129,0.2);color:#10b981;border:1px solid rgba(16,185,129,0.45);font-size:10px;font-weight:800;padding:1px 6px;">📁 ' + u.chat_count + ' Uploaded</span>';
+                    html += '<span class="badge" style="background:rgba(16,185,129,0.2);color:#10b981;border:1px solid rgba(16,185,129,0.45);font-size:10px;font-weight:800;padding:1px 6px;">📁 ' + Number(u.chat_count) + ' Uploaded</span>';
                 }
                 html += '</div>';
                 html += '<div style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' + (isGuestSection ? 'font-family:monospace;' : '') + '">' + subText + '</div></div>';
@@ -1012,39 +1292,39 @@ HARD RULES
                     html += '<div><div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:2px;">Spend</div><div style="font-size:13px;font-weight:700;color:var(--text-primary);font-family:monospace;">$' + costStr + '</div></div>';
                     html += '<div><div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:2px;">Phone</div><div style="font-size:12px;color:var(--text-secondary);">' + phone + '</div></div>';
                 }
-                html += '<div><div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:2px;">Chats</div><div style="font-size:12px;color:var(--text-primary);font-weight:700;">' + (u.chat_count || 0) + (hasChats ? ' 📁' : '') + '</div></div>';
+                html += '<div><div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:2px;">Chats</div><div style="font-size:12px;color:var(--text-primary);font-weight:700;">' + (Number(u.chat_count) || 0) + (hasChats ? ' 📁' : '') + '</div></div>';
                 html += '<div><div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:2px;">Location</div><div style="font-size:11px;color:var(--text-secondary);">' + loc + '</div></div>';
-                html += '<div><div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:2px;">' + (isGuestSection ? 'First Seen' : 'Joined') + '</div><div style="font-size:11px;color:var(--text-secondary);">' + (u.created_at ? formatDateTime(u.created_at).split(',')[0] : 'Recently') + '</div></div>';
+                html += '<div><div style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:2px;">' + (isGuestSection ? 'First Seen' : 'Joined') + '</div><div style="font-size:11px;color:var(--text-secondary);">' + escapeHTML(u.created_at ? formatDateTime(u.created_at).split(',')[0] : 'Recently') + '</div></div>';
                 html += '</div>';
-                if (u.last_active_at) html += '<div style="font-size:11px;color:var(--text-primary);font-weight:500;margin-top:6px;">User Active: ' + formatDateTime(u.last_active_at) + '</div>';
+                if (u.last_active_at) html += '<div style="font-size:11px;color:var(--text-primary);font-weight:500;margin-top:6px;">User Active: ' + escapeHTML(formatDateTime(u.last_active_at)) + '</div>';
                 if (u.is_being_inspected) {
                     html += '<div style="font-size:10px;color:var(--accent);font-weight:800;margin-top:2px;">👁️ Admin Inspecting Now</div>';
                 } else if (u.admin_inspected_at) {
-                    html += '<div style="font-size:10px;color:var(--accent);font-weight:700;margin-top:2px;">🛡️ Admin Activity: ' + formatDateTime(u.admin_inspected_at) + '</div>';
+                    html += '<div style="font-size:10px;color:var(--accent);font-weight:700;margin-top:2px;">🛡️ Admin Activity: ' + escapeHTML(formatDateTime(u.admin_inspected_at)) + '</div>';
                 }
 
                 html += '<div style="display:flex;gap:5px;margin-top:10px;flex-wrap:wrap;">';
                 if (!isGuestSection && !u.is_admin && !u.is_guest) {
-                    html += '<button data-uid="' + u.id + '" data-plan="' + u.plan + '" data-trial="' + (u.trial_expires_at || '') + '" data-email="' + u.email + '" class="user-plan-btn" style="flex:1;min-width:55px;padding:7px 0;font-size:11px;font-weight:600;border-radius:8px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-primary);cursor:pointer;">Plan</button>';
+                    html += '<button data-uid="' + uidSafe + '" data-plan="' + escapeHTML(u.plan) + '" data-trial="' + escapeHTML(u.trial_expires_at || '') + '" data-email="' + escapeHTML(u.email) + '" class="user-plan-btn" style="flex:1;min-width:55px;padding:7px 0;font-size:11px;font-weight:600;border-radius:8px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-primary);cursor:pointer;">Plan</button>';
                 }
                 const cCount = Number(u.chat_count) || 0;
                 const cStyle = cCount > 0 
                     ? 'flex:1;min-width:65px;padding:7px 0;font-size:11px;font-weight:800;border-radius:8px;border:1px solid rgba(16,185,129,0.45);background:rgba(16,185,129,0.15);color:#10b981;cursor:pointer;' 
                     : 'flex:1;min-width:65px;padding:7px 0;font-size:11px;font-weight:600;border-radius:8px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-muted);cursor:pointer;opacity:0.75;';
-                html += '<button data-uid="' + u.id + '" class="user-chats-btn" data-count="' + cCount + '" style="' + cStyle + '">' + (cCount > 0 ? '📁 Chats (' + cCount + ')' : 'Chats (0)') + '</button>';
-                html += '<button data-uid="' + u.id + '" class="user-ai-logs-btn" style="flex:1;min-width:55px;padding:7px 0;font-size:11px;font-weight:600;border-radius:8px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-primary);cursor:pointer;">Logs</button>';
+                html += '<button data-uid="' + uidSafe + '" class="user-chats-btn" data-count="' + cCount + '" style="' + cStyle + '">' + (cCount > 0 ? '📁 Chats (' + cCount + ')' : 'Chats (0)') + '</button>';
+                html += '<button data-uid="' + uidSafe + '" class="user-ai-logs-btn" style="flex:1;min-width:55px;padding:7px 0;font-size:11px;font-weight:600;border-radius:8px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-primary);cursor:pointer;">Logs</button>';
                 if (!isGuestSection && !u.is_admin && !u.is_guest) {
                     const suspText = u.is_suspended ? 'Unsuspend' : 'Suspend';
                     const suspColor = u.is_suspended ? '#10b981' : '#f59e0b';
-                    html += '<button data-uid="' + u.id + '" data-email="' + u.email + '" class="user-suspend-btn" style="flex:1;min-width:65px;padding:7px 0;font-size:11px;font-weight:600;border-radius:8px;border:1px solid ' + suspColor + ';background:var(--card-bg);color:' + suspColor + ';cursor:pointer;">' + suspText + '</button>';
+                    html += '<button data-uid="' + uidSafe + '" data-email="' + escapeHTML(u.email) + '" class="user-suspend-btn" style="flex:1;min-width:65px;padding:7px 0;font-size:11px;font-weight:600;border-radius:8px;border:1px solid ' + suspColor + ';background:var(--card-bg);color:' + suspColor + ';cursor:pointer;">' + suspText + '</button>';
                 }
                 if (!u.is_admin) {
-                    html += '<button data-uid="' + u.id + '" data-email="' + (u.email || u.id) + '" class="user-del-btn" style="flex:1;min-width:50px;padding:7px 0;font-size:11px;font-weight:600;border-radius:8px;border:1px solid rgba(239,68,68,0.35);background:var(--card-bg);color:var(--danger);cursor:pointer;">Del</button>';
+                    html += '<button data-uid="' + uidSafe + '" data-email="' + escapeHTML(u.email || u.id) + '" class="user-del-btn" style="flex:1;min-width:50px;padding:7px 0;font-size:11px;font-weight:600;border-radius:8px;border:1px solid rgba(239,68,68,0.35);background:var(--card-bg);color:var(--danger);cursor:pointer;">Del</button>';
                 }
                 html += '</div>';
 
-                html += '<div data-chats-for="' + u.id + '" class="hidden" style="margin-top:8px;"></div>';
-                html += '<div data-ai-logs-for="' + u.id + '" class="hidden" style="margin-top:8px;"></div>';
+                html += '<div data-chats-for="' + uidSafe + '" class="hidden" style="margin-top:8px;"></div>';
+                html += '<div data-ai-logs-for="' + uidSafe + '" class="hidden" style="margin-top:8px;"></div>';
                 html += '</div>';
                 html += '</div>';
             }
@@ -1072,85 +1352,90 @@ HARD RULES
             if (isGuestSection) {
                 html += '<thead><tr><th>Guest Session</th><th>Status</th><th>Chats / Storage</th><th>Location</th><th>First Seen / Last Active</th><th style="text-align:right;">Actions</th></tr></thead><tbody>';
                 for (const u of displayRows) {
+                    const uidSafe = escapeHTML(u.id);
                     const badge = getBadge(u);
                     const onlineDot = u.is_online ? '<span class="status-dot" title="Online" style="margin-left:6px;box-shadow:0 0 8px #10b981;"></span><span style="display:inline-flex;align-items:center;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:#10b981;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:5px;letter-spacing:0.02em;">ONLINE</span>' : '';
                     const avatarHtml = `<div class="user-avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-weight:700;">G</div>`;
-                    const ipCountry = u.ip_address ? `<span class="sub-text">${u.ip_address}</span><span class="meta-text">${getCountryName(u.country)}</span>` : '<span class="sub-text" style="color:var(--text-muted);">No IP</span>';
+                    const ipCountry = u.ip_address ? `<span class="sub-text">${escapeHTML(u.ip_address)}</span><span class="meta-text">${escapeHTML(getCountryName(u.country))}</span>` : '<span class="sub-text" style="color:var(--text-muted);">No IP</span>';
                     
                     let adminBadge = '';
                     if (u.is_being_inspected) {
                         adminBadge = `<div style="display:inline-flex;align-items:center;gap:4px;background:rgba(192,132,252,0.22);border:1px solid var(--accent);color:var(--accent);font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;margin-top:3px;box-shadow:0 0 8px rgba(192,132,252,0.3);"><span style="font-size:11px;">👁️</span> Admin Inspecting Now</div>`;
                     } else if (u.admin_inspected_at) {
-                        adminBadge = `<div style="display:inline-flex;align-items:center;gap:4px;background:rgba(192,132,252,0.14);border:1px solid rgba(192,132,252,0.38);color:var(--accent);font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;margin-top:3px;" title="Last inspected by admin at this time"><span style="font-size:11px;">🛡️</span> Admin Activity: ${formatDateTime(u.admin_inspected_at)}</div>`;
+                        adminBadge = `<div style="display:inline-flex;align-items:center;gap:4px;background:rgba(192,132,252,0.14);border:1px solid rgba(192,132,252,0.38);color:var(--accent);font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;margin-top:3px;" title="Last inspected by admin at this time"><span style="font-size:11px;">🛡️</span> Admin Activity: ${escapeHTML(formatDateTime(u.admin_inspected_at))}</div>`;
                     }
 
-                    const userActive = u.last_active_at ? `<span class="meta-text" style="color:var(--text-primary);font-weight:500;">User Active: ${formatDateTime(u.last_active_at)}</span>` : '<span class="meta-text">No user activity</span>';
+                    const userActive = u.last_active_at ? `<span class="meta-text" style="color:var(--text-primary);font-weight:500;">User Active: ${escapeHTML(formatDateTime(u.last_active_at))}</span>` : '<span class="meta-text">No user activity</span>';
                     const hasChats = (Number(u.chat_count) || 0) > 0;
                     const rowStyle = hasChats ? 'style="background:rgba(16,185,129,0.06);border-left:3px solid #10b981;"' : '';
 
-                    html += `<tr class="user-main-row" ${rowStyle}><td><div class="user-profile-cell">${avatarHtml}<div class="user-profile-text"><span class="user-name-text">Guest (${String(u.id).substring(4, 12)})${onlineDot}</span><span class="user-email-text" style="font-family:monospace;font-size:11px;color:var(--text-muted);" title="${u.id}">${u.id}</span></div></div></td>`;
+                    html += `<tr class="user-main-row" ${rowStyle}><td><div class="user-profile-cell">${avatarHtml}<div class="user-profile-text"><span class="user-name-text">Guest (${escapeHTML(String(u.id).substring(4, 12))})${onlineDot}</span><span class="user-email-text" style="font-family:monospace;font-size:11px;color:var(--text-muted);" title="${uidSafe}">${uidSafe}</span></div></div></td>`;
                     html += `<td><div style="margin-bottom:4px;">${badge}</div><span class="meta-text" style="color:#f59e0b;font-weight:600;">Guest Session</span></td>`;
                     
                     if (hasChats) {
-                        html += `<td><div style="display:inline-flex;align-items:center;gap:4px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.45);color:#10b981;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;box-shadow:0 0 8px rgba(16,185,129,0.25);margin-bottom:2px;"><span>📁</span> ${u.chat_count} Chat${u.chat_count !== 1 ? 's' : ''} Uploaded</div><span class="meta-text" style="display:block;">${(u.ai_messages_count || 0) > 0 ? u.ai_messages_count + ' AI messages' : 'Direct web session'}</span></td>`;
+                        html += `<td><div style="display:inline-flex;align-items:center;gap:4px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.45);color:#10b981;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;box-shadow:0 0 8px rgba(16,185,129,0.25);margin-bottom:2px;"><span>📁</span> ${Number(u.chat_count)} Chat${Number(u.chat_count) !== 1 ? 's' : ''} Uploaded</div><span class="meta-text" style="display:block;">${(u.ai_messages_count || 0) > 0 ? Number(u.ai_messages_count) + ' AI messages' : 'Direct web session'}</span></td>`;
                     } else {
-                        html += `<td><span class="sub-text" style="font-weight:600;color:var(--text-muted);">0 chats</span><span class="meta-text">${(u.ai_messages_count || 0) > 0 ? u.ai_messages_count + ' AI messages' : 'Direct web session'}</span></td>`;
+                        html += `<td><span class="sub-text" style="font-weight:600;color:var(--text-muted);">0 chats</span><span class="meta-text">${(u.ai_messages_count || 0) > 0 ? Number(u.ai_messages_count) + ' AI messages' : 'Direct web session'}</span></td>`;
                     }
 
                     html += `<td>${ipCountry}</td>`;
-                    html += `<td><span class="sub-text" style="color:var(--text-primary);font-weight:500;">Created: ${u.created_at ? formatDateTime(u.created_at).split(',')[0] : 'Recently'}</span>${userActive}${adminBadge}</td>`;
+                    html += `<td><span class="sub-text" style="color:var(--text-primary);font-weight:500;">Created: ${u.created_at ? escapeHTML(formatDateTime(u.created_at).split(',')[0]) : 'Recently'}</span>${userActive}${adminBadge}</td>`;
                     const guestCC = Number(u.chat_count) || 0;
                     const chatsBtnStyle = hasChats 
                         ? 'padding:4px 8px;font-size:11px;font-weight:800;color:#10b981;border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.14);' 
                         : 'padding:4px 7px;font-size:11px;opacity:0.75;';
-                    html += `<td><div class="action-cell"><button data-uid="${u.id}" class="user-chats-btn btn-subtle" data-count="${guestCC}" style="${chatsBtnStyle}">${hasChats ? '📁 Chats (' + guestCC + ')' : 'Chats (0)'}</button><button data-uid="${u.id}" class="user-ai-logs-btn btn-subtle" style="padding:4px 7px;font-size:11px;">Logs</button><button data-uid="${u.id}" data-email="${u.email || u.id}" class="user-del-btn btn-subtle btn-subtle-danger" title="Delete Guest Session" style="padding:4px 7px;font-size:11px;">Del</button></div></td></tr>`;
-                    html += `<tr id="expand-row-${u.id}" class="hidden"><td colspan="6" style="padding:0;border:none;background:transparent;"><div data-chats-for="${u.id}" class="hidden expand-row-container" style="padding:8px 10px;border-bottom:1px solid var(--border);border-top:1px solid var(--border);border-left:3px solid var(--accent);background:rgba(255,255,255,0.015);margin:4px 0 6px;border-radius:0 8px 8px 0;box-sizing:border-box;"></div><div data-ai-logs-for="${u.id}" class="hidden expand-row-container" style="padding:8px 10px;border-bottom:1px solid var(--border);border-top:1px solid var(--border);border-left:3px solid #f59e0b;background:rgba(255,255,255,0.015);margin:4px 0 6px;border-radius:0 8px 8px 0;box-sizing:border-box;"></div></td></tr>`;
+                    html += `<td><div class="action-cell"><button data-uid="${uidSafe}" class="user-chats-btn btn-subtle" data-count="${guestCC}" style="${chatsBtnStyle}">${hasChats ? '📁 Chats (' + guestCC + ')' : 'Chats (0)'}</button><button data-uid="${uidSafe}" class="user-ai-logs-btn btn-subtle" style="padding:4px 7px;font-size:11px;">Logs</button><button data-uid="${uidSafe}" data-email="${escapeHTML(u.email || u.id)}" class="user-del-btn btn-subtle btn-subtle-danger" title="Delete Guest Session" style="padding:4px 7px;font-size:11px;">Del</button></div></td></tr>`;
+                    html += `<tr id="expand-row-${uidSafe}" class="hidden"><td colspan="6" style="padding:0;border:none;background:transparent;"><div data-chats-for="${uidSafe}" class="hidden expand-row-container" style="padding:8px 10px;border-bottom:1px solid var(--border);border-top:1px solid var(--border);border-left:3px solid var(--accent);background:rgba(255,255,255,0.015);margin:4px 0 6px;border-radius:0 8px 8px 0;box-sizing:border-box;"></div><div data-ai-logs-for="${uidSafe}" class="hidden expand-row-container" style="padding:8px 10px;border-bottom:1px solid var(--border);border-top:1px solid var(--border);border-left:3px solid #f59e0b;background:rgba(255,255,255,0.015);margin:4px 0 6px;border-radius:0 8px 8px 0;box-sizing:border-box;"></div></td></tr>`;
                 }
             } else {
                 html += '<thead><tr><th>User</th><th>Status</th><th>Contact / Usage</th><th>Spend</th><th>Location</th><th>Activity</th><th style="text-align:right;">Actions</th></tr></thead><tbody>';
                 for (const u of displayRows) {
+                    const uidSafe = escapeHTML(u.id);
                     const badge = getBadge(u);
                     const loginMethod = u.google_id ? '<span class="meta-text" style="color:var(--accent);">Google Auth</span>' : '<span class="meta-text">Email Auth</span>';
-                    const initials = (u.display_name || u.email || '?').charAt(0).toUpperCase();
-                    const avatarHtml = u.avatar_url
-                        ? `<img src="${u.avatar_url}" class="user-avatar" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=\\'user-avatar\\'>${initials}</div>'">`
+                    const rawName = u.display_name || (u.email ? u.email.split('@')[0] : 'User');
+                    const initials = escapeHTML((rawName || '?').charAt(0).toUpperCase());
+                    const safeAvatar = safeMediaUrl(u.avatar_url);
+                    const avatarHtml = safeAvatar
+                        ? `<img src="${escapeHTML(safeAvatar)}" class="user-avatar" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="user-avatar" style="display:none;">${initials}</div>`
                         : `<div class="user-avatar">${initials}</div>`;
                     const onlineDot = u.is_online ? '<span class="status-dot" title="Online" style="margin-left:6px;box-shadow:0 0 8px #10b981;"></span><span style="display:inline-flex;align-items:center;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:#10b981;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:5px;letter-spacing:0.02em;">ONLINE</span>' : '';
-                    const phoneStr = u.phone ? `<a href="tel:${u.phone_country_code || ''}${u.phone}" style="color:var(--text-primary);text-decoration:none;">${u.phone_country_code ? u.phone_country_code + ' ' : ''}${u.phone}</a>` : `<span style="color:var(--text-muted);">No phone</span>`;
-                    const ipCountry = u.ip_address ? `<span class="sub-text">${u.ip_address}</span><span class="meta-text">${getCountryName(u.country)}</span>` : '<span class="sub-text" style="color:var(--text-muted);">No IP</span>';
+                    const fullPhone = `${u.phone_country_code ? u.phone_country_code + ' ' : ''}${u.phone || ''}`.trim();
+                    const phoneStr = u.phone ? `<a href="tel:${escapeHTML((u.phone_country_code || '') + u.phone)}" style="color:var(--text-primary);text-decoration:none;">${escapeHTML(fullPhone)}</a>` : `<span style="color:var(--text-muted);">No phone</span>`;
+                    const ipCountry = u.ip_address ? `<span class="sub-text">${escapeHTML(u.ip_address)}</span><span class="meta-text">${escapeHTML(getCountryName(u.country))}</span>` : '<span class="sub-text" style="color:var(--text-muted);">No IP</span>';
                     
                     let adminBadge = '';
                     if (u.is_being_inspected) {
                         adminBadge = `<div style="display:inline-flex;align-items:center;gap:4px;background:rgba(192,132,252,0.22);border:1px solid var(--accent);color:var(--accent);font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;margin-top:3px;box-shadow:0 0 8px rgba(192,132,252,0.3);"><span style="font-size:11px;">👁️</span> Admin Inspecting Now</div>`;
                     } else if (u.admin_inspected_at) {
-                        adminBadge = `<div style="display:inline-flex;align-items:center;gap:4px;background:rgba(192,132,252,0.14);border:1px solid rgba(192,132,252,0.38);color:var(--accent);font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;margin-top:3px;" title="Last inspected by admin at this time"><span style="font-size:11px;">🛡️</span> Admin Activity: ${formatDateTime(u.admin_inspected_at)}</div>`;
+                        adminBadge = `<div style="display:inline-flex;align-items:center;gap:4px;background:rgba(192,132,252,0.14);border:1px solid rgba(192,132,252,0.38);color:var(--accent);font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;margin-top:3px;" title="Last inspected by admin at this time"><span style="font-size:11px;">🛡️</span> Admin Activity: ${escapeHTML(formatDateTime(u.admin_inspected_at))}</div>`;
                     }
 
-                    const userActive = u.last_active_at ? `<span class="meta-text" style="color:var(--text-primary);font-weight:500;">User Active: ${formatDateTime(u.last_active_at)}</span>` : '<span class="meta-text">No user activity</span>';
+                    const userActive = u.last_active_at ? `<span class="meta-text" style="color:var(--text-primary);font-weight:500;">User Active: ${escapeHTML(formatDateTime(u.last_active_at))}</span>` : '<span class="meta-text">No user activity</span>';
                     const costStr = Number(u.total_cost || 0).toFixed(3);
-                    const suspendBtn = u.is_admin ? '' : `<button data-uid="${u.id}" data-email="${u.email}" class="user-suspend-btn btn-subtle" style="padding:4px 7px;font-size:11px;color:${u.is_suspended ? '#10b981' : '#f59e0b'};border-color:${u.is_suspended ? 'rgba(16,185,129,0.35)' : 'rgba(245,158,11,0.35)'};" title="${u.is_suspended ? 'Unsuspend Account' : 'Suspend Account'}">${u.is_suspended ? 'Unsuspend' : 'Suspend'}</button>`;
+                    const suspendBtn = u.is_admin ? '' : `<button data-uid="${uidSafe}" data-email="${escapeHTML(u.email)}" class="user-suspend-btn btn-subtle" style="padding:4px 7px;font-size:11px;color:${u.is_suspended ? '#10b981' : '#f59e0b'};border-color:${u.is_suspended ? 'rgba(16,185,129,0.35)' : 'rgba(245,158,11,0.35)'};" title="${u.is_suspended ? 'Unsuspend Account' : 'Suspend Account'}">${u.is_suspended ? 'Unsuspend' : 'Suspend'}</button>`;
                     const hasChats = (Number(u.chat_count) || 0) > 0;
                     const rowStyle = hasChats ? 'style="background:rgba(16,185,129,0.06);border-left:3px solid #10b981;"' : '';
 
-                    html += `<tr class="user-main-row" ${rowStyle}><td><div class="user-profile-cell">${avatarHtml}<div class="user-profile-text"><span class="user-name-text">${u.display_name || (u.email ? u.email.split('@')[0] : 'User')}${onlineDot}</span><span class="user-email-text">${u.email || ''}</span></div></div></td>`;
+                    html += `<tr class="user-main-row" ${rowStyle}><td><div class="user-profile-cell">${avatarHtml}<div class="user-profile-text"><span class="user-name-text">${escapeHTML(rawName)}${onlineDot}</span><span class="user-email-text">${escapeHTML(u.email || '')}</span></div></div></td>`;
                     html += `<td><div style="margin-bottom:4px;">${badge}</div>${loginMethod}</td>`;
                     
                     if (hasChats) {
-                        html += `<td><span class="sub-text">${phoneStr}</span><div style="display:inline-flex;align-items:center;gap:4px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.45);color:#10b981;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;box-shadow:0 0 8px rgba(16,185,129,0.25);margin-top:2px;"><span>📁</span> ${u.chat_count} Chat${u.chat_count !== 1 ? 's' : ''} Uploaded</div></td>`;
+                        html += `<td><span class="sub-text">${phoneStr}</span><div style="display:inline-flex;align-items:center;gap:4px;background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.45);color:#10b981;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;box-shadow:0 0 8px rgba(16,185,129,0.25);margin-top:2px;"><span>📁</span> ${Number(u.chat_count)} Chat${Number(u.chat_count) !== 1 ? 's' : ''} Uploaded</div></td>`;
                     } else {
                         html += `<td><span class="sub-text">${phoneStr}</span><span class="meta-text">0 chats</span></td>`;
                     }
 
                     html += `<td><span class="sub-text font-mono" style="font-weight:700;color:var(--text-primary);">$${costStr}</span></td>`;
                     html += `<td>${ipCountry}</td>`;
-                    html += `<td><span class="sub-text" style="color:var(--text-primary);font-weight:500;">Joined: ${u.created_at ? formatDateTime(u.created_at).split(',')[0] : 'Recently'}</span>${userActive}${adminBadge}</td>`;
+                    html += `<td><span class="sub-text" style="color:var(--text-primary);font-weight:500;">Joined: ${u.created_at ? escapeHTML(formatDateTime(u.created_at).split(',')[0]) : 'Recently'}</span>${userActive}${adminBadge}</td>`;
                     const regCC = Number(u.chat_count) || 0;
                     const chatsBtnStyle = hasChats 
                         ? 'padding:4px 8px;font-size:11px;font-weight:800;color:#10b981;border-color:rgba(16,185,129,0.45);background:rgba(16,185,129,0.14);' 
                         : 'padding:4px 7px;font-size:11px;opacity:0.75;';
 
-                    html += `<td><div class="action-cell">${u.is_admin ? '' : `<button data-uid="${u.id}" data-plan="${u.plan}" data-trial="${u.trial_expires_at || ''}" data-email="${u.email}" class="user-plan-btn btn-subtle" style="padding:4px 7px;font-size:11px;">Plan</button>`}<button data-uid="${u.id}" class="user-chats-btn btn-subtle" data-count="${regCC}" style="${chatsBtnStyle}">${hasChats ? '📁 Chats (' + regCC + ')' : 'Chats (0)'}</button><button data-uid="${u.id}" class="user-ai-logs-btn btn-subtle" style="padding:4px 7px;font-size:11px;">Logs</button>${suspendBtn}${u.is_admin ? '' : `<button data-uid="${u.id}" data-email="${u.email}" class="user-del-btn btn-subtle btn-subtle-danger" title="Delete User" style="padding:4px 7px;font-size:11px;">Del</button>`}</div></td></tr>`;
-                    html += `<tr id="expand-row-${u.id}" class="hidden"><td colspan="7" style="padding:0;border:none;background:transparent;"><div data-chats-for="${u.id}" class="hidden expand-row-container" style="padding:8px 10px;border-bottom:1px solid var(--border);border-top:1px solid var(--border);border-left:3px solid var(--accent);background:rgba(255,255,255,0.015);margin:4px 0 6px;border-radius:0 8px 8px 0;box-sizing:border-box;"></div><div data-ai-logs-for="${u.id}" class="hidden expand-row-container" style="padding:8px 10px;border-bottom:1px solid var(--border);border-top:1px solid var(--border);border-left:3px solid #f59e0b;background:rgba(255,255,255,0.015);margin:4px 0 6px;border-radius:0 8px 8px 0;box-sizing:border-box;"></div></td></tr>`;
+                    html += `<td><div class="action-cell">${u.is_admin ? '' : `<button data-uid="${uidSafe}" data-plan="${escapeHTML(u.plan)}" data-trial="${escapeHTML(u.trial_expires_at || '')}" data-email="${escapeHTML(u.email)}" class="user-plan-btn btn-subtle" style="padding:4px 7px;font-size:11px;">Plan</button>`}<button data-uid="${uidSafe}" class="user-chats-btn btn-subtle" data-count="${regCC}" style="${chatsBtnStyle}">${hasChats ? '📁 Chats (' + regCC + ')' : 'Chats (0)'}</button><button data-uid="${uidSafe}" class="user-ai-logs-btn btn-subtle" style="padding:4px 7px;font-size:11px;">Logs</button>${suspendBtn}${u.is_admin ? '' : `<button data-uid="${uidSafe}" data-email="${escapeHTML(u.email)}" class="user-del-btn btn-subtle btn-subtle-danger" title="Delete User" style="padding:4px 7px;font-size:11px;">Del</button>`}</div></td></tr>`;
+                    html += `<tr id="expand-row-${uidSafe}" class="hidden"><td colspan="7" style="padding:0;border:none;background:transparent;"><div data-chats-for="${uidSafe}" class="hidden expand-row-container" style="padding:8px 10px;border-bottom:1px solid var(--border);border-top:1px solid var(--border);border-left:3px solid var(--accent);background:rgba(255,255,255,0.015);margin:4px 0 6px;border-radius:0 8px 8px 0;box-sizing:border-box;"></div><div data-ai-logs-for="${uidSafe}" class="hidden expand-row-container" style="padding:8px 10px;border-bottom:1px solid var(--border);border-top:1px solid var(--border);border-left:3px solid #f59e0b;background:rgba(255,255,255,0.015);margin:4px 0 6px;border-radius:0 8px 8px 0;box-sizing:border-box;"></div></td></tr>`;
                 }
             }
             html += '</tbody></table></div>';
@@ -1158,6 +1443,118 @@ HARD RULES
         }
 
         bindUserRowEvents(list, isGuestSection);
+    }
+
+    // Built-in Paginated Admin Chat Viewer Modal
+    async function openAdminChatViewer(uid, chatId, title) {
+        let currentPage = 1;
+        let allLoadedMsgs = [];
+        let totalMsgs = 0;
+
+        const modal = document.createElement('div');
+        modal.className = 'admin-dialog-backdrop';
+        modal.innerHTML = `
+            <div style="background:var(--card-bg);border-radius:16px;max-width:740px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 24px 50px rgba(0,0,0,0.35);overflow:hidden;border:1px solid var(--border);">
+                <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg-page);flex-wrap:wrap;">
+                    <div style="min-width:0;flex:1;">
+                        <h4 style="margin:0;font-size:15px;font-weight:800;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(title || 'Chat Archive')}</h4>
+                        <div id="acv-meta" style="font-size:11px;color:var(--text-muted);margin-top:2px;">Loading chat history…</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <input id="acv-filter" type="text" placeholder="Filter loaded msgs…" class="input-text" style="width:170px;padding:6px 10px;font-size:12px;">
+                        <button type="button" id="acv-close" class="btn-subtle" style="padding:6px 10px;font-size:14px;">✕</button>
+                    </div>
+                </div>
+                <div id="acv-body" style="padding:16px;overflow-y:auto;flex:1;background:var(--bg-page);display:flex;flex-direction:column;gap:8px;">
+                    <div style="text-align:center;color:var(--text-muted);font-size:13px;padding:30px;">Loading messages…</div>
+                </div>
+                <div style="padding:10px 16px;border-top:1px solid var(--border);background:var(--card-bg);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <span id="acv-count" style="font-size:11px;color:var(--text-muted);"></span>
+                    <button type="button" id="acv-more" class="hidden btn-subtle" style="padding:6px 14px;font-size:12px;font-weight:700;color:var(--accent);border-color:var(--accent);">Load Next 150 Messages</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+
+        const bodyEl = modal.querySelector('#acv-body');
+        const metaEl = modal.querySelector('#acv-meta');
+        const countEl = modal.querySelector('#acv-count');
+        const moreBtn = modal.querySelector('#acv-more');
+        const filterEl = modal.querySelector('#acv-filter');
+
+        const cleanup = () => {
+            document.removeEventListener('keydown', onKey);
+            modal.remove();
+        };
+        const onKey = (e) => { if (e.key === 'Escape') cleanup(); };
+        document.addEventListener('keydown', onKey);
+        modal.addEventListener('click', (e) => { if (e.target === modal) cleanup(); });
+        modal.querySelector('#acv-close').addEventListener('click', cleanup);
+
+        function renderMessages() {
+            const q = (filterEl.value || '').toLowerCase().trim();
+            const filtered = q
+                ? allLoadedMsgs.filter(m =>
+                    String(m.message || '').toLowerCase().includes(q) ||
+                    String(m.sender || '').toLowerCase().includes(q)
+                )
+                : allLoadedMsgs;
+
+            if (!filtered.length) {
+                bodyEl.innerHTML = '<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:24px;">No messages match.</div>';
+                return;
+            }
+            const firstSender = allLoadedMsgs[0]?.sender || '';
+            bodyEl.innerHTML = filtered.map(m => {
+                const isRight = m.sender && m.sender !== firstSender;
+                return `
+                    <div style="display:flex;flex-direction:column;align-items:${isRight ? 'flex-end' : 'flex-start'};">
+                        <div dir="auto" style="max-width:84%;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.45;${isRight
+                            ? 'background:var(--accent-soft);border:1px solid var(--border);color:var(--text-primary);'
+                            : 'background:var(--card-bg);border:1px solid var(--border);color:var(--text-primary);'}">
+                            <div style="font-size:10px;font-weight:700;color:var(--accent);margin-bottom:2px;">${escapeHTML(m.sender || 'System')}</div>
+                            <div style="white-space:pre-wrap;word-break:break-word;">${escapeHTML(m.message || m.type || '')}</div>
+                            <div style="font-size:10px;color:var(--text-muted);margin-top:3px;text-align:right;">${escapeHTML([m.date, m.time].filter(Boolean).join(' '))}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function loadPage(p) {
+            moreBtn.disabled = true;
+            moreBtn.textContent = 'Loading…';
+            try {
+                const r = await fetch(`/api/admin/users/${encodeURIComponent(uid)}/chats/${encodeURIComponent(chatId)}/messages?limit=150&page=${p}`);
+                const data = await r.json();
+                if (!r.ok || !data.ok) throw new Error(data.error || 'Failed to load chat messages');
+                totalMsgs = Number(data.total || 0);
+                allLoadedMsgs = allLoadedMsgs.concat(data.messages || []);
+                const parts = Array.isArray(data.chat?.participants) && data.chat.participants.length
+                    ? data.chat.participants.join(', ')
+                    : (data.chat?.display_name || 'WhatsApp Chat');
+                metaEl.textContent = `${parts} · ${totalMsgs.toLocaleString()} total messages`;
+                countEl.textContent = `Showing ${allLoadedMsgs.length.toLocaleString()} of ${totalMsgs.toLocaleString()}`;
+                if (data.hasMore) {
+                    moreBtn.classList.remove('hidden');
+                    moreBtn.disabled = false;
+                    moreBtn.textContent = 'Load Next 150 Messages';
+                } else {
+                    moreBtn.classList.add('hidden');
+                }
+                renderMessages();
+            } catch (err) {
+                bodyEl.innerHTML = `<div style="text-align:center;color:var(--danger);font-size:13px;padding:24px;">${escapeHTML(err.message)}</div>`;
+                moreBtn.classList.add('hidden');
+            }
+        }
+
+        filterEl.addEventListener('input', renderMessages);
+        moreBtn.addEventListener('click', () => {
+            currentPage += 1;
+            loadPage(currentPage);
+        });
+        loadPage(1);
     }
 
     function bindUserRowEvents(list, isGuestSection) {
@@ -1243,13 +1640,14 @@ HARD RULES
                 modal.querySelector('#plan-modal-quick-168').addEventListener('click', () => { modal.querySelector('#plan-modal-hours').value = '168'; });
 
                 modal.querySelector('#plan-modal-revoke-btn')?.addEventListener('click', async () => {
-                    if (!confirm(`Force logout "${email}" across all devices now?\n\nAll existing cookies and tokens will be invalidated immediately.`)) return;
+                    const ok = await window.adminConfirm('Revoke All Sessions', `Force logout "${email}" across all devices now?\n\nAll existing cookies and tokens will be invalidated immediately.`, { danger: true });
+                    if (!ok) return;
                     const btnRevoke = modal.querySelector('#plan-modal-revoke-btn');
                     const msgEl = modal.querySelector('#plan-modal-msg');
                     btnRevoke.disabled = true;
                     btnRevoke.textContent = 'Revoking...';
                     try {
-                        const r = await fetch(`/api/admin/users/${uid}/revoke-sessions`, { method: 'POST' });
+                        const r = await fetch(`/api/admin/users/${encodeURIComponent(uid)}/revoke-sessions`, { method: 'POST' });
                         const resData = await r.json();
                         if (!r.ok) throw new Error(resData.error || 'Failed');
                         msgEl.style.display = 'block';
@@ -1258,8 +1656,9 @@ HARD RULES
                         msgEl.style.border = '1px solid var(--success)';
                         msgEl.textContent = '✓ All user sessions have been terminated.';
                         btnRevoke.textContent = 'Revoked ✓';
+                        window.adminToast('User sessions revoked', 'success');
                     } catch (e) {
-                        alert('Error: ' + e.message);
+                        window.adminToast('Error: ' + e.message, 'error');
                         btnRevoke.disabled = false;
                         btnRevoke.textContent = 'Revoke All Sessions';
                     }
@@ -1334,9 +1733,10 @@ HARD RULES
                 btn.style.borderColor = 'var(--accent)';
                 btn.style.color = 'var(--accent)';
                 try {
-                    const chats = await (await fetch(`/api/admin/users/${uid}/chats`)).json();
+                    const chats = await (await fetch(`/api/admin/users/${encodeURIComponent(uid)}/chats`)).json();
                     const isGuest = String(uid).startsWith('gst_') || isGuestSection;
-                    const loginAsBtnHtml = `<button onclick="window.location.href='/api/admin/impersonate/start?uid=${uid}'" style="padding:4px 10px;font-size:11px;font-weight:600;border-radius:6px;border:1px solid var(--accent);background:rgba(192,132,252,0.12);color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all 0.15s ease;" onmouseover="this.style.background='var(--accent)';this.style.color='#ffffff'" onmouseout="this.style.background='rgba(192,132,252,0.12)';this.style.color='var(--accent)'"><span>🔑</span> ${isGuest ? 'Login As Guest' : 'Login As User'}</button>`;
+                    const impersonateUrl = `/api/admin/impersonate/start?uid=${encodeURIComponent(uid)}`;
+                    const loginAsBtnHtml = `<button type="button" data-impersonate-url="${escapeHTML(impersonateUrl)}" class="admin-impersonate-btn" style="padding:4px 10px;font-size:11px;font-weight:600;border-radius:6px;border:1px solid var(--accent);background:rgba(192,132,252,0.12);color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all 0.15s ease;"><span>🔑</span> ${isGuest ? 'Login As Guest' : 'Login As User'}</button>`;
 
                     if (!chats.length) {
                         const noTitle = isGuest ? 'No chats imported in this guest session' : 'No WhatsApp chats uploaded yet';
@@ -1357,10 +1757,11 @@ HARD RULES
                                     <div style="width:38px;height:38px;border-radius:50%;background:rgba(192,132,252,0.12);display:flex;align-items:center;justify-content:center;font-size:18px;">💬</div>
                                     <div style="font-size:13px;font-weight:600;color:var(--text-primary);">${noTitle}</div>
                                     <p style="font-size:12px;color:var(--text-muted);margin:0;max-width:320px;line-height:1.4;">${noDesc}</p>
-                                    <button onclick="window.location.href='/api/admin/impersonate/start?uid=${uid}'" style="margin-top:6px;padding:7px 16px;font-size:12px;font-weight:700;border-radius:8px;border:none;background:var(--accent);color:#ffffff;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 10px rgba(192,132,252,0.35);"><span>🔑</span> ${isGuest ? 'Login As Guest' : 'Login As User'}</button>
+                                    <button type="button" data-impersonate-url="${escapeHTML(impersonateUrl)}" class="admin-impersonate-btn" style="margin-top:6px;padding:7px 16px;font-size:12px;font-weight:700;border-radius:8px;border:none;background:var(--accent);color:#ffffff;cursor:pointer;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 10px rgba(192,132,252,0.35);"><span>🔑</span> ${isGuest ? 'Login As Guest' : 'Login As User'}</button>
                                 </div>
                             </div>
                         `;
+                        area.querySelectorAll('.admin-impersonate-btn').forEach(ib => ib.addEventListener('click', () => { window.location.href = ib.dataset.impersonateUrl; }));
                         area.querySelector('.chats-close-btn')?.addEventListener('click', () => {
                             area.classList.add('hidden');
                             area.innerHTML = '';
@@ -1376,36 +1777,36 @@ HARD RULES
                     }
                     const isMob = window.matchMedia('(max-width: 768px)').matches;
                     if (isMob) {
-                        // Mobile: stacked chat cards
                         area.innerHTML = '<div style="background:var(--bg-page);border-radius:8px;overflow:hidden;border:1px solid var(--border);">' +
                             '<div style="padding:8px 12px;border-bottom:1px solid var(--border);background:var(--bg-page);display:flex;justify-content:space-between;align-items:center;">' +
                                 '<div style="display:flex;align-items:center;gap:6px;"><span style="font-size:11px;font-weight:700;color:var(--text-primary);text-transform:uppercase;">Chats</span><span style="font-size:10px;padding:1px 6px;border-radius:10px;background:var(--bg-alt);color:var(--text-muted);font-weight:600;">' + chats.length + '</span></div>' +
                                 '<div style="display:flex;align-items:center;gap:8px;">' + loginAsBtnHtml + '<button class="chats-close-btn" style="border:none;background:transparent;cursor:pointer;color:var(--text-muted);font-size:16px;line-height:1;padding:2px 4px;">×</button></div>' +
                             '</div>' +
                             chats.map(c => {
-                                const name = (c.display_name || c.folder_name).replace('WhatsApp Chat - ', '');
+                                const rawCName = (c.display_name || c.folder_name || 'Chat').replace('WhatsApp Chat - ', '');
+                                const name = escapeHTML(rawCName);
                                 const del = c.deleted_by_user ? ' <span class="badge badge-expired" style="font-size:9px;">deleted</span>' : '';
-                                const claimed = c.claimed_by_email ? ` <span class="badge" style="font-size:9px;background:rgba(59,130,246,0.15);color:#3b82f6;border:1px solid rgba(59,130,246,0.3);">claimed by ${c.claimed_by_email}</span>` : '';
+                                const claimed = c.claimed_by_email ? ` <span class="badge" style="font-size:9px;background:rgba(59,130,246,0.15);color:#3b82f6;border:1px solid rgba(59,130,246,0.3);">claimed by ${escapeHTML(c.claimed_by_email)}</span>` : '';
                                 const sizeStr = c.size_bytes ? formatBytes(c.size_bytes) : '0 B';
-                                const restoreBtn = c.deleted_by_user ? '<button data-admin-restore-chat="' + c.id + '" data-uid="' + uid + '" style="padding:5px 10px;font-size:11px;font-weight:600;border-radius:6px;border:1px solid rgba(16,185,129,0.35);background:var(--card-bg);color:#10b981;cursor:pointer;">Restore</button>' : '';
+                                const restoreBtn = c.deleted_by_user ? '<button data-admin-restore-chat="' + escapeHTML(c.id) + '" data-uid="' + escapeHTML(uid) + '" style="padding:5px 10px;font-size:11px;font-weight:600;border-radius:6px;border:1px solid rgba(16,185,129,0.35);background:var(--card-bg);color:#10b981;cursor:pointer;">Restore</button>' : '';
                                 
-                                return '<div data-admin-chat-row="' + c.id + '" style="padding:10px;border-bottom:1px solid var(--bg-alt);">' +
+                                return '<div data-admin-chat-row="' + escapeHTML(c.id) + '" style="padding:10px;border-bottom:1px solid var(--bg-alt);">' +
                                     '<div style="font-weight:600;font-size:13px;color:var(--text-primary);margin-bottom:4px;">' + name + del + claimed + '</div>' +
                                     '<div style="display:flex;gap:12px;font-size:11px;color:var(--text-muted);margin-bottom:6px;">' +
-                                        '<span>' + (c.message_count || 0) + ' msgs</span>' +
-                                        '<span>' + sizeStr + '</span>' +
-                                        '<span>' + formatDateTime(c.created_at) + '</span>' +
+                                        '<span>' + (Number(c.message_count) || 0) + ' msgs</span>' +
+                                        '<span>' + escapeHTML(sizeStr) + '</span>' +
+                                        '<span>' + escapeHTML(formatDateTime(c.created_at)) + '</span>' +
                                     '</div>' +
-                                    '<div style="display:flex;gap:6px;align-items:center;">' +
-                                        '<a href="/api/admin/users/' + uid + '/chats/' + c.id + '/download" download style="padding:5px 10px;font-size:11px;font-weight:600;border-radius:6px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-primary);text-decoration:none;" title="Download chat folder as .zip">ZIP</a>' +
-                                        '<button data-admin-open-chat="' + c.id + '" data-uid="' + uid + '" data-folder="' + c.folder_name + '" style="padding:5px 12px;font-size:11px;font-weight:700;border-radius:6px;border:1px solid var(--accent);background:rgba(192,132,252,0.14);color:var(--accent);cursor:pointer;" title="Login to account and open this chat">💬 Open Chat</button>' +
+                                    '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
+                                        '<button data-admin-read-chat="' + escapeHTML(c.id) + '" data-uid="' + escapeHTML(uid) + '" data-cname="' + name + '" style="padding:5px 10px;font-size:11px;font-weight:700;border-radius:6px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-primary);cursor:pointer;">👁️ Read</button>' +
+                                        '<a href="/api/admin/users/' + encodeURIComponent(uid) + '/chats/' + encodeURIComponent(c.id) + '/download" download style="padding:5px 10px;font-size:11px;font-weight:600;border-radius:6px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-primary);text-decoration:none;" title="Download chat folder as .zip">ZIP</a>' +
+                                        '<button data-admin-open-chat="' + escapeHTML(c.id) + '" data-uid="' + escapeHTML(uid) + '" data-folder="' + escapeHTML(c.folder_name) + '" style="padding:5px 12px;font-size:11px;font-weight:700;border-radius:6px;border:1px solid var(--accent);background:rgba(192,132,252,0.14);color:var(--accent);cursor:pointer;" title="Login to account and open this chat">💬 Open Chat</button>' +
                                         restoreBtn +
-                                        '<button data-admin-del-chat="' + c.id + '" data-uid="' + uid + '" data-cname="' + name + '" style="padding:5px 10px;font-size:11px;font-weight:600;border-radius:6px;border:1px solid rgba(239,68,68,0.35);background:var(--card-bg);color:var(--danger);cursor:pointer;">Del</button>' +
+                                        '<button data-admin-del-chat="' + escapeHTML(c.id) + '" data-uid="' + escapeHTML(uid) + '" data-cname="' + name + '" style="padding:5px 10px;font-size:11px;font-weight:600;border-radius:6px;border:1px solid rgba(239,68,68,0.35);background:var(--card-bg);color:var(--danger);cursor:pointer;">Del</button>' +
                                     '</div></div>';
                             }).join('') +
                         '</div>';
                     } else {
-                        // Desktop: table-like flex rows
                         area.innerHTML = `
                             <div style="background:var(--bg-page);border-radius:8px;overflow:hidden;border:1px solid var(--border);">
                                 <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--bg-page);">
@@ -1423,31 +1824,37 @@ HARD RULES
                                     <div style="width:70px;text-align:center;flex-shrink:0;">Size</div>
                                     <div style="width:70px;text-align:center;flex-shrink:0;">Messages</div>
                                     <div style="width:120px;flex-shrink:0;">Imported</div>
-                                    <div style="width:170px;text-align:right;flex-shrink:0;">Actions</div>
+                                    <div style="width:230px;text-align:right;flex-shrink:0;">Actions</div>
                                 </div>
-                                ${chats.map(c => `
-                                    <div style="padding:6px 10px;border-bottom:1px solid var(--bg-alt);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;" data-admin-chat-row="${c.id}">
+                                ${chats.map(c => {
+                                    const safeCName = escapeHTML((c.display_name || c.folder_name || 'Chat').replace('WhatsApp Chat - ', ''));
+                                    return `
+                                    <div style="padding:6px 10px;border-bottom:1px solid var(--bg-alt);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;" data-admin-chat-row="${escapeHTML(c.id)}">
                                         <div style="flex:1;min-width:0;">
                                             <div style="font-weight:600;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                                                <span>${(c.display_name || c.folder_name).replace('WhatsApp Chat - ', '')}</span>
+                                                <span>${safeCName}</span>
                                                 ${c.deleted_by_user ? '<span class="badge badge-expired" style="margin-left:4px;">deleted</span>' : ''}
-                                                ${c.claimed_by_email ? `<span class="badge" style="margin-left:4px;font-size:9px;background:rgba(59,130,246,0.15);color:#3b82f6;border:1px solid rgba(59,130,246,0.3);">claimed by ${c.claimed_by_email}</span>` : ''}
+                                                ${c.claimed_by_email ? `<span class="badge" style="margin-left:4px;font-size:9px;background:rgba(59,130,246,0.15);color:#3b82f6;border:1px solid rgba(59,130,246,0.3);">claimed by ${escapeHTML(c.claimed_by_email)}</span>` : ''}
                                             </div>
                                         </div>
                                         <div style="width:70px;text-align:center;color:var(--text-secondary);flex-shrink:0;">${c.size_bytes ? formatBytes(c.size_bytes) : '0 B'}</div>
-                                        <div style="width:70px;text-align:center;color:var(--text-secondary);flex-shrink:0;">${c.message_count || 0}</div>
-                                        <div style="width:120px;color:var(--text-muted);font-size:11px;flex-shrink:0;">${formatDateTime(c.created_at)}</div>
-                                        <div style="width:170px;display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-shrink:0;">
-                                            <a href="/api/admin/users/${uid}/chats/${c.id}/download" download class="btn-subtle" style="text-decoration:none;font-size:10px;padding:3px 7px;" title="Download chat folder as .zip">ZIP</a>
-                                            <button data-admin-open-chat="${c.id}" data-uid="${uid}" data-folder="${c.folder_name}" class="btn-subtle" style="font-size:11px;font-weight:700;padding:3px 8px;color:var(--accent);border-color:var(--accent);background:rgba(192,132,252,0.12);cursor:pointer;" title="Login to account and open this chat">💬 Open Chat</button>
-                                            ${c.deleted_by_user ? `<button data-admin-restore-chat="${c.id}" data-uid="${uid}" class="btn-subtle" style="font-size:10px;padding:3px 6px;color:#10b981;">Restore</button>` : ''}
-                                            <button data-admin-del-chat="${c.id}" data-uid="${uid}" data-cname="${(c.display_name || c.folder_name).replace('WhatsApp Chat - ', '')}" class="btn-subtle btn-subtle-danger" style="font-size:10px;padding:3px 6px;">Del</button>
+                                        <div style="width:70px;text-align:center;color:var(--text-secondary);flex-shrink:0;">${Number(c.message_count) || 0}</div>
+                                        <div style="width:120px;color:var(--text-muted);font-size:11px;flex-shrink:0;">${escapeHTML(formatDateTime(c.created_at))}</div>
+                                        <div style="width:230px;display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-shrink:0;">
+                                            <button data-admin-read-chat="${escapeHTML(c.id)}" data-uid="${escapeHTML(uid)}" data-cname="${safeCName}" class="btn-subtle" style="font-size:11px;padding:3px 7px;" title="Read chat messages directly inside Admin">👁️ Read</button>
+                                            <a href="/api/admin/users/${encodeURIComponent(uid)}/chats/${encodeURIComponent(c.id)}/download" download class="btn-subtle" style="text-decoration:none;font-size:10px;padding:3px 7px;" title="Download chat folder as .zip">ZIP</a>
+                                            <button data-admin-open-chat="${escapeHTML(c.id)}" data-uid="${escapeHTML(uid)}" data-folder="${escapeHTML(c.folder_name)}" class="btn-subtle" style="font-size:11px;font-weight:700;padding:3px 8px;color:var(--accent);border-color:var(--accent);background:rgba(192,132,252,0.12);cursor:pointer;" title="Login to account and open this chat">💬 Open</button>
+                                            ${c.deleted_by_user ? `<button data-admin-restore-chat="${escapeHTML(c.id)}" data-uid="${escapeHTML(uid)}" class="btn-subtle" style="font-size:10px;padding:3px 6px;color:#10b981;">Restore</button>` : ''}
+                                            <button data-admin-del-chat="${escapeHTML(c.id)}" data-uid="${escapeHTML(uid)}" data-cname="${safeCName}" class="btn-subtle btn-subtle-danger" style="font-size:10px;padding:3px 6px;">Del</button>
                                         </div>
                                     </div>
-                                `).join('')}
+                                `;
+                                }).join('')}
                             </div>
                         `;
                     }
+
+                    area.querySelectorAll('.admin-impersonate-btn').forEach(ib => ib.addEventListener('click', () => { window.location.href = ib.dataset.impersonateUrl; }));
 
                     area.querySelector('.chats-close-btn')?.addEventListener('click', () => {
                         area.classList.add('hidden');
@@ -1461,10 +1868,16 @@ HARD RULES
                         }
                     });
 
+                    area.querySelectorAll('[data-admin-read-chat]').forEach(readBtn => {
+                        readBtn.addEventListener('click', () => {
+                            openAdminChatViewer(readBtn.dataset.uid, readBtn.dataset.adminReadChat, readBtn.dataset.cname);
+                        });
+                    });
+
                     area.querySelectorAll('[data-admin-open-chat]').forEach(openBtn => {
                         openBtn.addEventListener('click', () => {
                             const folder = openBtn.dataset.folder;
-                            window.location.href = `/api/admin/impersonate/start?uid=${uid}&chat=${encodeURIComponent(folder)}`;
+                            window.location.href = `/api/admin/impersonate/start?uid=${encodeURIComponent(uid)}&chat=${encodeURIComponent(folder)}`;
                         });
                     });
 
@@ -1472,15 +1885,17 @@ HARD RULES
                         delBtn.addEventListener('click', async () => {
                             const chatId = delBtn.dataset.adminDelChat;
                             const cname = delBtn.dataset.cname;
-                            if (!confirm(`Permanently delete "${cname}"?`)) return;
+                            const ok = await window.adminConfirm('Delete Uploaded Chat', `Permanently delete "${cname}"?`, { danger: true });
+                            if (!ok) return;
                             delBtn.textContent = '...';
                             delBtn.disabled = true;
                             try {
-                                const r = await fetch(`/api/admin/users/${uid}/chats/${chatId}`, { method: 'DELETE' });
+                                const r = await fetch(`/api/admin/users/${encodeURIComponent(uid)}/chats/${encodeURIComponent(chatId)}`, { method: 'DELETE' });
                                 if (!r.ok) throw new Error((await r.json()).error || 'Failed');
                                 area.querySelector(`[data-admin-chat-row="${chatId}"]`)?.remove();
+                                window.adminToast('Chat deleted', 'success');
                             } catch (err) {
-                                alert('Error: ' + err.message);
+                                window.adminToast('Error: ' + err.message, 'error');
                                 delBtn.textContent = 'Del';
                                 delBtn.disabled = false;
                             }
@@ -1490,16 +1905,16 @@ HARD RULES
                     area.querySelectorAll('[data-admin-restore-chat]').forEach(restoreBtn => {
                         restoreBtn.addEventListener('click', async () => {
                             const chatId = restoreBtn.dataset.adminRestoreChat;
-                            const uid = restoreBtn.dataset.uid;
+                            const uidTarget = restoreBtn.dataset.uid;
                             restoreBtn.textContent = '...';
                             restoreBtn.disabled = true;
                             try {
-                                const r = await fetch(`/api/admin/users/${uid}/chats/${chatId}/restore`, { method: 'PATCH' });
+                                const r = await fetch(`/api/admin/users/${encodeURIComponent(uidTarget)}/chats/${encodeURIComponent(chatId)}/restore`, { method: 'PATCH' });
                                 if (!r.ok) throw new Error((await r.json()).error || 'Failed');
-                                // Refresh chat list
+                                window.adminToast('Chat restored', 'success');
                                 btn.click();
                             } catch (err) {
-                                alert('Error: ' + err.message);
+                                window.adminToast('Error: ' + err.message, 'error');
                                 restoreBtn.textContent = 'Restore';
                                 restoreBtn.disabled = false;
                             }
@@ -1570,13 +1985,13 @@ HARD RULES
                                         ${chatAiConvs.map(c => `
                                             <div style="padding:6px 10px;background:var(--bg-page);border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
                                                 <div style="flex:1;min-width:0;">
-                                                    <div style="font-weight:600;font-size:12px;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.title || 'Untitled Chat AI'}</div>
-                                                    <div style="font-size:10px;color:var(--text-muted);">${c.chat_folder ? c.chat_folder.replace(/^WhatsApp Chat - /i, '') : ''} &middot; ${c.msg_count} msgs &middot; ${formatDateTime(c.updated_at)}</div>
+                                                    <div style="font-weight:600;font-size:12px;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(c.title || 'Untitled Chat AI')}</div>
+                                                    <div style="font-size:10px;color:var(--text-muted);">${c.chat_folder ? escapeHTML(c.chat_folder.replace(/^WhatsApp Chat - /i, '')) : ''} &middot; ${Number(c.msg_count) || 0} msgs &middot; ${escapeHTML(formatDateTime(c.updated_at))}</div>
                                                 </div>
                                                 <div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">
-                                                    <button data-uid="${uid}" data-convid="${c.id}" class="ai-log-view-btn btn-subtle" style="font-size:10px;padding:2px 7px;">View</button>
-                                                    <a href="/api/admin/users/${uid}/conversations/${c.id}/download" class="btn-subtle" style="font-size:10px;padding:2px 7px;text-decoration:none;">TXT</a>
-                                                    <button data-uid="${uid}" data-convid="${c.id}" class="ai-log-del-btn btn-subtle btn-subtle-danger" style="font-size:10px;padding:2px 7px;" title="Delete this conversation">Del</button>
+                                                    <button data-uid="${escapeHTML(uid)}" data-convid="${escapeHTML(c.id)}" class="ai-log-view-btn btn-subtle" style="font-size:10px;padding:2px 7px;">View</button>
+                                                    <a href="/api/admin/users/${encodeURIComponent(uid)}/conversations/${encodeURIComponent(c.id)}/download" class="btn-subtle" style="font-size:10px;padding:2px 7px;text-decoration:none;">TXT</a>
+                                                    <button data-uid="${escapeHTML(uid)}" data-convid="${escapeHTML(c.id)}" class="ai-log-del-btn btn-subtle btn-subtle-danger" style="font-size:10px;padding:2px 7px;" title="Delete this conversation">Del</button>
                                                 </div>
                                             </div>
                                         `).join('')}
@@ -1589,7 +2004,7 @@ HARD RULES
                                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
                                     <div style="display:flex;align-items:center;gap:6px;">
                                         <span style="font-size:11px;font-weight:700;color:#10b981;text-transform:uppercase;letter-spacing:0.03em;">🤖 Kotha Assistant Support Messages</span>
-                                        <span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;background:rgba(16,185,129,0.15);color:#10b981;">${asstConvs.length > 0 ? (asstConvs[0].msg_count + ' msgs') : '0'}</span>
+                                        <span style="font-size:10px;font-weight:700;padding:1px 6px;border-radius:8px;background:rgba(16,185,129,0.15);color:#10b981;">${asstConvs.length > 0 ? (Number(asstConvs[0].msg_count) + ' msgs') : '0'}</span>
                                     </div>
                                     <span style="font-size:10px;color:var(--text-muted);">Direct questions & inquiries asked to official Kotha bot</span>
                                 </div>
@@ -1598,13 +2013,13 @@ HARD RULES
                                         ${asstConvs.map(c => `
                                             <div style="padding:6px 10px;background:var(--bg-page);border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
                                                 <div style="flex:1;min-width:0;">
-                                                    <div style="font-weight:600;font-size:12px;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.title || 'Kotha Assistant Support Session'}</div>
-                                                    <div style="font-size:10px;color:var(--text-muted);">${c.msg_count} messages logged &middot; Last message: ${formatDateTime(c.updated_at)}</div>
+                                                    <div style="font-weight:600;font-size:12px;color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(c.title || 'Kotha Assistant Support Session')}</div>
+                                                    <div style="font-size:10px;color:var(--text-muted);">${Number(c.msg_count) || 0} messages logged &middot; Last message: ${escapeHTML(formatDateTime(c.updated_at))}</div>
                                                 </div>
                                                 <div style="display:flex;gap:4px;align-items:center;flex-shrink:0;">
-                                                    <button data-uid="${uid}" data-convid="${c.id}" class="ai-log-view-btn btn-subtle" style="font-size:10px;padding:2px 7px;">View</button>
-                                                    <a href="/api/admin/users/${uid}/conversations/${c.id}/download" class="btn-subtle" style="font-size:10px;padding:2px 7px;text-decoration:none;">TXT</a>
-                                                    <button data-uid="${uid}" data-convid="${c.id}" class="ai-log-del-btn btn-subtle btn-subtle-danger" style="font-size:10px;padding:2px 7px;" title="Clear assistant messages">Del</button>
+                                                    <button data-uid="${escapeHTML(uid)}" data-convid="${escapeHTML(c.id)}" class="ai-log-view-btn btn-subtle" style="font-size:10px;padding:2px 7px;">View</button>
+                                                    <a href="/api/admin/users/${encodeURIComponent(uid)}/conversations/${encodeURIComponent(c.id)}/download" class="btn-subtle" style="font-size:10px;padding:2px 7px;text-decoration:none;">TXT</a>
+                                                    <button data-uid="${escapeHTML(uid)}" data-convid="${escapeHTML(c.id)}" class="ai-log-del-btn btn-subtle btn-subtle-danger" style="font-size:10px;padding:2px 7px;" title="Clear assistant messages">Del</button>
                                                 </div>
                                             </div>
                                         `).join('')}
@@ -1628,15 +2043,17 @@ HARD RULES
 
                     area.querySelector('.ai-logs-clear-all-btn')?.addEventListener('click', async (e) => {
                         e.stopPropagation();
-                        if (!confirm('DELETE ALL AI conversations for this user?\n\nThis permanently removes all conversation history. This cannot be undone.')) return;
+                        const ok = await window.adminConfirm('Clear All AI Logs', 'DELETE ALL AI conversations for this user?\n\nThis permanently removes all conversation history. This cannot be undone.', { danger: true });
+                        if (!ok) return;
                         try {
-                            const r = await fetch(`/api/admin/users/${uid}/conversations`, { method: 'DELETE' });
+                            const r = await fetch(`/api/admin/users/${encodeURIComponent(uid)}/conversations`, { method: 'DELETE' });
                             const resData = await r.json();
                             if (!r.ok) throw new Error(resData.error || 'Failed');
+                            window.adminToast('All AI conversations cleared', 'success');
                             btn.click();
                             btn.click();
                         } catch (err) {
-                            alert('Error wiping conversations: ' + err.message);
+                            window.adminToast('Error wiping conversations: ' + err.message, 'error');
                         }
                     });
 
@@ -1645,17 +2062,19 @@ HARD RULES
                             e.stopPropagation();
                             const cId = delBtn.dataset.convid;
                             const uId = delBtn.dataset.uid;
-                            if (!confirm('Permanently delete this AI conversation?')) return;
+                            const ok = await window.adminConfirm('Delete Conversation', 'Permanently delete this AI conversation?', { danger: true });
+                            if (!ok) return;
                             delBtn.textContent = '...';
                             delBtn.disabled = true;
                             try {
-                                const r = await fetch(`/api/admin/users/${uId}/conversations/${cId}`, { method: 'DELETE' });
+                                const r = await fetch(`/api/admin/users/${encodeURIComponent(uId)}/conversations/${encodeURIComponent(cId)}`, { method: 'DELETE' });
                                 const resData = await r.json();
                                 if (!r.ok) throw new Error(resData.error || 'Failed');
+                                window.adminToast('Conversation deleted', 'success');
                                 btn.click();
                                 btn.click();
                             } catch (err) {
-                                alert('Error deleting conversation: ' + err.message);
+                                window.adminToast('Error deleting conversation: ' + err.message, 'error');
                                 delBtn.textContent = 'Del';
                                 delBtn.disabled = false;
                             }
@@ -1667,19 +2086,19 @@ HARD RULES
                             const convId = vBtn.dataset.convid;
                             const convUid = vBtn.dataset.uid;
                             try {
-                                const data = await (await fetch(`/api/admin/users/${convUid}/conversations/${convId}`)).json();
+                                const data = await (await fetch(`/api/admin/users/${encodeURIComponent(convUid)}/conversations/${encodeURIComponent(convId)}`)).json();
                                 const modal = document.createElement('div');
                                 modal.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;';
                                 modal.innerHTML = `
                                     <div style="background:var(--card-bg);border-radius:16px;max-width:600px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 20px 40px rgba(0,0,0,0.2);overflow:hidden;border:1px solid var(--border);">
                                         <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:var(--bg-page);">
                                             <div>
-                                                <h4 style="font-weight:700;font-size:15px;color:var(--text-primary);margin:0;font-family:'Outfit',sans-serif;">${data.title || 'AI Conversation'}</h4>
-                                                <p style="font-size:11px;color:var(--text-muted);margin:2px 0 0;">${data.chat_folder} &middot; ${data.messages?.length || 0} messages</p>
+                                                <h4 style="font-weight:700;font-size:15px;color:var(--text-primary);margin:0;font-family:'Outfit',sans-serif;">${escapeHTML(data.title || 'AI Conversation')}</h4>
+                                                <p style="font-size:11px;color:var(--text-muted);margin:2px 0 0;">${escapeHTML(data.chat_folder || '')} &middot; ${data.messages?.length || 0} messages</p>
                                             </div>
                                             <div style="display:flex;align-items:center;gap:8px;">
                                                 <button class="ai-modal-del-btn" style="padding:4px 10px;font-size:11px;font-weight:600;border-radius:6px;border:1px solid rgba(239,68,68,0.35);background:var(--danger-bg);color:var(--danger);cursor:pointer;display:inline-flex;align-items:center;gap:4px;">🗑️ Delete</button>
-                                                <button class="ai-log-popup-close" style="border:none;background:transparent;color:var(--text-muted);font-size:24px;line-height:1;cursor:pointer;transition:color 0.2s;" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--text-muted)'">&times;</button>
+                                                <button class="ai-log-popup-close" style="border:none;background:transparent;color:var(--text-muted);font-size:24px;line-height:1;cursor:pointer;transition:color 0.2s;">&times;</button>
                                             </div>
                                         </div>
                                         <div style="padding:20px;overflow-y:auto;flex:1;background:var(--bg-page);display:flex;flex-direction:column;gap:12px;">
@@ -1688,9 +2107,9 @@ HARD RULES
                                                     <div dir="auto" style="max-width:85%;padding:10px 14px;border-radius:14px;font-size:13.5px;line-height:1.5;box-shadow:0 1px 2px rgba(0,0,0,0.05);${m.role === 'user'
                                                         ? 'background:var(--accent);color:#ffffff;border-bottom-right-radius:4px;'
                                                         : 'background:var(--card-bg);color:var(--text-primary);border-bottom-left-radius:4px;border:1px solid var(--border);'}">
-                                                        <div style="white-space:pre-wrap;word-wrap:break-word;">${m.content.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+                                                        <div style="white-space:pre-wrap;word-wrap:break-word;">${escapeHTML(m.content || '')}</div>
                                                         <div style="font-size:10px;color:${m.role === 'user' ? 'rgba(255,255,255,0.7)' : 'var(--text-muted)'};margin-top:4px;text-align:right;user-select:none;">
-                                                            ${new Date(m.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                                                            ${escapeHTML(new Date(m.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}))}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1701,26 +2120,28 @@ HARD RULES
                                 modal.addEventListener('click', (e) => { if (e.target === modal) modal.remove(); });
                                 modal.querySelector('.ai-log-popup-close').addEventListener('click', () => modal.remove());
                                 modal.querySelector('.ai-modal-del-btn')?.addEventListener('click', async () => {
-                                    if (!confirm('Permanently delete this AI conversation and all its messages?')) return;
+                                    const ok = await window.adminConfirm('Delete AI Conversation', 'Permanently delete this AI conversation and all its messages?', { danger: true });
+                                    if (!ok) return;
                                     try {
-                                        const r = await fetch(`/api/admin/users/${convUid}/conversations/${convId}`, { method: 'DELETE' });
+                                        const r = await fetch(`/api/admin/users/${encodeURIComponent(convUid)}/conversations/${encodeURIComponent(convId)}`, { method: 'DELETE' });
                                         const resData = await r.json();
                                         if (!r.ok) throw new Error(resData.error || 'Failed');
                                         modal.remove();
+                                        window.adminToast('Conversation deleted', 'success');
                                         btn.click();
                                         btn.click();
                                     } catch (err) {
-                                        alert('Error deleting conversation: ' + err.message);
+                                        window.adminToast('Error deleting conversation: ' + err.message, 'error');
                                     }
                                 });
                                 document.body.appendChild(modal);
                             } catch (err) {
-                                alert('Error loading conversation: ' + err.message);
+                                window.adminToast('Error loading conversation: ' + err.message, 'error');
                             }
                         });
                     });
                 } catch (err) {
-                    area.innerHTML = `<div style="background:var(--danger-bg);border:1px solid var(--danger);border-radius:8px;padding:10px;text-align:center;font-size:12px;color:var(--danger);">${err.message}</div>`;
+                    area.innerHTML = `<div style="background:var(--danger-bg);border:1px solid var(--danger);border-radius:8px;padding:10px;text-align:center;font-size:12px;color:var(--danger);">${escapeHTML(err.message)}</div>`;
                 }
             });
         });
@@ -1732,17 +2153,23 @@ HARD RULES
                 const email = btn.dataset.email || 'this user';
                 const isCurrentlySuspended = btn.textContent.trim().toLowerCase().includes('unsuspend');
                 const actionVerb = isCurrentlySuspended ? 'UNSUSPEND' : 'SUSPEND';
-                if (!confirm(`${actionVerb} account "${email}"?\n\n${isCurrentlySuspended ? 'The user will be able to log in again.' : 'The user will be blocked from logging in and all active sessions will be terminated immediately.'}`)) return;
+                const ok = await window.adminConfirm(
+                    `${actionVerb} Account`,
+                    `${actionVerb} account "${email}"?\n\n${isCurrentlySuspended ? 'The user will be able to log in again.' : 'The user will be blocked from logging in and all active sessions + sockets will be terminated immediately.'}`,
+                    { danger: !isCurrentlySuspended, confirmText: actionVerb }
+                );
+                if (!ok) return;
                 const originalText = btn.textContent;
                 btn.textContent = '...';
                 btn.disabled = true;
                 try {
-                    const r = await fetch(`/api/admin/users/${uid}/suspend`, { method: 'POST' });
+                    const r = await fetch(`/api/admin/users/${encodeURIComponent(uid)}/suspend`, { method: 'POST' });
                     const resData = await r.json();
                     if (!r.ok) throw new Error(resData.error || 'Failed');
+                    window.adminToast(`Account ${isCurrentlySuspended ? 'unsuspended' : 'suspended'}`, 'success');
                     await loadUsers();
                 } catch (err) {
-                    alert('Error: ' + err.message);
+                    window.adminToast('Error: ' + err.message, 'error');
                     btn.textContent = originalText;
                     btn.disabled = false;
                 }
@@ -1759,17 +2186,19 @@ HARD RULES
                 const confirmMsg = isGuest
                     ? `DELETE ${targetLabel}?\n\nThis permanently removes guest files, uploaded chats, and AI conversation history.`
                     : `DELETE ${targetLabel}?\n\nThis permanently removes account, files, and AI conversations.`;
-                if (!confirm(confirmMsg)) return;
+                const ok = await window.adminConfirm('Permanent Delete', confirmMsg, { danger: true });
+                if (!ok) return;
                 btn.textContent = '...';
                 btn.disabled = true;
                 try {
-                    const r = await fetch(`/api/admin/users/${uid}`, { method: 'DELETE' });
+                    const r = await fetch(`/api/admin/users/${encodeURIComponent(uid)}`, { method: 'DELETE' });
                     const data = await r.json();
                     if (!r.ok) throw new Error(data.error || 'Failed');
+                    window.adminToast('Deleted permanently', 'success');
                     await loadUsers();
                     await loadStats();
                 } catch (err) {
-                    alert('Error: ' + err.message);
+                    window.adminToast('Error: ' + err.message, 'error');
                     btn.textContent = 'Del';
                     btn.disabled = false;
                 }
@@ -1810,9 +2239,10 @@ HARD RULES
             status: data.status.dodo,
             data: data.dodo || {},
             fields: [
-                { k: 'api_key',       label: 'API Key',       placeholder: 'test_...', type: 'password', secret: true },
-                { k: 'product_id',    label: 'Product ID',    placeholder: 'pdt_...', type: 'text' },
-                { k: 'webhook_secret',label: 'Webhook Secret',placeholder: 'whsec_...', type: 'password', secret: true },
+                { k: 'api_key',            label: 'API Key',            placeholder: 'test_...', type: 'password', secret: true },
+                { k: 'product_id',         label: 'Lifetime Product ID', placeholder: 'pdt_...',  type: 'text', half: true },
+                { k: 'monthly_product_id', label: 'Monthly Product ID',  placeholder: 'pdt_...',  type: 'text', half: true },
+                { k: 'webhook_secret',     label: 'Webhook Secret',     placeholder: 'whsec_...',type: 'password', secret: true },
             ],
         }));
 
@@ -1844,9 +2274,9 @@ HARD RULES
                 : (meta.set && meta.value ? meta.value : f.placeholder);
             return `
                 <div style="grid-column:${f.half ? 'span 1' : '1 / -1'};">
-                    <label style="font-size:11px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px;text-transform:uppercase;">${f.label}</label>
-                    <input data-section="${section}" data-field="${f.k}" type="${f.type}"
-                        placeholder="${placeholder.replace(/"/g, '&quot;')}"
+                    <label style="font-size:11px;font-weight:600;color:var(--text-muted);display:block;margin-bottom:4px;text-transform:uppercase;">${escapeHTML(f.label)}</label>
+                    <input data-section="${escapeHTML(section)}" data-field="${escapeHTML(f.k)}" type="${escapeHTML(f.type)}"
+                        placeholder="${escapeHTML(placeholder)}"
                         style="width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;outline:none;"
                         autocomplete="off">
                 </div>
@@ -1856,16 +2286,16 @@ HARD RULES
         card.innerHTML = `
             <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;">
                 <div>
-                    <h3 style="font-weight:700;color:var(--text-primary);font-size:14px;margin:0;display:flex;align-items:center;gap:6px;">${title} ${statusBadge}</h3>
-                    <p style="font-size:12px;color:var(--text-muted);margin:2px 0 0;">${subtitle}</p>
+                    <h3 style="font-weight:700;color:var(--text-primary);font-size:14px;margin:0;display:flex;align-items:center;gap:6px;">${escapeHTML(title)} ${statusBadge}</h3>
+                    <p style="font-size:12px;color:var(--text-muted);margin:2px 0 0;">${escapeHTML(subtitle)}</p>
                 </div>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:10px;">${fieldHtml}</div>
             <div style="display:flex;align-items:center;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--bg-alt);flex-wrap:wrap;">
-                <button data-action="save" data-section="${section}" style="background:var(--btn-dark);color:#fff;font-weight:600;font-size:12px;border:none;border-radius:8px;padding:7px 14px;cursor:pointer;">Save</button>
-                <button data-action="clear" data-section="${section}" class="btn-subtle btn-subtle-danger">Clear</button>
+                <button data-action="save" data-section="${escapeHTML(section)}" style="background:var(--btn-dark);color:var(--btn-dark-text);font-weight:700;font-size:12px;border:none;border-radius:8px;padding:7px 14px;cursor:pointer;">Save</button>
+                <button data-action="clear" data-section="${escapeHTML(section)}" class="btn-subtle btn-subtle-danger">Clear</button>
                 ${extraButtons}
-                <span data-msg-section="${section}" style="font-size:12px;font-weight:600;margin-left:6px;"></span>
+                <span data-msg-section="${escapeHTML(section)}" style="font-size:12px;font-weight:600;margin-left:6px;"></span>
             </div>
         `;
 
@@ -1903,6 +2333,7 @@ HARD RULES
             if (!r.ok) throw new Error('Save failed');
             inputs.forEach(i => i.value = '');
             setIntegMsg(card, section, 'Saved', 'ok');
+            window.adminToast(`${section.toUpperCase()} settings saved`, 'success');
             await loadIntegrations();
         } catch (err) {
             setIntegMsg(card, section, err.message, 'error');
@@ -1910,7 +2341,8 @@ HARD RULES
     }
 
     async function clearIntegration(card, section, fields) {
-        if (!confirm(`Clear all ${section} settings?`)) return;
+        const ok = await window.adminConfirm('Clear Integration', `Clear all ${section} credentials?`, { danger: true });
+        if (!ok) return;
         const payload = { [section]: {} };
         for (const f of fields) payload[section][f.k] = '';
         await fetch('/api/admin/integrations', {
@@ -1919,19 +2351,21 @@ HARD RULES
             body: JSON.stringify(payload),
         });
         setIntegMsg(card, section, 'Cleared', 'ok');
+        window.adminToast(`${section} cleared`, 'info');
         await loadIntegrations();
     }
 
     async function testEmail(card) {
+        const to = await window.adminPrompt('Send Test Email', 'Enter destination email address:', { defaultValue: me.user.email, placeholder: 'you@domain.com', confirmText: 'Send Test' });
+        if (!to) return;
         setIntegMsg(card, 'email', 'Sending...', 'ok');
-        const to = prompt('Send test email to:', me.user.email);
-        if (!to) { setIntegMsg(card, 'email', '', 'ok'); return; }
         const r = await (await fetch('/api/admin/integrations/test-email', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ to }),
         })).json();
         setIntegMsg(card, 'email', r.ok ? 'Sent' : (r.error || 'Failed'), r.ok ? 'ok' : 'error');
+        window.adminToast(r.ok ? `Test email sent to ${to}` : (r.error || 'Send failed'), r.ok ? 'success' : 'error');
     }
 
     // ---------- Playground ----------
@@ -1963,8 +2397,10 @@ HARD RULES
         await populatePlaygroundModels();
     };
 
+    let _pgAbortCtrl = null;
     window.submitPlayground = async function() {
         const pgBtn = document.getElementById('pg-send-btn');
+        const pgStopBtn = document.getElementById('pg-stop-btn');
         const model_id = document.getElementById('pg-model-select').value;
         const system_prompt = document.getElementById('pg-system-prompt').value;
         const message = document.getElementById('pg-message').value;
@@ -1981,42 +2417,100 @@ HARD RULES
             return;
         }
 
+        if (_pgAbortCtrl) _pgAbortCtrl.abort();
+        _pgAbortCtrl = new AbortController();
+
         if (pgBtn) {
             pgBtn.disabled = true;
-            pgBtn.textContent = 'Sending...';
+            pgBtn.textContent = 'Streaming...';
         }
-        respBox.textContent = 'Waiting for response...';
+        if (pgStopBtn) pgStopBtn.classList.remove('hidden');
+        respBox.textContent = 'Connecting stream...';
         statsBox.textContent = '';
 
         try {
             const resp = await fetch('/api/admin/playground', {
                 method: 'POST',
-                headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({ model_id, system_prompt, message })
+                headers: {
+                    'content-type': 'application/json',
+                    'accept': 'text/event-stream'
+                },
+                body: JSON.stringify({ model_id, system_prompt, message }),
+                signal: _pgAbortCtrl.signal
             });
 
-            const data = await resp.json();
-
-            if (!resp.ok || data.error) {
-                respBox.textContent = `Error: ${data.error || resp.statusText}`;
-                return;
+            const ctype = resp.headers.get('content-type') || '';
+            if (!resp.ok && !ctype.includes('text/event-stream')) {
+                const errJson = await resp.json().catch(() => ({}));
+                throw new Error(errJson.error || resp.statusText);
             }
 
-            respBox.textContent = data.response || '(empty response)';
-            if (data.stats && statsBox) {
-                statsBox.textContent = `Tokens: In=${data.stats.inputTokens}, Out=${data.stats.outputTokens} | Cost: $${(data.stats.cost || 0).toFixed(6)}`;
+            if (ctype.includes('text/event-stream') && resp.body) {
+                const reader = resp.body.getReader();
+                const decoder = new TextDecoder();
+                let buf = '';
+                let accumulated = '';
+                respBox.textContent = '';
+
+                while (true) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    buf += decoder.decode(value, { stream: true });
+                    const parts = buf.split('\n\n');
+                    buf = parts.pop() || '';
+                    for (const part of parts) {
+                        for (const line of part.split('\n')) {
+                            if (!line.startsWith('data:')) continue;
+                            const raw = line.slice(5).trim();
+                            if (!raw) continue;
+                            let evt;
+                            try { evt = JSON.parse(raw); } catch { continue; }
+                            if (evt.error) {
+                                respBox.textContent = (accumulated ? accumulated + '\n\n' : '') + 'Error: ' + evt.error;
+                            } else if (typeof evt.token === 'string') {
+                                accumulated += evt.token;
+                                respBox.textContent = accumulated;
+                            } else if (evt.done && evt.stats) {
+                                statsBox.textContent = `Model=${evt.stats.model || model_id} | Tokens: In=${evt.stats.inputTokens}, Out=${evt.stats.outputTokens} | Cost: $${Number(evt.stats.cost || 0).toFixed(6)} | Latency: ${evt.stats.latencyMs || 0}ms`;
+                            }
+                        }
+                    }
+                }
+                if (!accumulated && !respBox.textContent) respBox.textContent = '(empty response)';
+            } else {
+                const data = await resp.json();
+                if (!resp.ok || data.error) {
+                    respBox.textContent = `Error: ${data.error || resp.statusText}`;
+                    return;
+                }
+                respBox.textContent = data.response || '(empty response)';
+                if (data.stats && statsBox) {
+                    statsBox.textContent = `Tokens: In=${data.stats.inputTokens}, Out=${data.stats.outputTokens} | Cost: $${(data.stats.cost || 0).toFixed(6)}`;
+                }
             }
         } catch (err) {
-            respBox.textContent = `Request failed: ${err.message}`;
+            if (err.name === 'AbortError') {
+                statsBox.textContent = 'Stream cancelled by admin.';
+            } else {
+                respBox.textContent = `Request failed: ${err.message}`;
+            }
         } finally {
+            _pgAbortCtrl = null;
+            if (pgStopBtn) pgStopBtn.classList.add('hidden');
             if (pgBtn) {
                 pgBtn.disabled = false;
-                pgBtn.textContent = 'Send Message';
+                pgBtn.textContent = '▶ Stream Response';
             }
         }
     };
 
-    // Keep the click listener as fallback if onclick attribute somehow fails
+    const pgStopBtn = document.getElementById('pg-stop-btn');
+    if (pgStopBtn) {
+        pgStopBtn.addEventListener('click', () => {
+            if (_pgAbortCtrl) _pgAbortCtrl.abort();
+        });
+    }
+
     const pgBtn = document.getElementById('pg-send-btn');
     if (pgBtn) {
         pgBtn.addEventListener('click', (e) => {
@@ -2044,19 +2538,19 @@ HARD RULES
                 tr.className = 'user-main-row';
                 const statusColor = log.status === 'sent' || log.status === 'console' ? '#16a34a' : '#dc2626';
                 tr.innerHTML = `
-                    <td style="white-space:nowrap;font-size:12px;">${formatDateTime(log.sent_at)}</td>
-                    <td><span style="background:var(--bg-page);padding:2px 6px;border-radius:4px;font-size:11px;border:1px solid var(--border);">${log.type || 'unknown'}</span></td>
-                    <td><div style="font-weight:600;font-size:13px;">${log.recipient_email}</div><div style="font-size:11px;color:var(--text-muted);">${log.user_email ? 'User: ' + log.display_name : 'No Account'}</div></td>
-                    <td><div style="font-size:13px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${log.subject}</div></td>
-                    <td>
-                        <span style="color:${statusColor};font-size:12px;font-weight:600;">${log.status.toUpperCase()}</span>
-                        ${log.error_message ? `<div style="font-size:10px;color:var(--danger);max-width:150px;white-space:normal;">${log.error_message}</div>` : ''}
+                    <td data-label="Date" style="white-space:nowrap;font-size:12px;">${escapeHTML(formatDateTime(log.sent_at))}</td>
+                    <td data-label="Type"><span style="background:var(--bg-page);padding:2px 6px;border-radius:4px;font-size:11px;border:1px solid var(--border);">${escapeHTML(log.type || 'unknown')}</span></td>
+                    <td data-label="Recipient"><div style="font-weight:600;font-size:13px;">${escapeHTML(log.recipient_email)}</div><div style="font-size:11px;color:var(--text-muted);">${log.user_email ? 'User: ' + escapeHTML(log.display_name || log.user_email) : 'No Account'}</div></td>
+                    <td data-label="Subject"><div style="font-size:13px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${escapeHTML(log.subject)}">${escapeHTML(log.subject)}</div></td>
+                    <td data-label="Status">
+                        <span style="color:${statusColor};font-size:12px;font-weight:600;">${escapeHTML(String(log.status || '').toUpperCase())}</span>
+                        ${log.error_message ? `<div style="font-size:10px;color:var(--danger);max-width:160px;white-space:normal;">${escapeHTML(log.error_message)}</div>` : ''}
                     </td>
                 `;
                 tbody.appendChild(tr);
             }
         } catch (err) {
-            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--danger);">${err.message}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--danger);">${escapeHTML(err.message)}</td></tr>`;
         }
     };
 
@@ -2097,7 +2591,7 @@ HARD RULES
         const bodyHtml = document.getElementById('manual-email-body').value.trim();
         
         if (!email || !subject || !bodyHtml) {
-            alert('Please fill in all fields.');
+            window.adminToast('Please fill in recipient, subject, and message body.', 'error');
             return;
         }
         
@@ -2112,11 +2606,11 @@ HARD RULES
             const data = await r.json();
             if (!data.ok) throw new Error(data.error || 'Failed to send');
             
-            alert(`Email sent successfully via ${data.mode}!`);
+            window.adminToast(`Email sent successfully via ${data.mode}!`, 'success');
             window.closeManualEmailModal();
             window.loadEmailLogs();
         } catch (err) {
-            alert(err.message);
+            window.adminToast(err.message, 'error');
         } finally {
             btn.disabled = false;
             btn.textContent = 'Send Email';
@@ -2159,19 +2653,23 @@ HARD RULES
             `;
 
             for (const c of data.rows) {
-                const nameA = c.user_a_name || c.user_a_email.split('@')[0];
-                const nameB = c.user_b_name || c.user_b_email.split('@')[0];
+                const rawNameA = c.user_a_name || (c.user_a_email || 'userA').split('@')[0];
+                const rawNameB = c.user_b_name || (c.user_b_email || 'userB').split('@')[0];
+                const nameA = escapeHTML(rawNameA);
+                const nameB = escapeHTML(rawNameB);
+                const emailA = escapeHTML(c.user_a_email || '');
+                const emailB = escapeHTML(c.user_b_email || '');
                 html += `
                     <tr style="border-bottom:1px solid var(--border);font-size:12px;">
                         <td style="padding:10px 12px;">
-                            <div style="font-weight:600;color:var(--text-primary);">${nameA} <span style="color:var(--text-muted);font-weight:normal;">(${c.user_a_email})</span></div>
-                            <div style="color:var(--text-muted);font-size:11px;">↔ ${nameB} <span>(${c.user_b_email})</span></div>
+                            <div style="font-weight:600;color:var(--text-primary);">${nameA} <span style="color:var(--text-muted);font-weight:normal;">(${emailA})</span></div>
+                            <div style="color:var(--text-muted);font-size:11px;">↔ ${nameB} <span>(${emailB})</span></div>
                         </td>
-                        <td style="padding:10px 12px;text-align:center;font-weight:600;">${c.msg_count || 0}</td>
-                        <td style="padding:10px 12px;color:var(--text-muted);white-space:nowrap;">${formatDateTime(c.last_at || c.created_at)}</td>
+                        <td style="padding:10px 12px;text-align:center;font-weight:600;">${Number(c.msg_count) || 0}</td>
+                        <td style="padding:10px 12px;color:var(--text-muted);white-space:nowrap;">${escapeHTML(formatDateTime(c.last_at || c.created_at))}</td>
                         <td style="padding:10px 12px;text-align:right;white-space:nowrap;">
-                            <button class="btn-subtle dm-view-btn" data-id="${c.id}" data-title="${nameA} & ${nameB}" style="padding:5px 10px;font-size:11px;font-weight:600;border-radius:6px;cursor:pointer;margin-right:6px;">View Chat</button>
-                            <a href="/api/admin/dm/conversations/${c.id}/download" style="padding:5px 10px;font-size:11px;font-weight:600;border-radius:6px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-primary);text-decoration:none;">.TXT</a>
+                            <button class="btn-subtle dm-view-btn" data-id="${escapeHTML(c.id)}" data-title="${nameA} &amp; ${nameB}" style="padding:5px 10px;font-size:11px;font-weight:600;border-radius:6px;cursor:pointer;margin-right:6px;">View Chat</button>
+                            <a href="/api/admin/dm/conversations/${encodeURIComponent(c.id)}/download" style="padding:5px 10px;font-size:11px;font-weight:600;border-radius:6px;border:1px solid var(--border);background:var(--card-bg);color:var(--text-primary);text-decoration:none;">.TXT</a>
                         </td>
                     </tr>
                 `;
@@ -2264,19 +2762,20 @@ HARD RULES
             }
 
             msgContainer.innerHTML = msgs.map(m => {
-                const sender = (m.sender_name || m.sender_email || `User #${m.sender_id}`).replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                const rawBody = (m.body || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const sender = escapeHTML(m.sender_name || m.sender_email || `User #${m.sender_id}`);
+                const rawBody = escapeHTML(m.body || '');
 
                 let contentHtml = '';
                 if (m.type === 'deleted') {
                     contentHtml = `<span style="color:var(--text-muted);font-style:italic;">🚫 This message was deleted</span>`;
                 } else {
                     let mediaHtml = '';
-                    if (m.media_url) {
-                        const url = m.media_url;
-                        const isImg = m.type === 'image' || /\.(jpg|jpeg|png|webp|gif|svg|avif)($|\?)/i.test(url) || url.includes('/uploads/dm/');
-                        const isVid = m.type === 'video' || /\.(mp4|webm|mov|mkv)($|\?)/i.test(url);
-                        const isAud = m.type === 'audio' || /\.(mp3|wav|ogg|m4a|aac|opus)($|\?)/i.test(url);
+                    const validUrl = safeMediaUrl(m.media_url);
+                    if (validUrl) {
+                        const url = escapeHTML(validUrl);
+                        const isImg = m.type === 'image' || /\.(jpg|jpeg|png|webp|gif|svg|avif)($|\?)/i.test(validUrl) || validUrl.includes('/uploads/dm/');
+                        const isVid = m.type === 'video' || /\.(mp4|webm|mov|mkv)($|\?)/i.test(validUrl);
+                        const isAud = m.type === 'audio' || /\.(mp3|wav|ogg|m4a|aac|opus)($|\?)/i.test(validUrl);
 
                         if (isVid) {
                             mediaHtml = `
@@ -2294,12 +2793,12 @@ HARD RULES
                             mediaHtml = `
                                 <div style="margin-top:3px;display:inline-flex;align-items:flex-end;gap:8px;">
                                     <a href="${url}" target="_blank" rel="noopener noreferrer" title="Click to view full photo in new tab" style="display:inline-block;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,0.18);background:#1a1a1a;line-height:0;box-shadow:0 2px 6px rgba(0,0,0,0.3);">
-                                        <img src="${url}" alt="Photo" style="max-height:85px;max-width:140px;object-fit:cover;display:block;border-radius:5px;cursor:pointer;transition:transform 0.15s ease,opacity 0.15s ease;" loading="lazy" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'" />
+                                        <img src="${url}" alt="Photo" style="max-height:85px;max-width:140px;object-fit:cover;display:block;border-radius:5px;cursor:pointer;transition:transform 0.15s ease,opacity 0.15s ease;" loading="lazy" />
                                     </a>
                                     <a href="${url}" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:var(--accent);text-decoration:none;opacity:0.9;padding-bottom:2px;">View ↗</a>
                                 </div>`;
                         } else {
-                            const filename = rawBody || url.split('/').pop() || 'Attachment';
+                            const filename = rawBody || escapeHTML(validUrl.split('/').pop() || 'Attachment');
                             mediaHtml = `
                                 <div style="margin-top:3px;">
                                     <a href="${url}" target="_blank" rel="noopener noreferrer" download style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);padding:3px 8px;border-radius:6px;color:var(--text-primary);text-decoration:none;font-size:11px;">
@@ -2311,7 +2810,7 @@ HARD RULES
                         }
                     }
 
-                    const isRawFilename = m.media_url && rawBody && (rawBody === m.media_url || m.media_url.endsWith('/' + rawBody) || /^[0-9]{10,}\.[a-z0-9]+$/i.test(rawBody));
+                    const isRawFilename = m.media_url && m.body && (m.body === m.media_url || m.media_url.endsWith('/' + m.body) || /^[0-9]{10,}\.[a-z0-9]+$/i.test(m.body));
                     const showText = rawBody && (!m.media_url || !isRawFilename);
 
                     contentHtml = `
@@ -2323,34 +2822,31 @@ HARD RULES
                 return `
                     <div style="display:flex;gap:6px;font-size:12px;padding:4px 0;align-items:flex-start;border-bottom:1px solid rgba(255,255,255,0.03);">
                         <span style="font-weight:600;color:var(--text-primary);width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0;">${sender}</span>
-                        <span style="color:var(--text-muted);font-size:10px;flex-shrink:0;padding-top:2px;">${formatDateTime(m.created_at)}</span>
+                        <span style="color:var(--text-muted);font-size:10px;flex-shrink:0;padding-top:2px;">${escapeHTML(formatDateTime(m.created_at))}</span>
                         <div style="color:var(--text-primary);flex:1;word-break:break-word;min-width:0;">${contentHtml}</div>
                     </div>
                 `;
             }).join('');
 
-            // Scroll to bottom of message list
             msgContainer.scrollTop = msgContainer.scrollHeight;
         } catch (err) {
-            msgContainer.innerHTML = `<p style="color:var(--danger);text-align:center;padding:20px;">Failed to load messages: ${err.message}</p>`;
+            msgContainer.innerHTML = `<p style="color:var(--danger);text-align:center;padding:20px;">Failed to load messages: ${escapeHTML(err.message)}</p>`;
         }
     }
 
     // Expose for external calls
     window.viewDmConversation = viewDmConversation;
 
-    // Bind DM logs tab and search events
-    document.querySelector('[data-tab="dm-logs"]')?.addEventListener('click', () => {
-        loadDmLogs(1, '');
-    });
-
+    // Bind DM logs controls cleanly
     document.getElementById('dm-log-search-btn')?.addEventListener('click', () => {
+        resetDmViewerState();
         const search = document.getElementById('dm-log-search')?.value.trim() || '';
         loadDmLogs(1, search);
     });
 
     document.getElementById('dm-log-search')?.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
+            resetDmViewerState();
             const search = e.target.value.trim();
             loadDmLogs(1, search);
         }
@@ -2358,31 +2854,150 @@ HARD RULES
 
     document.getElementById('dm-log-back')?.addEventListener('click', (e) => {
         e.preventDefault();
-        const viewer = document.getElementById('dm-log-viewer');
-        const listEl = document.getElementById('dm-log-list');
-        const pagEl = document.getElementById('dm-log-pagination');
-
-        if (viewer) {
-            viewer.classList.add('hidden');
-            viewer.style.display = 'none';
-        }
-        if (listEl && listEl.parentElement) {
-            listEl.parentElement.classList.remove('hidden');
-            listEl.parentElement.style.display = '';
-        }
-        if (pagEl) {
-            pagEl.classList.remove('hidden');
-            pagEl.style.display = 'flex';
-        }
+        resetDmViewerState();
     });
 
-    await loadKnown();
-    await loadStats();
-    await loadProviders();
-    await loadModels();
-    await loadRoutes();
-    await loadIntegrations();
-    await loadSettings();
-    await loadUsers();
-    await loadEmailLogs();
+    // Live Telemetry Socket & Activity Ticker
+    let liveFeedPaused = false;
+    const tickerEvents = [];
+    let debounceStatsTimer = null;
+    let debounceUsersTimer = null;
+
+    function pushTicker(icon, text, color = 'var(--text-secondary)') {
+        if (liveFeedPaused) return;
+        const t = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+        tickerEvents.unshift({ icon, text, color, t });
+        if (tickerEvents.length > 14) tickerEvents.length = 14;
+        const wrap = document.getElementById('live-ticker-list');
+        if (!wrap) return;
+        wrap.innerHTML = tickerEvents.map(ev =>
+            `<span class="live-ticker-chip" style="border-color:rgba(148,163,184,0.22);"><span>${escapeHTML(ev.icon)}</span><span style="color:${ev.color};">${escapeHTML(ev.text)}</span><span style="opacity:0.55;font-family:monospace;">${escapeHTML(ev.t)}</span></span>`
+        ).join('');
+    }
+
+    function scheduleStatsRefresh() {
+        if (debounceStatsTimer) return;
+        debounceStatsTimer = setTimeout(() => {
+            debounceStatsTimer = null;
+            loadStats();
+        }, 1000);
+    }
+
+    function scheduleUsersRefresh() {
+        if (debounceUsersTimer) return;
+        debounceUsersTimer = setTimeout(() => {
+            debounceUsersTimer = null;
+            const userSearch = document.getElementById('admin-user-search')?.value.trim();
+            const guestSearch = document.getElementById('admin-guest-search')?.value.trim();
+            if (!userSearch && !guestSearch) loadUsers();
+        }, 1200);
+    }
+
+    document.getElementById('live-pause-btn')?.addEventListener('click', () => {
+        liveFeedPaused = !liveFeedPaused;
+        const b = document.getElementById('live-pause-btn');
+        if (b) b.textContent = liveFeedPaused ? '▶ Resume Feed' : '⏸ Pause Feed';
+    });
+
+    document.getElementById('live-refresh-btn')?.addEventListener('click', async () => {
+        await Promise.allSettled([loadStats(), loadUsers()]);
+        window.adminToast('Live telemetry synced', 'success', 2000);
+    });
+
+    function connectAdminRealtimeSocket() {
+        if (typeof window.io !== 'function') return;
+        const statusWrap = document.getElementById('hud-socket-status');
+        try {
+            const sock = window.io({ transports: ['websocket', 'polling'] });
+            sock.on('connect', () => {
+                if (statusWrap) statusWrap.innerHTML = '<span class="live-pill-dot"></span><span style="color:#10b981;">LIVE</span>';
+                pushTicker('⚡', 'Connected to Admin live stream', '#10b981');
+            });
+            sock.on('disconnect', () => {
+                if (statusWrap) statusWrap.innerHTML = '<span class="live-pill-dot" style="background:#f59e0b;box-shadow:0 0 8px #f59e0b;"></span><span style="color:#f59e0b;">Reconnecting</span>';
+            });
+            sock.on('admin:presence', (p) => {
+                if (!p) return;
+                const hu = document.getElementById('hud-online-users');
+                const hg = document.getElementById('hud-online-guests');
+                if (hu) hu.textContent = p.onlineUsersCount ?? 0;
+                if (hg) hg.textContent = p.onlineGuestsCount ?? 0;
+                if (Array.isArray(cachedUsers) && cachedUsers.length) {
+                    const userSet = new Set((p.onlineUserIds || []).map(String));
+                    const guestSet = new Set((p.onlineGuestIds || []).map(String));
+                    let changed = false;
+                    for (const u of cachedUsers) {
+                        const next = u.is_guest ? guestSet.has(String(u.id)) : userSet.has(String(u.id));
+                        if (Boolean(u.is_online) !== next) {
+                            u.is_online = next ? 1 : 0;
+                            changed = true;
+                        }
+                    }
+                    if (changed) renderAllUserLists();
+                }
+            });
+            sock.on('admin:activity', (a) => {
+                if (!a) return;
+                const labelMap = {
+                    user_signup: 'New Signup',
+                    chat_uploaded: 'Chat Uploaded',
+                    plan_updated: 'Plan Updated',
+                    user_suspended: 'User Suspended',
+                    user_unsuspended: 'User Unsuspended',
+                };
+                const label = labelMap[a.action] || a.action || 'Activity';
+                pushTicker('✨', `${label}${a.email ? ': ' + a.email : (a.chatName ? ': ' + a.chatName : '')}`, 'var(--accent)');
+                scheduleUsersRefresh();
+                scheduleStatsRefresh();
+            });
+            sock.on('admin:usage', (u) => {
+                if (!u) return;
+                pushTicker('🤖', `${u.model || 'AI'} · $${Number(u.cost || 0).toFixed(5)} · ${u.latencyMs || 0}ms`);
+                scheduleStatsRefresh();
+            });
+            sock.on('admin:revenue', (r) => {
+                if (!r) return;
+                pushTicker('💎', `Revenue: ${r.plan || 'Pro'} ${r.currency || ''} ${r.amount || ''}`, '#10b981');
+                scheduleStatsRefresh();
+                scheduleUsersRefresh();
+            });
+            sock.on('admin:dm', (d) => {
+                if (!d) return;
+                pushTicker('💬', `DM from ${d.sender_name || d.sender_id}: ${(d.preview || '').slice(0, 32)}`);
+                if (!document.getElementById('tab-dm-logs')?.classList.contains('hidden')) {
+                    loadDmLogs(currentDmPage || 1, document.getElementById('dm-log-search')?.value.trim() || '');
+                }
+            });
+            sock.on('admin:visitor', (v) => {
+                if (!v) return;
+                pushTicker('🌐', `${v.country || 'Globe'} · ${v.device || 'Web'} → ${v.page || '/'}`);
+                scheduleStatsRefresh();
+            });
+            sock.on('admin:firewall', (f) => {
+                if (!f) return;
+                pushTicker('🛡️', `Firewall ${f.action}: ${f.ip || 'blocklist'}`, '#f59e0b');
+                if (typeof window.loadFirewallData === 'function') window.loadFirewallData();
+            });
+        } catch (err) {
+            console.warn('Admin socket init failed:', err);
+        }
+    }
+
+    // Trigger initial tab loader cleanly after all handlers exist
+    if (savedTab && document.getElementById(`tab-${savedTab}`)) {
+        triggerTabLoad(savedTab);
+    }
+
+    await Promise.allSettled([
+        loadKnown(),
+        loadStats(),
+        loadProviders(),
+        loadModels(),
+        loadRoutes(),
+        loadIntegrations(),
+        loadSettings(),
+        loadUsers(),
+        loadEmailLogs(),
+    ]);
+    connectAdminRealtimeSocket();
 })();

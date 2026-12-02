@@ -183,7 +183,13 @@ function canUseAI(user) {
 }
 
 // Express middleware
+const STATIC_ASSET_RE = /\.(css|js|png|jpg|jpeg|webp|svg|ico|woff2?|ttf|map)$/i;
 function authMiddleware(req, res, next) {
+    if (req.path && STATIC_ASSET_RE.test(req.path) && !req.path.startsWith('/api/')) {
+        req.session = null;
+        req.user = null;
+        return next();
+    }
     const token = req.cookies && req.cookies.session;
     const session = getSession(token);
     req.session = session;

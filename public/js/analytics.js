@@ -119,7 +119,7 @@
         }
     };
 
-    // Automatically track page view on load
+    // Automatically track page view on load + active heartbeat for accurate session dwell time
     if (document.readyState === 'complete' || document.readyState === 'interactive') {
         window.trackKothaEvent('page_view');
     } else {
@@ -127,5 +127,30 @@
             window.trackKothaEvent('page_view');
         });
     }
+
+    let _hbTimer = null;
+    function sendHeartbeat() {
+        if (document.visibilityState === 'hidden') return;
+        window.trackKothaEvent('heartbeat');
+    }
+    _hbTimer = setInterval(sendHeartbeat, 30000);
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            try {
+                if (window.location.pathname.startsWith('/admin')) return;
+                if (window.__USER__ && (window.__USER__.is_admin || window.__USER__.is_impersonating)) return;
+                if (document.cookie.includes('admin_impersonate_uid=')) return;
+                const payload = JSON.stringify({
+                    visitor_id: getVisitorId(),
+                    session_id: getSessionId(),
+                    event_type: 'heartbeat',
+                    page: window.location.pathname,
+                });
+                if (navigator.sendBeacon) {
+                    navigator.sendBeacon('/api/analytics/event', new Blob([payload], { type: 'application/json' }));
+                }
+            } catch (_) {}
+        }
+    });
 
 })();

@@ -44,7 +44,7 @@ router.post('/event', express.json(), (req, res) => {
 
         const now = Date.now();
         const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || req.ip || '';
-        const realIp = ip.split(',')[0].trim();
+        const realIp = ip.split(',')[0].trim().replace(/^::ffff:/i, '');
 
         // Also skip if IP matches any known admin IP
         try {
@@ -141,6 +141,17 @@ router.post('/event', express.json(), (req, res) => {
             now, 
             Object.keys(metadata).length ? JSON.stringify(metadata) : null
         );
+
+        if (typeof req.app?.locals?.emitAdminEvent === 'function' && event_type !== 'heartbeat') {
+            req.app.locals.emitAdminEvent('admin:visitor', {
+                visitor_id,
+                event_type,
+                page: page || '',
+                country: country_code,
+                device: device || '',
+                ts: now,
+            });
+        }
 
         res.status(200).json({ success: true });
     } catch (error) {

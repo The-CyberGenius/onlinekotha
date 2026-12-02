@@ -486,6 +486,19 @@ if (curFree && (curFree.value === '0' || curFree.value === '3')) {
 // Migration: add reply_to_id column if it doesn't exist
 try { db.prepare('ALTER TABLE dm_messages ADD COLUMN reply_to_id INTEGER').run(); } catch(e) { /* already exists */ }
 
+// Performance indexes for hot queries
+db.exec(`
+CREATE INDEX IF NOT EXISTS idx_chats_guest ON chats(guest_id);
+CREATE INDEX IF NOT EXISTS idx_conv_guest ON conversations(guest_id);
+CREATE INDEX IF NOT EXISTS idx_convmsg_conv_role_time ON conv_messages(conversation_id, role, created_at);
+CREATE INDEX IF NOT EXISTS idx_users_ip ON users(ip_address);
+CREATE INDEX IF NOT EXISTS idx_demo_updated ON demo_usage(updated_at);
+CREATE INDEX IF NOT EXISTS idx_dm_msg_unread ON dm_messages(conv_id, sender_id, read_at);
+CREATE INDEX IF NOT EXISTS idx_dm_msg_media ON dm_messages(media_url);
+CREATE INDEX IF NOT EXISTS idx_analytics_events_time ON analytics_events(created_at, event_type);
+CREATE INDEX IF NOT EXISTS idx_analytics_sessions_active ON analytics_sessions(last_active, visitor_id);
+`);
+
 function getSetting(key, fallback = null) {
     const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key);
     return row ? row.value : fallback;

@@ -196,7 +196,12 @@
         }
         renderStep(0);
 
-        let fakePct = 85;
+        let curBarPct = 85;
+        try {
+            const w = uploadProgressBar ? parseFloat(uploadProgressBar.style.width) : 0;
+            if (!isNaN(w) && w > curBarPct) curBarPct = Math.min(98, w);
+        } catch (_) {}
+        let fakePct = curBarPct;
         if (uploadProgressBar) uploadProgressBar.style.width = fakePct + '%';
         if (uploadPercentCounter) uploadPercentCounter.textContent = fakePct + '%';
         if (uploadMbCounter) uploadMbCounter.textContent = 'Processing files...';
@@ -469,7 +474,7 @@
         startProcessingUI();
 
         const abortCtrl = new AbortController();
-        const tid = setTimeout(() => abortCtrl.abort(), 120000);
+        const tid = setTimeout(() => abortCtrl.abort(), 300000);
         let completeResp;
         try {
             completeResp = await fetch('/api/upload/chunk-complete', {
@@ -598,7 +603,7 @@
         startProcessingUI();
 
         const abortCtrl = new AbortController();
-        const tid = setTimeout(() => abortCtrl.abort(), 120000);
+        const tid = setTimeout(() => abortCtrl.abort(), 300000);
         let completeResp;
         try {
             completeResp = await fetch('/api/upload/files-complete', {
@@ -672,11 +677,18 @@
 
         try {
             let resp;
+            const zipFiles = Array.from(files).filter(f => f.name.toLowerCase().endsWith('.zip'));
             if (files.length === 1) {
-                // Single file (ZIP or TXT) -> Chunked Upload (100% resilient for 200MB, 500MB, 1GB+)
+                // Single file (ZIP or TXT) -> Chunked Upload
                 resp = await uploadSingleFileChunked(files[0]);
+            } else if (zipFiles.length >= 1) {
+                // Prevent sending .zip archives into multi-file endpoint which expects raw extracted files
+                if (zipFiles.length > 1) {
+                    throw new Error('Please upload one WhatsApp .zip archive at a time.');
+                }
+                resp = await uploadSingleFileChunked(zipFiles[0]);
             } else {
-                // Multiple files / folder drop
+                // Multiple extracted files / folder drop
                 resp = await uploadMultipleFiles(files);
             }
             handleUploadSuccess(resp);

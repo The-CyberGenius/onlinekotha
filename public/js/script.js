@@ -1021,14 +1021,23 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!myName && currentChat !== 'kotha_assistant' && currentChat !== '__global__') return;
         if (!currentChat || renderStart <= 0 || displayedMessages.length === 0) return;
         const newStart = Math.max(0, renderStart - CHUNK_SIZE);
+        const addedCount = renderStart - newStart;
         renderChats(newStart, renderStart, 'older');
 
-        // Optional Memory Prune: Keep max 600 nodes
+        // Memory prune from bottom while counting actual message nodes
         if (renderEnd - renderStart > 600) {
-            renderEnd -= CHUNK_SIZE;
-            for (let i = 0; i < CHUNK_SIZE && chatContainer.lastElementChild; i++) {
+            const msgCount = chatContainer.querySelectorAll('[id^="msg-"]').length;
+            const excess = Math.max(addedCount, msgCount - 550);
+            let removedMsgs = 0;
+            while (removedMsgs < excess && chatContainer.lastElementChild) {
+                const el = chatContainer.lastElementChild;
+                if (el.id && el.id.startsWith('msg-')) removedMsgs++;
+                chatContainer.removeChild(el);
+            }
+            while (chatContainer.lastElementChild && chatContainer.lastElementChild.classList.contains('date-separator')) {
                 chatContainer.removeChild(chatContainer.lastElementChild);
             }
+            renderEnd = Math.max(renderStart, renderEnd - removedMsgs);
         }
     };
 
@@ -1036,16 +1045,27 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!myName && currentChat !== 'kotha_assistant' && currentChat !== '__global__') return;
         if (!currentChat || renderEnd >= displayedMessages.length || displayedMessages.length === 0) return;
         const newEnd = Math.min(displayedMessages.length, renderEnd + CHUNK_SIZE);
-        const oldScroll = scrollArea.scrollTop;
+        const oldScrollTop = scrollArea.scrollTop;
         renderChats(renderEnd, newEnd, 'newer');
 
-        // Prune from top
+        // Prune from top cleanly and compensate scrollTop by exact removed height
         if (renderEnd - renderStart > 600) {
-            renderStart += CHUNK_SIZE;
-            for (let i = 0; i < CHUNK_SIZE && chatContainer.firstElementChild; i++) {
-                chatContainer.removeChild(chatContainer.firstElementChild);
+            const msgNodes = chatContainer.querySelectorAll('[id^="msg-"]').length;
+            const excess = Math.max(CHUNK_SIZE, msgNodes - 550);
+            const heightBefore = scrollArea.scrollHeight;
+            let removedMsgs = 0;
+            while (removedMsgs < excess && chatContainer.firstElementChild) {
+                const el = chatContainer.firstElementChild;
+                if (el.id && el.id.startsWith('msg-')) removedMsgs++;
+                chatContainer.removeChild(el);
             }
-            scrollArea.scrollTop = oldScroll; // Maintain visual position
+            while (chatContainer.firstElementChild && chatContainer.firstElementChild.classList.contains('date-separator')) {
+                // Keep leading date separator for the first remaining message
+                break;
+            }
+            renderStart = Math.min(renderEnd, renderStart + removedMsgs);
+            const removedHeight = heightBefore - scrollArea.scrollHeight;
+            scrollArea.scrollTop = Math.max(0, oldScrollTop - removedHeight);
         }
     };
 
@@ -1316,20 +1336,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 currentText += currentTarget[index];
                 inputEl.placeholder = currentText + cursorChar;
                 index++;
-                const delay = currentTarget[index - 1] === ' ' ? 80 : (35 + Math.random() * 40);
+                const delay = currentTarget[index - 1] === ' ' ? 60 : 28;
                 inputEl.placeholderTimer = setTimeout(type, delay);
             } else {
-                let showCursor = true;
-                inputEl.placeholder = currentTarget + cursorChar;
-                inputEl.cursorTimer = setInterval(() => {
-                    if (document.activeElement === inputEl) {
-                        inputEl.placeholder = currentTarget;
-                        clearInterval(inputEl.cursorTimer);
-                        return;
-                    }
-                    showCursor = !showCursor;
-                    inputEl.placeholder = currentTarget + (showCursor ? cursorChar : '  ');
-                }, 500);
+                inputEl.placeholder = currentTarget;
             }
         };
 
@@ -1340,21 +1350,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (inputEl.cursorTimer) clearInterval(inputEl.cursorTimer);
                 inputEl.placeholder = inputEl.targetPlaceholderText || text;
             });
-            inputEl.addEventListener('blur', () => {
-                if (!inputEl.value) {
-                    animatePlaceholder(inputEl, inputEl.targetPlaceholderText || text);
-                }
-            });
         }
 
         type();
     };
 
     const loadData = async (chatName) => {
-        // Mark messages for this chat as still loading so features (e.g. Wrapped)
-        // don't show stale data from a previously opened chat (no mismatch).
+        // Mark messages for this chat as still loading and clear previous chat immediately to avoid stale flashes
         window.kothaChatLoading = true;
         window.kothaLoadedChat = null;
+        allMessages = [];
+        displayedMessages = [];
         const aiContainer = document.getElementById('ai-chat-container');
         if (aiContainer) aiContainer.innerHTML = '';
         try {
@@ -1449,6 +1455,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     if (data.error) {
                         statsInfo.innerText = "Error: " + data.error;
+                        chatContainer.innerHTML = `
+                            <div class="flex flex-col items-center justify-center py-16 px-4 text-center max-w-sm mx-auto">
+                                <div class="text-3xl mb-3">⚠️</div>
+                                <h3 class="text-sm font-bold text-gray-800 dark:text-gray-100 mb-1">Could not load chat</h3>
+                                <p class="text-xs text-gray-500 dark:text-gray-400 mb-4">${escapeHTML(data.error)}</p>
+                                <button type="button" onclick="window.location.reload()" class="px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl cursor-pointer">Reload App</button>
+                            </div>`;
                         window.kothaChatLoading = false;
                         return;
                     }
@@ -2418,62 +2431,67 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
         }
         try {
-            const resp = await fetch('/api/chats');
+            const [resp, metaResp] = await Promise.all([
+                fetch('/api/chats'),
+                fetch('/api/chats/meta').catch(() => null),
+            ]);
             if (resp.status === 401) {
-                // not logged in
                 return;
             }
             let chats = await resp.json();
-            
+
             // Kotha Assistant Injection
             const assistantHidden = localStorage.getItem('hide_kotha_assistant') === 'true';
             if (!assistantHidden && !chats.includes('kotha_assistant')) {
                 chats.push('kotha_assistant');
             }
             loadedChats = chats;
-            
-            fetch('/api/chats/meta').then(r => r.json()).then(metaMap => {
-                if (!window._chatMetaCache) window._chatMetaCache = {};
-                for (const [folder, meta] of Object.entries(metaMap)) {
-                    if (!window._chatMetaCache[folder]) window._chatMetaCache[folder] = {};
-                    if (typeof meta === 'object' && meta !== null) {
-                        window._chatMetaCache[folder].contactName = meta.display_name;
-                        window._chatMetaCache[folder].deletedByUser = meta.deleted_by_user;
-                        window._chatMetaCache[folder].messageCount = meta.message_count;
-                        window._chatMetaCache[folder].isGroup = meta.is_group === 1;
-                        window._chatMetaCache[folder].participants = meta.participants;
-                    } else {
-                        window._chatMetaCache[folder].contactName = meta; // backwards compatibility
-                    }
-                }
-                if (chats.includes('kotha_assistant')) {
-                    if (!window._chatMetaCache['kotha_assistant']) window._chatMetaCache['kotha_assistant'] = {};
-                    window._chatMetaCache['kotha_assistant'].contactName = "Kotha Assistant";
-                    window._chatMetaCache['kotha_assistant'].isGroup = false;
 
-                    const cacheMsgs = window._chatMsgCache && window._chatMsgCache['kotha_assistant'];
-                    if (cacheMsgs && cacheMsgs.length > 0) {
-                        const last = cacheMsgs[cacheMsgs.length - 1];
-                        window._chatMetaCache['kotha_assistant'].lastMessage = last.text.length > 40 ? last.text.slice(0, 40) + '…' : last.text;
-                        window._chatMetaCache['kotha_assistant'].lastTime = last.time || '';
-                    } else if (!window._chatMetaCache['kotha_assistant'].lastMessage) {
-                        const isImpersonating = window.__USER__ && window.__USER__.is_impersonating;
-                        const uKey = window.__USER__ ? `kotha_assistant_history_${window.__USER__.id}` : 'kotha_assistant_history';
-                        const stored = !isImpersonating ? localStorage.getItem(uKey) : null;
-                        let history = [];
-                        if (stored) { try { history = JSON.parse(stored); } catch(e){} }
-                        if (history.length > 0) {
-                            const last = history[history.length - 1];
-                            window._chatMetaCache['kotha_assistant'].lastMessage = last.text.length > 40 ? last.text.slice(0, 40) + '…' : last.text;
-                            window._chatMetaCache['kotha_assistant'].lastTime = last.time || '';
+            if (metaResp && metaResp.ok) {
+                try {
+                    const metaMap = await metaResp.json();
+                    if (!window._chatMetaCache) window._chatMetaCache = {};
+                    for (const [folder, meta] of Object.entries(metaMap)) {
+                        if (!window._chatMetaCache[folder]) window._chatMetaCache[folder] = {};
+                        if (typeof meta === 'object' && meta !== null) {
+                            window._chatMetaCache[folder].contactName = meta.display_name;
+                            window._chatMetaCache[folder].deletedByUser = meta.deleted_by_user;
+                            window._chatMetaCache[folder].messageCount = meta.message_count;
+                            window._chatMetaCache[folder].isGroup = meta.is_group === 1;
+                            window._chatMetaCache[folder].participants = meta.participants;
                         } else {
-                            window._chatMetaCache['kotha_assistant'].lastMessage = "Ask me anything about OnlineKotha…";
-                            window._chatMetaCache['kotha_assistant'].lastTime = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                            window._chatMetaCache[folder].contactName = meta;
                         }
                     }
+                } catch (_) {}
+            }
+            if (chats.includes('kotha_assistant')) {
+                if (!window._chatMetaCache) window._chatMetaCache = {};
+                if (!window._chatMetaCache['kotha_assistant']) window._chatMetaCache['kotha_assistant'] = {};
+                window._chatMetaCache['kotha_assistant'].contactName = "Kotha Assistant";
+                window._chatMetaCache['kotha_assistant'].isGroup = false;
+
+                const cacheMsgs = window._chatMsgCache && window._chatMsgCache['kotha_assistant'];
+                if (cacheMsgs && cacheMsgs.length > 0) {
+                    const last = cacheMsgs[cacheMsgs.length - 1];
+                    window._chatMetaCache['kotha_assistant'].lastMessage = last.text.length > 40 ? last.text.slice(0, 40) + '…' : last.text;
+                    window._chatMetaCache['kotha_assistant'].lastTime = last.time || '';
+                } else if (!window._chatMetaCache['kotha_assistant'].lastMessage) {
+                    const isImpersonating = window.__USER__ && window.__USER__.is_impersonating;
+                    const uKey = window.__USER__ ? `kotha_assistant_history_${window.__USER__.id}` : 'kotha_assistant_history';
+                    const stored = !isImpersonating ? localStorage.getItem(uKey) : null;
+                    let history = [];
+                    if (stored) { try { history = JSON.parse(stored); } catch(e){} }
+                    if (history.length > 0) {
+                        const last = history[history.length - 1];
+                        window._chatMetaCache['kotha_assistant'].lastMessage = last.text.length > 40 ? last.text.slice(0, 40) + '…' : last.text;
+                        window._chatMetaCache['kotha_assistant'].lastTime = last.time || '';
+                    } else {
+                        window._chatMetaCache['kotha_assistant'].lastMessage = "Ask me anything about OnlineKotha…";
+                        window._chatMetaCache['kotha_assistant'].lastTime = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    }
                 }
-                renderChatList(loadedChats, currentChat);
-            }).catch(() => {});
+            }
             const selector = document.getElementById('chat-selector');
             if (!selector) return;
             selector.innerHTML = '<option value="">Select a chat...</option>';
@@ -2524,7 +2542,9 @@ document.addEventListener('DOMContentLoaded', () => {
                             }
                         } catch(e) {}
 
-                        loadData(match);
+                        if (!window.__kothaSkipNextAutoOpen) {
+                            loadData(match);
+                        }
                         removeEmptyState();
 
                         // Keep mobile sidebar closed so the user stays inside the open chat after refresh
@@ -2847,49 +2867,44 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Expose for upload.js to refresh after import
+    // Expose for upload.js to refresh after import (avoid double-opening/focusing on mobile)
     window.refreshChats = async (selectName) => {
         if (selectName) {
             currentChat = selectName;
             window.currentChat = selectName; localStorage.setItem("kotha_active_chat", selectName);
-        }
-        await loadChatsList();
-        if (selectName) {
+            const prevSkip = window.__kothaSkipNextAutoOpen;
+            window.__kothaSkipNextAutoOpen = true;
+            try {
+                await loadChatsList();
+            } finally {
+                window.__kothaSkipNextAutoOpen = prevSkip;
+            }
             if (currentChat === '__global__' && typeof deactivateGlobalUI === 'function') {
                 deactivateGlobalUI();
             }
-            // Switch to chats tab if DM tab was active
             const tabChatsBtn = document.getElementById('tab-chats-btn');
-            if (tabChatsBtn) {
-                tabChatsBtn.click();
-            }
+            if (tabChatsBtn) tabChatsBtn.click();
             const dmChatArea = document.getElementById('dm-chat-area');
             if (dmChatArea) dmChatArea.style.display = 'none';
             const dmEmpty = document.getElementById('dm-empty-state');
             if (dmEmpty) dmEmpty.classList.add('hidden');
 
             const selector = document.getElementById('chat-selector');
-            if (selector) {
-                selector.value = selectName;
-            }
+            if (selector) selector.value = selectName;
 
-            // Remove empty state completely & show header and bottom input
             removeEmptyState();
-
-            // On mobile / compact mode: close sidebar so ONLY the chat side is visible!
             toggleSidebar(false);
-
-            // Re-render chat list with new active chat highlighted
             renderChatList(loadedChats, selectName);
-
-            // Load chat data
             await loadData(selectName);
 
-            // Focus AI input
-            setTimeout(() => {
-                const inp = document.getElementById('bottom-ai-input');
-                if (inp) inp.focus({ preventScroll: true });
-            }, 100);
+            if (window.innerWidth >= 768) {
+                setTimeout(() => {
+                    const inp = document.getElementById('bottom-ai-input');
+                    if (inp) inp.focus({ preventScroll: true });
+                }, 100);
+            }
+        } else {
+            await loadChatsList();
         }
     };
 
@@ -3906,15 +3921,18 @@ document.addEventListener('DOMContentLoaded', () => {
     // Explicit Button-Triggered Search Logic
     const searchResultsContainer = document.getElementById('search-results');
 
+    let _sidebarSearchDebounce = null;
     searchBox.addEventListener('input', (e) => {
-        const val = e.target.value.trim();
-        const normVal = normalizeSearchText(val);
-        
-        if (val.length > 0) {
+        const rawVal = e.target.value;
+        if (rawVal.trim().length > 0) {
             searchClearBtn.classList.remove('hidden');
         } else {
             searchClearBtn.classList.add('hidden');
         }
+        clearTimeout(_sidebarSearchDebounce);
+        _sidebarSearchDebounce = setTimeout(() => {
+        const val = rawVal.trim();
+        const normVal = normalizeSearchText(val);
 
         // Live filter chat list matching folder name, display name, contact name and participants
         let matchingChatCount = 0;
@@ -3995,6 +4013,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (searchResultsContainer) {
             searchResultsContainer.classList.remove('hidden');
         }
+        }, 140);
     });
 
     searchClearBtn.addEventListener('click', () => {
@@ -4151,11 +4170,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // ─── Auto-focus input on any keypress ───
-    // When user starts typing anywhere, focus the chat input automatically
+    // ─── Auto-focus input on any keypress (when no modal/overlay is open) ───
     document.addEventListener('keydown', (e) => {
-        // Only act when a chat is open
         if (!currentChat) return;
+        const activeOverlay = document.querySelector('#auth-modal[style*="flex"], #upgrade-modal:not(.hidden), #upload-modal:not(.hidden), #identity-modal:not(.hidden), #analytics-modal:not(.hidden), #wrapped-overlay:not(.hidden), #mobile-filter-modal:not(.hidden), #kotha-lang-modal-bg.open');
+        if (activeOverlay) return;
         const inp = document.getElementById('bottom-ai-input');
         if (!inp) return;
         // Don't steal focus if already in an input/textarea/contenteditable
@@ -5044,7 +5063,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Instant synchronous search on every keystroke
+        // Debounced search across large chats (140ms)
+        let _inlineDebounce = null;
         inlineSearchInput.addEventListener('input', (e) => {
             const val = e.target.value;
             if (clearInlineSearchBtn) {
@@ -5054,7 +5074,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     clearInlineSearchBtn.style.setProperty('display', 'none', 'important');
                 }
             }
-            performInlineChatSearch(val);
+            clearTimeout(_inlineDebounce);
+            _inlineDebounce = setTimeout(() => performInlineChatSearch(val), 140);
         });
     }
 
