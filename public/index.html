@@ -3354,23 +3354,21 @@
         /* ── Mobile Drawer ── */
         .mobile-drawer {
             position: fixed;
-            top: 70px;
-            left: 12px;
-            right: 12px;
-            background: rgba(255, 255, 255, 0.97);
-            backdrop-filter: blur(28px) saturate(180%);
-            -webkit-backdrop-filter: blur(28px) saturate(180%);
-            border: 1px solid var(--border-strong);
+            top: 66px;
+            left: 10px;
+            right: 10px;
+            background: #ffffff;
+            border: 1px solid rgba(15, 23, 42, 0.12);
             border-radius: 22px;
             padding: 18px 22px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
-            z-index: 999;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+            z-index: 1002;
             animation: drawerSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         html.dark .mobile-drawer {
-            background: rgba(15, 17, 28, 0.96);
-            border-color: rgba(255, 255, 255, 0.14);
-            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+            background: #0f111c;
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85);
         }
         @keyframes drawerSlide {
             from { opacity: 0; transform: translateY(-8px) scale(0.98); }
@@ -3482,21 +3480,21 @@
                 </button>
             </div>
         </div>
-        <!-- Mobile Navigation Drawer -->
-        <div id="mobile-nav-drawer" class="mobile-drawer hidden">
-            <a href="/#how" class="mobile-nav-link" onclick="closeMobileNav()">How it works</a>
-            <a href="/#features" class="mobile-nav-link" onclick="closeMobileNav()">Features</a>
-            <a href="/#trust" class="mobile-nav-link" onclick="closeMobileNav()">Privacy</a>
-            <a href="/pricing" class="mobile-nav-link">Pricing</a>
-            <a href="/blog" class="mobile-nav-link">Guides</a>
-            <div style="padding-top: 12px; margin-top: 8px; border-top: 1px solid var(--border); display: flex; gap: 10px;">
-                <a href="/app?action=import" class="btn cta-primary" style="width: 100%; min-height: 44px; text-decoration: none;">
-                    <span>Try Free App</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-                </a>
-            </div>
-        </div>
     </nav>
+    <!-- Mobile Navigation Drawer (outside nav to avoid nested fixed/backdrop-filter compositing bleed) -->
+    <div id="mobile-nav-drawer" class="mobile-drawer hidden">
+        <a href="/#how" class="mobile-nav-link" onclick="closeMobileNav()">How it works</a>
+        <a href="/#features" class="mobile-nav-link" onclick="closeMobileNav()">Features</a>
+        <a href="/#trust" class="mobile-nav-link" onclick="closeMobileNav()">Privacy</a>
+        <a href="/pricing" class="mobile-nav-link">Pricing</a>
+        <a href="/blog" class="mobile-nav-link">Guides</a>
+        <div style="padding-top: 12px; margin-top: 8px; border-top: 1px solid var(--border); display: flex; gap: 10px;">
+            <a href="/app?action=import" class="btn cta-primary" style="width: 100%; min-height: 44px; text-decoration: none;">
+                <span>Try Free App</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </div>
     <script>
         // nav-login uses inline-flex when shown; reveal it once styles are ready
         document.getElementById('nav-login').style.display = 'inline-flex';

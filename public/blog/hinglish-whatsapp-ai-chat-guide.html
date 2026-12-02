@@ -62,19 +62,23 @@
         .lg-nav-brand { display:flex; align-items:center; gap:8px; text-decoration:none; color:var(--heading); font-weight:700; white-space:nowrap; flex-shrink:0; }
         .lg-nav-actions { display:flex; align-items:center; gap:10px; flex-shrink:0; }
         .lg-back-link { font-size:13px; font-weight:600; color:var(--muted); text-decoration:none; white-space:nowrap; }
-        .lg-back-short, .lg-theme-short { display:none; }
+        .lg-back-short, .lg-theme-short, .lg-cta-short { display:none; }
         .lg-theme-btn { background:transparent; border:1px solid var(--border); border-radius:999px; padding:6px 10px; cursor:pointer; color:var(--heading); font-size:12px; font-weight:600; white-space:nowrap; }
         .lg-nav .cta-btn { padding:7px 14px; font-size:12.5px; white-space:nowrap; }
         @media (max-width: 640px) {
-            .lg-nav { width: calc(100% - 16px); margin: 8px auto 0; padding: 7px 10px; gap: 6px; }
-            .lg-nav-brand { gap: 6px; font-size: 14px; }
-            .lg-nav-brand img { width: 22px !important; height: 22px !important; }
-            .lg-nav-actions { gap: 6px; }
+            .lg-nav { width: calc(100% - 14px); margin: 8px auto 0; padding: 6px 10px; gap: 6px; }
+            .lg-nav-brand { gap: 5px; font-size: 13.5px; }
+            .lg-nav-brand img { width: 20px !important; height: 20px !important; }
+            .lg-nav-actions { gap: 5px; min-width: 0; }
             .lg-back-full, .lg-theme-full { display: none; }
             .lg-back-short, .lg-theme-short { display: inline; }
-            .lg-back-link { font-size: 12px; }
-            .lg-theme-btn { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-            .lg-nav .cta-btn { padding: 6px 11px; font-size: 11.5px; }
+            .lg-back-link { font-size: 11.5px; }
+            .lg-theme-btn, .lg-nav #kotha-nav-lang-btn { width: 28px !important; height: 28px !important; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; }
+            .lg-nav .cta-btn { padding: 6px 10px; font-size: 11.5px; }
+        }
+        @media (max-width: 440px) {
+            .lg-cta-full { display: none; }
+            .lg-cta-short { display: inline; }
         }
         .lg-card {
             background: var(--glass); backdrop-filter: blur(22px) saturate(185%);
@@ -126,7 +130,7 @@
         <div class="lg-nav-actions">
             <a href="/blog" class="lg-back-link"><span class="lg-back-full">&larr; All Guides</span><span class="lg-back-short">&larr; Guides</span></a>
             <button id="theme-toggle" type="button" aria-label="Toggle theme" class="lg-theme-btn"><span class="lg-theme-full">Theme</span><span class="lg-theme-short">🌓</span></button>
-            <a href="/#live-playground" class="cta-btn">Try Live Demo</a>
+            <a href="/#live-playground" class="cta-btn"><span class="lg-cta-full">Try Live Demo</span><span class="lg-cta-short">Demo</span></a>
         </div>
     </nav>
 
