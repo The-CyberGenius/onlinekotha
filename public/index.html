@@ -1284,146 +1284,234 @@
             align-items: center;
         }
 
-        .hero-brand-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            background: var(--card-bg);
-            border: 1px solid var(--border-strong);
-            border-radius: 8px;
-            padding: 6px 14px;
-
-            cursor: default;
-        }
-
-        .brand-pill-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            color: var(--accent-amber);
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: .12em;
-        }
-
-        .brand-pill-text {
-            font-size: 12.5px;
-            font-weight: 600;
-            color: var(--text-secondary);
-        }
-
-        .brand-pill-mobile-text {
-            display: none;
-        }
-
-        .brand-pill-arrow {
-            color: var(--text-muted);
-            display: flex;
-        }
-
-        @media (max-width: 640px) {
-            .brand-pill-desktop-text {
-                display: none;
-            }
-
-            .brand-pill-mobile-text {
-                display: inline;
-            }
-        }
-
         .hero-title-main {
             color: var(--text-primary);
         }
 
-        .hero-title-rotator-wrapper {
-            display: inline-block;
-            overflow: hidden;
-            vertical-align: bottom;
+        /* ── Apple Liquid Glass Hero Dual-Device Showcase ── */
+        .hero-stage-tabs {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 18px -6px rgba(15, 23, 42, 0.08);
+            margin-bottom: 18px;
         }
-
-        .hero-title-accent {
-            display: inline-block;
-            color: var(--accent);
+        html.dark .hero-stage-tabs {
+            background: rgba(22, 24, 38, 0.72);
+            border-color: rgba(255, 255, 255, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 24px -8px rgba(0, 0, 0, 0.45);
+        }
+        .hero-stage-tab {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 7px 14px;
+            border-radius: 999px;
             cursor: pointer;
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            transition: transform .32s cubic-bezier(.4, 0, .2, 1), opacity .32s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .hero-stage-tab:hover { color: var(--text-primary); }
+        .hero-stage-tab.active {
+            background: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 3px 10px -2px rgba(15, 23, 42, 0.14);
+        }
+        html.dark .hero-stage-tab.active {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.22);
         }
 
-        .hero-title-rotator-text.rotator-slide-down-out {
-            transform: translateY(115%);
-            opacity: 0;
+        .hero-device-stage {
+            position: relative;
+            width: 100%;
+            max-width: 960px;
+            margin: 6px auto 12px;
+            padding: 10px 14px 28px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 24px;
+        }
+        .hero-stage-pane {
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+        .hero-stage-pane.active {
+            display: flex;
+            animation: heroPaneFade 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes heroPaneFade {
+            from { opacity: 0; transform: translateY(8px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        .hero-title-rotator-text.rotator-slide-down-pre-in {
-            transform: translateY(-115%);
-            opacity: 0;
-            transition: none;
+        .hero-desktop-shell {
+            position: relative;
+            width: 100%;
+            max-width: 780px;
+            border-radius: 22px;
+            padding: 8px;
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.85), rgba(241, 245, 249, 0.52));
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid rgba(15, 23, 42, 0.1);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.95),
+                0 30px 70px -18px rgba(15, 23, 42, 0.22),
+                0 10px 24px -8px rgba(15, 23, 42, 0.08);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+            display: block;
+            text-decoration: none;
+        }
+        html.dark .hero-desktop-shell {
+            background: linear-gradient(160deg, rgba(30, 34, 52, 0.78), rgba(15, 18, 30, 0.72));
+            border-color: rgba(255, 255, 255, 0.16);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.18),
+                0 32px 72px -18px rgba(0, 0, 0, 0.65),
+                0 12px 28px -8px rgba(0, 0, 0, 0.35);
+        }
+        .hero-desktop-shell:hover {
+            transform: translateY(-3px);
+        }
+        .hero-desktop-img-wrap {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            aspect-ratio: 832 / 568;
+            background: #11131a;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+        html.dark .hero-desktop-img-wrap {
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+        .hero-desktop-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
-        .hero-title-rotator-text.rotator-slide-down-in {
-            transform: translateY(0);
-            opacity: 1;
+        .hero-mobile-shell {
+            position: relative;
+            width: 232px;
+            flex-shrink: 0;
+            margin-left: -96px;
+            margin-bottom: -14px;
+            border-radius: 38px;
+            padding: 8px;
+            background: linear-gradient(145deg, #3b3b46 0%, #16161d 45%, #2a2a33 100%);
+            border: 1.5px solid rgba(255, 255, 255, 0.24);
+            box-shadow:
+                inset 0 0 0 1.5px #07070b,
+                0 28px 54px -12px rgba(15, 23, 42, 0.45),
+                0 12px 24px -8px rgba(15, 23, 42, 0.22);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 6;
+            text-decoration: none;
+            display: block;
+        }
+        .hero-mobile-shell:hover {
+            transform: translateY(-5px);
+        }
+        .hero-mobile-img-wrap {
+            position: relative;
+            border-radius: 30px;
+            overflow: hidden;
+            aspect-ratio: 473 / 1024;
+            background: #0d1117;
+        }
+        .hero-mobile-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
-        .hero-cap-chips {
+        /* Auto sync screenshot Light vs Dark theme */
+        .hero-shot-dark { display: none !important; }
+        .hero-shot-light { display: block !important; }
+        html.dark .hero-shot-dark { display: block !important; }
+        html.dark .hero-shot-light { display: none !important; }
+
+        .hero-stage-caption-row {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 10px;
-            margin-bottom: 22px;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .hero-cap-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: var(--card-bg);
+            border: 1px solid var(--border);
         }
 
-        /* ── Hero Infinity Banner (Memories Too Showcase) ── */
-        .hero-banner-container {
-            width: 100%;
-            max-width: 860px;
-            margin: 36px auto 44px;
-            position: relative;
-            border-radius: 24px;
-            padding: 2px;
-            background: linear-gradient(135deg, rgba(168, 85, 247, 0.45), rgba(236, 72, 153, 0.25), rgba(99, 102, 241, 0.35));
-            box-shadow: 0 20px 50px -15px rgba(147, 51, 234, 0.25), 0 8px 24px -6px rgba(0, 0, 0, 0.12);
-            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
+        .hero-share-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(12px);
+            padding: 10px 18px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.9);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+            backdrop-filter: blur(14px);
+            z-index: 3000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .hero-share-toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
         }
 
-        html.light .hero-banner-container {
-            background: linear-gradient(135deg, rgba(147, 51, 234, 0.35), rgba(236, 72, 153, 0.2), rgba(99, 102, 241, 0.25));
-            box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.14), 0 0 35px -8px rgba(168, 85, 247, 0.22);
-        }
-
-        .hero-banner-container:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 28px 60px -15px rgba(147, 51, 234, 0.35), 0 12px 30px -6px rgba(0, 0, 0, 0.18);
-        }
-
-        .hero-banner-card {
-            position: relative;
-            border-radius: 22px;
-            overflow: hidden;
-            background: #05020a;
-            display: block;
-        }
-
-        .hero-banner-card img {
-            width: 100%;
-            height: auto;
-            display: block;
-            aspect-ratio: 1024 / 341;
-            object-fit: cover;
-        }
-
-        @media (max-width: 768px) {
-            .hero-banner-container {
-                max-width: 100%;
-                margin: 26px auto 32px;
-                border-radius: 18px;
+        @media (max-width: 820px) {
+            .hero-device-stage {
+                flex-direction: column;
+                align-items: center;
+                gap: 18px;
+                padding: 4px 0 12px;
             }
-
-            .hero-banner-card {
+            .hero-mobile-shell {
+                order: -1;
+                width: min(268px, 76vw);
+                margin-left: 0;
+                margin-bottom: 0;
+            }
+            .hero-desktop-shell {
+                max-width: 100%;
                 border-radius: 16px;
+                padding: 6px;
+            }
+            .hero-desktop-img-wrap {
+                border-radius: 11px;
             }
         }
 
@@ -1867,21 +1955,6 @@
         html:not(.dark) .hero-btn-secondary:hover {
             background: var(--bg-soft);
             border-color: var(--border-strong);
-        }
-
-        .hero-trust-chips {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 8px 20px;
-            font-size: 13px;
-            color: var(--text-muted);
-        }
-
-        .hero-trust-chips span {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
         }
 
         /* ── Apple Liquid Glass Flash Pills & Use-Case Showcase ── */
@@ -3034,11 +3107,6 @@
                 max-width: 100% !important;
             }
 
-            .vault-presentation-wrapper {
-                padding: 16px 14px 28px !important;
-                overflow: visible !important;
-            }
-
             .phone-mockup {
                 width: 296px !important;
                 max-width: calc(100vw - 44px) !important;
@@ -3511,29 +3579,29 @@
     <section class="hero sec" style="position: relative; overflow-x: clip; overflow-y: visible;">
         <div class="wrap hero-centered">
             <!-- Liquid Glass Eyebrow Pill -->
-            <div class="rise d1" style="display:flex; justify-content:center; margin-bottom: 20px;">
+            <div class="rise d1" style="display:flex; justify-content:center; margin-bottom: 18px;">
                 <div class="wrapped-hud-pill" style="margin-bottom:0; padding:6px 15px; font-size:12px;">
                     <span class="hud-beacon" aria-hidden="true"></span>
-                    <span>Private sanctuary for the conversations you never want to lose</span>
+                    <span>Upload any WhatsApp .zip / .txt &rarr; Talk in their real voice + Story Wrapped</span>
                 </div>
             </div>
 
             <h1 class="display rise d1 hero-title-main"
-                style="margin-bottom:18px; font-weight: 700; letter-spacing: -0.038em; font-size: clamp(34px, 5.2vw, 58px); line-height: 1.12; overflow: visible;">
-                <span class="hero-title-prefix">Talk to someone you deeply miss.</span><br>
-                <span style="color: var(--text-primary); line-height: 1.15;">WhatsApp Chat AI &amp; Memory Archive</span>
+                style="margin-bottom:16px; font-weight: 700; letter-spacing: -0.038em; font-size: clamp(33px, 5vw, 56px); line-height: 1.1; overflow: visible;">
+                <span class="hero-title-prefix">Never lose someone you love to a dead phone.</span><br>
+                <span style="color: var(--accent); line-height: 1.14;">Chat with your WhatsApp memories.</span>
             </h1>
             <p class="lead rise d2"
-                style="font-size: clamp(16px, 1.65vw, 19px); color: var(--text-secondary); max-width: 630px; margin: 0 auto 24px; font-weight: 400; line-height: 1.65; text-wrap: balance;">
-                Upload any exported WhatsApp chat in 30 seconds — speak with an AI that learns their real warmth, Hinglish slang, and humor, or relive best-friend Wrapped stories privately.
+                style="font-size: clamp(15.5px, 1.6vw, 18.5px); color: var(--text-secondary); max-width: 640px; margin: 0 auto 22px; font-weight: 400; line-height: 1.62; text-wrap: balance;">
+                Drop your exported WhatsApp chat in 30 seconds. Relive late-night highlights as shareable <strong>Chat Wrapped</strong> stories &mdash; or text an AI that mirrors their exact Hinglish slang, tone, and care.
             </p>
 
             <!-- Liquid Glass Emotional Selector Bar (Syncs to Playground) -->
             <div class="hero-flash-wrap rise d2">
                 <div class="hero-flash-tabs" id="hero-flash-tabs" role="tablist" aria-label="Primary use cases">
-                    <button type="button" class="hero-flash-pill active" data-uc="grief" onclick="selectLandingUseCase('grief', false)">Loved One Passed Away</button>
-                    <button type="button" class="hero-flash-pill" data-uc="ex" onclick="selectLandingUseCase('ex', false)">Ex-Partner &amp; Closure</button>
-                    <button type="button" class="hero-flash-pill" data-uc="wrapped" onclick="selectLandingUseCase('wrapped', false)">Couples &amp; Friends Wrapped</button>
+                    <button type="button" class="hero-flash-pill active" role="tab" aria-selected="true" data-uc="grief" onclick="selectLandingUseCase('grief', false)">Loved One Passed Away</button>
+                    <button type="button" class="hero-flash-pill" role="tab" aria-selected="false" data-uc="ex" onclick="selectLandingUseCase('ex', false)">Ex-Partner &amp; Closure</button>
+                    <button type="button" class="hero-flash-pill" role="tab" aria-selected="false" data-uc="wrapped" onclick="selectLandingUseCase('wrapped', false)">Couples &amp; Friends Wrapped</button>
                 </div>
                 <div class="hero-flash-caption">
                     <span id="hero-flash-text">Phones break and backups expire — hear a parent or loved one's comforting words anytime.</span>
@@ -3541,8 +3609,8 @@
                 </div>
             </div>
 
-            <!-- Two Calm Primary Actions (Reduced Decision Friction) -->
-            <div class="hero-cta-group rise d3" style="margin-bottom:16px;">
+            <!-- Two Calm Primary Actions (Zero Sign-up Friction for Demo) -->
+            <div class="hero-cta-group rise d3" style="margin-bottom:12px;">
                 <a href="/app?action=import" id="hero-cta" class="btn cta-primary hero-btn-main" style="border-radius:999px; padding:0 26px;">
                     <span>Upload WhatsApp Chat — Free</span>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -3553,14 +3621,15 @@
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                     </svg>
-                    <span>Try Live AI Sample</span>
+                    <span>Try Sample Chat (No Sign Up)</span>
                 </a>
             </div>
-            <div class="rise d3" style="margin-bottom:18px;">
-                <a href="#demo-story-mockup" id="hero-scroll-demo" style="font-size:13px; font-weight:500; color:var(--text-muted); text-decoration:none; display:inline-flex; align-items:center; gap:5px; transition:color 0.2s;" onmouseover="this.style.color='var(--text-primary)'" onmouseout="this.style.color='var(--text-muted)'">
-                    <span>Preview 7-slide Chat Wrapped below</span>
-                    <span>&darr;</span>
-                </a>
+            <div class="rise d3" style="margin-bottom:18px; font-size:12.5px; color:var(--text-muted); display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;">
+                <span>No credit card</span>
+                <span>&middot;</span>
+                <span>5 free guest replies instantly</span>
+                <span>&middot;</span>
+                <a href="#demo-story-mockup" id="hero-scroll-demo" style="color:var(--accent); font-weight:600; text-decoration:none;">See 7-slide Wrapped &darr;</a>
             </div>
 
             <!-- Single Unified Frosted Trust & Reach Strip -->
@@ -3571,7 +3640,7 @@
                 </div>
                 <div class="metric-divider"></div>
                 <div class="metric-item">
-                    <span class="metric-num">TLS + Isolated</span>
+                    <span class="metric-num">Private Vault</span>
                     <span class="metric-label">never trains public AI</span>
                 </div>
                 <div class="metric-divider"></div>
@@ -3581,18 +3650,67 @@
                 </div>
                 <div class="metric-divider"></div>
                 <div class="metric-item">
-                    <a href="https://play.google.com/store/apps/developer?id=okshiva" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary); font-size:12px; font-weight:500; text-decoration:none;">Web &bull; iOS &bull; <span style="color:var(--accent); font-weight:600;">Android App &nearr;</span></a>
+                    <a href="https://play.google.com/store/apps/developer?id=okshiva" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary); font-size:12px; font-weight:500; text-decoration:none;">Desktop &bull; iOS &bull; <span style="color:var(--accent); font-weight:600;">Android App &nearr;</span></a>
                 </div>
             </div>
 
-            <!-- Interactive Virtual Phone Mockup Showcase (Clean Chat Wrapped Preview) -->
+            <!-- Real Desktop + Mobile App Showcase & Interactive Wrapped Toggle -->
             <div class="rise d4 mockup-wrapper" id="demo-story-mockup">
-                <div class="wrapped-hud-pill">
-                    <span class="hud-beacon" aria-hidden="true"></span>
-                    <span>Interactive 7-Slide Chat Wrapped Preview</span>
+                <div class="hero-stage-tabs" role="tablist" aria-label="Product preview mode">
+                    <button type="button" class="hero-stage-tab active" role="tab" aria-selected="true" data-stage="app" onclick="switchHeroShowcase('app')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                        <span>Live App (Desktop + Mobile)</span>
+                    </button>
+                    <button type="button" class="hero-stage-tab" role="tab" aria-selected="false" data-stage="wrapped" onclick="switchHeroShowcase('wrapped')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                        <span>7-Slide Chat Wrapped</span>
+                    </button>
                 </div>
 
-                <div class="phone-presentation-wrapper">
+                <!-- Mode 1: Real Desktop + Mobile Screenshots inside Apple Liquid Glass Frames -->
+                <div class="hero-stage-pane active" id="hero-stage-app">
+                    <div class="hero-device-stage">
+                        <a href="/app?action=demo" class="hero-desktop-shell" title="Open live interactive Sarah &amp; Alex sample chat">
+                            <div class="hero-desktop-img-wrap">
+                                <picture class="hero-shot-light">
+                                    <source srcset="/img/hero-app-desktop-light.webp" type="image/webp">
+                                    <img src="/img/hero-app-desktop-light.png" alt="OnlineKotha Desktop Web App showing WhatsApp chat history, context highlight suggestions, and AI reply bar" width="832" height="568" fetchpriority="high" decoding="sync">
+                                </picture>
+                                <picture class="hero-shot-dark">
+                                    <source srcset="/img/hero-app-desktop-dark.webp" type="image/webp">
+                                    <img src="/img/hero-app-desktop-dark.png" alt="OnlineKotha Desktop Web App Dark Mode showing WhatsApp chat memory and AI suggestions" width="832" height="568" decoding="async">
+                                </picture>
+                            </div>
+                        </a>
+
+                        <a href="/app?action=demo" class="hero-mobile-shell" title="Open mobile web experience">
+                            <div class="hero-mobile-img-wrap">
+                                <picture class="hero-shot-light">
+                                    <source srcset="/img/hero-app-mobile-light.webp" type="image/webp">
+                                    <img src="/img/hero-app-mobile-light.png" alt="OnlineKotha Mobile App view showing WhatsApp bubbles, highlight suggestions, and Wrapped dock" width="473" height="1024" fetchpriority="high" decoding="sync">
+                                </picture>
+                                <picture class="hero-shot-dark">
+                                    <source srcset="/img/hero-app-mobile-dark.webp" type="image/webp">
+                                    <img src="/img/hero-app-mobile-dark.png" alt="OnlineKotha Mobile App Dark Mode showing WhatsApp bubbles and AI input" width="473" height="1024" decoding="async">
+                                </picture>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="hero-stage-caption-row">
+                        <span class="hero-cap-badge">💬 Native WhatsApp thread view</span>
+                        <span class="hero-cap-badge">✨ Context highlight pills to start instantly</span>
+                        <span class="hero-cap-badge">📊 1-tap Stats, Media &amp; Chat Wrapped</span>
+                    </div>
+                </div>
+
+                <!-- Mode 2: Interactive Virtual Phone Mockup Showcase (7-Slide Wrapped Preview) -->
+                <div class="hero-stage-pane" id="hero-stage-wrapped">
+                    <div class="wrapped-hud-pill">
+                        <span class="hud-beacon" aria-hidden="true"></span>
+                        <span>Interactive 7-Slide Chat Wrapped Preview</span>
+                    </div>
+
+                    <div class="phone-presentation-wrapper">
                     <!-- Realistic Titanium Phone Mockup Chassis -->
                     <div class="phone-mockup" id="landing-phone-mockup">
                         <span class="phone-hw-btn phone-hw-action" aria-hidden="true"></span>
@@ -3735,6 +3853,7 @@
                         stroke-linecap="round" stroke-linejoin="round">
                         <path d="M9 18l6-6-6-6" />
                     </svg>
+                </div>
                 </div>
             </div>
         </div>
@@ -4359,12 +4478,12 @@
             <div class="dim"
                 style="font-size:13px;font-weight:400;color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 6px;">
                 <span
-                    style="display:inline-flex; align-items:center; gap:6px; background: var(--bg-soft); border: 1px solid var(--border); padding: 4px 12px; border-radius: 6px;">
+                    style="display:inline-flex; align-items:center; gap:6px; background: var(--bg-soft); border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px;">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                         stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
-                    <span>12 free AI replies &bull; Chat Wrapped included</span>
+                    <span>Start free in 30 seconds &bull; Chat Wrapped included &bull; Delete everything in 1 click</span>
                 </span>
             </div>
         </div>
@@ -4735,7 +4854,7 @@
 
             requestAnimationFrame(() => goToSlide(0, true));
 
-            // Share button handler
+            // Share button handler (non-blocking Liquid Glass toast)
             if (shareBtn) {
                 shareBtn.addEventListener('click', (e) => {
                     e.preventDefault();
@@ -4747,8 +4866,18 @@
                             url: window.location.href,
                         }).catch(() => { });
                     } else {
-                        navigator.clipboard?.writeText(window.location.href);
-                        alert('Link copied to clipboard!');
+                        navigator.clipboard?.writeText(window.location.href).catch(() => {});
+                        let toast = document.getElementById('hero-share-toast');
+                        if (!toast) {
+                            toast = document.createElement('div');
+                            toast.id = 'hero-share-toast';
+                            toast.className = 'hero-share-toast';
+                            toast.textContent = '✓ Story link copied to clipboard';
+                            document.body.appendChild(toast);
+                        }
+                        toast.classList.add('show');
+                        clearTimeout(toast._t);
+                        toast._t = setTimeout(() => toast.classList.remove('show'), 2400);
                     }
                 });
             }
@@ -4821,11 +4950,31 @@
                 });
             }
         })();
-        // ── Hero Explore Interactive Demo Scroll & Activation ──
+        // ── Hero Dual-Stage Showcase Switcher & Scroll Activation ──
         (function () {
+            window.switchHeroShowcase = function (mode) {
+                const isWrapped = mode === 'wrapped';
+                document.querySelectorAll('.hero-stage-tab').forEach((btn) => {
+                    const active = btn.dataset.stage === mode;
+                    btn.classList.toggle('active', active);
+                    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+                });
+                const appPane = document.getElementById('hero-stage-app');
+                const wrappedPane = document.getElementById('hero-stage-wrapped');
+                appPane?.classList.toggle('active', !isWrapped);
+                wrappedPane?.classList.toggle('active', isWrapped);
+                if (isWrapped && typeof window.switchMockupView === 'function') {
+                    window.switchMockupView('wrapped', { reset: false, instant: true });
+                    window.startStoryTimer?.();
+                } else {
+                    window.pauseStoryTimer?.();
+                }
+            };
+
             document.querySelectorAll('#hero-scroll-demo, a[href="#demo-story-mockup"]').forEach((trigger) => {
                 trigger.addEventListener('click', function (e) {
                     e.preventDefault();
+                    window.switchHeroShowcase('wrapped');
                     if (typeof window.switchMockupView === 'function') {
                         window.switchMockupView('wrapped', { reset: true, instant: true });
                     }
@@ -5103,7 +5252,7 @@
             try {
                 const r = await fetch('/api/auth/me?_t=' + Date.now());
                 const d = await r.json();
-                if (d.user) {
+                if (d.user && !d.user.is_guest) {
                     window.kothaUser = d.user;
                     const dest = d.user.is_admin ? '/admin.html' : '/app';
                     const label = d.user.is_admin ? 'Admin Panel' : 'Open App';
@@ -5114,10 +5263,12 @@
                         } else if (a.id === 'nav-cta') {
                             a.href = dest;
                             a.innerHTML = label;
-                        } else if (a.id === 'hero-cta' || a.id === 'final-cta') {
+                        } else if (a.id === 'hero-cta' || a.id === 'final-cta' || a.id === 'story-cta-btn') {
                             a.href = '/app';
                             a.innerHTML = '<span>Open Web App</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>';
-                        } else if (/get|start|bring|preserv|free|talking|demo|see your chat|open app/i.test(a.textContent)) {
+                        } else if (a.href && a.href.includes('action=demo')) {
+                            // Keep interactive live sample button intact
+                        } else if (/get|start|bring|preserv|talking|see your chat|open app|open web app/i.test(a.textContent)) {
                             a.href = '/app';
                             a.innerHTML = 'Open App';
                         } else if (a.id !== 'nav-logout-btn') {
@@ -5312,7 +5463,9 @@
 
                 // Update Hero flash pills + caption
                 document.querySelectorAll('#hero-flash-tabs .hero-flash-pill').forEach((btn) => {
-                    btn.classList.toggle('active', btn.dataset.uc === id);
+                    const active = btn.dataset.uc === id;
+                    btn.classList.toggle('active', active);
+                    btn.setAttribute('aria-selected', active ? 'true' : 'false');
                 });
                 const cap = document.getElementById('hero-flash-text');
                 if (cap) cap.textContent = CAPTIONS[id];
