@@ -316,20 +316,26 @@
             background: #6366f1 !important; border-color: transparent !important; color: #ffffff !important;
             box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
         }
-        .tool-pill {
+        a.tool-pill, html:not(.dark) a.tool-pill {
             padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600;
-            border: 1px solid rgba(15, 23, 42, 0.12); background: rgba(255, 255, 255, 0.78);
-            color: #1e293b !important; text-decoration: none; transition: all 0.2s ease;
+            border: 1px solid rgba(15, 23, 42, 0.14); background: rgba(255, 255, 255, 0.86);
+            color: #1e293b; text-decoration: none; transition: all 0.2s ease; display: inline-flex; align-items: center;
         }
-        .tool-pill:hover { border-color: #6366f1; }
-        html.dark .tool-pill, .dark .tool-pill {
-            background: rgba(255, 255, 255, 0.08) !important;
-            border-color: rgba(255, 255, 255, 0.16) !important;
-            color: #f1f5f9 !important;
+        a.tool-pill:hover { border-color: #6366f1; }
+        html.dark a.tool-pill, html.dark a.tool-pill:visited, .dark a.tool-pill, .dark a.tool-pill:visited {
+            background: rgba(255, 255, 255, 0.10) !important;
+            border-color: rgba(255, 255, 255, 0.22) !important;
+            color: #f8fafc !important;
         }
-        html.dark .tool-pill:hover, .dark .tool-pill:hover {
-            border-color: rgba(129, 140, 248, 0.55) !important;
-            background: rgba(99, 102, 241, 0.16) !important;
+        html.dark a.tool-pill:hover, .dark a.tool-pill:hover {
+            border-color: rgba(129, 140, 248, 0.65) !important;
+            background: rgba(99, 102, 241, 0.22) !important;
+            color: #ffffff !important;
+        }
+        .blog-back-short { display: none; }
+        @media (max-width: 520px) {
+            .blog-back-long { display: none; }
+            .blog-back-short { display: inline; }
         }
 
         /* Line clamp utilities for neat multi-line titles */
@@ -430,13 +436,13 @@
 
 <!-- Nav -->
 <nav class="backdrop-blur-xl sticky top-0 z-50">
-    <div class="max-w-6xl mx-auto px-5 py-4 flex items-center justify-between">
-        <a href="/" class="flex items-center gap-2.5 group">
-            <img src="/logo.svg" alt="Kotha Logo" class="w-8 h-8 object-contain transition-transform group-hover:scale-105" />
-            <span class="font-bold text-[18px] logo-text tracking-tight">Kotha</span>
+    <div class="max-w-6xl mx-auto px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between gap-2">
+        <a href="/" class="flex items-center gap-2 group shrink-0">
+            <img src="/logo.svg" alt="Kotha Logo" class="w-7 h-7 sm:w-8 sm:h-8 object-contain transition-transform group-hover:scale-105" />
+            <span class="font-bold text-[17px] sm:text-[18px] logo-text tracking-tight whitespace-nowrap">Kotha</span>
         </a>
-        <div class="flex items-center gap-4">
-            <button id="theme-toggle" class="p-2 rounded-lg theme-btn transition-colors">
+        <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+            <button id="theme-toggle" class="p-2 rounded-lg theme-btn transition-colors shrink-0" aria-label="Toggle theme">
                 <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4.22 3.22a1 1 0 011.415 0l.708.707a1 1 0 01-1.414 1.414l-.707-.707a1 1 0 010-1.414zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM14.95 15.657a1 1 0 010 1.414l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 0zM10 16a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zm-4.22-3.22a1 1 0 010-1.415l-.708-.707a1 1 0 011.414-1.414l.707.707a1 1 0 01-1.414 1.414zM2 10a1 1 0 011-1h1a1 1 0 110 2H3a1 1 0 01-1-1zm1.293-4.95a1 1 0 011.414 0l.707.707a1 1 0 01-1.414 1.414L3.293 6.464a1 1 0 010-1.414zM10 5a5 5 0 100 10 5 5 0 000-10z"></path>
                 </svg>
@@ -444,7 +450,7 @@
                     <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
                 </svg>
             </button>
-            <a href="/" class="text-[14px] nav-link transition font-medium">← Back to App</a>
+            <a href="/" class="text-[13px] sm:text-[14px] nav-link transition font-medium whitespace-nowrap"><span class="blog-back-long">← Back to App</span><span class="blog-back-short">← App</span></a>
         </div>
     </div>
 </nav>
@@ -1428,6 +1434,6 @@
             });
         })();
     </script>
-    <script src="/js/translator.js?v=2" defer></script>
+    <script src="/js/translator.js?v=3" defer></script>
 </body>
 </html>

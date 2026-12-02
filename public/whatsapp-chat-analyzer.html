@@ -52,7 +52,15 @@
         .nav-links { display:flex; align-items:center; gap:18px; font-size:13.5px; color:var(--muted); }
         .nav-links a { color:var(--muted); text-decoration:none; font-weight:500; }
         .nav-links a:hover { color:var(--text); }
-        @media(max-width:768px){ .nav-links{display:none;} }
+        @media(max-width:768px){
+            .nav-links{display:none;}
+            .wrap{padding:0 14px;}
+            .nav-inner{height:56px; gap:8px;}
+            .brand{gap:6px; font-size:15px; flex-shrink:0;}
+            .brand img{width:22px; height:22px;}
+            nav .btn-primary{padding:7px 10px !important; font-size:12px !important; white-space:nowrap;}
+            input, select, textarea{font-size:16px !important;}
+        }
         .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 18px; border-radius:10px; font-weight:600; font-size:13.5px; text-decoration:none; cursor:pointer; border:1px solid transparent; transition:all .15s; font-family:inherit; }
         .btn-primary { background:var(--text); color:var(--bg); }
         .btn-secondary { background:var(--card); color:var(--text); border-color:var(--border); }
@@ -380,6 +388,6 @@
         };
         runSampleStats();
     </script>
-    <script src="/js/translator.js?v=2" defer></script>
+    <script src="/js/translator.js?v=3" defer></script>
 </body>
 </html>

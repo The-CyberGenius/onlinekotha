@@ -59,6 +59,23 @@
             border: 1px solid var(--border); box-shadow: var(--shadow);
             display: flex; align-items: center; justify-content: space-between; gap: 12px;
         }
+        .lg-nav-brand { display:flex; align-items:center; gap:8px; text-decoration:none; color:var(--heading); font-weight:700; white-space:nowrap; flex-shrink:0; }
+        .lg-nav-actions { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+        .lg-back-link { font-size:13px; font-weight:600; color:var(--muted); text-decoration:none; white-space:nowrap; }
+        .lg-back-short, .lg-theme-short { display:none; }
+        .lg-theme-btn { background:transparent; border:1px solid var(--border); border-radius:999px; padding:6px 10px; cursor:pointer; color:var(--heading); font-size:12px; font-weight:600; white-space:nowrap; }
+        .lg-nav .cta-btn { padding:7px 14px; font-size:12.5px; white-space:nowrap; }
+        @media (max-width: 640px) {
+            .lg-nav { width: calc(100% - 16px); margin: 8px auto 0; padding: 7px 10px; gap: 6px; }
+            .lg-nav-brand { gap: 6px; font-size: 14px; }
+            .lg-nav-brand img { width: 22px !important; height: 22px !important; }
+            .lg-nav-actions { gap: 6px; }
+            .lg-back-full, .lg-theme-full { display: none; }
+            .lg-back-short, .lg-theme-short { display: inline; }
+            .lg-back-link { font-size: 12px; }
+            .lg-theme-btn { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+            .lg-nav .cta-btn { padding: 6px 11px; font-size: 11.5px; }
+        }
         .lg-card {
             background: var(--glass); backdrop-filter: blur(22px) saturate(185%);
             -webkit-backdrop-filter: blur(22px) saturate(185%);
@@ -102,14 +119,14 @@
 </head>
 <body>
     <nav class="lg-nav" aria-label="Primary navigation">
-        <a href="/" style="display:flex; align-items:center; gap:9px; text-decoration:none; color:var(--heading); font-weight:700;">
+        <a href="/" class="lg-nav-brand">
             <img src="/logo.svg" alt="OnlineKotha Logo" style="width:26px; height:26px;">
             <span>OnlineKotha</span>
         </a>
-        <div style="display:flex; align-items:center; gap:12px;">
-            <a href="/blog" style="font-size:13px; font-weight:600; color:var(--muted); text-decoration:none;">&larr; All Guides</a>
-            <button id="theme-toggle" type="button" style="background:transparent; border:1px solid var(--border); border-radius:999px; padding:6px 10px; cursor:pointer; color:var(--heading); font-size:12px; font-weight:600;">Theme</button>
-            <a href="/#live-playground" class="cta-btn" style="padding:7px 15px; font-size:12.5px;">Try Live Demo</a>
+        <div class="lg-nav-actions">
+            <a href="/blog" class="lg-back-link"><span class="lg-back-full">&larr; All Guides</span><span class="lg-back-short">&larr; Guides</span></a>
+            <button id="theme-toggle" type="button" aria-label="Toggle theme" class="lg-theme-btn"><span class="lg-theme-full">Theme</span><span class="lg-theme-short">🌓</span></button>
+            <a href="/#live-playground" class="cta-btn">Try Live Demo</a>
         </div>
     </nav>
 
@@ -184,6 +201,6 @@
             localStorage.setItem('theme', isDark ? 'dark' : 'light');
         });
     </script>
-    <script src="/js/translator.js?v=2" defer></script>
+    <script src="/js/translator.js?v=3" defer></script>
 </body>
 </html>

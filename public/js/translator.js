@@ -208,20 +208,30 @@
             /* Clean Globe Trigger Buttons */
             #kotha-nav-lang-btn {
                 display: inline-flex; align-items: center; gap: 5px;
-                height: 36px; padding: 0 10px; border-radius: 999px;
-                border: 1px solid var(--border, rgba(148,163,184,0.28));
+                height: 34px; padding: 0 10px; border-radius: 999px;
+                border: 1px solid var(--border, rgba(148,163,184,0.32));
                 background: transparent; color: var(--text-primary, inherit);
                 font-size: 12px; font-weight: 600; cursor: pointer;
                 transition: background 0.15s ease, border-color 0.15s ease;
                 white-space: nowrap; flex-shrink: 0;
             }
+            html.dark #kotha-nav-lang-btn {
+                color: var(--text-primary, #f1f5f9);
+                border-color: var(--border, rgba(255,255,255,0.18));
+            }
             #kotha-nav-lang-btn:hover { background: var(--bg-soft, rgba(148,163,184,0.12)); }
+            #kotha-nav-lang-btn.kotha-auth-lang {
+                height: 30px !important; width: auto !important; padding: 0 9px !important;
+                border-radius: 10px !important; background: #ffffff;
+                border: 1px solid #cbd5e1; color: #334155; font-size: 11.5px;
+            }
+            #kotha-nav-lang-btn.kotha-auth-lang:hover { background: #f8fafc; border-color: #6366f1; }
             @media (max-width: 768px) {
-                #kotha-nav-lang-btn { height: 34px; padding: 0 8px; font-size: 11px; gap: 3px; }
+                #kotha-nav-lang-btn { height: 32px; padding: 0 8px; font-size: 11px; gap: 3px; }
             }
             @media (max-width: 520px) {
-                #kotha-nav-lang-btn { width: 34px; height: 34px; padding: 0; justify-content: center; }
-                #kotha-nav-lang-code { display: none; }
+                #kotha-nav-lang-btn:not(.kotha-auth-lang) { width: 32px; height: 32px; padding: 0; justify-content: center; }
+                #kotha-nav-lang-btn:not(.kotha-auth-lang) #kotha-nav-lang-code { display: none; }
             }
 
             #kotha-floating-lang-fab {
@@ -546,7 +556,37 @@
             return;
         }
 
-        // 3. Pricing, Blog, Tool Pages, Auth Pages: Clean Floating Globe Pill
+        // 3. Blog Hub, Flagship Articles & Free Tool Pages (mount cleanly beside theme toggle)
+        const pageThemeBtn = document.getElementById('tool-theme-btn') || document.getElementById('theme-toggle');
+        if (pageThemeBtn && pageThemeBtn.parentElement && !document.getElementById('kotha-nav-lang-btn')) {
+            const btn = document.createElement('button');
+            btn.id = 'kotha-nav-lang-btn';
+            btn.type = 'button';
+            btn.className = 'notranslate';
+            btn.setAttribute('translate', 'no');
+            btn.title = 'Translate website (130+ languages)';
+            btn.innerHTML = `${globeSvg(14)}<span id="kotha-nav-lang-code">${badge}</span>`;
+            btn.addEventListener('click', openModal);
+            pageThemeBtn.parentElement.insertBefore(btn, pageThemeBtn);
+            return;
+        }
+
+        // 4. Auth Pages (/login, /forgot, /reset): mount in top bar so FAB never overlaps form CTAs
+        const loginSlot = document.getElementById('login-lang-slot') || document.querySelector('.auth-wrapper > div > div:first-child');
+        if (loginSlot && !document.getElementById('kotha-nav-lang-btn')) {
+            const btn = document.createElement('button');
+            btn.id = 'kotha-nav-lang-btn';
+            btn.type = 'button';
+            btn.className = 'notranslate kotha-auth-lang';
+            btn.setAttribute('translate', 'no');
+            btn.title = 'Translate page (130+ languages)';
+            btn.innerHTML = `${globeSvg(14)}<span id="kotha-nav-lang-code">${badge}</span>`;
+            btn.addEventListener('click', openModal);
+            loginSlot.appendChild(btn);
+            return;
+        }
+
+        // 5. Fallback Pages without header slots: Clean Floating Globe Pill
         if (!document.getElementById('kotha-floating-lang-fab')) {
             const fab = document.createElement('button');
             fab.id = 'kotha-floating-lang-fab';

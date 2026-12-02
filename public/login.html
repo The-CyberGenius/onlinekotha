@@ -103,14 +103,17 @@
         <!-- Auth Form Container -->
         <div>
             <!-- Top Navigation Bar -->
-            <div class="flex items-center justify-between w-full max-w-[440px] mx-auto mb-4">
-                <a href="/" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors py-1.5 px-3 -ml-3 rounded-lg hover:bg-slate-100">
+            <div class="flex items-center justify-between w-full max-w-[440px] mx-auto mb-4 gap-2">
+                <a href="/" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors py-1.5 px-3 -ml-3 rounded-lg hover:bg-slate-100 whitespace-nowrap">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
                     <span>Back to Home</span>
                 </a>
-                <a href="/app" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 py-1.5 px-3 rounded-xl transition">
-                    Guest Demo →
-                </a>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span id="login-lang-slot" class="inline-flex items-center"></span>
+                    <a href="/app" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 py-1.5 px-3 rounded-xl transition whitespace-nowrap">
+                        Guest Demo →
+                    </a>
+                </div>
             </div>
 
             <!-- Main Auth Form Box -->
@@ -426,6 +429,6 @@
                 }
             }).catch(console.error);
     </script>
-    <script src="/js/translator.js?v=2" defer></script>
+    <script src="/js/translator.js?v=3" defer></script>
 </body>
 </html>

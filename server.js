@@ -415,13 +415,13 @@ app.get('/index.html', (req, res) => {
     ['/refund', 'refund.html'],
 ].forEach(([routePath, fileName]) => {
     app.get(routePath, (req, res) => {
-        res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
         res.sendFile(path.join(__dirname, 'public', fileName));
     });
 });
 
 app.get(['/blog', '/blog/'], (req, res) => {
-    res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
     res.sendFile(path.join(__dirname, 'public', 'blog.html'));
 });
 
@@ -478,7 +478,7 @@ app.get('/blog/:slug', (req, res, next) => {
             const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
             return res.redirect(301, `/blog/${cleanSlug}${qs}`);
         }
-        res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
         return res.sendFile(fullPath);
     }
     next();
@@ -609,7 +609,7 @@ app.use(express.static(path.join(__dirname, 'public'), {
         res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
         res.setHeader('Access-Control-Allow-Origin', '*');
         if (filePath.endsWith('.html') || filePath.endsWith('.txt') || filePath.endsWith('.xml') || filePath.endsWith('.json')) {
-            res.setHeader('Cache-Control', 'public, max-age=3600, must-revalidate');
+            res.setHeader('Cache-Control', 'no-cache, must-revalidate');
         } else if (filePath.endsWith('.png') || filePath.endsWith('.jpg') || filePath.endsWith('.jpeg') || filePath.endsWith('.webp') || filePath.endsWith('.svg') || filePath.endsWith('.ico')) {
             res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
         } else if (filePath.endsWith('.js') || filePath.endsWith('.css')) {

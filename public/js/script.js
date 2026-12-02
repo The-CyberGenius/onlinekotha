@@ -1124,7 +1124,15 @@ document.addEventListener('DOMContentLoaded', () => {
     let isScrolling = false;
     let scrollTimeout;
     let _scrollRaf = null;
+    let _floatingDateUserActiveUntil = 0;
     const floatingDate = document.getElementById('floating-date');
+    if (scrollArea && !scrollArea._floatingDateIntentBound) {
+        scrollArea._floatingDateIntentBound = true;
+        const markScrollIntent = () => { _floatingDateUserActiveUntil = Date.now() + 2000; };
+        scrollArea.addEventListener('wheel', markScrollIntent, { passive: true });
+        scrollArea.addEventListener('touchmove', markScrollIntent, { passive: true });
+        scrollArea.addEventListener('pointerdown', markScrollIntent, { passive: true });
+    }
 
     // Cached date string for header — avoid repeated DOM updates
     let _lastHeaderDateStr = '';
@@ -1235,9 +1243,17 @@ document.addEventListener('DOMContentLoaded', () => {
                             }
                         }
 
-                        floatingDate.innerText = closestDate;
-                        floatingDate.classList.remove('opacity-0');
-                        floatingDate.classList.add('opacity-100');
+                        if (Date.now() <= _floatingDateUserActiveUntil) {
+                            floatingDate.innerText = closestDate;
+                            floatingDate.classList.remove('opacity-0', 'translate-y-[-10px]');
+                            floatingDate.classList.add('opacity-100', 'translate-y-0');
+
+                            clearTimeout(scrollTimeout);
+                            scrollTimeout = setTimeout(() => {
+                                floatingDate.classList.add('opacity-0', 'translate-y-[-10px]');
+                                floatingDate.classList.remove('opacity-100', 'translate-y-0');
+                            }, 950);
+                        }
 
                         if (dynamicHeaderDate && closestDate !== _lastHeaderDateStr && currentChat !== 'kotha_assistant') {
                             _lastHeaderDateStr = closestDate;
@@ -1245,12 +1261,6 @@ document.addEventListener('DOMContentLoaded', () => {
                             dynamicHeaderDate.classList.remove('hidden');
                         }
                     }
-
-                    clearTimeout(scrollTimeout);
-                    scrollTimeout = setTimeout(() => {
-                        floatingDate.classList.add('opacity-0', 'translate-y-[-10px]');
-                        floatingDate.classList.remove('opacity-100', 'translate-y-0');
-                    }, 1500);
                 }
 
                 // ── Infinite scroll: load older/newer chunks ──
@@ -1493,6 +1503,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Keep in-chat quick filter bar hidden until explicitly opened by user
+            _floatingDateUserActiveUntil = 0;
+            if (floatingDate) {
+                floatingDate.classList.add('opacity-0', 'translate-y-[-10px]');
+                floatingDate.classList.remove('opacity-100', 'translate-y-0');
+            }
             const chatFilterBar = document.getElementById('chat-filter-bar');
             if (chatFilterBar) {
                 chatFilterBar.classList.add('hidden');
