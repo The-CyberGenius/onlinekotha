@@ -1255,7 +1255,7 @@
 
         /* ── Hero ── */
         .hero {
-            padding: 132px 0 58px;
+            padding: 96px 0 42px;
             text-align: center;
             position: relative;
             overflow: hidden;
@@ -1442,7 +1442,12 @@
             display: block;
         }
 
-        /* Auto sync screenshot Light vs Dark theme */
+        /* Sync picture elements & Light vs Dark theme */
+        .hero-desktop-img-wrap picture,
+        .hero-mobile-img-wrap picture {
+            width: 100%;
+            height: 100%;
+        }
         .hero-shot-dark { display: none !important; }
         .hero-shot-light { display: block !important; }
         html.dark .hero-shot-dark { display: block !important; }
@@ -1962,8 +1967,8 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 10px;
-            margin: 0 auto 26px;
+            gap: 8px;
+            margin: 0 auto 16px;
             max-width: 700px;
         }
         .hero-flash-tabs {
@@ -1978,6 +1983,26 @@
             -webkit-backdrop-filter: blur(18px) saturate(180%);
             border: 1px solid rgba(15, 23, 42, 0.08);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 16px -6px rgba(15, 23, 42, 0.07);
+        }
+        @media (max-width: 640px) {
+            .hero-flash-tabs {
+                border-radius: 18px;
+                width: 100%;
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 4px;
+                padding: 6px;
+            }
+            .hero-flash-tabs .hero-flash-pill {
+                width: 100%;
+                border-radius: 12px;
+                text-align: center;
+            }
+            .hero-stage-tabs {
+                border-radius: 16px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
         }
         html.dark .hero-flash-tabs {
             background: rgba(26, 28, 42, 0.6);
@@ -3579,20 +3604,20 @@
     <section class="hero sec" style="position: relative; overflow-x: clip; overflow-y: visible;">
         <div class="wrap hero-centered">
             <!-- Liquid Glass Eyebrow Pill -->
-            <div class="rise d1" style="display:flex; justify-content:center; margin-bottom: 18px;">
-                <div class="wrapped-hud-pill" style="margin-bottom:0; padding:6px 15px; font-size:12px;">
+            <div class="rise d1" style="display:flex; justify-content:center; margin-bottom: 12px;">
+                <div class="wrapped-hud-pill" style="margin-bottom:0; padding:5px 14px; font-size:12px;">
                     <span class="hud-beacon" aria-hidden="true"></span>
                     <span>Upload any WhatsApp .zip / .txt &rarr; Talk in their real voice + Story Wrapped</span>
                 </div>
             </div>
 
             <h1 class="display rise d1 hero-title-main"
-                style="margin-bottom:16px; font-weight: 700; letter-spacing: -0.038em; font-size: clamp(33px, 5vw, 56px); line-height: 1.1; overflow: visible;">
+                style="margin-bottom:10px; font-weight: 700; letter-spacing: -0.038em; font-size: clamp(29px, 4.1vw, 48px); line-height: 1.09; overflow: visible;">
                 <span class="hero-title-prefix">Never lose someone you love to a dead phone.</span><br>
                 <span style="color: var(--accent); line-height: 1.14;">Chat with your WhatsApp memories.</span>
             </h1>
             <p class="lead rise d2"
-                style="font-size: clamp(15.5px, 1.6vw, 18.5px); color: var(--text-secondary); max-width: 640px; margin: 0 auto 22px; font-weight: 400; line-height: 1.62; text-wrap: balance;">
+                style="font-size: clamp(15px, 1.45vw, 17px); color: var(--text-secondary); max-width: 620px; margin: 0 auto 16px; font-weight: 400; line-height: 1.56; text-wrap: balance;">
                 Drop your exported WhatsApp chat in 30 seconds. Relive late-night highlights as shareable <strong>Chat Wrapped</strong> stories &mdash; or text an AI that mirrors their exact Hinglish slang, tone, and care.
             </p>
 
@@ -3624,7 +3649,7 @@
                     <span>Try Sample Chat (No Sign Up)</span>
                 </a>
             </div>
-            <div class="rise d3" style="margin-bottom:18px; font-size:12.5px; color:var(--text-muted); display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <div class="rise d3" style="margin-bottom:12px; font-size:12.5px; color:var(--text-muted); display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;">
                 <span>No credit card</span>
                 <span>&middot;</span>
                 <span>5 free guest replies instantly</span>
@@ -3655,7 +3680,7 @@
             </div>
 
             <!-- Real Desktop + Mobile App Showcase & Interactive Wrapped Toggle -->
-            <div class="rise d4 mockup-wrapper" id="demo-story-mockup">
+            <div class="mockup-wrapper" id="demo-story-mockup" style="margin-top:16px;">
                 <div class="hero-stage-tabs" role="tablist" aria-label="Product preview mode">
                     <button type="button" class="hero-stage-tab active" role="tab" aria-selected="true" data-stage="app" onclick="switchHeroShowcase('app')">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
@@ -3678,7 +3703,7 @@
                                 </picture>
                                 <picture class="hero-shot-dark">
                                     <source srcset="/img/hero-app-desktop-dark.webp" type="image/webp">
-                                    <img src="/img/hero-app-desktop-dark.png" alt="OnlineKotha Desktop Web App Dark Mode showing WhatsApp chat memory and AI suggestions" width="832" height="568" decoding="async">
+                                    <img src="/img/hero-app-desktop-dark.png" alt="OnlineKotha Desktop Web App Dark Mode showing WhatsApp chat memory and AI suggestions" width="832" height="568" fetchpriority="high" decoding="sync">
                                 </picture>
                             </div>
                         </a>
@@ -3691,7 +3716,7 @@
                                 </picture>
                                 <picture class="hero-shot-dark">
                                     <source srcset="/img/hero-app-mobile-dark.webp" type="image/webp">
-                                    <img src="/img/hero-app-mobile-dark.png" alt="OnlineKotha Mobile App Dark Mode showing WhatsApp bubbles and AI input" width="473" height="1024" decoding="async">
+                                    <img src="/img/hero-app-mobile-dark.png" alt="OnlineKotha Mobile App Dark Mode showing WhatsApp bubbles and AI input" width="473" height="1024" fetchpriority="high" decoding="sync">
                                 </picture>
                             </div>
                         </a>
