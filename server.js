@@ -125,6 +125,8 @@ app.use(helmet({
     crossOriginResourcePolicy: { policy: "cross-origin" },
 }));
 app.use(compression({
+    threshold: 1024,
+    level: 6,
     filter: (req, res) => {
         if (
             (req.headers['accept'] && req.headers['accept'].includes('text/event-stream')) ||
@@ -609,14 +611,13 @@ app.use(express.static(path.join(__dirname, 'public'), {
     setHeaders: (res, filePath) => {
         res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
         res.setHeader('Access-Control-Allow-Origin', '*');
+        res.setHeader('Vary', 'Accept-Encoding');
         if (filePath.endsWith('.html') || filePath.endsWith('.txt') || filePath.endsWith('.xml') || filePath.endsWith('.json')) {
             res.setHeader('Cache-Control', 'no-cache, must-revalidate');
-        } else if (filePath.endsWith('.png') || filePath.endsWith('.jpg') || filePath.endsWith('.jpeg') || filePath.endsWith('.webp') || filePath.endsWith('.svg') || filePath.endsWith('.ico')) {
-            res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+        } else if (/\.(png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(filePath)) {
+            res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000');
         } else if (filePath.endsWith('.js') || filePath.endsWith('.css')) {
-            res.setHeader('Cache-Control', 'public, max-age=120, must-revalidate');
-        } else {
-            res.setHeader('Vary', 'Accept-Encoding');
+            res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
         }
     }
 }));

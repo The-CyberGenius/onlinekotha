@@ -960,6 +960,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 icon = '✨';
                 title = 'No stickers found';
                 subtitle = 'No stickers were shared in this conversation.';
+            } else if (currentFilterType === 'bookmarks') {
+                icon = '⭐';
+                title = 'No saved moments yet';
+                subtitle = 'Tap the star icon on any chat bubble to bookmark and view it here.';
             } else if (currentFilterDate) {
                 icon = '📅';
                 title = 'No messages on this date';
@@ -1318,41 +1322,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const animatePlaceholder = (inputEl, text) => {
         if (!inputEl) return;
         inputEl.targetPlaceholderText = text;
-
         if (inputEl.placeholderTimer) clearTimeout(inputEl.placeholderTimer);
         if (inputEl.cursorTimer) clearInterval(inputEl.cursorTimer);
-
-        let index = 0;
-        let currentText = '';
-        const cursorChar = ' |';
-
-        const type = () => {
-            const currentTarget = inputEl.targetPlaceholderText || text;
-            if (document.activeElement === inputEl) {
-                inputEl.placeholder = currentTarget;
-                return;
-            }
-            if (index < currentTarget.length) {
-                currentText += currentTarget[index];
-                inputEl.placeholder = currentText + cursorChar;
-                index++;
-                const delay = currentTarget[index - 1] === ' ' ? 60 : 28;
-                inputEl.placeholderTimer = setTimeout(type, delay);
-            } else {
-                inputEl.placeholder = currentTarget;
-            }
-        };
-
-        if (!inputEl.placeholderListenersAdded) {
-            inputEl.placeholderListenersAdded = true;
-            inputEl.addEventListener('focus', () => {
-                if (inputEl.placeholderTimer) clearTimeout(inputEl.placeholderTimer);
-                if (inputEl.cursorTimer) clearInterval(inputEl.cursorTimer);
-                inputEl.placeholder = inputEl.targetPlaceholderText || text;
-            });
-        }
-
-        type();
+        inputEl.placeholder = text;
     };
 
     const loadData = async (chatName) => {
@@ -1570,7 +1542,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 statsInfo.innerHTML = `Kotha Assistant · Official OnlineKotha Guide`;
 
-                renderChats(-1, -1);
                 const end = displayedMessages.length;
                 const start = Math.max(0, end - CHUNK_SIZE);
                 renderChats(start, end, 'reset');
@@ -1840,34 +1811,79 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
                 }
 
-                // Update and initialize smart filters
+                // Update and initialize smart filters (cached per chat for 0ms repeat opens on huge chats)
+                const pad2 = (n) => (n < 10 ? '0' + n : '' + n);
+                const formatIsoYmd = (p) => `${p.y}-${pad2(p.mon)}-${pad2(p.day)}`;
+
                 window.updateFilterCounts = function() {
-                    if (!allMessages || !allMessages.length) return;
-                    let linkCount = 0, mediaCount = 0, stickerCount = 0;
-                    const bookmarkedSet = getBookmarkedIds(currentChat);
-                    let bookmarkCount = 0;
-                    for (let i = 0; i < allMessages.length; i++) {
-                        const m = allMessages[i];
-                        if (isLinkMessage(m)) linkCount++;
-                        if (isMediaMessage(m)) mediaCount++;
-                        if (isStickerMessage(m)) stickerCount++;
-                        if (m.id !== undefined && m.id !== null && bookmarkedSet.has(String(m.id))) bookmarkCount++;
-                    }
+                    const total = allMessages ? allMessages.length : 0;
                     const elAll = document.getElementById('chip-count-all');
                     const elLinks = document.getElementById('chip-count-links');
                     const elMedia = document.getElementById('chip-count-media');
                     const elStickers = document.getElementById('chip-count-stickers');
                     const elBookmarks = document.getElementById('chip-count-bookmarks');
-                    if (elAll) elAll.textContent = allMessages.length.toLocaleString();
-                    if (elLinks) elLinks.textContent = linkCount.toLocaleString();
-                    if (elMedia) elMedia.textContent = mediaCount.toLocaleString();
-                    if (elStickers) elStickers.textContent = stickerCount.toLocaleString();
-                    if (elBookmarks) elBookmarks.textContent = bookmarkCount.toLocaleString();
+                    const dateInput = document.getElementById('filter-date-input');
+
+                    if (!total) {
+                        if (elAll) elAll.textContent = '0';
+                        if (elLinks) elLinks.textContent = '0';
+                        if (elMedia) elMedia.textContent = '0';
+                        if (elStickers) elStickers.textContent = '0';
+                        if (elBookmarks) elBookmarks.textContent = '0';
+                        if (dateInput) {
+                            dateInput.removeAttribute('min');
+                            dateInput.removeAttribute('max');
+                        }
+                        return;
+                    }
+
+                    const cacheKey = `${currentChat || ''}:${total}`;
+                    let cached = window._kothaFilterCache && window._kothaFilterCache.key === cacheKey
+                        ? window._kothaFilterCache
+                        : null;
+
+                    if (!cached) {
+                        let linkCount = 0, mediaCount = 0, stickerCount = 0;
+                        let minIso = '', maxIso = '';
+                        for (let i = 0; i < total; i++) {
+                            const m = allMessages[i];
+                            if (isLinkMessage(m)) linkCount++;
+                            if (isMediaMessage(m)) mediaCount++;
+                            if (isStickerMessage(m)) stickerCount++;
+                            if (m.date) {
+                                const pd = parseMsgDate(m.date);
+                                if (pd) {
+                                    const iso = formatIsoYmd(pd);
+                                    if (!minIso || iso < minIso) minIso = iso;
+                                    if (!maxIso || iso > maxIso) maxIso = iso;
+                                }
+                            }
+                        }
+                        cached = { key: cacheKey, total, linkCount, mediaCount, stickerCount, minIso, maxIso };
+                        window._kothaFilterCache = cached;
+                    }
+
+                    const bookmarkedSet = getBookmarkedIds(currentChat);
+                    if (elAll) elAll.textContent = cached.total.toLocaleString();
+                    if (elLinks) elLinks.textContent = cached.linkCount.toLocaleString();
+                    if (elMedia) elMedia.textContent = cached.mediaCount.toLocaleString();
+                    if (elStickers) elStickers.textContent = cached.stickerCount.toLocaleString();
+                    if (elBookmarks) elBookmarks.textContent = bookmarkedSet.size.toLocaleString();
+                    if (dateInput) {
+                        if (cached.minIso) dateInput.min = cached.minIso;
+                        if (cached.maxIso) dateInput.max = cached.maxIso;
+                    }
                 };
                 window.updateFilterCounts();
 
                 // Unified filter setter
                 window.setChatFilter = function(type = 'all', dateStr = null) {
+                    if (!allMessages || allMessages.length === 0 || currentChat === '__global__') {
+                        if (window.kothaToast) window.kothaToast('Open or import a WhatsApp chat first to filter');
+                        if (typeof window.closeMobileFilterModal === 'function') window.closeMobileFilterModal();
+                        return;
+                    }
+
                     currentFilterType = type || 'all';
                     if (dateStr !== undefined) {
                         currentFilterDate = dateStr;
@@ -1880,7 +1896,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         else chip.classList.remove('active');
                     });
 
-                    // Update sidebar filter buttons
+                    // Update sidebar & mobile modal filter buttons
                     document.querySelectorAll('.sidebar-filter-btn').forEach(btn => {
                         const bType = btn.getAttribute('data-type');
                         if (bType === currentFilterType) btn.classList.add('active');
@@ -1907,6 +1923,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         else resetBtn.classList.add('hidden');
                     }
 
+                    // Tint mobile bottom Filter icon when a filter is active
+                    const qaFilterBtn = document.querySelector('.qa-btn[data-target="btn-filters-toggle"]');
+                    if (qaFilterBtn) {
+                        qaFilterBtn.classList.toggle('text-amber-600', hasActiveFilter);
+                        qaFilterBtn.classList.toggle('dark:text-amber-400', hasActiveFilter);
+                    }
+
                     const bookmarkedSet = currentFilterType === 'bookmarks' ? getBookmarkedIds(currentChat) : null;
 
                     // Filter allMessages into displayedMessages
@@ -1927,9 +1950,17 @@ document.addEventListener('DOMContentLoaded', () => {
                         return true;
                     });
 
-                    // Subheader active filter badge
+                    // Subheader active filter badge + reveal bar on mobile when filtered
+                    const filterBar = document.getElementById('chat-filter-bar');
                     const badgeWrap = document.getElementById('chat-filter-badge');
                     const badgeText = document.getElementById('chat-filter-badge-text');
+                    if (filterBar) {
+                        if (hasActiveFilter) {
+                            filterBar.classList.remove('hidden');
+                        } else if (isMobile()) {
+                            filterBar.classList.add('hidden');
+                        }
+                    }
                     if (badgeWrap && badgeText) {
                         if (hasActiveFilter) {
                             badgeWrap.classList.remove('hidden');
@@ -1946,7 +1977,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     }
 
-                    renderChats(-1, -1);
                     if (displayedMessages.length > 0) {
                         const end = displayedMessages.length;
                         const start = Math.max(0, end - CHUNK_SIZE);
@@ -1987,50 +2017,77 @@ document.addEventListener('DOMContentLoaded', () => {
                     resetFiltersBtn.onclick = () => window.clearChatFilters();
                 }
 
-                // Jump to date handler
+                // Jump to date handler (exact day match + nearest available date fallback)
                 const jumpDateBtn = document.getElementById('jump-to-date-btn');
                 const filterDateInput = document.getElementById('filter-date-input');
                 if (jumpDateBtn && filterDateInput) {
                     jumpDateBtn.onclick = () => {
+                        if (!allMessages || !allMessages.length || currentChat === '__global__') {
+                            if (window.kothaToast) window.kothaToast('Open an imported chat first');
+                            if (typeof window.closeMobileFilterModal === 'function') window.closeMobileFilterModal();
+                            return;
+                        }
                         const val = filterDateInput.value;
                         if (!val) {
                             if (window.kothaToast) window.kothaToast('Select a date first');
                             return;
                         }
+                        filterDateInput.blur();
                         const parts = val.split('-');
                         if (parts.length !== 3) return;
-                        const targetY = parseInt(parts[0]);
-                        const targetM = parseInt(parts[1]);
-                        const targetD = parseInt(parts[2]);
+                        const targetY = parseInt(parts[0], 10);
+                        const targetM = parseInt(parts[1], 10);
+                        const targetD = parseInt(parts[2], 10);
 
-                        if (currentFilterType !== 'all') {
+                        if (currentFilterType !== 'all' || activeSenderFilter || currentFilterDate) {
                             window.setChatFilter('all', null);
                         }
 
-                        const targetIdx = displayedMessages.findIndex(msg => {
-                            const parsed = parseMsgDate(msg.date);
-                            if (!parsed) return false;
-                            return parsed.y === targetY && parsed.mon === targetM && parsed.day === targetD;
-                        });
+                        let targetIdx = -1;
+                        let nearestIdx = -1;
+                        let bestDelta = Infinity;
+                        const targetTs = new Date(targetY, targetM - 1, targetD).getTime();
 
-                        if (targetIdx !== -1) {
-                            const start = Math.max(0, targetIdx - 25);
+                        for (let i = 0; i < displayedMessages.length; i++) {
+                            const parsed = parseMsgDate(displayedMessages[i].date);
+                            if (!parsed) continue;
+                            if (parsed.y === targetY && parsed.mon === targetM && parsed.day === targetD) {
+                                targetIdx = i;
+                                break;
+                            }
+                            const msgTs = new Date(parsed.y, parsed.mon - 1, parsed.day).getTime();
+                            const delta = Math.abs(msgTs - targetTs);
+                            if (delta < bestDelta) {
+                                bestDelta = delta;
+                                nearestIdx = i;
+                            }
+                        }
+
+                        const jumpIdx = targetIdx !== -1 ? targetIdx : nearestIdx;
+                        if (jumpIdx !== -1) {
+                            const start = Math.max(0, jumpIdx - 25);
                             const end = Math.min(displayedMessages.length, start + CHUNK_SIZE);
                             renderChats(start, end, 'reset');
+                            const targetMsg = displayedMessages[jumpIdx];
                             setTimeout(() => {
-                                const targetMsg = displayedMessages[targetIdx];
                                 const targetEl = document.getElementById(`msg-${targetMsg.id}`);
                                 if (targetEl) {
                                     targetEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
                                     targetEl.classList.add('jump-highlight');
                                     setTimeout(() => targetEl.classList.remove('jump-highlight'), 2500);
                                 }
-                            }, 100);
-                            statsInfo.innerHTML = `Jumped to <span class="font-bold text-indigo-600 dark:text-indigo-400">${val}</span>.`;
+                            }, 90);
+                            if (targetIdx !== -1) {
+                                statsInfo.innerHTML = `Jumped to <span class="font-bold text-indigo-600 dark:text-indigo-400">${val}</span>.`;
+                            } else {
+                                const nearestLabel = targetMsg.date || val;
+                                statsInfo.innerHTML = `Closest match on <span class="font-bold text-indigo-600 dark:text-indigo-400">${escapeHTML(nearestLabel)}</span>.`;
+                                if (window.kothaToast) window.kothaToast(`No msgs on ${val} — jumped to nearest (${nearestLabel})`);
+                            }
                             if (typeof window.closeMobileFilterModal === 'function') window.closeMobileFilterModal();
                             toggleSidebar(false);
                         } else {
-                            if (window.kothaToast) window.kothaToast('No messages found on ' + val);
+                            if (window.kothaToast) window.kothaToast('No dated messages found in this chat');
                             else statsInfo.innerHTML = `<span class="text-amber-500 font-semibold">No messages found on ${val}</span>`;
                         }
                     };
@@ -2043,12 +2100,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         const chip = e.target.closest('.chat-filter-chip');
                         if (chip) {
                             const type = chip.getAttribute('data-filter-type');
-                            if (type) {
-                                if (currentFilterType === type && type !== 'all') {
-                                    window.setChatFilter('all');
-                                } else {
-                                    window.setChatFilter(type);
-                                }
+                            if (type && typeof window.setChatFilter === 'function') {
+                                window.setChatFilter(currentFilterType === type && type !== 'all' ? 'all' : type);
                             }
                             return;
                         }
@@ -2056,17 +2109,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         const sBtn = e.target.closest('.sidebar-filter-btn');
                         if (sBtn) {
                             const type = sBtn.getAttribute('data-type');
-                            if (type) {
-                                if (currentFilterType === type && type !== 'all') {
-                                    window.setChatFilter('all');
-                                } else {
-                                    window.setChatFilter(type);
-                                }
+                            if (type && typeof window.setChatFilter === 'function') {
+                                window.setChatFilter(currentFilterType === type && type !== 'all' ? 'all' : type);
                             }
                             return;
                         }
 
-                        if (e.target.closest('#chat-filter-badge-clear')) {
+                        if (e.target.closest('#chat-filter-badge-clear') && typeof window.clearChatFilters === 'function') {
                             window.clearChatFilters();
                             return;
                         }
@@ -3650,9 +3699,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (window.kothaToast) window.kothaToast('Open a chat first');
             return;
         }
-        displayedMessages = allMessages; // Reset filter if active
-        renderChats(0, Math.min(CHUNK_SIZE, displayedMessages.length));
-        setTimeout(() => scrollArea.scrollTop = 0, 10);
+        if (!displayedMessages || !displayedMessages.length) {
+            if (typeof window.clearChatFilters === 'function') window.clearChatFilters();
+            else displayedMessages = allMessages;
+        }
+        renderChats(0, Math.min(CHUNK_SIZE, displayedMessages.length), 'reset');
+        setTimeout(() => { if (scrollArea) scrollArea.scrollTop = 0; }, 10);
         toggleSidebar(false);
     };
     if (btnTop) btnTop.addEventListener('click', scrollToTopAction);
@@ -3663,10 +3715,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (window.kothaToast) window.kothaToast('Open a chat first');
             return;
         }
-        displayedMessages = allMessages;
+        if (!displayedMessages || !displayedMessages.length) {
+            if (typeof window.clearChatFilters === 'function') window.clearChatFilters();
+            else displayedMessages = allMessages;
+        }
         const end = displayedMessages.length;
-        renderChats(Math.max(0, end - CHUNK_SIZE), end);
-        setTimeout(() => scrollArea.scrollTop = scrollArea.scrollHeight, 10);
+        renderChats(Math.max(0, end - CHUNK_SIZE), end, 'reset');
+        setTimeout(() => { if (scrollArea) scrollArea.scrollTop = scrollArea.scrollHeight; }, 10);
         toggleSidebar(false);
     };
     if (btnBottom) btnBottom.addEventListener('click', scrollToBottomAction);
@@ -4791,6 +4846,11 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (typeof window.updateFilterCounts === 'function') window.updateFilterCounts();
+        // Sync active button state inside smartFilters cleanly before showing
+        smartFilters.querySelectorAll('.sidebar-filter-btn').forEach(btn => {
+            const bType = btn.getAttribute('data-type');
+            btn.classList.toggle('active', bType === currentFilterType);
+        });
         smartFilters.classList.remove('hidden');
         smartFilters.style.display = 'block';
         filterContent.innerHTML = '';

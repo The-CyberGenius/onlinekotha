@@ -3662,6 +3662,13 @@ html.dark .chat-filter-chip:hover {
 }
 
 /* Sidebar filter pill buttons */
+.sidebar-filter-btn,
+.chat-filter-chip,
+.qa-btn,
+.qa-btn-mobile {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
 .sidebar-filter-btn {
     background: #ffffff;
     color: #4b5563;
@@ -3799,6 +3806,10 @@ html.dark .sidebar-filter-btn:hover {
     border-bottom: none !important;
     padding: 0 !important;
     background: transparent !important;
+    display: block !important;
+}
+#mobile-filter-modal .sidebar-filter-btn {
+    min-height: 36px;
 }
 
 /* Clean Inline Star / Bookmark Button (Desktop Hover / Active Saved / Subtle Mobile) */
