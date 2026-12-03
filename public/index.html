@@ -1452,6 +1452,10 @@
         .hero-shot-light { display: block !important; }
         html.dark .hero-shot-dark { display: block !important; }
         html.dark .hero-shot-light { display: none !important; }
+        #hero-stage-app.is-custom-lens .hero-shot-dark,
+        #hero-stage-app.is-custom-lens .hero-shot-light {
+            display: none !important;
+        }
 
         .hero-stage-caption-row {
             display: flex;
@@ -1471,6 +1475,147 @@
             color: var(--text-secondary);
             background: var(--card-bg);
             border: 1px solid var(--border);
+        }
+
+        /* ── Interactive Multi-Feature Thumbnail Filmstrip & Liquid Glass Lens HUD ── */
+        .hero-lens-hud {
+            max-width: 780px;
+            width: 100%;
+            margin: 6px auto 14px;
+            padding: 12px 16px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 24px -10px rgba(15, 23, 42, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-align: left;
+        }
+        html.dark .hero-lens-hud {
+            background: rgba(22, 25, 39, 0.78);
+            border-color: rgba(255, 255, 255, 0.14);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 28px -10px rgba(0, 0, 0, 0.45);
+        }
+        .hero-lens-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            background: rgba(99, 102, 241, 0.12);
+            color: var(--accent);
+            white-space: nowrap;
+        }
+        .hero-filmstrip {
+            width: 100%;
+            max-width: 920px;
+            margin: 4px auto 0;
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .hero-thumb-card {
+            position: relative;
+            border: 1.5px solid var(--border);
+            background: rgba(255, 255, 255, 0.62);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 14px;
+            padding: 6px;
+            cursor: pointer;
+            text-align: left;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease, background-color 0.2s ease;
+        }
+        html.dark .hero-thumb-card {
+            background: rgba(22, 24, 38, 0.65);
+        }
+        .hero-thumb-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(99, 102, 241, 0.45);
+        }
+        .hero-thumb-card.active {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, 0.09);
+            box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.35);
+        }
+        .hero-thumb-img-box {
+            width: 100%;
+            aspect-ratio: 832 / 568;
+            border-radius: 9px;
+            overflow: hidden;
+            background: #0d1017;
+            margin-bottom: 6px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+        }
+        .hero-thumb-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .hero-thumb-title {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .hero-thumb-sub {
+            display: block;
+            font-size: 10px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 1px;
+        }
+        .hero-shot-swap {
+            transition: opacity 0.24s ease, transform 0.24s ease;
+        }
+        .how-step-shot {
+            margin-top: 16px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: #0d1017;
+            box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.25);
+        }
+        .how-step-shot img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        @media (max-width: 820px) {
+            .hero-filmstrip {
+                display: flex;
+                overflow-x: auto;
+                gap: 10px;
+                padding: 4px 2px 8px;
+                scroll-snap-type: x mandatory;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .hero-filmstrip::-webkit-scrollbar { display: none; }
+            .hero-thumb-card {
+                flex: 0 0 132px;
+                scroll-snap-align: start;
+            }
+            .hero-lens-hud {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
         }
 
         .hero-share-toast {
@@ -3692,39 +3837,96 @@
                     </button>
                 </div>
 
-                <!-- Mode 1: Real Desktop + Mobile Screenshots inside Apple Liquid Glass Frames -->
+                <!-- Mode 1: Real Desktop + Mobile Interactive Feature Cinema inside Apple Liquid Glass Frames -->
                 <div class="hero-stage-pane active" id="hero-stage-app">
                     <div class="hero-device-stage">
                         <a href="/app?action=demo" class="hero-desktop-shell" title="Open live interactive Sarah &amp; Alex sample chat">
-                            <div class="hero-desktop-img-wrap">
-                                <picture class="hero-shot-light">
+                            <div class="hero-desktop-img-wrap" id="hero-desktop-wrap">
+                                <picture class="hero-shot-light" id="hero-overview-desk-light">
                                     <source srcset="/img/hero-app-desktop-light.webp" type="image/webp">
                                     <img src="/img/hero-app-desktop-light.png" alt="OnlineKotha Desktop Web App showing WhatsApp chat history, context highlight suggestions, and AI reply bar" width="832" height="568" fetchpriority="high" decoding="sync">
                                 </picture>
-                                <picture class="hero-shot-dark">
+                                <picture class="hero-shot-dark" id="hero-overview-desk-dark">
                                     <source srcset="/img/hero-app-desktop-dark.webp" type="image/webp">
                                     <img src="/img/hero-app-desktop-dark.png" alt="OnlineKotha Desktop Web App Dark Mode showing WhatsApp chat memory and AI suggestions" width="832" height="568" fetchpriority="high" decoding="sync">
                                 </picture>
+                                <img id="hero-lens-desktop-img" class="hero-shot-swap hidden" src="/img/feature-ai-reply.webp" alt="OnlineKotha Desktop feature screenshot" width="832" height="568" loading="eager">
                             </div>
                         </a>
 
                         <a href="/app?action=demo" class="hero-mobile-shell" title="Open mobile web experience">
-                            <div class="hero-mobile-img-wrap">
-                                <picture class="hero-shot-light">
+                            <div class="hero-mobile-img-wrap" id="hero-mobile-wrap">
+                                <picture class="hero-shot-light" id="hero-overview-mob-light">
                                     <source srcset="/img/hero-app-mobile-light.webp" type="image/webp">
                                     <img src="/img/hero-app-mobile-light.png" alt="OnlineKotha Mobile App view showing WhatsApp bubbles, highlight suggestions, and Wrapped dock" width="473" height="1024" fetchpriority="high" decoding="sync">
                                 </picture>
-                                <picture class="hero-shot-dark">
+                                <picture class="hero-shot-dark" id="hero-overview-mob-dark">
                                     <source srcset="/img/hero-app-mobile-dark.webp" type="image/webp">
                                     <img src="/img/hero-app-mobile-dark.png" alt="OnlineKotha Mobile App Dark Mode showing WhatsApp bubbles and AI input" width="473" height="1024" fetchpriority="high" decoding="sync">
                                 </picture>
+                                <img id="hero-lens-mobile-img" class="hero-shot-swap hidden" src="/img/feature-mobile-links.webp" alt="OnlineKotha Mobile feature screenshot" width="473" height="1024" loading="eager">
                             </div>
                         </a>
                     </div>
-                    <div class="hero-stage-caption-row">
-                        <span class="hero-cap-badge">💬 Native WhatsApp thread view</span>
-                        <span class="hero-cap-badge">✨ Context highlight pills to start instantly</span>
-                        <span class="hero-cap-badge">📊 1-tap Stats, Media &amp; Chat Wrapped</span>
+
+                    <!-- Live Active Feature Callout HUD -->
+                    <div class="hero-lens-hud" aria-live="polite">
+                        <div>
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                                <span class="hero-lens-badge" id="hero-lens-badge">Feature 1 of 6 &bull; Vault &amp; Pills</span>
+                                <strong id="hero-lens-title" style="font-size:14px; color:var(--text-primary);">Real WhatsApp Bubbles + Context Suggestions</strong>
+                            </div>
+                            <p id="hero-lens-desc" style="font-size:12.5px; color:var(--text-secondary); margin:0; line-height:1.45;">Reads smart starter prompts directly from your chat — tap a memory pill or ask in Hinglish, Hindi, or English.</p>
+                        </div>
+                        <a href="/app?action=demo" id="hero-lens-cta" class="btn cta-primary" style="min-height:36px; padding:0 16px; border-radius:999px; font-size:12.5px; white-space:nowrap; flex-shrink:0;">
+                            Try Live Feature &rarr;
+                        </a>
+                    </div>
+
+                    <!-- 6-Screenshot Clickable Multi-Feature Filmstrip -->
+                    <div class="hero-filmstrip" role="tablist" aria-label="Explore OnlineKotha screenshots">
+                        <button type="button" class="hero-thumb-card active" data-lens="overview" onclick="selectHeroFeatureLens('overview', true)">
+                            <div class="hero-thumb-img-box">
+                                <img src="/img/hero-app-desktop-light.webp" alt="OnlineKotha App Overview" width="832" height="568" loading="eager">
+                            </div>
+                            <span class="hero-thumb-title">App Overview</span>
+                            <span class="hero-thumb-sub">Desktop + Mobile</span>
+                        </button>
+                        <button type="button" class="hero-thumb-card" data-lens="ai" onclick="selectHeroFeatureLens('ai', true)">
+                            <div class="hero-thumb-img-box">
+                                <img src="/img/feature-ai-reply.webp" alt="Hinglish AI Memory Reply preview" width="832" height="568" loading="eager">
+                            </div>
+                            <span class="hero-thumb-title">AI Voice Reply</span>
+                            <span class="hero-thumb-sub">Exact tone &amp; chai jokes</span>
+                        </button>
+                        <button type="button" class="hero-thumb-card" data-lens="search" onclick="selectHeroFeatureLens('search', true)">
+                            <div class="hero-thumb-img-box">
+                                <img src="/img/feature-search.webp" alt="Instant chat search and mobile links filter preview" width="832" height="568" loading="lazy">
+                            </div>
+                            <span class="hero-thumb-title">Search &amp; Links</span>
+                            <span class="hero-thumb-sub">Instant keyword &amp; date</span>
+                        </button>
+                        <button type="button" class="hero-thumb-card" data-lens="stats" onclick="selectHeroFeatureLens('stats', true)">
+                            <div class="hero-thumb-img-box">
+                                <img src="/img/feature-stats.webp" alt="Shareable Chat Stats Card preview" width="832" height="568" loading="lazy">
+                            </div>
+                            <span class="hero-thumb-title">Chat Stats</span>
+                            <span class="hero-thumb-sub">Night Owls &amp; emojis</span>
+                        </button>
+                        <button type="button" class="hero-thumb-card" data-lens="wrapped" onclick="selectHeroFeatureLens('wrapped', true)">
+                            <div class="hero-thumb-img-box">
+                                <img src="/img/feature-wrapped.webp" alt="Kotha Chat Wrapped Story Card preview" width="832" height="568" loading="lazy">
+                            </div>
+                            <span class="hero-thumb-title">Chat Wrapped</span>
+                            <span class="hero-thumb-sub">7 story cards &amp; PNG</span>
+                        </button>
+                        <button type="button" class="hero-thumb-card" data-lens="import" onclick="selectHeroFeatureLens('import', true)">
+                            <div class="hero-thumb-img-box">
+                                <img src="/img/feature-import.webp" alt="Import WhatsApp .zip or .txt modal preview" width="832" height="568" loading="lazy">
+                            </div>
+                            <span class="hero-thumb-title">30s Import</span>
+                            <span class="hero-thumb-sub">.zip, .txt or paste</span>
+                        </button>
                     </div>
                 </div>
 
@@ -4209,10 +4411,13 @@
                         </div>
                     </div>
                     <h3 style="font-size:1.2rem; font-weight:750; margin-bottom:8px;">1. Export WhatsApp Chat</h3>
-                    <p class="muted" id="how-step1-desc" style="font-size:13.5px; line-height:1.65; margin-bottom:16px;">Open the chat in Android WhatsApp &rarr; Tap <b>⋮ (3 dots)</b> &rarr; <b>More</b> &rarr; <b>Export chat</b> &rarr; choose <b>Without media</b>. Save the <b>.zip</b> or <b>.txt</b> file.</p>
-                    <div style="margin-top:auto; font-size:12px; font-weight:500; color:var(--text-muted); background:var(--bg-soft); border:1px solid var(--border); padding:6px 12px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; width:fit-content;">
+                    <p class="muted" id="how-step1-desc" style="font-size:13.5px; line-height:1.65; margin-bottom:14px;">Open the chat in Android WhatsApp &rarr; Tap <b>⋮ (3 dots)</b> &rarr; <b>More</b> &rarr; <b>Export chat</b> &rarr; choose <b>Without media</b>. Save the <b>.zip</b> or <b>.txt</b> file.</p>
+                    <a href="/blog/export-whatsapp-chat-android-iphone-2026" class="how-step-shot" title="Read Android &amp; iPhone export visual tutorial">
+                        <img src="/img/feature-search.webp" alt="Searchable timeline and date filter view unlocked after exporting chat history" width="832" height="568" loading="lazy">
+                    </a>
+                    <div style="margin-top:12px; font-size:12px; font-weight:500; color:var(--text-muted); background:var(--bg-soft); border:1px solid var(--border); padding:6px 12px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; width:fit-content;">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                        <span id="how-step1-badge">Android .zip &amp; .txt supported</span>
+                        <span id="how-step1-badge">Android .zip &amp; .txt (up to 40k msgs)</span>
                     </div>
                 </div>
 
@@ -4225,8 +4430,11 @@
                         </div>
                     </div>
                     <h3 style="font-size:1.2rem; font-weight:750; margin-bottom:8px;">2. Drop into Private Vault</h3>
-                    <p class="muted" id="how-step2-desc" style="font-size:13.5px; line-height:1.65; margin-bottom:16px;">Upload the file directly in your browser (or tap Share &rarr; OnlineKotha Android App). Our engine structures years of history, dates, and voice tone in seconds.</p>
-                    <div style="margin-top:auto; font-size:12px; font-weight:500; color:var(--text-muted); background:var(--bg-soft); border:1px solid var(--border); padding:6px 12px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; width:fit-content;">
+                    <p class="muted" id="how-step2-desc" style="font-size:13.5px; line-height:1.65; margin-bottom:14px;">Upload your <b>.zip</b>, <b>.txt</b>, or paste raw text directly in browser (or Share &rarr; OnlineKotha Android App). Indexed cleanly in seconds.</p>
+                    <a href="/app?action=import" class="how-step-shot" title="Open OnlineKotha Import WhatsApp Chat window">
+                        <img src="/img/feature-import.webp" alt="OnlineKotha Import WhatsApp Chat modal accepting .zip archives and _chat.txt files" width="832" height="568" loading="lazy">
+                    </a>
+                    <div style="margin-top:12px; font-size:12px; font-weight:500; color:var(--text-muted); background:var(--bg-soft); border:1px solid var(--border); padding:6px 12px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; width:fit-content;">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
                         <span>TLS encrypted &bull; isolated per user</span>
                     </div>
@@ -4240,9 +4448,12 @@
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                         </div>
                     </div>
-                    <h3 style="font-size:1.2rem; font-weight:750; margin-bottom:8px;">3. Talk, Search &amp; Wrapped</h3>
-                    <p class="muted" style="font-size:13.5px; line-height:1.65; margin-bottom:16px;">Hear a late loved one or ex in their exact texting voice, search any memory by date, or export 1080&times;1920 Chat Wrapped Story Cards.</p>
-                    <div style="margin-top:auto; font-size:12px; font-weight:500; color:var(--text-muted); background:var(--bg-soft); border:1px solid var(--border); padding:6px 12px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; width:fit-content;">
+                    <h3 style="font-size:1.2rem; font-weight:750; margin-bottom:8px;">3. Talk, Stats &amp; Wrapped</h3>
+                    <p class="muted" style="font-size:13.5px; line-height:1.65; margin-bottom:14px;">Converse in their authentic Hinglish/English voice, view Chat Stats, or export 1080&times;1920 Story Cards anytime.</p>
+                    <a href="/app?action=demo" class="how-step-shot" title="Try live AI chat response in OnlineKotha sample conversation">
+                        <img src="/img/feature-ai-reply.webp" alt="Live AI Hinglish response and chat history inside OnlineKotha" width="832" height="568" loading="lazy">
+                    </a>
+                    <div style="margin-top:12px; font-size:12px; font-weight:500; color:var(--text-muted); background:var(--bg-soft); border:1px solid var(--border); padding:6px 12px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; width:fit-content;">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                         <span>12 free AI replies included</span>
                     </div>
@@ -4975,8 +5186,124 @@
                 });
             }
         })();
-        // ── Hero Dual-Stage Showcase Switcher & Scroll Activation ──
+        // ── Hero Dual-Stage Showcase + 6-Lens Multi-Feature Cinema ──
         (function () {
+            const LENS_DATA = {
+                overview: {
+                    badge: 'Feature 1 of 6 • Vault & Pills',
+                    title: 'Real WhatsApp Bubbles + Context Suggestions',
+                    desc: 'Reads smart starter prompts directly from your chat — tap a memory pill or ask in Hinglish, Hindi, or English.',
+                    ctaText: 'Try Sample Chat →',
+                    ctaHref: '/app?action=demo'
+                },
+                ai: {
+                    badge: 'Feature 2 of 6 • Authentic Persona',
+                    title: 'Hinglish AI Replies Grounded in Shared Jokes',
+                    desc: 'Recalls late-night chai runs, pet names, and emotional tone from thousands of historic messages.',
+                    ctaText: 'Chat With AI Now →',
+                    ctaHref: '/#live-playground',
+                    desk: '/img/feature-ai-reply.webp',
+                    mob: '/img/hero-app-mobile-dark.webp'
+                },
+                search: {
+                    badge: 'Feature 3 of 6 • Search & Filter',
+                    title: 'Instant Keyword Search, Links, Media & Date Jump',
+                    desc: 'Filter links, photos, stickers, or starred moments in 1 tap across 144,000+ historic messages on desktop & mobile.',
+                    ctaText: 'Open Free Viewer →',
+                    ctaHref: '/whatsapp-chat-viewer',
+                    desk: '/img/feature-search.webp',
+                    mob: '/img/feature-mobile-links.webp'
+                },
+                stats: {
+                    badge: 'Feature 4 of 6 • Insights Card',
+                    title: 'Shareable Chat Stats (Peak Day & Night Owls)',
+                    desc: 'See exact message share, peak texting day, late-night hours, laughs, and download a sleek stats card in 1 click.',
+                    ctaText: 'Analyze Your Chat →',
+                    ctaHref: '/whatsapp-chat-analyzer',
+                    desk: '/img/feature-stats.webp',
+                    mob: '/img/feature-mobile-stats.webp'
+                },
+                wrapped: {
+                    badge: 'Feature 5 of 6 • 7 Story Cards',
+                    title: 'Spotify-Style Chat Wrapped (1080×1920 PNG)',
+                    desc: 'Flip through animated story slides with optional privacy name blur and share directly to Instagram or WhatsApp Status.',
+                    ctaText: 'Create Wrapped Free →',
+                    ctaHref: '/whatsapp-wrapped',
+                    desk: '/img/feature-wrapped.webp',
+                    mob: '/img/feature-mobile-wrapped.webp'
+                },
+                import: {
+                    badge: 'Feature 6 of 6 • Zero QR Needed',
+                    title: 'Import Any .zip, .txt or Paste in 30 Seconds',
+                    desc: 'Drag & drop Android or iPhone exports safely. Zero WhatsApp QR login, zero spam, private account isolation.',
+                    ctaText: 'Upload Your Chat →',
+                    ctaHref: '/app?action=import',
+                    desk: '/img/feature-import.webp',
+                    mob: '/img/hero-app-mobile-light.webp'
+                }
+            };
+            const LENS_KEYS = Object.keys(LENS_DATA);
+            let activeLens = 'overview';
+            let lensAutoTimer = null;
+
+            window.selectHeroFeatureLens = function (key, userInitiated) {
+                const cfg = LENS_DATA[key] || LENS_DATA.overview;
+                activeLens = LENS_DATA[key] ? key : 'overview';
+                if (userInitiated && lensAutoTimer) {
+                    clearInterval(lensAutoTimer);
+                    lensAutoTimer = null;
+                }
+
+                document.querySelectorAll('.hero-thumb-card').forEach((card) => {
+                    card.classList.toggle('active', card.dataset.lens === activeLens);
+                });
+
+                const badgeEl = document.getElementById('hero-lens-badge');
+                const titleEl = document.getElementById('hero-lens-title');
+                const descEl = document.getElementById('hero-lens-desc');
+                const ctaEl = document.getElementById('hero-lens-cta');
+                if (badgeEl) badgeEl.textContent = cfg.badge;
+                if (titleEl) titleEl.textContent = cfg.title;
+                if (descEl) descEl.textContent = cfg.desc;
+                if (ctaEl) {
+                    ctaEl.textContent = cfg.ctaText;
+                    ctaEl.setAttribute('href', cfg.ctaHref);
+                }
+
+                const stageAppEl = document.getElementById('hero-stage-app');
+                const swapDesk = document.getElementById('hero-lens-desktop-img');
+                const swapMob = document.getElementById('hero-lens-mobile-img');
+
+                const isOverview = activeLens === 'overview';
+                if (stageAppEl) stageAppEl.classList.toggle('is-custom-lens', !isOverview);
+                if (swapDesk) {
+                    if (isOverview) swapDesk.classList.add('hidden');
+                    else {
+                        swapDesk.src = cfg.desk;
+                        swapDesk.classList.remove('hidden');
+                    }
+                }
+                if (swapMob) {
+                    if (isOverview) swapMob.classList.add('hidden');
+                    else {
+                        swapMob.src = cfg.mob;
+                        swapMob.classList.remove('hidden');
+                    }
+                }
+            };
+
+            const appStage = document.getElementById('hero-stage-app');
+            if (appStage) {
+                lensAutoTimer = setInterval(() => {
+                    if (!appStage.classList.contains('active') || document.hidden) return;
+                    const idx = (LENS_KEYS.indexOf(activeLens) + 1) % LENS_KEYS.length;
+                    window.selectHeroFeatureLens(LENS_KEYS[idx], false);
+                }, 4800);
+                appStage.addEventListener('mouseenter', () => {
+                    if (lensAutoTimer) { clearInterval(lensAutoTimer); lensAutoTimer = null; }
+                });
+            }
+
             window.switchHeroShowcase = function (mode) {
                 const isWrapped = mode === 'wrapped';
                 document.querySelectorAll('.hero-stage-tab').forEach((btn) => {

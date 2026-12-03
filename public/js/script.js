@@ -3721,7 +3721,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const end = displayedMessages.length;
         renderChats(Math.max(0, end - CHUNK_SIZE), end, 'reset');
-        setTimeout(() => { if (scrollArea) scrollArea.scrollTop = scrollArea.scrollHeight; }, 10);
+        const snapBottom = () => { if (scrollArea) scrollArea.scrollTop = scrollArea.scrollHeight; };
+        requestAnimationFrame(snapBottom);
+        setTimeout(snapBottom, 20);
+        setTimeout(snapBottom, 90);
         toggleSidebar(false);
     };
     if (btnBottom) btnBottom.addEventListener('click', scrollToBottomAction);
