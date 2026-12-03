@@ -1799,11 +1799,12 @@ document.addEventListener('DOMContentLoaded', () => {
                                 }
                                 statsInfo.innerHTML = `Showing <span class="font-bold text-indigo-600 dark:text-indigo-400">${displayedMessages.length.toLocaleString()}</span> msgs by ${escapeHTML(sName)}.`;
                             }
-                            renderChats(-1, -1);
                             const end = displayedMessages.length;
                             const start = Math.max(0, end - CHUNK_SIZE);
                             renderChats(start, end, 'reset');
-                            setTimeout(() => { scrollArea.scrollTop = scrollArea.scrollHeight; }, 10);
+                            snapChatToBottom();
+                            requestAnimationFrame(snapChatToBottom);
+                            setTimeout(snapChatToBottom, 80);
                             toggleSidebar(false);
                         };
                         senderBtns.push(btn);
@@ -1981,7 +1982,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         const end = displayedMessages.length;
                         const start = Math.max(0, end - CHUNK_SIZE);
                         renderChats(start, end, 'reset');
-                        setTimeout(() => { if (scrollArea) scrollArea.scrollTop = scrollArea.scrollHeight; }, 20);
+                        snapChatToBottom();
+                        setTimeout(snapChatToBottom, 80);
                         statsInfo.innerHTML = `Showing <span class="font-bold text-indigo-600 dark:text-indigo-400">${displayedMessages.length.toLocaleString()}</span> ${currentFilterType === 'all' ? 'messages' : currentFilterType}.`;
                     } else {
                         renderChats(-1, -1, 'reset');
@@ -2171,9 +2173,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     filterBar.classList.remove('hidden');
                 }
 
-                setTimeout(() => {
-                    scrollArea.scrollTop = scrollArea.scrollHeight;
-                }, 100);
+                snapChatToBottom();
+                requestAnimationFrame(snapChatToBottom);
+                setTimeout(snapChatToBottom, 100);
+                setTimeout(snapChatToBottom, 220);
 
                 if (window.kothaLoadAiHistory && chatName !== 'kotha_assistant') {
                     window.kothaLoadAiHistory(chatName);
@@ -2487,7 +2490,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (resp.status === 401) {
                 return;
             }
-            let chats = await resp.json();
+            if (!resp.ok) {
+                const assistantHidden = localStorage.getItem('hide_kotha_assistant') === 'true';
+                const fallbackChats = assistantHidden ? [] : ['kotha_assistant'];
+                loadedChats = fallbackChats;
+                renderChatList(fallbackChats, currentChat);
+                return;
+            }
+            const rawChats = await resp.json();
+            let chats = Array.isArray(rawChats) ? rawChats : [];
 
             // Kotha Assistant Injection
             const assistantHidden = localStorage.getItem('hide_kotha_assistant') === 'true';
@@ -3710,6 +3721,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnTop) btnTop.addEventListener('click', scrollToTopAction);
     if (btnTop2) btnTop2.addEventListener('click', scrollToTopAction);
 
+    const snapChatToBottom = () => {
+        if (!scrollArea) return;
+        scrollArea.scrollTop = scrollArea.scrollHeight;
+        const aiEl = document.getElementById('ai-chat-container');
+        const targetEl = (aiEl && aiEl.lastElementChild) || (chatContainer && chatContainer.lastElementChild);
+        if (targetEl) {
+            const delta = targetEl.getBoundingClientRect().bottom - scrollArea.getBoundingClientRect().bottom + 14;
+            if (delta > 0) scrollArea.scrollTop += delta;
+        }
+    };
+
     const scrollToBottomAction = () => {
         if (!currentChat || currentChat === '__global__' || !allMessages.length) {
             if (window.kothaToast) window.kothaToast('Open a chat first');
@@ -3721,10 +3743,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const end = displayedMessages.length;
         renderChats(Math.max(0, end - CHUNK_SIZE), end, 'reset');
-        const snapBottom = () => { if (scrollArea) scrollArea.scrollTop = scrollArea.scrollHeight; };
-        requestAnimationFrame(snapBottom);
-        setTimeout(snapBottom, 20);
-        setTimeout(snapBottom, 90);
+        snapChatToBottom();
+        requestAnimationFrame(snapChatToBottom);
+        setTimeout(snapChatToBottom, 60);
+        setTimeout(snapChatToBottom, 160);
         toggleSidebar(false);
     };
     if (btnBottom) btnBottom.addEventListener('click', scrollToBottomAction);

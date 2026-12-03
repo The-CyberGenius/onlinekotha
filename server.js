@@ -200,7 +200,7 @@ const generalApiLimiter = rateLimit({
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: 'Rate limit exceeded: too many requests. Please slow down.' },
-    skip: (req) => Boolean(req.user && req.user.is_admin),
+    skip: (req) => Boolean(req.user && req.user.is_admin) || req.path === '/global-chat/online-count' || req.path === '/auth/me',
 });
 app.use('/api/', generalApiLimiter);
 

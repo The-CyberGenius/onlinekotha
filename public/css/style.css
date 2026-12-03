@@ -231,11 +231,14 @@ body.kotha-kb-open #mobile-bottom-nav {
     /* JS handles smooth jump — CSS smooth breaks infinite scroll */
 }
 
-/* Optimize chat rendering — skip offscreen bubbles */
+/* Optimize chat rendering — skip far offscreen bubbles while keeping last 15 exact for bottom snap */
 #chat-container>div {
     contain: layout style paint;
     content-visibility: auto;
     contain-intrinsic-size: auto 60px;
+}
+#chat-container>div:nth-last-child(-n+15) {
+    content-visibility: visible !important;
 }
 
 /* Fix iOS Safari input auto-zoom — inputs must be >= 16px */
