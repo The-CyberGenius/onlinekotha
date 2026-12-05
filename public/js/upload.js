@@ -54,7 +54,7 @@
             const guestStatus = window.__GUEST_STATUS__ || {};
             if (guestStatus.chatsImported >= 1 && (guestStatus.chatsRemaining ?? 1) <= 0) {
                 if (window.openAuthModal) {
-                    window.openAuthModal('Guest limit reached (1/1 free chat imported). Please sign in with Google to import more chats!');
+                    window.openAuthModal('Guest limit reached (1/1 free chat imported). Please sign in with Google to import more chats.');
                 }
                 return;
             }
@@ -725,7 +725,7 @@
             if (guestStatus.chatsImported >= 1 && (guestStatus.chatsRemaining ?? 1) <= 0) {
                 closeModal();
                 if (window.openAuthModal) {
-                    window.openAuthModal('Guest limit reached (1/1 free chat imported). Please sign in with Google to import more chats!');
+                    window.openAuthModal('Guest limit reached (1/1 free chat imported). Please sign in with Google to import more chats.');
                 }
                 return;
             }

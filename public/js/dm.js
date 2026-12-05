@@ -218,7 +218,7 @@
         
         const html = `
             <div id="${msgElId}" data-sender-id="${m.sender_id}" class="flex gap-2 text-[15px] ${isMe ? 'flex-row-reverse' : 'flex-row'} ${mtClass} relative w-full max-w-full min-w-0">
-                ${!isMe ? `<img src="${m.avatar_url || ''}" class="w-7 h-7 rounded-full object-cover shadow-sm bg-indigo-100 shrink-0 ${isSameSender ? 'invisible' : ''}" onerror="this.outerHTML='<div class=\\'w-7 h-7 rounded-full bg-gradient-to-br from-indigo-400 to-purple-500 text-white flex items-center justify-center font-bold text-[10px] shrink-0 shadow-sm ${isSameSender ? 'invisible' : ''}\\'>${(m.display_name||'?')[0].toUpperCase()}</div>'">` : ''}
+                ${!isMe ? `<img src="${m.avatar_url || ''}" class="w-7 h-7 rounded-full object-cover shadow-xs bg-emerald-100 shrink-0 ${isSameSender ? 'invisible' : ''}" onerror="this.outerHTML='<div class=\\'w-7 h-7 rounded-full bg-emerald-700 text-white flex items-center justify-center font-semibold text-[10px] shrink-0 shadow-xs ${isSameSender ? 'invisible' : ''}\\'>${(m.display_name||'?')[0].toUpperCase()}</div>'">` : ''}
                 <div class="max-w-[85%] sm:max-w-[75%] md:max-w-[70%] min-w-0 flex flex-col ${isMe ? 'items-end' : 'items-start'}">
                     <div class="dm-bubble break-words px-2.5 py-1.5 md:px-3 md:py-2 shadow-sm leading-snug md:leading-relaxed relative ${cornerClass} ${isMe ? 'bg-[#d9fdd3] dark:bg-[#005c4b] text-gray-900 dark:text-gray-100' : 'bg-white dark:bg-[#202c33] border border-gray-100 dark:border-gray-800 text-gray-800 dark:text-gray-100'} ${extraClass}">
                         ${replyHtml}
@@ -1377,7 +1377,7 @@
                 <div class="text-[14px] font-bold text-gray-900 dark:text-gray-100 truncate">${esc(u.display_name)}</div>
                 <div class="text-[11px] text-gray-500 dark:text-gray-400 truncate mt-0.5">${esc(u.email)}</div>
             </div>
-            <button id="dm-start-chat-btn" class="bg-indigo-500 hover:bg-indigo-600 active:bg-indigo-700 text-white text-[12px] font-bold py-1.5 px-4 rounded-xl shrink-0 transition-colors shadow-sm">
+            <button id="dm-start-chat-btn" class="bg-emerald-700 hover:bg-emerald-600 active:bg-emerald-800 text-white text-[12px] font-semibold py-1.5 px-4 rounded-xl shrink-0 transition-colors shadow-xs">
                 Chat
             </button>
         `;

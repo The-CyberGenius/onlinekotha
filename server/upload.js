@@ -59,7 +59,7 @@ function checkUploadQuota(req, res) {
                 allowed: false,
                 status: 403,
                 body: {
-                    error: `Guest limit reached (${maxGuestChats}/${maxGuestChats} free chat imported). Please sign in with Google to import more chats!`,
+                    error: `Guest limit reached (${maxGuestChats}/${maxGuestChats} free chat imported). Please sign in with Google to import more chats.`,
                     requireAuth: true
                 }
             };

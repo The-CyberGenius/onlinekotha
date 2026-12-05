@@ -107,12 +107,12 @@ window.__AUTH_READY__ = (async function () {
         window.toggleModalEmailAuth(true);
 
         if (tab === 'signin') {
-            if (signinBtn) signinBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg transition-all bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-300 shadow-sm cursor-pointer';
+            if (signinBtn) signinBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg transition-all bg-white dark:bg-gray-700 text-emerald-700 dark:text-emerald-300 shadow-xs cursor-pointer';
             if (signupBtn) signupBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg transition-all modal-sub hover:text-gray-900 dark:hover:text-white cursor-pointer';
             signinForm?.classList.remove('hidden');
             signupForm?.classList.add('hidden');
         } else {
-            if (signupBtn) signupBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg transition-all bg-white dark:bg-gray-700 text-indigo-600 dark:text-indigo-300 shadow-sm cursor-pointer';
+            if (signupBtn) signupBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg transition-all bg-white dark:bg-gray-700 text-emerald-700 dark:text-emerald-300 shadow-xs cursor-pointer';
             if (signinBtn) signinBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg transition-all modal-sub hover:text-gray-900 dark:hover:text-white cursor-pointer';
             signupForm?.classList.remove('hidden');
             signinForm?.classList.add('hidden');
@@ -496,7 +496,7 @@ window.__AUTH_READY__ = (async function () {
             // Guest Global Chat indicator
             const globalOnlineCount = document.getElementById('global-online-count');
             if (globalOnlineCount) {
-                globalOnlineCount.innerHTML = '<span class="text-indigo-500 dark:text-indigo-400 font-semibold flex items-center gap-1">🔒 Sign in to join</span>';
+                globalOnlineCount.innerHTML = '<span class="text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-1">Sign in to join</span>';
             }
 
             const avatarInitials = document.getElementById('my-avatar-initials');

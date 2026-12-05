@@ -1433,8 +1433,19 @@ html.dark #sidebar .uppercase.tracking-widest {
     color: #667781 !important;
 }
 
+#open-upload-btn {
+    background: #047857 !important;
+    color: #ffffff !important;
+}
+#open-upload-btn:hover {
+    background: #059669 !important;
+}
 html.dark #open-upload-btn {
-    background: #00a884 !important;
+    background: #047857 !important;
+    color: #ffffff !important;
+}
+html.dark #open-upload-btn:hover {
+    background: #059669 !important;
 }
 
 /* Filter buttons */
@@ -2623,76 +2634,26 @@ html.dark #smart-filters-container input[type="checkbox"] {
     border-color: #3b4a54 !important;
 }
 
-/* Shimmering and pulsing Wrapped Button in sidebar */
+/* Calm Wrapped Button in sidebar toolbar */
 #btn-wrapped {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(236, 72, 153, 0.12) 100%) !important;
-    border: 1.5px solid rgba(245, 158, 11, 0.4) !important;
-    color: #b45309 !important;
-    animation: pulseWrapped 2.5s infinite ease-in-out;
+    color: #b45309;
     position: relative;
-    overflow: hidden;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 #btn-wrapped:hover {
-    transform: scale(1.04) translateY(-1px);
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(236, 72, 153, 0.22) 100%) !important;
-    box-shadow: 0 0 16px rgba(245, 158, 11, 0.4);
-    border-color: rgba(245, 158, 11, 0.6) !important;
+    background: rgba(217, 119, 6, 0.08);
     color: #92400e !important;
-}
-
-#btn-wrapped::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -150%;
-    width: 50%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-    transform: skewX(-20deg);
-    animation: shimmerWrapped 4s infinite linear;
 }
 
 /* Dark mode Wrapped button overrides */
 html.dark #btn-wrapped {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 70, 239, 0.2) 100%) !important;
-    border-color: rgba(245, 158, 11, 0.45) !important;
-    color: #fbbf24 !important;
+    color: #fbbf24;
 }
 
 html.dark #btn-wrapped:hover {
-    color: #ffffff !important;
-    box-shadow: 0 0 20px rgba(251, 191, 36, 0.5), 0 0 30px rgba(217, 70, 239, 0.25);
-    border-color: rgba(251, 191, 36, 0.85) !important;
-}
-
-@keyframes pulseWrapped {
-
-    0%,
-    100% {
-        box-shadow: 0 0 4px rgba(245, 158, 11, 0.15);
-        transform: scale(1);
-    }
-
-    50% {
-        box-shadow: 0 0 14px rgba(245, 158, 11, 0.4), 0 0 22px rgba(236, 72, 153, 0.2);
-        transform: scale(1.03);
-    }
-}
-
-@keyframes shimmerWrapped {
-    0% {
-        left: -150%;
-    }
-
-    30% {
-        left: 150%;
-    }
-
-    100% {
-        left: 150%;
-    }
+    background: rgba(251, 191, 36, 0.12);
+    color: #fde68a !important;
 }
 
 /* ── DM Panel dark mode ───────────────────────────────────── */
@@ -2704,14 +2665,26 @@ html.dark #dm-chat-area #dm-messages { background:#0b141a !important; }
 html.dark .dm-row:hover { background: rgba(134,150,160,.08) !important; }
 html.dark #dm-new-btn { background:#00a884 !important; }
 
-/* Tab buttons dark mode */
-html.dark #tab-chats-btn:not(.bg-indigo-600),
-html.dark #tab-dm-btn:not(.bg-indigo-600) {
-    color: #8696a0 !important;
+/* Tab buttons light & dark explicit states */
+#tab-chats-btn.bg-zinc-900,
+#tab-dm-btn.bg-zinc-900 {
+    background-color: #18181b !important;
+    color: #ffffff !important;
 }
-html.dark #tab-chats-btn:not(.bg-indigo-600):hover,
-html.dark #tab-dm-btn:not(.bg-indigo-600):hover {
-    background: rgba(134,150,160,.1) !important;
+html.dark #tab-chats-btn.bg-zinc-900,
+html.dark #tab-dm-btn.bg-zinc-900,
+html.dark #tab-chats-btn.dark\:bg-emerald-700,
+html.dark #tab-dm-btn.dark\:bg-emerald-700 {
+    background-color: #047857 !important;
+    color: #ffffff !important;
+}
+html.dark #tab-chats-btn:not(.bg-zinc-900):not(.dark\:bg-emerald-700),
+html.dark #tab-dm-btn:not(.bg-zinc-900):not(.dark\:bg-emerald-700) {
+    color: #9ca3af !important;
+}
+html.dark #tab-chats-btn:not(.bg-zinc-900):not(.dark\:bg-emerald-700):hover,
+html.dark #tab-dm-btn:not(.bg-zinc-900):not(.dark\:bg-emerald-700):hover {
+    background: rgba(134, 150, 160, 0.1) !important;
 }
 
 /* ── Dark Mode: Dock Logo Visibility ─── */
@@ -3837,6 +3810,53 @@ html.dark #upload-import-more-btn {
 }
 html.dark #upload-import-more-btn:hover {
     background-color: #293548 !important;
+}
+
+/* Explicit safety overrides for newly introduced emerald/zinc buttons */
+#guest-signin-btn {
+    background-color: #18181b;
+    color: #ffffff;
+}
+html.dark #guest-signin-btn {
+    background-color: #f4f4f5;
+    color: #18181b;
+}
+#jump-to-date-btn {
+    background-color: #18181b;
+    color: #ffffff;
+}
+html.dark #jump-to-date-btn {
+    background-color: #047857;
+    color: #ffffff;
+}
+#bottom-ai-send {
+    background-color: #047857;
+    color: #ffffff;
+}
+#bottom-ai-send:hover:not(:disabled) {
+    background-color: #059669;
+}
+#empty-upload-btn,
+#pick-zip-btn,
+#upload-open-chat-btn,
+#identity-continue-btn,
+#profile-save-btn,
+#paste-import-btn,
+#modal-signin-btn,
+#modal-signup-btn {
+    background-color: #111827;
+    color: #ffffff;
+}
+html.dark #empty-upload-btn,
+html.dark #pick-zip-btn,
+html.dark #upload-open-chat-btn,
+html.dark #identity-continue-btn,
+html.dark #profile-save-btn,
+html.dark #paste-import-btn,
+html.dark #modal-signin-btn,
+html.dark #modal-signup-btn {
+    background-color: #047857;
+    color: #ffffff;
 }
 
 
