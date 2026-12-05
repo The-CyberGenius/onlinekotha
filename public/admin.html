@@ -1399,7 +1399,7 @@
                         <div class="stat-sub">Time active per session</div>
                     </div>
                     <div class="stat-card" style="padding:14px;">
-                        <span class="stat-label">🚀 Signups &amp; Users</span>
+                        <span class="stat-label">Signups &amp; Users</span>
                         <div class="stat-value" id="analytics-signups" style="font-size:22px; color:#c084fc;">0</div>
                         <div class="stat-sub" id="analytics-conversion-rate">0.0% conversion rate</div>
                     </div>
@@ -1514,7 +1514,7 @@
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
                         <div>
                             <h3 style="margin:0; font-size:15px; display:flex; align-items:center; gap:6px;">
-                                <span>✨</span> Recent User Signups &amp; Active Duration
+                                <span>Recent User Signups &amp; Active Duration</span>
                             </h3>
                             <p style="margin:2px 0 0; font-size:11px; color:var(--text-muted);">See who registered, their country, how long they stayed active, and if they uploaded chats.</p>
                         </div>
@@ -2318,7 +2318,7 @@
                         list.innerHTML = data.data.map(row => {
                             const barPct = Math.round(((row.unique_visitors || 0) / maxVisitors) * 100);
                             const signupsBadge = row.signups > 0 
-                                ? `<span class="badge" style="background:rgba(192,132,252,0.18); color:#c084fc; border:1px solid rgba(192,132,252,0.4); font-weight:700; padding:1px 6px;">✨ +${row.signups}</span>` 
+                                ? `<span class="badge" style="background:rgba(16,185,129,0.14); color:#10b981; border:1px solid rgba(16,185,129,0.3); font-weight:600; padding:1px 6px;">+${row.signups}</span>` 
                                 : '<span style="color:var(--text-muted); font-size:11px;">0</span>';
                             const durationBadge = `<span class="badge" style="background:rgba(245,158,11,0.12); color:#f59e0b; border:1px solid rgba(245,158,11,0.3); font-weight:700; font-size:11px;">⏱️ ${escA(row.formatted_duration || '0s')}</span>`;
                             return `
@@ -2482,7 +2482,7 @@
                                 <tr>
                                     <td>
                                         <div style="display:flex; align-items:center; gap:8px;">
-                                            <div style="width:28px; height:28px; border-radius:50%; background:linear-gradient(135deg,#6366f1,#8b5cf6); color:#fff; font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${initials}</div>
+                                            <div style="width:28px; height:28px; border-radius:50%; background:#334155; color:#fff; font-weight:600; font-size:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">${initials}</div>
                                             <div>
                                                 <div style="font-weight:700; font-size:12px; color:var(--text-primary);">${escA(rawName)}</div>
                                                 <div style="font-size:11px; color:var(--text-muted); font-family:monospace;">${escA(u.email || '')}</div>
@@ -2580,7 +2580,7 @@
                 const lastSeenStr = item.last_seen ? escA(new Date(item.last_seen).toLocaleString()) : '—';
                 const totalHits = Number(item.total_hits || 0);
                 const hitsBadge = totalHits > 100 
-                    ? `<span style="font-weight:800;color:var(--accent);font-family:monospace;font-size:13px;">${totalHits.toLocaleString()} 🔥</span>`
+                    ? `<span style="font-weight:700;color:var(--accent);font-family:monospace;font-size:13px;">${totalHits.toLocaleString()}</span>`
                     : `<span style="font-weight:700;color:var(--text-primary);font-family:monospace;">${totalHits.toLocaleString()}</span>`;
                 const ipSafe = escA(item.ip_address || '');
 
@@ -2750,7 +2750,7 @@
                         list.innerHTML = data.data.map(v => {
                             const safeVid = escA(v.visitor_id || '');
                             const userStatus = v.user_id 
-                                ? `<div><span class="badge" style="background:rgba(16,185,129,0.18); color:#10b981; border:1px solid rgba(16,185,129,0.4); font-weight:700; font-size:10px;">✨ Signed Up</span>${v.user_email ? `<div style="font-size:11px; color:var(--text-primary); font-family:monospace; margin-top:2px; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escA(v.user_email)}">${escA(v.user_email)}</div>` : ''}</div>`
+                                ? `<div><span class="badge" style="background:rgba(16,185,129,0.14); color:#10b981; border:1px solid rgba(16,185,129,0.3); font-weight:600; font-size:10px;">Signed Up</span>${v.user_email ? `<div style="font-size:11px; color:var(--text-primary); font-family:monospace; margin-top:2px; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escA(v.user_email)}">${escA(v.user_email)}</div>` : ''}</div>`
                                 : '<span style="color:#64748b; font-weight:600; font-size:11px;">Anonymous</span>';
                             const landing = escA(v.latest_session ? v.latest_session.landing_page : '-');
                             const active = escA(new Date(v.last_seen).toLocaleString());

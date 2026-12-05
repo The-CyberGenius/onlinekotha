@@ -312,7 +312,7 @@ document.addEventListener('DOMContentLoaded', () => {
             window.setChatFilter('bookmarks');
         }
         if (window.kothaToast) {
-            window.kothaToast(added ? 'Saved to Starred Moments ⭐' : 'Removed from Starred Moments');
+            window.kothaToast(added ? 'Saved to Starred Moments' : 'Removed from Starred Moments');
         }
         return added;
     };
@@ -1697,7 +1697,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const topSenders = effectiveSenders.slice(0, 3);
                     topSenders.forEach(([sName]) => {
                         const av = document.createElement('div');
-                        av.className = 'w-4 h-4 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center font-bold border border-white dark:border-[#111b21] shadow-2xs';
+                        av.className = 'w-4 h-4 rounded-full bg-slate-700 dark:bg-emerald-700 text-white flex items-center justify-center font-semibold border border-white dark:border-[#111b21]';
                         av.style.fontSize = '8px';
                         av.innerText = firstUnicodeChar(sName);
                         avatarsWrap.appendChild(av);
@@ -1706,10 +1706,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     rightCol.appendChild(avatarsWrap);
                     
                     const countSpan = document.createElement('span');
-                    countSpan.className = 'font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 px-1.5 py-0.5 rounded leading-none flex items-center gap-1 kotha-member-badge';
+                    countSpan.className = 'font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded leading-none flex items-center gap-1 kotha-member-badge';
                     countSpan.style.fontSize = '10px';
                     const formatNum = n => n > 9999 ? (n/1000).toFixed(1) + 'k' : n.toLocaleString();
-                    countSpan.innerHTML = `<span>${formatNum(totalMessages)} msgs</span><span class="text-gray-400" style="font-size: 8px;">&gt;</span>`;
+                    countSpan.innerHTML = `<span class="tabular-nums">${formatNum(totalMessages)} msgs</span><span class="text-gray-400" style="font-size: 8px;">&gt;</span>`;
                     rightCol.appendChild(countSpan);
 
                     headerRow.appendChild(leftCol);
@@ -1719,7 +1719,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const expandedContent = document.createElement('div');
                     expandedContent.className = 'hidden flex flex-col gap-2 border-t border-gray-100 dark:border-gray-800 pt-2 pb-2.5 px-3 kotha-member-expanded';
                     
-                    // Add quick stats strip - compact and cute
+                    // Add quick stats strip
                     let activeDays = new Set(allMessages.filter(m => m.date).map(m => m.date)).size;
                     let mediaCount = allMessages.filter(m => m.text && (m.text.includes('<Media omitted>') || m.text.includes('image omitted') || m.text.includes('video omitted') || m.text.includes('sticker omitted') || m.text.includes('audio omitted') || m.text.includes('document omitted') || m.text.includes('omitted') || m.media)).length;
                     
@@ -1727,22 +1727,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     statsStrip.className = 'grid grid-cols-3 gap-1.5 rounded-xl p-1.5 kotha-member-stat-strip';
                     statsStrip.innerHTML = `
                         <div class="flex flex-col items-center justify-center py-1 px-1 rounded-lg bg-black/[0.03] dark:bg-white/[0.04]">
-                            <div class="flex items-center gap-1 text-[9px] font-bold text-indigo-500 dark:text-indigo-400 uppercase tracking-tight">
-                                <span>📅</span><span>Active</span>
+                            <div class="flex items-center gap-1 text-[9.5px] font-medium text-gray-500 dark:text-gray-400">
+                                <span>Active</span>
                             </div>
-                            <span class="kotha-member-stat-val text-[11.5px] font-extrabold text-slate-800 dark:text-slate-100 mt-0.5 leading-tight">${activeDays}d</span>
+                            <span class="kotha-member-stat-val text-[11.5px] font-semibold text-slate-800 dark:text-slate-100 mt-0.5 leading-tight tabular-nums">${activeDays}d</span>
                         </div>
                         <div class="flex flex-col items-center justify-center py-1 px-1 rounded-lg bg-black/[0.03] dark:bg-white/[0.04]">
-                            <div class="flex items-center gap-1 text-[9px] font-bold text-fuchsia-500 dark:text-fuchsia-400 uppercase tracking-tight">
-                                <span>📷</span><span>Media</span>
+                            <div class="flex items-center gap-1 text-[9.5px] font-medium text-gray-500 dark:text-gray-400">
+                                <span>Media</span>
                             </div>
-                            <span class="kotha-member-stat-val text-[11.5px] font-extrabold text-slate-800 dark:text-slate-100 mt-0.5 leading-tight">${formatNum(mediaCount)}</span>
+                            <span class="kotha-member-stat-val text-[11.5px] font-semibold text-slate-800 dark:text-slate-100 mt-0.5 leading-tight tabular-nums">${formatNum(mediaCount)}</span>
                         </div>
                         <div class="flex flex-col items-center justify-center py-1 px-1 rounded-lg bg-black/[0.03] dark:bg-white/[0.04]">
-                            <div class="flex items-center gap-1 text-[9px] font-bold text-emerald-500 dark:text-emerald-400 uppercase tracking-tight">
-                                <span>💬</span><span>Total</span>
+                            <div class="flex items-center gap-1 text-[9.5px] font-medium text-emerald-700 dark:text-emerald-400">
+                                <span>Total</span>
                             </div>
-                            <span class="kotha-member-stat-val text-[11.5px] font-extrabold text-slate-800 dark:text-slate-100 mt-0.5 leading-tight">${formatNum(totalMessages)}</span>
+                            <span class="kotha-member-stat-val text-[11.5px] font-semibold text-slate-800 dark:text-slate-100 mt-0.5 leading-tight tabular-nums">${formatNum(totalMessages)}</span>
                         </div>
                     `;
                     expandedContent.appendChild(statsStrip);
@@ -1764,13 +1764,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     effectiveSenders.slice(0, 6).forEach(([sName, count]) => {
                         if (!sName) return;
                         const btn = document.createElement('button');
-                        const defaultClass = 'bg-white dark:bg-[#1a252d] border border-gray-200 dark:border-gray-700/80 rounded-full px-2.5 py-1 font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 shadow-2xs active:scale-95 kotha-member-chip';
-                        const activeClass = 'bg-indigo-600 border border-indigo-600 rounded-full px-2.5 py-1 font-medium text-white hover:bg-indigo-700 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 shadow-xs active:scale-95 kotha-member-chip';
+                        const defaultClass = 'bg-white dark:bg-[#1a252d] border border-gray-200 dark:border-gray-700/80 rounded-full px-2.5 py-1 font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 active:scale-95 kotha-member-chip';
+                        const activeClass = 'bg-gray-900 dark:bg-emerald-700 border border-gray-900 dark:border-emerald-600 rounded-full px-2.5 py-1 font-medium text-white transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 active:scale-95 kotha-member-chip';
                         
                         btn.className = defaultClass;
                         btn.style.fontSize = '10px';
                         const formatCount = count > 9999 ? (count/1000).toFixed(1) + 'k' : count.toLocaleString();
-                        btn.innerHTML = `<div class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center font-bold text-[7.5px] shrink-0">${escapeHTML(firstUnicodeChar(sName))}</div> <span class="font-semibold text-[10.5px] leading-none max-w-[95px] truncate">${escapeHTML(sName)}</span> <span class="opacity-60 text-[8.5px] font-bold ml-0.5 leading-none">${formatCount}</span>`;
+                        btn.innerHTML = `<div class="w-3.5 h-3.5 rounded-full bg-slate-700 dark:bg-emerald-700 text-white flex items-center justify-center font-semibold text-[7.5px] shrink-0">${escapeHTML(firstUnicodeChar(sName))}</div> <span class="font-medium text-[10.5px] leading-none max-w-[95px] truncate">${escapeHTML(sName)}</span> <span class="opacity-60 text-[8.5px] font-medium ml-0.5 leading-none tabular-nums">${formatCount}</span>`;
                         
                         btn.onclick = () => {
                             if (activeSenderFilter === sName) {
@@ -1782,11 +1782,11 @@ document.addEventListener('DOMContentLoaded', () => {
                                     b.style.fontSize = '10.5px';
                                     const avDiv = b.querySelector('div');
                                     if (avDiv) {
-                                        avDiv.className = 'w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center font-bold';
+                                        avDiv.className = 'w-3.5 h-3.5 rounded-full bg-slate-700 dark:bg-emerald-700 text-white flex items-center justify-center font-semibold';
                                         avDiv.style.fontSize = '7.5px';
                                     }
                                 });
-                                statsInfo.innerHTML = `Showing all <span class="font-bold text-blue-600 dark:text-blue-400">${allMessages.length.toLocaleString()}</span> messages.`;
+                                statsInfo.innerHTML = `Showing all <span class="font-semibold text-emerald-700 dark:text-emerald-400">${allMessages.length.toLocaleString()}</span> messages.`;
                             } else {
                                 // Toggle ON
                                 activeSenderFilter = sName;
@@ -1796,7 +1796,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                     b.style.fontSize = '10.5px';
                                     const avDiv = b.querySelector('div');
                                     if (avDiv) {
-                                        avDiv.className = 'w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center font-bold';
+                                        avDiv.className = 'w-3.5 h-3.5 rounded-full bg-slate-700 dark:bg-emerald-700 text-white flex items-center justify-center font-semibold';
                                         avDiv.style.fontSize = '7.5px';
                                     }
                                 });
@@ -1804,7 +1804,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 btn.style.fontSize = '10.5px';
                                 const avDiv = btn.querySelector('div');
                                 if (avDiv) {
-                                    avDiv.className = 'w-3.5 h-3.5 rounded-full bg-white text-indigo-600 flex items-center justify-center font-bold';
+                                    avDiv.className = 'w-3.5 h-3.5 rounded-full bg-white text-gray-900 flex items-center justify-center font-semibold';
                                     avDiv.style.fontSize = '7.5px';
                                 }
                                 statsInfo.innerHTML = `Showing <span class="font-bold text-indigo-600 dark:text-indigo-400">${displayedMessages.length.toLocaleString()}</span> msgs by ${escapeHTML(sName)}.`;
@@ -2142,16 +2142,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     // Do NOT render one-sided chat!
                     chatContainer.innerHTML = `
                         <div class="flex flex-col items-center justify-center min-h-[380px] p-6 text-center max-w-md mx-auto my-auto animate-fade-in" style="margin-top:auto;margin-bottom:auto;">
-                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/10 to-purple-500/10 dark:from-indigo-500/20 dark:to-purple-500/20 text-indigo-500 flex items-center justify-center text-3xl mb-4 shadow-sm border border-indigo-200/50 dark:border-indigo-800/50">
-                                👋
+                            <div class="w-14 h-14 rounded-xl bg-gray-100 dark:bg-white/10 text-gray-800 dark:text-gray-200 flex items-center justify-center mb-4 border border-gray-200 dark:border-white/10">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                             </div>
-                            <h3 class="text-xl font-extrabold text-gray-900 dark:text-white mb-2 tracking-tight">Who are you in this chat?</h3>
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2 tracking-tight">Who are you in this chat?</h3>
                             <p class="text-sm text-gray-500 dark:text-gray-400 mb-6 leading-relaxed max-w-xs">
-                                Please select your name so your messages align to the right in green, and the contact's messages to the left.
+                                Select your name so your messages align on the right in green, and the contact's replies align on the left.
                             </p>
-                            <button id="chat-select-identity-btn" class="px-6 py-3.5 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-extrabold text-sm rounded-2xl shadow-lg shadow-indigo-500/25 active:scale-95 transition-all cursor-pointer flex items-center gap-2">
+                            <button id="chat-select-identity-btn" class="px-5 py-3 bg-gray-900 hover:bg-gray-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 text-white font-semibold text-sm rounded-xl active:scale-[0.98] transition cursor-pointer flex items-center gap-2">
                                 <span>Select Who You Are</span>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
                             </button>
                         </div>
                     `;
@@ -2320,7 +2320,7 @@ document.addEventListener('DOMContentLoaded', () => {
             item.dataset.chat = chat;
             item.innerHTML = `
                 ${isAssistant
-                    ? `<div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-pink-500 flex items-center justify-center text-white shadow-sm shrink-0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg></div>`
+                    ? `<div class="w-9 h-9 rounded-xl bg-emerald-700 flex items-center justify-center text-white shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>`
                     : `<div class="w-9 h-9 rounded-full bg-gradient-to-br ${colorClass} flex items-center justify-center text-white font-bold text-[14px] shadow-sm shrink-0">${initial}</div>`
                 }
                 <div class="min-w-0 flex-1 pb-0.5">
@@ -2753,54 +2753,49 @@ document.addEventListener('DOMContentLoaded', () => {
                     `}
                 </button>
 
-                <!-- Ambient Background Blur Glows -->
-                <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full bg-gradient-to-tr from-indigo-500/15 via-purple-500/10 to-pink-500/15 blur-3xl pointer-events-none"></div>
-                <div class="absolute bottom-10 right-10 w-72 h-72 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none"></div>
-
                 <div class="relative z-10 text-center px-4 my-auto flex flex-col items-center w-full max-w-sm">
                     
                     <!-- Logo Emblem Container -->
-                    <div class="relative mb-5 group cursor-default">
-                        <div class="absolute -inset-4 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-full blur-2xl opacity-40 group-hover:opacity-75 transition duration-500"></div>
-                        <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl empty-logo-box shadow-2xl flex items-center justify-center p-3 transform transition-all duration-300 group-hover:scale-105 border">
+                    <div class="relative mb-5 cursor-default">
+                        <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl empty-logo-box shadow-md flex items-center justify-center p-3 border">
                             <img src="../img/logo.svg" alt="OK Logo" class="w-full h-full object-contain" />
                         </div>
                     </div>
 
                     <!-- Headline -->
-                    <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-gray-900 dark:text-white mb-1">Your chats, reimagined</h2>
-                    <p class="text-[12px] sm:text-[13px] text-gray-500 dark:text-gray-400 max-w-[280px] leading-relaxed mb-4">Relive memories, search moments, and talk with AI based on your real conversations.</p>
+                    <h2 class="text-lg sm:text-xl font-semibold tracking-tight text-gray-900 dark:text-white mb-1">Your chats, preserved cleanly</h2>
+                    <p class="text-[12.5px] sm:text-[13px] text-gray-500 dark:text-gray-400 max-w-[290px] leading-relaxed mb-4">Read exported histories in real bubbles, search moments by date, or continue talking in their voice.</p>
 
                     <!-- 3-Step Guided Walkthrough Card -->
-                    <div class="w-full empty-guide-card backdrop-blur-md rounded-2xl p-4 border shadow-sm text-left mb-4">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2.5 flex items-center gap-1.5">
-                            <span>🚀</span> How to import in 3 quick steps:
+                    <div class="w-full empty-guide-card rounded-xl p-4 border text-left mb-4">
+                        <div class="text-[11.5px] font-semibold text-emerald-700 dark:text-emerald-400 mb-2.5">
+                            Import a chat in 3 steps
                         </div>
                         <div class="space-y-2 text-[12px] text-gray-700 dark:text-gray-300">
                             <div class="flex items-start gap-2.5">
-                                <span class="w-5 h-5 rounded-full bg-indigo-100 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">1</span>
-                                <span>Open any chat in WhatsApp &rarr; tap <strong class="guide-bold font-bold">⋮ (More) &rarr; Export chat</strong></span>
+                                <span class="w-5 h-5 rounded-full bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-200 flex items-center justify-center font-semibold text-[10px] shrink-0 mt-0.5 tabular-nums">1</span>
+                                <span>Open any chat in WhatsApp &rarr; tap <strong class="guide-bold font-semibold">⋮ (More) &rarr; Export chat</strong></span>
                             </div>
                             <div class="flex items-start gap-2.5">
-                                <span class="w-5 h-5 rounded-full bg-indigo-100 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">2</span>
-                                <span>Choose <strong class="guide-bold font-bold">Without Media</strong> (fastest) or with media</span>
+                                <span class="w-5 h-5 rounded-full bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-200 flex items-center justify-center font-semibold text-[10px] shrink-0 mt-0.5 tabular-nums">2</span>
+                                <span>Choose <strong class="guide-bold font-semibold">Without Media</strong> (fastest) or include media</span>
                             </div>
                             <div class="flex items-start gap-2.5">
-                                <span class="w-5 h-5 rounded-full bg-indigo-100 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 flex items-center justify-center font-bold text-[10px] shrink-0 mt-0.5">3</span>
-                                <span>Tap below to select your <strong class="guide-bold font-bold">.zip</strong> or <strong class="guide-bold font-bold">_chat.txt</strong></span>
+                                <span class="w-5 h-5 rounded-full bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-200 flex items-center justify-center font-semibold text-[10px] shrink-0 mt-0.5 tabular-nums">3</span>
+                                <span>Tap below to upload your <strong class="guide-bold font-semibold">.zip</strong> or <strong class="guide-bold font-semibold">_chat.txt</strong></span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Prominent Import & Live Demo CTAs -->
+                    <!-- Import & Live Demo CTAs -->
                     <div class="w-full flex flex-col gap-2 mb-4">
-                        <button id="empty-upload-btn" class="w-full bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 active:scale-[0.98] text-white font-bold text-[13.5px] rounded-xl px-4 py-3 transition-all shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 cursor-pointer">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                        <button id="empty-upload-btn" class="w-full bg-gray-900 hover:bg-gray-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 active:scale-[0.98] text-white font-semibold text-[13.5px] rounded-xl px-4 py-2.5 transition flex items-center justify-center gap-2 cursor-pointer">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
                             <span>Import WhatsApp Chat (.zip / .txt)</span>
                         </button>
-                        <button id="empty-demo-btn" class="w-full font-bold text-[12.5px] rounded-xl px-3.5 py-2.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-700/50 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                            <span>Try Interactive Sample AI Chat (No Upload)</span>
+                        <button id="empty-demo-btn" class="w-full font-medium text-[12.5px] rounded-xl px-3.5 py-2.5 bg-white hover:bg-gray-50 dark:bg-white/5 dark:hover:bg-white/10 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-white/10 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            <span>Try Interactive Sample AI Chat</span>
                         </button>
                         <button id="empty-dm-btn" class="w-full font-semibold text-[11.5px] rounded-xl px-3 py-2 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -2908,10 +2903,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!document.getElementById('sample-demo-floating-banner')) {
             const banner = document.createElement('div');
             banner.id = 'sample-demo-floating-banner';
-            banner.className = 'w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-[12px] font-medium py-2 px-3 text-center flex items-center justify-center gap-2 shadow-md relative z-40';
+            banner.className = 'w-full bg-zinc-900 dark:bg-[#182229] text-zinc-100 text-[12px] font-medium py-1.5 px-3 text-center flex items-center justify-center gap-2.5 border-b border-black/10 dark:border-white/10 relative z-40';
             banner.innerHTML = `
-                <span>💡 You're exploring the live sample chat (Sarah &amp; Alex)!</span>
-                <button type="button" data-action="open-upload" onclick="if(typeof window.openUploadModal === 'function') { window.openUploadModal(); } else { document.getElementById('open-upload-btn')?.click(); }" class="bg-white text-indigo-700 font-bold px-2.5 py-0.5 rounded-full text-[11px] hover:bg-indigo-50 shadow-sm cursor-pointer ml-1">
+                <span class="text-zinc-300">Sample conversation: <strong class="font-semibold text-white">Sarah &amp; Alex</strong></span>
+                <button type="button" data-action="open-upload" onclick="if(typeof window.openUploadModal === 'function') { window.openUploadModal(); } else { document.getElementById('open-upload-btn')?.click(); }" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-2.5 py-0.5 rounded-md text-[11px] transition cursor-pointer">
                     Upload Your Chat
                 </button>
             `;

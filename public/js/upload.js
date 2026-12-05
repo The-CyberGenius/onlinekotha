@@ -256,7 +256,7 @@
         if (iconSuccess) iconSuccess.classList.remove('hidden');
         if (iconPulse) iconPulse.classList.add('hidden');
 
-        if (uploadStatusTitle) uploadStatusTitle.textContent = 'Chat Imported Successfully! ✨';
+        if (uploadStatusTitle) uploadStatusTitle.textContent = 'Chat imported to your vault';
         if (uploadStatusSubtitle) uploadStatusSubtitle.textContent = 'Opening your conversation dashboard...';
         if (uploadProgressBar) uploadProgressBar.style.width = '100%';
         if (uploadPercentCounter) uploadPercentCounter.textContent = '100%';
@@ -453,10 +453,8 @@
         const totalChunks = Math.max(1, Math.ceil(totalSize / CHUNK_SIZE));
         const uploadId = 'up_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
 
-        let fileName = file.name.replace(/[^\x20-\x7E]/g, '').trim() || 'whatsapp_chat.zip';
-        if (file.name.toLowerCase().endsWith('.zip')) {
-            fileName = 'whatsapp_chat.zip';
-        }
+        const rawName = (file.name || '').toLowerCase();
+        const fileName = rawName.endsWith('.zip') ? 'whatsapp_chat.zip' : (rawName.endsWith('.txt') ? 'whatsapp_chat.txt' : 'whatsapp_chat.zip');
         const originalName = file.name;
 
         for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
@@ -525,10 +523,11 @@
 
     // Upload folder / multiple individual files with retry & pacing
     async function uploadMultipleFiles(rawFiles) {
-        // Filter out OS junk files (.DS_Store, Thumbs.db, etc.)
+        // Filter out OS junk files (.DS_Store, __MACOSX, AppleDouble ._*, Thumbs.db)
         const files = Array.from(rawFiles).filter(f => {
             const name = f.name.toLowerCase();
-            return !name.startsWith('.') && !name.includes('__macosx') && name !== 'thumbs.db' && name !== 'desktop.ini';
+            const rel = (f.webkitRelativePath || f.name).toLowerCase();
+            return !name.startsWith('.') && !name.startsWith('._') && !rel.includes('__macosx') && name !== 'thumbs.db' && name !== 'desktop.ini';
         });
 
         if (!files.length) {
@@ -734,6 +733,32 @@
 
         let totalSize = 0;
         for (const f of files) totalSize += f.size;
+
+        if (files.length === 1) {
+            const f0 = files[0];
+            const low0 = (f0.name || '').toLowerCase();
+            if (f0.size === 0) {
+                showError('This file is empty (0 bytes). Please export your chat again from WhatsApp.');
+                return;
+            }
+            if (/\.(crypt\d+|db|sqlite)$/i.test(low0)) {
+                showError('Encrypted WhatsApp database files cannot be imported directly. In WhatsApp, open a chat -> Menu -> More -> Export chat to get a .txt or .zip file.');
+                return;
+            }
+            if (!low0.endsWith('.zip') && !low0.endsWith('.txt')) {
+                showError('Please upload an exported WhatsApp .zip archive or .txt chat file.');
+                return;
+            }
+        } else {
+            const hasTxtOrZip = Array.from(files).some(f => {
+                const n = (f.name || '').toLowerCase();
+                return (n.endsWith('.txt') || n.endsWith('.zip')) && !n.startsWith('._');
+            });
+            if (!hasTxtOrZip) {
+                showError('No WhatsApp .txt chat log found in your selection.');
+                return;
+            }
+        }
 
         // Allow up to 2 GB uploads
         if (totalSize > 2048 * 1024 * 1024) {

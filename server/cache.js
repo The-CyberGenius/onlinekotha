@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { parseChatFile, findChatFile } = require('./parser');
 
-const CACHE_VERSION = 12;
+const CACHE_VERSION = 13;
 const CACHE_NAME = '_chat.cache.json';
 const META_NAME = '_meta.cache.json';
 const MAX_LRU_CHATS = 24;
@@ -224,7 +224,7 @@ async function getMessages(chatDir) {
         if (!isGuestDir && isNaN(ownerKey)) return { messages: messages.slice(), cached: false, format, isGroup, participants, participantStats };
 
         if (dispName) {
-            db.prepare(`UPDATE chats SET is_group = ?, participants = ?, message_count = ?, display_name = ? WHERE ${whereClause}`)
+            db.prepare(`UPDATE chats SET is_group = ?, participants = ?, message_count = ?, display_name = CASE WHEN display_name IS NULL OR TRIM(display_name) = '' OR LOWER(TRIM(display_name)) IN ('_chat','chat','whatsapp chat','shared_chat','whatsapp_chat') THEN ? ELSE display_name END WHERE ${whereClause}`)
               .run(isGroup ? 1 : 0, JSON.stringify(participants), messages.length, dispName, folderName, ownerKey);
         } else {
             db.prepare(`UPDATE chats SET is_group = ?, participants = ?, message_count = ? WHERE ${whereClause}`)

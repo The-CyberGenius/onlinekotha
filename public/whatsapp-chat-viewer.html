@@ -239,13 +239,31 @@
             el.textContent = msg || '';
         }
 
+        function pickZipChatEntry(zip) {
+            const entries = Object.values(zip.files).filter(f => {
+                if (f.dir) return false;
+                const low = f.name.toLowerCase();
+                const base = low.split('/').pop();
+                return low.endsWith('.txt') && !low.includes('__macosx') && !base.startsWith('._');
+            });
+            return entries.find(f => f.name.toLowerCase().endsWith('/_chat.txt') || f.name.toLowerCase() === '_chat.txt')
+                || entries.find(f => /chat/i.test(f.name))
+                || entries[0]
+                || null;
+        }
+
+        function sanitizeWaLine(raw) {
+            return raw.replace(/[\uFEFF\u200E\u200F\u200B\u202A-\u202E\u2060\u2066-\u2069]/g, '').replace(/[\u202F\u00A0\u2000-\u200A\u205F\u3000]/g, ' ');
+        }
+
         function normalizeDateKey(rawDate) {
-            const parts = rawDate.split(/[\/.\-]/);
+            const cjk = rawDate.match(/^(\d{4})[年년]\s*(\d{1,2})[月월]\s*(\d{1,2})[日일]/);
+            if (cjk) return cjk[1] + '-' + cjk[2].padStart(2, '0') + '-' + cjk[3].padStart(2, '0');
+            const parts = rawDate.replace(/\s+/g, '').replace(/\.+$/, '').split(/[\/.\-]/);
             if (parts.length !== 3) return '';
             let p0 = parseInt(parts[0], 10), p1 = parseInt(parts[1], 10), y = parts[2].trim();
             if (y.length === 2) y = '20' + y;
             if (parts[0].length === 4) return parts[0] + '-' + String(p1).padStart(2, '0') + '-' + String(parseInt(parts[2], 10)).padStart(2, '0');
-            // Default DD/MM unless p1 > 12
             let d = p0, m = p1;
             if (p1 > 12) { m = p0; d = p1; }
             return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
@@ -253,12 +271,18 @@
 
         function parseWhatsAppTxt(text) {
             const lines = text.split(/\r?\n/);
-            const regex = /^[\[\u200e\u200f]*(\d{1,4}[\/\.\-]\d{1,2}[\/\.\-]\d{2,4})[,\s]+(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[aApP][mM])?)[\]\u200e\u200f]*[\s\-–]+([^:]+?):\s([\s\S]*)$/;
+            const dPat = '(?:\\d{4}[年년]\\s*\\d{1,2}[月월]\\s*\\d{1,2}[日일](?:\\([^)]{1,4}\\))?|\\d{1,4}\\s*[\\/\\.\\-]\\s*\\d{1,2}\\s*[\\/\\.\\-]\\s*\\d{2,4}\\.?)';
+            const mPat = 'AM|PM|am|pm|a\\.\\s*m\\.|p\\.\\s*m\\.|上午|下午|午後|午前|오전|오후|ص|م';
+            const tPat = `(?:(?:${mPat})\\s*)?\\d{1,2}[:\\.]\\d{2}(?:[:\\.]\\d{2})?(?:\\s*(?:${mPat}))?`;
+            const bracketRx = new RegExp(`^\\[(${dPat})(?:[,\\s]+|\\s+(?:à|um|at|om)\\s+)(${tPat})\\]\\s+([^:]+?):\\s([\\s\\S]*)$`);
+            const dashRx = new RegExp(`^(${dPat})(?:[,\\s]+|\\s+(?:à|um|at|om)\\s+)(${tPat})\\s*[-–—]\\s+([^:]+?):\\s([\\s\\S]*)$`);
             const out = [];
-            for (const line of lines) {
-                const m = line.match(regex);
+            for (const rawLine of lines) {
+                const line = sanitizeWaLine(rawLine);
+                const m = line.match(bracketRx) || line.match(dashRx);
                 if (m) {
-                    out.push({ rawDate: m[1].trim(), isoDate: normalizeDateKey(m[1].trim()), time: m[1].trim() + ', ' + m[2].trim(), sender: m[3].trim(), text: m[4] });
+                    const cleanTime = m[2].trim().replace(/(\d{1,2})\.(\d{2})(?:\.(\d{2}))?/g, (_, h, mm, ss) => ss ? `${h}:${mm}:${ss}` : `${h}:${mm}`);
+                    out.push({ rawDate: m[1].trim(), isoDate: normalizeDateKey(m[1].trim()), time: m[1].trim() + ', ' + cleanTime, sender: m[3].trim(), text: m[4] });
                 } else if (out.length && line.trim()) {
                     out[out.length - 1].text += '\n' + line;
                 }
@@ -375,7 +399,7 @@
                     const JSZip = await loadJSZipLazy();
                     setStatus('Unpacking archive locally...');
                     const zip = await JSZip.loadAsync(file);
-                    const txtEntry = Object.values(zip.files).find(f => !f.dir && f.name.toLowerCase().endsWith('.txt') && !f.name.startsWith('__MACOSX'));
+                    const txtEntry = pickZipChatEntry(zip);
                     if (!txtEntry) {
                         setStatus('No .txt chat log found inside this .zip archive.');
                         return;

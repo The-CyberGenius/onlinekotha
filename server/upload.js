@@ -200,14 +200,22 @@ async function extractZip(zipPath, destDir) {
         console.warn('System unzip failed, falling back to node unzipper:', e.message);
     }
     // 2. Fallback to node stream unzipper
-    await fs.createReadStream(zipPath).pipe(unzipper.Extract({ path: destDir })).promise();
+    try {
+        await fs.createReadStream(zipPath).pipe(unzipper.Extract({ path: destDir })).promise();
+    } catch (e) {
+        const friendly = new Error('Could not unpack this .zip archive. If it is password-protected or corrupted, extract it first or re-export from WhatsApp.');
+        friendly.status = 400;
+        throw friendly;
+    }
 }
 
 function flattenSingleSubfolder(dir) {
-    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    const entries = fs.readdirSync(dir, { withFileTypes: true })
+        .filter(e => e.name !== '__MACOSX' && e.name !== '.DS_Store' && !e.name.startsWith('._'));
     if (entries.length === 1 && entries[0].isDirectory()) {
         const inner = path.join(dir, entries[0].name);
         for (const f of fs.readdirSync(inner)) {
+            if (f === '.DS_Store' || f.startsWith('._')) continue;
             fs.renameSync(path.join(inner, f), path.join(dir, f));
         }
         rmrf(inner);
@@ -220,11 +228,17 @@ function moveAllFiles(srcDir, destDir) {
     while (stack.length) {
         const cur = stack.pop();
         for (const entry of fs.readdirSync(cur, { withFileTypes: true })) {
+            if (entry.name === '__MACOSX' || entry.name === '.DS_Store' || entry.name.startsWith('._')) {
+                continue;
+            }
             const full = path.join(cur, entry.name);
             if (entry.isDirectory()) {
                 stack.push(full);
             } else {
-                fs.renameSync(full, path.join(destDir, entry.name));
+                const targetPath = path.join(destDir, entry.name);
+                if (!fs.existsSync(targetPath)) {
+                    fs.renameSync(full, targetPath);
+                }
             }
         }
     }
@@ -348,7 +362,7 @@ async function finalizeChatImport({ sessionDir, finalFilePath, fileName, origina
                 return sLow.includes(tLow) || tLow.includes(sLow);
             });
 
-            const isGenericName = targetName.toLowerCase() === 'chat' || targetName.toLowerCase() === 'whatsapp chat' || /^chat_\d+$/.test(targetName) || targetName.toLowerCase() === 'export';
+            const isGenericName = /^(_?chat|whatsapp[\s_-]*chat|shared[\s_-]*chat|files|export|messages|chat_\d+)$/i.test(targetName.trim());
 
             if (parsedData.isGroup) {
                 if (matchedSender && !isGenericName) {
@@ -369,7 +383,7 @@ async function finalizeChatImport({ sessionDir, finalFilePath, fileName, origina
                     }
                 }
             } else {
-                finalDisplayName = targetName;
+                finalDisplayName = isGenericName ? 'WhatsApp Chat' : targetName;
             }
         } else {
             finalDisplayName = targetName;
@@ -377,6 +391,13 @@ async function finalizeChatImport({ sessionDir, finalFilePath, fileName, origina
     } catch (e) {
         console.warn('Could not parse contact name:', e.message);
         finalDisplayName = targetName;
+    }
+
+    if (message_count === 0) {
+        rmrf(finalDir);
+        return res.status(400).json({
+            error: 'No WhatsApp messages were found in this file. Please upload a valid exported WhatsApp .txt or .zip chat log.'
+        });
     }
 
     if (req.user && req.user.id > 0 && req.user.plan !== 'guest') {
@@ -510,7 +531,7 @@ async function handleChunkComplete(req, res) {
     } catch (err) {
         console.error('Chunk complete error:', err);
         rmrf(sessionDir);
-        return res.status(500).json({ error: err.message || 'Processing chat failed' });
+        return res.status(err.status || 500).json({ error: err.message || 'Processing chat failed' });
     }
 }
 

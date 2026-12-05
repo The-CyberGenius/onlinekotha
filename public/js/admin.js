@@ -1256,10 +1256,10 @@ HARD RULES
                 const initials = escapeHTML((rawDisplay || '?').charAt(0).toUpperCase());
                 const safeAvatar = safeMediaUrl(u.avatar_url);
                 const av = isGuestSection
-                    ? '<div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#d97706);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex-shrink:0;">G</div>'
+                    ? '<div style="width:42px;height:42px;border-radius:50%;background:#b45309;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:15px;flex-shrink:0;">G</div>'
                     : (safeAvatar
-                        ? '<img src="' + escapeHTML(safeAvatar) + '" referrerpolicy="no-referrer" style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0;" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><div style="display:none;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex-shrink:0;">' + initials + '</div>'
-                        : '<div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;flex-shrink:0;">' + initials + '</div>');
+                        ? '<img src="' + escapeHTML(safeAvatar) + '" referrerpolicy="no-referrer" style="width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0;" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'"><div style="display:none;width:42px;height:42px;border-radius:50%;background:#334155;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:15px;flex-shrink:0;">' + initials + '</div>'
+                        : '<div style="width:42px;height:42px;border-radius:50%;background:#334155;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:15px;flex-shrink:0;">' + initials + '</div>');
                 
                 const dot = u.is_online ? '<span style="display:inline-flex;align-items:center;gap:3px;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:#10b981;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:4px;"><span style="width:5px;height:5px;border-radius:50%;background:#10b981;box-shadow:0 0 6px #10b981;"></span>ONLINE</span>' : '';
                 const phone = escapeHTML(u.phone ? (u.phone_country_code || '') + ' ' + u.phone : (u.is_guest ? 'Guest mode' : 'No phone'));
