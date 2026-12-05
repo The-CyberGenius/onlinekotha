@@ -155,7 +155,8 @@
                     </div>
                     <div style="display:flex;flex-wrap:wrap;gap:10px;">
                         <button type="button" id="wr-download-btn" class="btn btn-primary">Download 1080&times;1920 PNG</button>
-                        <button type="button" id="wr-handoff-btn" class="btn btn-secondary">Continue &amp; Chat with AI in App &rarr;</button>
+                        <button type="button" id="wr-share-btn" class="btn btn-secondary">Share on WhatsApp / Status</button>
+                        <button type="button" id="wr-handoff-btn" class="btn btn-secondary">Talk to Chat&rsquo;s AI in App &rarr;</button>
                     </div>
                 </div>
 
@@ -386,8 +387,8 @@
         document.getElementById('slide-next').addEventListener('click', () => { slideIdx++; renderSlide(); });
         document.getElementById('wr-hide-names').addEventListener('change', renderSlide);
 
-        document.getElementById('wr-download-btn').addEventListener('click', () => {
-            if (!currentSlides.length) return;
+        function renderWrappedCardCanvas() {
+            if (!currentSlides.length) return null;
             const s = currentSlides[slideIdx];
             const pal = PALETTES[slideIdx % PALETTES.length];
             const canvas = document.createElement('canvas');
@@ -424,14 +425,42 @@
             }
             if (line) ctx.fillText(line, 96, y);
 
-            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.fillStyle = 'rgba(255,255,255,0.68)';
             ctx.font = '600 32px Inter, sans-serif';
-            ctx.fillText('Created with onlinekotha.com/whatsapp-wrapped', 96, 1780);
+            ctx.fillText('Make yours free · onlinekotha.com/whatsapp-wrapped', 96, 1780);
+            return canvas;
+        }
 
+        function triggerPngDownload(canvas) {
             const a = document.createElement('a');
             a.download = 'kotha-wrapped-slide-' + (slideIdx + 1) + '.png';
             a.href = canvas.toDataURL('image/png');
             a.click();
+        }
+
+        document.getElementById('wr-download-btn').addEventListener('click', () => {
+            const canvas = renderWrappedCardCanvas();
+            if (canvas) triggerPngDownload(canvas);
+        });
+
+        document.getElementById('wr-share-btn')?.addEventListener('click', async () => {
+            const canvas = renderWrappedCardCanvas();
+            if (!canvas) return;
+            const shareText = `Look at our WhatsApp Chat Wrapped (${latestStats ? latestStats.total.toLocaleString() + ' messages' : '7 story cards'})! Make yours free in 30s: https://www.onlinekotha.com/whatsapp-wrapped`;
+            try {
+                const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+                if (blob && navigator.canShare) {
+                    const file = new File([blob], 'whatsapp-wrapped.png', { type: 'image/png' });
+                    if (navigator.canShare({ files: [file] })) {
+                        await navigator.share({ files: [file], title: 'WhatsApp Chat Wrapped', text: shareText });
+                        return;
+                    }
+                }
+            } catch (e) {
+                if (e && e.name === 'AbortError') return;
+            }
+            triggerPngDownload(canvas);
+            window.open('https://wa.me/?text=' + encodeURIComponent(shareText), '_blank', 'noopener');
         });
 
         async function loadJSZipLazy() {

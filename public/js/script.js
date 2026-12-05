@@ -1,12 +1,19 @@
 
-window.openUpgradeModal = function(reasonText) {
+window.openUpgradeModal = function(reasonText, contactName) {
     const modal = document.getElementById('upgrade-modal');
     if (modal) {
+        const titleEl = document.getElementById('upgrade-modal-title');
+        if (titleEl) {
+            const rawHeader = contactName || document.getElementById('chat-header-name')?.textContent || '';
+            const cleanName = String(rawHeader).trim();
+            const generic = !cleanName || /^(kotha assistant|global chat room|sample chat|whatsapp chat|none)$/i.test(cleanName);
+            titleEl.textContent = generic ? 'Keep talking without limits' : `Keep talking with ${cleanName}`;
+        }
         const subEl = document.getElementById('upgrade-modal-subtitle');
         if (subEl) {
             subEl.textContent = (typeof reasonText === 'string' && reasonText.trim())
                 ? reasonText.trim()
-                : 'Unlock limitless possibilities and supercharge your Kotha experience.';
+                : 'Unlock unlimited AI replies, unlimited WhatsApp chat imports, and full memory recall immediately.';
         }
         modal.style.display = 'flex';
         modal.classList.remove('hidden');

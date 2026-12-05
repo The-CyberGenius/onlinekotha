@@ -1008,14 +1008,14 @@
                         const demoWrap = document.createElement('div');
                         demoWrap.className = 'flex justify-center my-3 animate-message';
                         demoWrap.innerHTML = `
-                            <div class="glass-chat-them rounded-2xl p-4 max-w-[85%] border border-indigo-500/30 bg-indigo-500/10 text-center shadow-lg">
-                                <div class="text-sm font-bold text-indigo-600 dark:text-indigo-400 mb-1">Sarah &amp; Alex Demo Limit Reached (5/5)</div>
+                            <div class="glass-chat-them rounded-2xl p-4 max-w-[85%] border border-emerald-600/30 bg-emerald-600/10 text-center shadow-lg">
+                                <div class="text-sm font-bold text-emerald-700 dark:text-emerald-400 mb-1">Sarah &amp; Alex Demo Limit Reached (5/5)</div>
                                 <p class="text-xs text-gray-700 dark:text-gray-300 mb-3 leading-relaxed">Loved the preview? Upload your own WhatsApp chat or sign up free to save your archive &amp; unlock 12 AI replies.</p>
                                 <div class="flex flex-wrap gap-2 justify-center">
-                                    <button type="button" data-action="open-upload" onclick="if(typeof window.openUploadModal === 'function'){ window.openUploadModal(); } else { document.getElementById('open-upload-btn')?.click(); }" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-md transition cursor-pointer">
+                                    <button type="button" data-action="open-upload" onclick="if(typeof window.openUploadModal === 'function'){ window.openUploadModal(); } else { document.getElementById('open-upload-btn')?.click(); }" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold shadow-sm transition cursor-pointer">
                                         Upload Your Chat
                                     </button>
-                                    <button type="button" onclick="window.openAuthModal && window.openAuthModal('Create a free account to unlock 12 AI replies & save chats permanently.')" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-indigo-500/30 text-indigo-600 dark:text-indigo-300 rounded-xl text-xs font-semibold transition cursor-pointer">
+                                    <button type="button" onclick="window.openAuthModal && window.openAuthModal('Create a free account to unlock 12 AI replies & save chats permanently.')" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-emerald-600/30 text-emerald-700 dark:text-emerald-300 rounded-xl text-xs font-semibold transition cursor-pointer">
                                         Sign Up Free
                                     </button>
                                 </div>
@@ -1043,17 +1043,17 @@
                         const upgradeCard = document.createElement('div');
                         upgradeCard.className = 'flex justify-center my-3 animate-message';
                         upgradeCard.innerHTML = `
-                            <div class="rounded-2xl p-4 max-w-[85%] border border-amber-500/30 bg-amber-500/10 text-center shadow-md">
-                                <div class="text-sm font-bold text-amber-600 dark:text-amber-400 mb-1">Free AI Limit Reached</div>
-                                <p class="text-xs text-gray-700 dark:text-gray-300 mb-3 leading-relaxed">${escapeHTML(errMsg)}</p>
-                                <button type="button" onclick="window.openUpgradeModal && window.openUpgradeModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold shadow-md transition cursor-pointer">
-                                    Upgrade to Kotha Pro
+                            <div class="rounded-2xl p-4 max-w-[85%] border border-amber-500/30 bg-amber-500/10 text-center shadow-sm">
+                                <div class="text-sm font-bold text-amber-700 dark:text-amber-400 mb-1">Continue This Conversation</div>
+                                <p class="text-xs text-gray-700 dark:text-gray-300 mb-3 leading-relaxed">${escapeHTML(errMsg)} Your imported messages stay saved.</p>
+                                <button type="button" onclick="window.openUpgradeModal && window.openUpgradeModal(null, '${escapeHTML(cName || '')}')" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold shadow-sm transition cursor-pointer">
+                                    Unlock Unlimited Pro ($49 once / $6 mo)
                                 </button>
                             </div>`;
                         chatContainer.appendChild(upgradeCard);
                         _scrollToBottom();
                         if (typeof window.openUpgradeModal === 'function') {
-                            window.openUpgradeModal(errMsg);
+                            window.openUpgradeModal(errMsg, cName || '');
                         }
                     } else {
                         appendErrorBubble(errMsg);
@@ -1114,6 +1114,9 @@
                             feedTypewriter(data.text);
 
                         } else if (event === 'done') {
+                            if (typeof data.remaining === 'number' && typeof window.kothaUpdateAiQuota === 'function') {
+                                window.kothaUpdateAiQuota(data.remaining, data.limit);
+                            }
                             if (data.finishReason === 'STOP_PAUSED') {
                                 typingEl.remove();
                                 feedTypewriter('');

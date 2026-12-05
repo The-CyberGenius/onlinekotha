@@ -2,7 +2,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const { db, getSetting } = require('./db');
-const { requireUserOrGuest, effectivePlan } = require('./auth');
+const { requireUserOrGuest, effectivePlan, getUserLifetimeAiCount, getUserAiQuota } = require('./auth');
 const { getGuestStatus, recordGuestAIMessage } = require('./guest');
 const { getMessages } = require('./cache');
 const { userDir } = require('./upload');
@@ -71,19 +71,6 @@ function getSafeChatDir(dirKey, chatFolder, isAdmin = false) {
 
 // ---------- Plan + rate-limit gates ----------
 const inFlightAiRequests = new Map();
-
-function getUserLifetimeAiCount(userId) {
-    if (!userId || userId <= 0) return 0;
-    const logRow = db.prepare(
-        `SELECT COUNT(*) AS n FROM usage_log WHERE user_id = ? AND feature = 'chat' AND error IS NULL`
-    ).get(userId);
-    const convRow = db.prepare(
-        `SELECT COUNT(*) AS n FROM conv_messages cm
-         JOIN conversations c ON c.id = cm.conversation_id
-         WHERE c.user_id = ? AND cm.role = 'assistant'`
-    ).get(userId);
-    return Math.max(logRow ? logRow.n : 0, convRow ? convRow.n : 0);
-}
 
 function aiGate(req, res, next) {
     if (req.user && (req.user.is_admin || req.user.is_impersonating)) {
@@ -618,7 +605,28 @@ router.post('/chat', aiGate, async (req, res) => {
             recordGuestAIMessage(req, res);
         }
 
-        send('done', { citations, conversationId: convId });
+        let quotaRemaining = null;
+        let quotaLimit = null;
+        if (!req.user || req.user.plan === 'guest') {
+            const gAfter = getGuestStatus(req, res);
+            if (gAfter) {
+                quotaRemaining = gAfter.aiMsgsRemaining;
+                quotaLimit = gAfter.maxAiMsgs;
+            }
+        } else {
+            const uAfter = getUserAiQuota(req.user);
+            if (uAfter && !uAfter.unlimited) {
+                quotaRemaining = uAfter.remaining;
+                quotaLimit = uAfter.limit;
+            }
+        }
+
+        send('done', {
+            citations,
+            conversationId: convId,
+            remaining: quotaRemaining,
+            limit: quotaLimit,
+        });
         if (typeof req.app?.locals?.emitAdminEvent === 'function') {
             req.app.locals.emitAdminEvent('admin:usage', {
                 source: 'chat',

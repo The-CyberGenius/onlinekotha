@@ -252,6 +252,9 @@ window.__AUTH_READY__ = (async function () {
             }
 
             renderPlanBadge(me.user);
+        if (typeof window.kothaUpdateAiQuota === 'function' && typeof me.user.ai_messages_remaining === 'number') {
+            window.kothaUpdateAiQuota(me.user.ai_messages_remaining, me.user.ai_messages_limit || 12);
+        }
         } else {
             renderPlanBadge({ plan: 'guest' });
         }
@@ -518,6 +521,9 @@ window.__AUTH_READY__ = (async function () {
                 logoutBtn.onclick = () => window.openAuthModal();
             }
             renderPlanBadge({ plan: 'guest' });
+            if (typeof window.kothaUpdateAiQuota === 'function') {
+                window.kothaUpdateAiQuota(guestStatus.aiMsgsRemaining ?? 5, guestStatus.maxAiMsgs ?? 5);
+            }
             return;
         }
 
@@ -604,6 +610,9 @@ window.__AUTH_READY__ = (async function () {
         if (logoutBtnMob) logoutBtnMob.addEventListener('click', doLogout);
 
         renderPlanBadge(me.user);
+        if (typeof window.kothaUpdateAiQuota === 'function' && typeof me.user.ai_messages_remaining === 'number') {
+            window.kothaUpdateAiQuota(me.user.ai_messages_remaining, me.user.ai_messages_limit || 12);
+        }
 
 
         // Impersonation Indicator
@@ -800,14 +809,21 @@ window.__AUTH_READY__ = (async function () {
         initDOM();
     }
 
-    window.openUpgradeModal = window.openUpgradeModal || function(reasonText) {
+    window.openUpgradeModal = window.openUpgradeModal || function(reasonText, contactName) {
         const modal = document.getElementById('upgrade-modal');
         if (modal) {
+            const titleEl = document.getElementById('upgrade-modal-title');
+            if (titleEl) {
+                const rawHeader = contactName || document.getElementById('chat-header-name')?.textContent || '';
+                const cleanName = String(rawHeader).trim();
+                const generic = !cleanName || /^(kotha assistant|global chat room|sample chat|whatsapp chat|none)$/i.test(cleanName);
+                titleEl.textContent = generic ? 'Keep talking without limits' : `Keep talking with ${cleanName}`;
+            }
             const subEl = document.getElementById('upgrade-modal-subtitle');
             if (subEl) {
                 subEl.textContent = (typeof reasonText === 'string' && reasonText.trim())
                     ? reasonText.trim()
-                    : 'Unlock limitless possibilities and supercharge your Kotha experience.';
+                    : 'Unlock unlimited AI replies, unlimited WhatsApp chat imports, and full memory recall immediately.';
             }
             modal.style.display = 'flex';
             modal.classList.remove('hidden');
@@ -822,6 +838,49 @@ window.__AUTH_READY__ = (async function () {
         } else {
             window.location.href = '/pricing';
         }
+    };
+
+    window.kothaUpdateAiQuota = function (remaining, limit) {
+        window.__AI_REMAINING__ = remaining;
+        const user = window.__USER__;
+        const isPro = user && (user.effective_plan === 'paid' || user.effective_plan === 'pro' || user.plan === 'paid' || user.plan === 'pro');
+        const pill = document.getElementById('ai-quota-pill');
+        const pillText = document.getElementById('ai-quota-pill-text');
+        const pillCta = document.getElementById('ai-quota-pill-cta');
+        const emailDisplay = document.getElementById('my-email-display');
+
+        if (window.__IS_GUEST__ && emailDisplay && typeof remaining === 'number') {
+            emailDisplay.textContent = `${Math.max(0, remaining)}/${limit || 5} Free Preview Replies`;
+        }
+
+        if (!pill || !pillText || !pillCta || isPro || typeof remaining !== 'number') {
+            if (pill) pill.classList.add('hidden');
+            return;
+        }
+
+        const threshold = window.__IS_GUEST__ ? 3 : 5;
+        if (remaining > threshold) {
+            pill.classList.add('hidden');
+            return;
+        }
+
+        const count = Math.max(0, remaining);
+        if (window.__IS_GUEST__) {
+            pillText.textContent = count > 0
+                ? `${count} free guest ${count === 1 ? 'reply' : 'replies'} left`
+                : 'Free preview complete · Save your chat & get 12 more';
+            pillCta.textContent = 'Continue free →';
+            pillCta.onclick = () => {
+                if (window.openAuthModal) window.openAuthModal('Sign in with Google to save chats permanently and unlock 12 free AI replies.');
+            };
+        } else {
+            pillText.textContent = count > 0
+                ? `${count} free AI ${count === 1 ? 'reply' : 'replies'} remaining`
+                : 'Free replies used · Imported chats stay saved';
+            pillCta.textContent = 'Unlock Pro ($49 once / $6 mo) →';
+            pillCta.onclick = () => window.openUpgradeModal();
+        }
+        pill.classList.remove('hidden');
     };
 
     function kothaUpdateUpgradeVisibility(forceHasChats) {

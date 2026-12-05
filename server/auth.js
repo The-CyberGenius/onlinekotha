@@ -283,12 +283,38 @@ function requireAdmin(req, res, next) {
     next();
 }
 
+function getUserLifetimeAiCount(userId) {
+    if (!userId || userId <= 0) return 0;
+    const logRow = db.prepare(
+        `SELECT COUNT(*) AS n FROM usage_log WHERE user_id = ? AND feature = 'chat' AND error IS NULL`
+    ).get(userId);
+    const convRow = db.prepare(
+        `SELECT COUNT(*) AS n FROM conv_messages cm
+         JOIN conversations c ON c.id = cm.conversation_id
+         WHERE c.user_id = ? AND cm.role = 'assistant'`
+    ).get(userId);
+    return Math.max(logRow ? logRow.n : 0, convRow ? convRow.n : 0);
+}
+
+function getUserAiQuota(user) {
+    if (!user || user.id <= 0 || user.plan === 'guest') return null;
+    if (effectivePlan(user) === 'paid') {
+        return { unlimited: true, used: 0, limit: null, remaining: null };
+    }
+    const limit = Number(getSetting('free_lifetime_messages', '12'));
+    const used = getUserLifetimeAiCount(user.id);
+    const remaining = limit > 0 ? Math.max(0, limit - used) : null;
+    return { unlimited: false, used, limit, remaining };
+}
+
 module.exports = {
     createUser,
     login,
     logout,
     getSession,
     getUserById,
+    getUserLifetimeAiCount,
+    getUserAiQuota,
     createSession,
     effectivePlan,
     canUseAI,

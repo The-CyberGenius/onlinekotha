@@ -11,6 +11,7 @@ const {
     login,
     logout,
     effectivePlan,
+    getUserAiQuota,
 } = require('../auth');
 const { sendVerifyEmail, sendPasswordResetEmail, consumeToken, sendWelcomeEmail } = require('../email');
 const { claimGuestData, getGuestStatus } = require('../guest');
@@ -178,10 +179,13 @@ router.get('/me', (req, res) => {
             guest: guestStatus,
         });
     }
+    const quota = getUserAiQuota(req.user);
     res.json({
         user: {
             ...req.user,
             effective_plan: effectivePlan(req.user),
+            ai_messages_remaining: quota ? quota.remaining : null,
+            ai_messages_limit: quota ? quota.limit : null,
         },
         is_guest: false,
         guest: guestStatus,

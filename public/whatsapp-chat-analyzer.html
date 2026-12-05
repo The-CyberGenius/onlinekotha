@@ -162,8 +162,11 @@
                 </div>
 
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border-radius:12px;background:var(--bg-soft);border:1px solid var(--border);">
-                    <div style="font-size:13px;color:var(--muted);">Want AI personality replies, full timeline search, and 1080&times;1920 Wrapped PNGs from this chat?</div>
-                    <button type="button" id="az-handoff-btn" class="btn btn-primary" style="padding:8px 16px;font-size:13px;">Open Chat inside AI Vault &rarr;</button>
+                    <div style="font-size:13px;color:var(--muted);">Want AI replies in their exact texting style, full date search, and 1080&times;1920 Wrapped cards?</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" id="az-share-btn" class="btn btn-secondary" style="padding:8px 14px;font-size:13px;">Share Stats on WhatsApp</button>
+                        <button type="button" id="az-handoff-btn" class="btn btn-primary" style="padding:8px 16px;font-size:13px;">Open Chat inside AI App &rarr;</button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -365,6 +368,22 @@
         document.getElementById('az-input').addEventListener('change', (e) => {
             const f = e.target.files[0];
             if (f) handleFileInput(f);
+        });
+
+        document.getElementById('az-share-btn')?.addEventListener('click', async () => {
+            const total = document.getElementById('st-total')?.textContent || 'thousands of';
+            const days = document.getElementById('st-days')?.textContent || 'many';
+            const peakHr = document.getElementById('st-hour')?.textContent || 'late night';
+            const text = `Our WhatsApp Chat Stats: ${total} messages across ${days} active days (Peak hour: ${peakHr})! Check yours free & private: https://www.onlinekotha.com/whatsapp-chat-analyzer`;
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: 'Our WhatsApp Chat Stats', text });
+                    return;
+                } catch (e) {
+                    if (e && e.name === 'AbortError') return;
+                }
+            }
+            window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
         });
 
         document.getElementById('az-handoff-btn').addEventListener('click', async () => {

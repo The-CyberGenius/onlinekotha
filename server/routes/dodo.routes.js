@@ -71,7 +71,7 @@ router.post('/create-checkout', requireUser, async (req, res) => {
             return res.status(500).json({ error: 'No checkout URL returned from payment provider' });
         }
 
-        res.json({ url: checkoutUrl });
+        res.json({ url: checkoutUrl, checkout_url: checkoutUrl });
     } catch (error) {
         console.error('Checkout error:', error);
         res.status(500).json({ error: 'Internal server error' });
