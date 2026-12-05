@@ -403,7 +403,12 @@ async function finalizeChatImport({ sessionDir, finalFilePath, fileName, origina
         });
     }
 
-    return res.json({ ok: true, chat: folderName });
+    return res.json({
+        ok: true,
+        chat: folderName,
+        displayName: finalDisplayName,
+        messageCount: message_count,
+    });
 }
 
 // ── Standard Monolithic Upload Handler ──

@@ -38,7 +38,7 @@
     <!-- CSS first — critical render path -->
     <!-- Tailwind (purged, 94KB vs 407KB CDN) -->
     <link rel="stylesheet" href="/css/tailwind.min.css?v=5">
-    <link rel="stylesheet" href="/css/style.css?v=57">
+    <link rel="stylesheet" href="/css/style.css?v=58">
     <style>
         html {
             background-color: #f0f2f5 !important;
@@ -219,7 +219,7 @@
         }
     </style>
 
-    <script src="/js/auth-init.js?v=5.4"></script>
+    <script src="/js/auth-init.js?v=5.5"></script>
     <script>if (localStorage.getItem('kotha_dark') === '1') document.documentElement.classList.add('dark');</script>
     <!-- Google Analytics — async, non-blocking -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GKQ286KWDG"></script>
@@ -257,78 +257,28 @@
 
         <!-- Sidebar -->
         <div id="sidebar"
-            class="w-full md:w-[300px] lg:w-[310px] shrink-0 flex flex-col absolute md:relative h-full transition-transform duration-200 left-0 bg-white dark:bg-[#111b21] z-[60] transform -translate-x-full md:translate-x-0 shadow-2xl md:shadow-none border-r border-gray-200/60 dark:border-gray-800">
-            <!-- Sidebar Header -->
+            class="w-full md:w-[320px] lg:w-[330px] shrink-0 flex flex-col absolute md:relative h-full transition-transform duration-200 left-0 bg-white dark:bg-[#111b21] z-[60] transform -translate-x-full md:translate-x-0 shadow-2xl md:shadow-none border-r border-gray-200/60 dark:border-gray-800">
+            <!-- Sidebar Header (Clean 2-Tier Profile + Controls so Name, Email & Badges never overlap) -->
             <div id="sidebar-header"
-                class="bg-[#f0f2f5] dark:bg-[#202c33] flex justify-between items-center px-3 py-2 z-20 shrink-0 border-b border-gray-200 dark:border-gray-800 transition-colors gap-2">
-                <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                    <!-- User avatar (Google photo or initials) -->
+                class="bg-[#f0f2f5] dark:bg-[#202c33] flex flex-col gap-2 px-3 py-2.5 z-20 shrink-0 border-b border-gray-200 dark:border-gray-800 transition-colors">
+                <!-- Tier 1: Full-width Avatar + Name + Plan Badge + Email -->
+                <div class="flex items-center gap-2.5 min-w-0 w-full">
                     <div id="my-avatar-wrap" class="relative shrink-0 cursor-pointer" title="Your account">
-                        <div id="my-avatar-img" class="hidden w-8 h-8 rounded-full overflow-hidden border border-indigo-400/40">
+                        <div id="my-avatar-img" class="hidden w-9 h-9 rounded-full overflow-hidden border border-indigo-400/40">
                             <img id="my-avatar-photo" src="" referrerpolicy="no-referrer" class="w-full h-full object-cover" alt=""
                                 onerror="this.parentElement.classList.add('hidden');document.getElementById('my-avatar-initials').classList.remove('hidden')">
                         </div>
-                        <div id="my-avatar-initials" class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-[12px] font-bold shadow-sm">G</div>
+                        <div id="my-avatar-initials" class="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-[13px] font-bold shadow-sm">G</div>
                     </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-1.5">
-                            <h2 class="text-[13px] font-bold text-gray-900 dark:text-gray-100 tracking-tight leading-tight truncate" id="sidebar-user-display-name">Guest Preview</h2>
+                    <div class="min-w-0 flex-1 overflow-hidden">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <h2 class="text-[13.5px] font-bold text-gray-900 dark:text-gray-100 tracking-tight leading-tight truncate min-w-0" id="sidebar-user-display-name">Guest Preview</h2>
                             <span id="compact-plan-badge" class="hidden px-1.5 py-0.5 rounded text-[8.5px] font-extrabold tracking-wider uppercase shrink-0 cursor-pointer transition hover:scale-105 active:scale-95" onclick="event.stopPropagation(); window.openUpgradeModal ? window.openUpgradeModal() : (window.location.href='/pricing')" title="Click to upgrade to Kotha Pro">GUEST</span>
                         </div>
-                        <p class="text-[10px] text-gray-500 dark:text-gray-400 font-medium truncate mt-0.5" id="my-email-display">Free Preview · 5 AI Replies</p>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400 font-medium truncate mt-0.5 leading-snug" id="my-email-display">Free Preview · 5 AI Replies</p>
                     </div>
-                </div>
-                <!-- Controls & Actions -->
-                <div class="flex items-center gap-1 shrink-0">
-                    <!-- Guest Mode Compact Sign-In Button -->
-                    <button id="guest-signin-btn" onclick="openAuthModal()" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-medium shadow-sm transition flex items-center gap-1 cursor-pointer">
-                        <svg width="12" height="12" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6.2 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 16 19 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6.2 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.4-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C41.9 35.4 44 30 44 24c0-1.3-.1-2.3-.4-3.5z"/></svg>
-                        Sign In
-                    </button>
-                    <a href="/"
-                        class="w-7 h-7 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700/60 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition"
-                        title="Go to Home">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                            <polyline points="9 22 9 12 15 12 15 22" />
-                        </svg>
-                    </a>
-                    <button id="sidebar-dark-mode-btn" onclick="window.kothaToggleTheme()"
-                        class="w-7 h-7 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700/60 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition cursor-pointer"
-                        title="Toggle dark mode">
-                        <svg class="dm-icon-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
-                        </svg>
-                    </button>
-                    <a id="admin-link" href="/admin.html"
-                        class="hidden w-7 h-7 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700/60 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition"
-                        title="Admin Panel">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round">
-                            <path
-                                d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-                            <circle cx="12" cy="12" r="3" />
-                        </svg>
-                    </a>
-                    <button id="logout-btn"
-                        class="w-7 h-7 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center justify-center text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition"
-                        title="Logout">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                            <polyline points="16 17 21 12 16 7" />
-                            <line x1="21" y1="12" x2="9" y2="12" />
-                        </svg>
-                    </button>
-                    <a id="exit-impersonation-btn" href="/api/admin/impersonate/stop"
-                        class="hidden px-2.5 h-8 rounded-lg bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 flex items-center justify-center text-red-600 dark:text-red-400 text-[11px] font-bold transition whitespace-nowrap"
-                        title="Exit Impersonation">
-                        EXIT
-                    </a>
                     <button id="close-sidebar-btn"
-                        class="hidden md:hidden w-8 h-8 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 items-center justify-center text-gray-500 transition"
+                        class="hidden md:hidden w-8 h-8 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700/60 items-center justify-center text-gray-500 transition shrink-0"
                         title="Back to Chat">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -336,6 +286,60 @@
                             <polyline points="12 19 5 12 12 5"></polyline>
                         </svg>
                     </button>
+                </div>
+
+                <!-- Tier 2: Action Controls Bar (clean spacing with Sign In / EXIT on left, tools on right) -->
+                <div class="flex items-center justify-between gap-2 w-full pt-1 border-t border-black/[0.05] dark:border-white/[0.06]">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <button id="guest-signin-btn" onclick="openAuthModal()" class="hidden px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shadow-sm transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                            <svg width="12" height="12" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6.2 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 16 19 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6.2 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.4-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C41.9 35.4 44 30 44 24c0-1.3-.1-2.3-.4-3.5z"/></svg>
+                            <span>Sign In</span>
+                        </button>
+                        <a id="exit-impersonation-btn" href="/api/admin/impersonate/stop"
+                            class="hidden px-2.5 h-7 rounded-lg bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 flex items-center justify-center text-red-600 dark:text-red-400 text-[10.5px] font-bold transition whitespace-nowrap"
+                            title="Exit Impersonation">
+                            EXIT IMPERSONATION
+                        </a>
+                    </div>
+                    <div class="flex items-center gap-1 ml-auto shrink-0">
+                        <a href="/"
+                            class="w-7 h-7 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700/60 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition"
+                            title="Go to Home">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                                <polyline points="9 22 9 12 15 12 15 22" />
+                            </svg>
+                        </a>
+                        <button id="sidebar-dark-mode-btn" onclick="window.kothaToggleTheme()"
+                            class="w-7 h-7 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700/60 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition cursor-pointer"
+                            title="Toggle dark mode">
+                            <svg class="dm-icon-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+                            </svg>
+                        </button>
+                        <a id="admin-link" href="/admin.html"
+                            class="hidden w-7 h-7 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700/60 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition"
+                            title="Admin Panel">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round">
+                                <path
+                                    d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+                        </a>
+                        <button id="logout-btn"
+                            class="w-7 h-7 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center justify-center text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition"
+                            title="Logout">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                                <polyline points="16 17 21 12 16 7" />
+                                <line x1="21" y1="12" x2="9" y2="12" />
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -491,7 +495,7 @@
             </div>
 
             <!-- Participant Filters (Dynamic) Sticky Bottom / Collapsible -->
-            <div id="participant-filters-container" class="hidden flex-col shrink-0 bg-white dark:bg-[#111b21] border-t border-gray-100 dark:border-gray-800 z-10">
+            <div id="participant-filters-container" class="hidden flex flex-col shrink-0 bg-white dark:bg-[#111b21] border-t border-gray-100 dark:border-gray-800 z-10">
                 <!-- Header / collapsed view injected by JS -->
             </div>
 
@@ -1165,6 +1169,44 @@
                 </div>
             </div>
 
+            <!-- ── Post-Import Confirmation & Next Actions Section ── -->
+            <div id="upload-success-section" class="hidden py-3 text-center">
+                <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-lg shadow-emerald-500/25">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.75" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-700/40 mb-2">
+                    Saved To Your Vault
+                </span>
+                <h4 class="text-lg font-extrabold text-gray-900 dark:text-white tracking-tight mb-1">
+                    Chat Imported Successfully!
+                </h4>
+                <p id="upload-success-summary" class="text-xs text-gray-500 dark:text-gray-400 mb-4 leading-relaxed">
+                    Your conversation has been indexed and added to the sidebar.
+                </p>
+
+                <div class="rounded-xl bg-gray-50 dark:bg-white/[0.04] border border-gray-200/80 dark:border-white/10 p-3 mb-4 text-left flex items-center gap-3">
+                    <div id="upload-success-avatar" class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 text-white font-bold text-sm flex items-center justify-center shrink-0">W</div>
+                    <div class="min-w-0 flex-1">
+                        <p id="upload-success-chat-name" class="text-[13px] font-bold text-gray-900 dark:text-white truncate">WhatsApp Chat</p>
+                        <p id="upload-success-msg-count" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Ready to explore, search &amp; AI chat</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <button id="upload-open-chat-btn" type="button"
+                        class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-[13.5px] py-3 rounded-xl shadow-lg shadow-indigo-500/25 transition active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer">
+                        <span>Open Imported Chat</span>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                    </button>
+                    <button id="upload-import-more-btn" type="button"
+                        class="w-full bg-gray-100 dark:bg-white/[0.06] hover:bg-gray-200 dark:hover:bg-white/10 text-gray-700 dark:text-gray-200 font-semibold text-xs py-2.5 rounded-xl border border-gray-200/80 dark:border-white/10 transition active:scale-[0.98] cursor-pointer">
+                        + Import Another Chat
+                    </button>
+                </div>
+            </div>
+
             <!-- ── File Input Section (Hidden during active upload) ── -->
             <div id="upload-input-section">
                 <div id="drop-zone"
@@ -1285,14 +1327,14 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js" defer></script>
     <script src="/js/sample-chat-data.js?v=4" defer></script>
     <script src="/js/ai-panel.js?v=66" defer></script>
-    <script src="/js/script.js?v=85" defer></script>
-    <script src="/js/upload.js?v=70" defer></script>
+    <script src="/js/script.js?v=86" defer></script>
+    <script src="/js/upload.js?v=71" defer></script>
     <script src="/js/story.js?v=58" defer></script>
     <script src="/js/features.js?v=60" defer></script>
-    <script src="/js/dm.js?v=60" defer></script>
+    <script src="/js/dm.js?v=61" defer></script>
     <script>
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('/sw.js?v=103').then(reg => {
+            navigator.serviceWorker.register('/sw.js?v=104').then(reg => {
                 reg.update();
             }).catch(() => { });
             let refreshing = false;

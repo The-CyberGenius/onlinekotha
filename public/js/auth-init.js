@@ -246,7 +246,8 @@ window.__AUTH_READY__ = (async function () {
             } else if (profileAvatarFallback) {
                 profileAvatarFallback.classList.remove('hidden');
                 if (profileAvatarImg) profileAvatarImg.classList.add('hidden');
-                const initial = (me.user.display_name || me.user.email) ? (me.user.display_name || me.user.email).charAt(0).toUpperCase() : '✨';
+                const chars = Array.from((me.user.display_name || me.user.email || '').trim());
+                const initial = chars[0] ? chars[0].toUpperCase() : '✨';
                 profileAvatarFallback.textContent = initial;
             }
 
@@ -533,7 +534,10 @@ window.__AUTH_READY__ = (async function () {
 
         // Always set initials first (fallback if photo missing or fails to load)
         const myName = me.user.display_name || me.user.email || '?';
-        if (avatarInitials) avatarInitials.textContent = myName.charAt(0).toUpperCase();
+        if (avatarInitials) {
+            const chars = Array.from(myName.trim());
+            avatarInitials.textContent = (chars[0] || '?').toUpperCase();
+        }
 
         if (me.user.avatar_url && avatarPhoto) {
             avatarPhoto.src = me.user.avatar_url;
@@ -611,6 +615,10 @@ window.__AUTH_READY__ = (async function () {
                 adminLink.style.display = 'flex';
                 adminLink.setAttribute('title', 'Stop Impersonating & Return to Admin Panel');
                 adminLink.setAttribute('href', '/api/admin/impersonate/stop');
+            }
+            const guestBadgeEl = document.getElementById('exit-impersonation-btn');
+            if (guestBadgeEl) {
+                guestBadgeEl.textContent = 'EXIT';
             }
             const exitBtn = document.getElementById('exit-impersonation-btn');
             if (exitBtn) exitBtn.classList.remove('hidden');

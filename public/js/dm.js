@@ -344,6 +344,7 @@
         closeCtxMenu();
         localStorage.setItem(LS.view, 'chats');
         localStorage.removeItem(LS.conv);
+        if (typeof window.kothaSyncChatDetails === 'function') window.kothaSyncChatDetails();
     }
     function showDmTab() {
         chatsTab?.classList.add('hidden');

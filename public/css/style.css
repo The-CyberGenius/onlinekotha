@@ -3746,10 +3746,10 @@ html.dark .sidebar-filter-btn:hover {
         gap: 6px !important;
     }
     #sidebar-user-display-name {
-        font-size: 12.5px !important;
+        font-size: 13px !important;
     }
     #guest-signin-btn {
-        padding: 4px 8px !important;
+        padding: 4px 10px !important;
         font-size: 11px !important;
         white-space: nowrap !important;
     }
@@ -3758,8 +3758,8 @@ html.dark .sidebar-filter-btn:hover {
     #sidebar-dark-mode-btn,
     #logout-btn,
     #close-sidebar-btn {
-        width: 26px !important;
-        height: 26px !important;
+        width: 28px !important;
+        height: 28px !important;
     }
     #chat-header-bar {
         padding-left: 10px !important;

@@ -267,6 +267,11 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentFilterDate = null;
     let activeSenderFilter = null;
 
+    const firstUnicodeChar = (str, fallback = '?') => {
+        const chars = Array.from(String(str || '').trim());
+        return (chars[0] || fallback).toUpperCase();
+    };
+
     function getBookmarkStorageKey(chatName) {
         return 'kotha_bookmarks_' + (chatName || currentChat || 'default');
     }
@@ -1120,7 +1125,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!isGroup && otherPersonName && otherPersonName !== 'Kotha Assistant' && otherPersonName !== 'Contact') {
                 headerName.innerText = otherPersonName;
                 if (headerAvatar) {
-                    headerAvatar.innerText = otherPersonName.charAt(0).toUpperCase();
+                    headerAvatar.innerText = firstUnicodeChar(otherPersonName);
                 }
                 if (window._chatMetaCache && window._chatMetaCache[currentChat]) {
                     window._chatMetaCache[currentChat].contactName = otherPersonName;
@@ -1630,7 +1635,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                     headerName.innerText = otherPersonName;
                     if (otherPersonName) {
-                        headerAvatar.innerText = otherPersonName.charAt(0).toUpperCase();
+                        headerAvatar.innerText = firstUnicodeChar(otherPersonName);
                         headerAvatar.style.background = '';
                         headerAvatar.className = 'w-10 h-10 rounded-full flex items-center justify-center font-bold text-white shadow-sm bg-gradient-to-br from-emerald-400 to-teal-500 text-sm';
                         if (sidebarAvatar) sidebarAvatar.innerText = 'C';
@@ -1657,9 +1662,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Use module-level activeSenderFilter (avoid local variable shadowing!)
                 activeSenderFilter = null;
                 const senderBtns = [];
-                
-                if (senders.length > 0 && participantContainer) {
+                const effectiveSenders = senders.length > 0
+                    ? senders
+                    : [[otherPersonName || actualGroupName || chatContactName || 'Messages', totalMessages]];
+
+                if (effectiveSenders.length > 0 && participantContainer) {
                     participantContainer.classList.remove('hidden');
+                    participantContainer.style.display = 'flex';
                     
                     const headerRow = document.createElement('div');
                     headerRow.className = 'flex items-center justify-between px-3 py-1.5 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition select-none';
@@ -1673,7 +1682,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                         </svg>
-                        <span class="text-gray-500 dark:text-gray-400 uppercase tracking-wider font-bold kotha-member-title" style="font-size: 10px; font-weight: 700; letter-spacing: 0.05em;">Members (${senders.length})</span>
+                        <span class="text-gray-500 dark:text-gray-400 uppercase tracking-wider font-bold kotha-member-title" style="font-size: 10px; font-weight: 700; letter-spacing: 0.05em;">Members (${effectiveSenders.length})</span>
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-gray-400 transition-transform duration-200" id="participant-chevron">
                             <path d="M6 9l6 6 6-6"></path>
                         </svg>
@@ -1685,12 +1694,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     const avatarsWrap = document.createElement('div');
                     avatarsWrap.className = 'flex items-center -space-x-1 mr-0.5';
                     
-                    const topSenders = senders.slice(0, 3);
+                    const topSenders = effectiveSenders.slice(0, 3);
                     topSenders.forEach(([sName]) => {
                         const av = document.createElement('div');
                         av.className = 'w-4 h-4 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center font-bold border border-white dark:border-[#111b21] shadow-2xs';
                         av.style.fontSize = '8px';
-                        av.innerText = (sName || '?').charAt(0).toUpperCase();
+                        av.innerText = firstUnicodeChar(sName);
                         avatarsWrap.appendChild(av);
                     });
 
@@ -1748,10 +1757,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     headerRow.onclick = () => {
                         isExpanded = !isExpanded;
                         expandedContent.classList.toggle('hidden', !isExpanded);
-                        document.getElementById('participant-chevron').style.transform = isExpanded ? 'rotate(180deg)' : '';
+                        const chev = document.getElementById('participant-chevron');
+                        if (chev) chev.style.transform = isExpanded ? 'rotate(180deg)' : '';
                     };
 
-                    senders.slice(0, 6).forEach(([sName, count]) => {
+                    effectiveSenders.slice(0, 6).forEach(([sName, count]) => {
                         if (!sName) return;
                         const btn = document.createElement('button');
                         const defaultClass = 'bg-white dark:bg-[#1a252d] border border-gray-200 dark:border-gray-700/80 rounded-full px-2.5 py-1 font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 shadow-2xs active:scale-95 kotha-member-chip';
@@ -1760,7 +1770,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         btn.className = defaultClass;
                         btn.style.fontSize = '10px';
                         const formatCount = count > 9999 ? (count/1000).toFixed(1) + 'k' : count.toLocaleString();
-                        btn.innerHTML = `<div class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center font-bold text-[7.5px] shrink-0">${escapeHTML((sName || '?').charAt(0).toUpperCase())}</div> <span class="font-semibold text-[10.5px] leading-none max-w-[95px] truncate">${escapeHTML(sName)}</span> <span class="opacity-60 text-[8.5px] font-bold ml-0.5 leading-none">${formatCount}</span>`;
+                        btn.innerHTML = `<div class="w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center font-bold text-[7.5px] shrink-0">${escapeHTML(firstUnicodeChar(sName))}</div> <span class="font-semibold text-[10.5px] leading-none max-w-[95px] truncate">${escapeHTML(sName)}</span> <span class="opacity-60 text-[8.5px] font-bold ml-0.5 leading-none">${formatCount}</span>`;
                         
                         btn.onclick = () => {
                             if (activeSenderFilter === sName) {
@@ -2283,7 +2293,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 displayName = cleanDisplayName(chat);
             }
             if (!displayName || !displayName.trim()) displayName = 'WhatsApp Chat';
-            const initial = (displayName.charAt(0) || 'W').toUpperCase();
+            const initial = firstUnicodeChar(displayName, 'W');
             const colorClass = chatColors[idx % chatColors.length];
             const isActive = chat === activeChat;
 
@@ -2412,6 +2422,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (currentChat === '__global__') {
                     deactivateGlobalUI();
+                }
+                if (searchBox && searchBox.value) {
+                    searchBox.value = '';
+                    if (searchClearBtn) searchClearBtn.classList.add('hidden');
+                    if (searchResultsContainer) searchResultsContainer.classList.add('hidden');
+                    if (resultsList) resultsList.innerHTML = '';
+                    document.getElementById('global-space-section')?.classList.remove('hidden');
+                    document.getElementById('chats-list-section')?.classList.remove('hidden');
                 }
                 currentChat = chat;
                 window.currentChat = chat; localStorage.setItem("kotha_active_chat", chat);
@@ -2927,8 +2945,25 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Expose for upload.js & dm.js
+    window.kothaSyncChatDetails = () => {
+        const participantContainer = document.getElementById('participant-filters-container');
+        if (!participantContainer) return;
+        const shouldShow = Boolean(
+            currentChat &&
+            currentChat !== 'kotha_assistant' &&
+            currentChat !== '__global__' &&
+            allMessages &&
+            allMessages.length > 0 &&
+            participantContainer.children.length > 0 &&
+            !(searchBox && searchBox.value.trim())
+        );
+        participantContainer.classList.toggle('hidden', !shouldShow);
+        participantContainer.style.display = shouldShow ? 'flex' : '';
+    };
+
     // Expose for upload.js to refresh after import (avoid double-opening/focusing on mobile)
-    window.refreshChats = async (selectName) => {
+    window.refreshChats = async (selectName, opts = {}) => {
         if (selectName) {
             currentChat = selectName;
             window.currentChat = selectName; localStorage.setItem("kotha_active_chat", selectName);
@@ -2942,6 +2977,23 @@ document.addEventListener('DOMContentLoaded', () => {
             if (currentChat === '__global__' && typeof deactivateGlobalUI === 'function') {
                 deactivateGlobalUI();
             }
+            const selector = document.getElementById('chat-selector');
+            if (selector) selector.value = selectName;
+            renderChatList(loadedChats, selectName);
+
+            if (opts && opts.listOnly) {
+                removeEmptyState();
+                return;
+            }
+
+            if (searchBox && searchBox.value) {
+                searchBox.value = '';
+                if (searchClearBtn) searchClearBtn.classList.add('hidden');
+                if (searchResultsContainer) searchResultsContainer.classList.add('hidden');
+                if (resultsList) resultsList.innerHTML = '';
+                document.getElementById('global-space-section')?.classList.remove('hidden');
+                document.getElementById('chats-list-section')?.classList.remove('hidden');
+            }
             const tabChatsBtn = document.getElementById('tab-chats-btn');
             if (tabChatsBtn) tabChatsBtn.click();
             const dmChatArea = document.getElementById('dm-chat-area');
@@ -2949,12 +3001,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const dmEmpty = document.getElementById('dm-empty-state');
             if (dmEmpty) dmEmpty.classList.add('hidden');
 
-            const selector = document.getElementById('chat-selector');
-            if (selector) selector.value = selectName;
-
             removeEmptyState();
             toggleSidebar(false);
-            renderChatList(loadedChats, selectName);
             await loadData(selectName);
 
             if (window.innerWidth >= 768) {
@@ -3490,7 +3538,7 @@ document.addEventListener('DOMContentLoaded', () => {
             item.className = 'flex items-center gap-2 py-0.5';
             const displayName = u.name || 'Anonymous User';
 
-            let avatarHtml = `<div class="w-4 h-4 rounded-full bg-indigo-500 text-white font-bold flex items-center justify-center text-[8px] shrink-0">${displayName.charAt(0).toUpperCase()}</div>`;
+            let avatarHtml = `<div class="w-4 h-4 rounded-full bg-indigo-500 text-white font-bold flex items-center justify-center text-[8px] shrink-0">${escapeHTML(firstUnicodeChar(displayName))}</div>`;
 
             item.innerHTML = `
                 ${avatarHtml}
@@ -4031,7 +4079,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (resultsList) resultsList.innerHTML = '';
             if (globalSpaceSection) globalSpaceSection.classList.remove('hidden');
             if (chatsListSection) chatsListSection.classList.remove('hidden');
-            if (participantContainer && window.allMessages && window.allMessages.length > 0) participantContainer.classList.remove('hidden');
+            if (typeof window.kothaSyncChatDetails === 'function') window.kothaSyncChatDetails();
             if (loadedChats) {
                 renderChatList(loadedChats, currentChat);
             }
@@ -4105,7 +4153,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const participantContainer = document.getElementById('participant-filters-container');
         if (globalSpaceSection) globalSpaceSection.classList.remove('hidden');
         if (chatsListSection) chatsListSection.classList.remove('hidden');
-        if (participantContainer && window.allMessages && window.allMessages.length > 0) participantContainer.classList.remove('hidden');
+        if (typeof window.kothaSyncChatDetails === 'function') window.kothaSyncChatDetails();
 
         if (loadedChats) {
             renderChatList(loadedChats, currentChat);

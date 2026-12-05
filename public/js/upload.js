@@ -12,6 +12,12 @@
     // Modern active upload & processing section elements
     const uploadInputSection = document.getElementById('upload-input-section');
     const uploadActiveSection = document.getElementById('upload-active-section');
+    const uploadSuccessSection = document.getElementById('upload-success-section');
+    const uploadSuccessChatName = document.getElementById('upload-success-chat-name');
+    const uploadSuccessMsgCount = document.getElementById('upload-success-msg-count');
+    const uploadSuccessAvatar = document.getElementById('upload-success-avatar');
+    const uploadOpenChatBtn = document.getElementById('upload-open-chat-btn');
+    const uploadImportMoreBtn = document.getElementById('upload-import-more-btn');
     const iconPulse = document.getElementById('upload-icon-pulse');
     const iconUploading = document.getElementById('upload-icon-uploading');
     const iconProcessing = document.getElementById('upload-icon-processing');
@@ -22,6 +28,8 @@
     const uploadProgressBar = document.getElementById('upload-progress-bar');
     const uploadMbCounter = document.getElementById('upload-mb-counter');
     const uploadPercentCounter = document.getElementById('upload-percent-counter');
+
+    let pendingImportedChat = null;
 
     // Legacy fallbacks
     const progressWrap = document.getElementById('upload-progress');
@@ -76,6 +84,11 @@
                 m.style.display = 'none';
             }, 200);
         }
+        const chatToOpen = pendingImportedChat;
+        pendingImportedChat = null;
+        if (chatToOpen && typeof window.refreshChats === 'function') {
+            window.refreshChats(chatToOpen);
+        }
     }
     window.closeUploadModal = closeModal;
 
@@ -93,8 +106,12 @@
             clearInterval(processingTicker);
             processingTicker = null;
         }
+        pendingImportedChat = null;
+        if (fileInputZip) fileInputZip.value = '';
+        if (fileInputFolder) fileInputFolder.value = '';
         if (uploadInputSection) uploadInputSection.classList.remove('hidden');
         if (uploadActiveSection) uploadActiveSection.classList.add('hidden');
+        if (uploadSuccessSection) uploadSuccessSection.classList.add('hidden');
         if (closeBtn) closeBtn.classList.remove('hidden');
         if (errorEl) {
             errorEl.classList.add('hidden');
@@ -122,6 +139,7 @@
         }
         if (uploadInputSection) uploadInputSection.classList.remove('hidden');
         if (uploadActiveSection) uploadActiveSection.classList.add('hidden');
+        if (uploadSuccessSection) uploadSuccessSection.classList.add('hidden');
         if (closeBtn) closeBtn.classList.remove('hidden');
         if (errorEl) {
             errorEl.textContent = msg;
@@ -137,6 +155,7 @@
         }
         if (uploadInputSection) uploadInputSection.classList.add('hidden');
         if (uploadActiveSection) uploadActiveSection.classList.remove('hidden');
+        if (uploadSuccessSection) uploadSuccessSection.classList.add('hidden');
         if (closeBtn) closeBtn.classList.add('hidden'); // Protect against accidental dismiss
         if (errorEl) errorEl.classList.add('hidden');
 
@@ -642,11 +661,61 @@
         if (typeof window.kothaUpdateUpgradeVisibility === 'function') {
             window.kothaUpdateUpgradeVisibility(true);
         }
+
+        const chatFolder = resp && resp.chat ? resp.chat : null;
+        pendingImportedChat = chatFolder;
+
+        // Refresh sidebar list silently in the background so user immediately sees their imported chat listed
+        if (chatFolder && typeof window.refreshChats === 'function') {
+            window.refreshChats(chatFolder, { listOnly: true });
+        }
+
+        const displayTitle = (resp && resp.displayName)
+            ? resp.displayName
+            : (chatFolder ? chatFolder.replace(/^WhatsApp Chat\s*-\s*/i, '') : 'WhatsApp Chat');
+        const msgCountNum = resp && typeof resp.messageCount === 'number' ? resp.messageCount : null;
+
         setTimeout(() => {
+            if (uploadSuccessSection) {
+                if (uploadActiveSection) uploadActiveSection.classList.add('hidden');
+                if (uploadInputSection) uploadInputSection.classList.add('hidden');
+                if (closeBtn) closeBtn.classList.remove('hidden');
+                if (uploadSuccessChatName) uploadSuccessChatName.textContent = displayTitle;
+                if (uploadSuccessMsgCount) {
+                    uploadSuccessMsgCount.textContent = msgCountNum
+                        ? `${msgCountNum.toLocaleString()} messages imported & ready`
+                        : 'Saved cleanly — ready to read & AI chat';
+                }
+                if (uploadSuccessAvatar) {
+                    const chars = Array.from((displayTitle || 'W').trim());
+                    uploadSuccessAvatar.textContent = (chars[0] || 'W').toUpperCase();
+                }
+                uploadSuccessSection.classList.remove('hidden');
+                if (window.kothaToast) {
+                    window.kothaToast(`✨ Imported ${displayTitle}! Tap "Open Imported Chat" to start.`);
+                }
+            } else {
+                closeModal();
+                if (!chatFolder) window.location.reload();
+            }
+        }, 450);
+    }
+
+    if (uploadOpenChatBtn) {
+        uploadOpenChatBtn.addEventListener('click', () => {
             closeModal();
-            if (window.refreshChats) window.refreshChats(resp.chat);
-            else window.location.reload();
-        }, 700);
+        });
+    }
+
+    if (uploadImportMoreBtn) {
+        uploadImportMoreBtn.addEventListener('click', () => {
+            const targetChat = pendingImportedChat;
+            resetUI();
+            pendingImportedChat = targetChat;
+            if (targetChat && typeof window.refreshChats === 'function') {
+                window.refreshChats(targetChat, { listOnly: true });
+            }
+        });
     }
 
     async function uploadFiles(files) {
