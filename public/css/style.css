@@ -3868,5 +3868,23 @@ html.dark .sidebar-filter-btn:hover {
     pointer-events: auto !important;
 }
 
+/* Post-Import Confirmation Button Contrast (Light + Dark explicit styling) */
+#upload-import-more-btn {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+}
+#upload-import-more-btn:hover {
+    background-color: #e2e8f0 !important;
+}
+html.dark #upload-import-more-btn {
+    background-color: #1e293b !important;
+    color: #f1f5f9 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+html.dark #upload-import-more-btn:hover {
+    background-color: #293548 !important;
+}
+
 
 
