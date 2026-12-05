@@ -880,7 +880,7 @@ window.__AUTH_READY__ = (async function () {
         } else if (plan === 'trial') {
             const remainingMs = (user.trial_expires_at || 0) - Date.now();
             const days = Math.max(0, Math.ceil(remainingMs / (1000 * 60 * 60 * 24)));
-            badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wider uppercase border-none shadow-sm shrink-0 cursor-pointer transition hover:scale-105 active:scale-95 bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white';
+            badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-semibold border shrink-0 cursor-pointer transition bg-emerald-700 hover:bg-emerald-600 text-white';
             badge.innerHTML = days > 0 ? `TRIAL · ${days}d left` : `TRIAL`;
             badge.title = 'Click badge to upgrade to Kotha Pro';
             badge.onclick = (e) => {

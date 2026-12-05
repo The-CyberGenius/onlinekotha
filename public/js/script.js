@@ -2015,7 +2015,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         b.style.fontSize = '10.5px';
                         const avDiv = b.querySelector('div');
                         if (avDiv) {
-                            avDiv.className = 'w-3.5 h-3.5 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 text-white flex items-center justify-center font-bold';
+                            avDiv.className = 'w-3.5 h-3.5 rounded-full bg-slate-700 dark:bg-emerald-700 text-white flex items-center justify-center font-semibold';
                             avDiv.style.fontSize = '7.5px';
                         }
                     });
@@ -3087,7 +3087,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="flex items-center justify-center gap-2 mb-5">${dots}</div>
                     <div class="flex gap-3 justify-center">
                         <button id="onboard-skip" class="text-sm text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 font-medium px-4 py-2 transition cursor-pointer">${isLast ? '' : 'Skip'}</button>
-                        <button id="onboard-next" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl px-6 py-2.5 transition shadow-sm cursor-pointer">${isLast ? 'Get Started!' : 'Next'}</button>
+                        <button id="onboard-next" class="bg-gray-900 hover:bg-gray-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 text-white font-semibold text-sm rounded-xl px-6 py-2.5 transition cursor-pointer">${isLast ? 'Get Started' : 'Next'}</button>
                     </div>
                 </div>
             `;

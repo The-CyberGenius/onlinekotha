@@ -334,8 +334,8 @@
         chatsTab?.classList.remove('hidden');
         dmTab?.classList.add('hidden');
         tabChatsBtn?.classList.remove('text-gray-500','dark:text-gray-400','hover:bg-gray-100','dark:hover:bg-gray-800');
-        tabChatsBtn?.classList.add('bg-indigo-600','text-white','shadow-sm');
-        tabDmBtn?.classList.remove('bg-indigo-600','text-white','shadow-sm');
+        tabChatsBtn?.classList.add('bg-zinc-900','dark:bg-emerald-700','text-white','shadow-xs');
+        tabDmBtn?.classList.remove('bg-zinc-900','dark:bg-emerald-700','text-white','shadow-xs','bg-indigo-600','shadow-sm');
         tabDmBtn?.classList.add('text-gray-500','dark:text-gray-400','hover:bg-gray-100','dark:hover:bg-gray-800');
         // Hide DM chat overlay so imported chats are visible again
         if (chatArea) chatArea.style.display = 'none';
@@ -350,8 +350,8 @@
         chatsTab?.classList.add('hidden');
         dmTab?.classList.remove('hidden');
         tabDmBtn?.classList.remove('text-gray-500','dark:text-gray-400','hover:bg-gray-100','dark:hover:bg-gray-800');
-        tabDmBtn?.classList.add('bg-indigo-600','text-white','shadow-sm');
-        tabChatsBtn?.classList.remove('bg-indigo-600','text-white','shadow-sm');
+        tabDmBtn?.classList.add('bg-zinc-900','dark:bg-emerald-700','text-white','shadow-xs');
+        tabChatsBtn?.classList.remove('bg-zinc-900','dark:bg-emerald-700','text-white','shadow-xs','bg-indigo-600','shadow-sm');
         tabChatsBtn?.classList.add('text-gray-500','dark:text-gray-400','hover:bg-gray-100','dark:hover:bg-gray-800');
         localStorage.setItem(LS.view, 'messages');
         // Only show empty state if no chat is currently open AND no saved conv to restore
