@@ -1355,7 +1355,7 @@ HARD RULES
                     const uidSafe = escapeHTML(u.id);
                     const badge = getBadge(u);
                     const onlineDot = u.is_online ? '<span class="status-dot" title="Online" style="margin-left:6px;box-shadow:0 0 8px #10b981;"></span><span style="display:inline-flex;align-items:center;background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);color:#10b981;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:5px;letter-spacing:0.02em;">ONLINE</span>' : '';
-                    const avatarHtml = `<div class="user-avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-weight:700;">G</div>`;
+                    const avatarHtml = `<div class="user-avatar" style="background:#b45309;color:#fff;font-weight:600;">G</div>`;
                     const ipCountry = u.ip_address ? `<span class="sub-text">${escapeHTML(u.ip_address)}</span><span class="meta-text">${escapeHTML(getCountryName(u.country))}</span>` : '<span class="sub-text" style="color:var(--text-muted);">No IP</span>';
                     
                     let adminBadge = '';
@@ -2946,18 +2946,18 @@ HARD RULES
                     user_unsuspended: 'User Unsuspended',
                 };
                 const label = labelMap[a.action] || a.action || 'Activity';
-                pushTicker('✨', `${label}${a.email ? ': ' + a.email : (a.chatName ? ': ' + a.chatName : '')}`, 'var(--accent)');
+                pushTicker('+', `${label}${a.email ? ': ' + a.email : (a.chatName ? ': ' + a.chatName : '')}`, 'var(--accent)');
                 scheduleUsersRefresh();
                 scheduleStatsRefresh();
             });
             sock.on('admin:usage', (u) => {
                 if (!u) return;
-                pushTicker('🤖', `${u.model || 'AI'} · $${Number(u.cost || 0).toFixed(5)} · ${u.latencyMs || 0}ms`);
+                pushTicker('AI', `${u.model || 'AI'} · $${Number(u.cost || 0).toFixed(5)} · ${u.latencyMs || 0}ms`);
                 scheduleStatsRefresh();
             });
             sock.on('admin:revenue', (r) => {
                 if (!r) return;
-                pushTicker('💎', `Revenue: ${r.plan || 'Pro'} ${r.currency || ''} ${r.amount || ''}`, '#10b981');
+                pushTicker('$', `Revenue: ${r.plan || 'Pro'} ${r.currency || ''} ${r.amount || ''}`, '#10b981');
                 scheduleStatsRefresh();
                 scheduleUsersRefresh();
             });
