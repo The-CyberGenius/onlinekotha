@@ -1,0 +1,27 @@
+name: Disk accounting
+on:
+  push:
+    branches: [ops/disk-1211]
+permissions: {}
+jobs:
+  size:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: appleboy/ssh-action@2ead5e36573f08b82fbfce1504f1a4b05a647c6f
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd /var/www/onlinekotha || exit 1
+            df -h .
+            for d in /usr /var/lib /var/log /var/cache /tmp /opt /home /snap /var/www/onlinekotha/.git .tmp-uploads ~/.npm/_cacache ~/.cache ~/.pm2/logs /var/lib/snapd /var/cache/apt; do
+              if [ -e "$d" ]; then nice -n 19 du -shx "$d" 2>/dev/null || true; fi
+            done
+            journalctl --disk-usage 2>/dev/null || true
+            swapon --show=SIZE,USED
+            systemctl is-active logrotate.timer || true
+            pm2 status | grep logrotate || true
+            free -m
+            git status --porcelain | wc -l
+            git rev-parse HEAD
