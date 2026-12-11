@@ -1,0 +1,48 @@
+name: EC2 read-only health check
+on:
+  push:
+    branches: [ops/storage-20261211]
+permissions: {}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Public response times
+        run: |
+          for page in / /healthz /pricing; do
+            for n in 1 2 3; do
+              curl --compressed -sS --max-time 12 -o /dev/null -w "$page HTTP %{http_code} TTFB %{time_starttransfer}s total %{time_total}s size %{size_download} speed %{speed_download}\n" "https://www.onlinekotha.com$page"
+            done
+          done
+      - name: EC2 resources
+        if: always()
+        uses: appleboy/ssh-action@2ead5e36573f08b82fbfce1504f1a4b05a647c6f
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -eu
+            cd /var/www/onlinekotha
+            date -u
+            lsblk -o TYPE,SIZE,FSTYPE,MOUNTPOINT | grep -E 'disk|part'
+            node -v
+            pm2 -v
+            readlink -f /proc/$(pm2 pid kotha)/exe
+            test -f .env && echo env-present
+            echo "backup cron entries: $(crontab -l 2>/dev/null | grep -c 'backup_db.js' || true)"
+            python3 - <<'PY'
+            import sqlite3, os, time
+            from pathlib import Path
+            backups=sorted(Path('backups').glob('kotha_backup_*.db'))
+            print('DB backups',len(backups))
+            for p in [Path('data/kotha.db')]+backups[-1:]:
+                db=sqlite3.connect(p.resolve().as_uri()+'?mode=ro',uri=True)
+                print('DB check',db.execute('PRAGMA quick_check').fetchone()[0],'age hours',round((time.time()-p.stat().st_mtime)/3600,1))
+                db.close()
+            print('media files',sum(len(f) for _,_,f in os.walk('src')))
+            print('storage symlinks',sum(x.is_symlink() for d in ['src','data','public/uploads'] for x in Path(d).rglob('*')))
+            PY
+            for n in 1 2 3; do
+              curl --compressed -sS --max-time 10 -o /dev/null -w 'Local homepage HTTP %{http_code} TTFB %{time_starttransfer}s total %{time_total}s size %{size_download}\n' http://127.0.0.1:3000/
+            done
