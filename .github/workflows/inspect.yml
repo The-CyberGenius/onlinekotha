@@ -1,0 +1,42 @@
+name: EC2 read-only health check
+on:
+  push:
+    branches: [ops/health-20261211]
+permissions: {}
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Public response times
+        run: |
+          for page in / /healthz /pricing; do
+            for n in 1 2 3; do
+              curl -sS --max-time 12 -o /dev/null -w "$page HTTP %{http_code} TTFB %{time_starttransfer}s total %{time_total}s size %{size_download}\n" "https://www.onlinekotha.com$page"
+            done
+          done
+      - name: EC2 resources
+        if: always()
+        uses: appleboy/ssh-action@2ead5e36573f08b82fbfce1504f1a4b05a647c6f
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            set -eu
+            cd /var/www/onlinekotha
+            uptime
+            nproc
+            df -h .
+            df -i .
+            free -m
+            vmstat 1 4
+            systemctl is-active nginx
+            pm2 status | grep kotha
+            git rev-parse --short HEAD
+            git status --porcelain | wc -l
+            for path in data data/kotha.db src public/uploads backups node_modules ~/.pm2/logs; do
+              if [ -e "$path" ]; then nice -n 15 du -sh "$path" 2>/dev/null; fi
+            done
+            for n in 1 2 3 4 5; do
+              curl -sS --max-time 5 -o /dev/null -w 'Node HTTP %{http_code} TTFB %{time_starttransfer}s total %{time_total}s\n' http://127.0.0.1:3000/healthz
+            done
