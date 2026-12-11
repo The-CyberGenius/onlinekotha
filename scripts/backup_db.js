@@ -1,9 +1,16 @@
 // Automated Daily Database Backup Script (Retains last 7 days backups)
 // Uses SQLite's native .backup() API for crash-safe copies (no WAL corruption)
-const Database = require('better-sqlite3');
 const fs = require('fs');
 const path = require('path');
 
+// Existing cron may use the OS Node, which cannot load the app's native SQLite ABI.
+const runtime = path.resolve(__dirname, '../node_modules/.kotha-node');
+if (fs.existsSync(runtime) && fs.realpathSync(process.execPath) !== fs.realpathSync(runtime)) {
+    const result = require('node:child_process').spawnSync(runtime, [__filename], { stdio: 'inherit' });
+    process.exit(result.status ?? 1);
+}
+process.umask(0o077);
+const Database = require('better-sqlite3');
 const dbPath = path.join(__dirname, '..', 'data', 'kotha.db');
 const backupDir = path.join(__dirname, '..', 'backups');
 

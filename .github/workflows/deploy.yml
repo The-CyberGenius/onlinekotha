@@ -1,29 +1,55 @@
 name: Deploy to EC2
-
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: kotha-production
+  cancel-in-progress: false
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
-      - name: Deploy to ubuntu
-        uses: appleboy/ssh-action@master
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate release before contacting production
+        run: |
+          set -euo pipefail
+          node --check server.js
+          find server scripts -name '*.js' -exec node --check {} \; -print > /tmp/checked
+          test "$(wc -l < /tmp/checked)" -eq "$(find server scripts -name '*.js' | wc -l)"
+          node --check --input-type=module < public/js/landing-liquid-glass.js
+          bash -n scripts/deploy.sh
+          bash -n scripts/health.sh
+          npm ci --omit=dev --no-audit --no-fund --engine-strict
+          node -e "new (require('better-sqlite3'))(':memory:').close(); require('geoip-lite').lookup('8.8.8.8')"
+          python3 scripts/check_snapshot.py
+      - name: Back up, stage, restart and verify
+        uses: appleboy/ssh-action@2ead5e36573f08b82fbfce1504f1a4b05a647c6f
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
+          command_timeout: 28m
           script: |
-            # Navigate to the project directory
+            set -eu
             cd /var/www/onlinekotha
-            
-            # Force pull latest code, discarding any local divergent changes
-            git fetch origin
-            git reset --hard origin/main            
-            # Install any new dependencies
-            npm install
-            
-            # Restart the app using PM2
-            pm2 restart kotha
+            exec 9>.git/kotha.lock
+            flock -w 120 9
+            git fetch origin main
+            test "$(git rev-parse origin/main)" = "${{ github.sha }}"
+            git show "${{ github.sha }}:scripts/deploy.sh" > .git/kotha-deploy.sh
+            bash .git/kotha-deploy.sh "${{ github.sha }}"
+            bash scripts/health.sh
+      - name: Verify from outside EC2
+        run: bash scripts/health.sh public
