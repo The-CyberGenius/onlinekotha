@@ -1,0 +1,68 @@
+name: Disposable EC2 deployment rehearsal
+on:
+  push:
+    branches: [ops/rehearsal-*]
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify staged runtime, install failure and automatic rollback
+        run: |
+          set -euo pipefail
+          python3 scripts/check_snapshot.py
+          npm install --prefix "$RUNNER_TEMP/tools" pm2@7.0.4 --no-audit --no-fund
+          export PATH="$RUNNER_TEMP/tools/node_modules/.bin:$PATH"
+          export PM2_HOME="$RUNNER_TEMP/daemon"
+          mkdir "$RUNNER_TEMP/fixture"
+          cp -r package*.json scripts "$RUNNER_TEMP/fixture/"
+          cd "$RUNNER_TEMP/fixture"
+          git init -b main
+          git config user.name Rehearsal
+          git config user.email fixture@example.invalid
+          printf 'node_modules/\ndata/\nbackups/\n.env\nsrc/\n' > .gitignore
+          mkdir data src node_modules
+          touch .env
+          python3 -c 'import sqlite3; sqlite3.connect("data/kotha.db").execute("create table users(id)")'
+          echo "require('http').createServer((q,r)=>r.end(JSON.stringify({ok:true}))).listen(3000)" > server.js
+          git add .
+          git commit -qm base
+          pm2 start server.js --name kotha
+          trap 'pm2 kill >/dev/null' EXIT
+          # Only replace the external URL in a disposable fixture. All calls stay local.
+          sed -i 's@https://www.onlinekotha.com@http://127.0.0.1:3000@' scripts/health.sh
+          echo "// release" >>server.js
+          git commit -qam candidate
+          git update-ref refs/remotes/origin/main HEAD
+          git reset --keep HEAD^
+          bash scripts/deploy.sh "$(git rev-parse origin/main)"
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+          node scripts/backup_db.js
+          good=$(git rev-parse HEAD)
+          goodpid=$(pm2 pid kotha)
+          echo invalid > package-lock.json
+          git commit -qam invalid
+          git update-ref refs/remotes/origin/main HEAD
+          git reset --keep "$good"
+          if bash scripts/deploy.sh "$(git rev-parse origin/main)"; then exit 1; fi
+          test "$(pm2 pid kotha)" = "$goodpid"
+          test "$(git rev-parse HEAD)" = "$good"
+          sed -i 's/ok:true/ok:false/' server.js
+          git commit -qam unhealthy
+          git update-ref refs/remotes/origin/main HEAD
+          git reset --keep "$good"
+          if bash scripts/deploy.sh "$(git rev-parse origin/main)" > "$RUNNER_TEMP/failure" 2>&1; then exit 1; fi
+          cat "$RUNNER_TEMP/failure"
+          grep -q 'Restoring prior code' "$RUNNER_TEMP/failure"
+          test "$(git rev-parse HEAD)" = "$good"
+          test "$(pm2 pid kotha)" != "$goodpid"
+          bash scripts/health.sh public
+          echo 'Rehearsal passed'
