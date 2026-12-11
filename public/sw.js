@@ -1,19 +1,9 @@
 // Service Worker for Kotha PWA
-const CACHE_NAME = 'kotha-v110';
-const DYNAMIC_CACHE = 'kotha-dynamic-v110';
-const STATIC_ASSETS = [
-    '/css/tailwind.min.css',
-    '/css/style.css',
-    '/js/script.js',
-    '/js/auth-init.js',
-    '/js/ai-panel.js',
-    '/js/upload.js',
-    '/js/story.js',
-    '/js/features.js',
-    '/js/translator.js',
-    '/img/favicon.svg',
-    '/manifest.json',
-];
+const CACHE_NAME = 'kotha-v111';
+const DYNAMIC_CACHE = 'kotha-dynamic-v111';
+// Pages request versioned scripts and styles. Cache them on use instead of
+// downloading the entire app a second time under unversioned URLs.
+const STATIC_ASSETS = ['/img/favicon.svg', '/manifest.json'];
 
 self.addEventListener('install', (e) => {
     e.waitUntil(
@@ -25,7 +15,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
     e.waitUntil(
         caches.keys().then(keys =>
-            Promise.all(keys.filter(k => k !== CACHE_NAME && k !== DYNAMIC_CACHE).map(k => caches.delete(k)))
+            Promise.all(keys.filter(k => /^kotha-(dynamic-)?v\d+$/.test(k) && k !== CACHE_NAME && k !== DYNAMIC_CACHE).map(k => caches.delete(k)))
         )
     );
     self.clients.claim();
@@ -53,6 +43,8 @@ self.addEventListener('fetch', (e) => {
         return;
     }
 
+    if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+
     // Network-first for API, navigation, and auth routes
     if (url.pathname.includes('messages?after') || url.pathname.includes('/online-count')) {
         return; // Bypass ServiceWorker entirely for real-time polling to reduce DevTools noise
@@ -74,6 +66,21 @@ self.addEventListener('fetch', (e) => {
         e.respondWith(
             fetch(e.request).catch(() => caches.match(e.request))
         );
+        return;
+    }
+
+    // Only explicitly versioned public bundles can bypass a repeat network trip.
+    if (/^\/(js|css)\/[^/]+\.(js|css)$/.test(url.pathname) && url.searchParams.has('v')) {
+        e.respondWith((async () => {
+            const cache = await caches.open(DYNAMIC_CACHE);
+            const hit = await cache.match(e.request);
+            if (hit) return hit;
+            const response = await fetch(e.request);
+            if (response.ok && !response.redirected) {
+                await cache.put(e.request, response.clone()).catch(() => {});
+            }
+            return response;
+        })());
         return;
     }
 
