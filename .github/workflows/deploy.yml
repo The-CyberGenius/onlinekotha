@@ -1,29 +1,51 @@
 name: Deploy to EC2
-
 on:
   push:
-    branches:
-      - main
-
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: kotha-production
+  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Deploy to ubuntu
-        uses: appleboy/ssh-action@master
+      - name: Fast-forward clean checkout and verify public pages
+        uses: appleboy/ssh-action@2ead5e36573f08b82fbfce1504f1a4b05a647c6f
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            # Navigate to the project directory
+            set -eu
             cd /var/www/onlinekotha
-            
-            # Force pull latest code, discarding any local divergent changes
-            git fetch origin
-            git reset --hard origin/main            
-            # Install any new dependencies
-            npm install
-            
-            # Restart the app using PM2
-            pm2 restart kotha
+            exec 9>.git/kotha.lock
+            flock -w 60 9
+            test "$(git branch --show-current)" = main
+            changes=$(git status --porcelain)
+            test -z "$changes"
+            git fetch origin main
+            target=${{ github.sha }}
+            test "$(git rev-parse origin/main)" = "$target"
+            old=$(git rev-parse HEAD)
+            git merge-base --is-ancestor "$old" "$target"
+            if git diff --quiet "$old" "$target" -- . ':(exclude)public/**' ':(exclude).github/workflows/**'; then
+              git merge --ff-only --no-overwrite-ignore "$target"
+              echo 'Public files updated without npm or restart'
+            else
+              git merge --ff-only --no-overwrite-ignore "$target"
+              if ! git diff --quiet "$old" "$target" -- package.json package-lock.json; then
+                npm install --omit=dev
+              fi
+              pm2 restart kotha
+            fi
+            for path in / /app /pricing /healthz; do
+              code=$(curl -sS --max-time 10 --retry 3 --retry-connrefused -o /dev/null -w '%{http_code}' "https://www.onlinekotha.com$path")
+              echo "$path HTTP $code"
+              test "$code" = 200
+            done
+            expected=$(sha256sum public/sw.js | cut -d' ' -f1)
+            actual=$(curl -fsS --max-time 12 "https://www.onlinekotha.com/sw.js?release=$target" | sha256sum | cut -d' ' -f1)
+            test "$actual" = "$expected"
+            echo "Verified release $target"
