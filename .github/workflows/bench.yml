@@ -1,0 +1,74 @@
+name: Homepage browser comparison
+on:
+  push:
+    branches: [perf/home-check-*]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Compare first visits on local static copies
+        run: |
+          set -eu
+          git archive HEAD^ public | tar -x -C "$RUNNER_TEMP"
+          cp -R public "$RUNNER_TEMP/new"
+          cd "$RUNNER_TEMP"
+          npm install --no-fund --no-audit puppeteer-core@24
+          cat > bench.cjs <<'JS'
+          const puppeteer=require('puppeteer-core'),http=require('http'),fs=require('fs'),assert=require('assert');
+          const mime={js:'application/javascript',css:'text/css',html:'text/html',webp:'image/webp',png:'image/png',svg:'image/svg+xml',json:'application/json'};
+          (async()=>{
+            const browser=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, EXCLUDE localhost']});
+            try{
+            for(const dir of ['public','new']){
+              const hits=[];
+              const server=http.createServer((req,res)=>{
+                let path=new URL(req.url,'http://localhost').pathname;
+                if(path=='/')path='/index.html';
+                if(path=='/app'||path=='/pricing')path+='.html';
+                if(path.startsWith('/api/')){res.setHeader('content-type','application/json');return res.end('{}')}
+                if(!fs.existsSync(dir+path)||!fs.statSync(dir+path).isFile()){res.statusCode=404;return res.end()}
+                const body=fs.readFileSync(dir+path);
+                res.setHeader('content-type',mime[path.split('.').pop()]||'application/octet-stream');
+                hits.push([path,body.length]);res.end(body)
+              });
+              await new Promise(r=>server.listen(0,'127.0.0.1',r));
+              const base='http://127.0.0.1:'+server.address().port;
+              const page=await browser.newPage();await page.setViewport({width:390,height:844,isMobile:true});
+              await page.goto(base,{waitUntil:'domcontentloaded'}).catch(e=>console.log("Error:",e.message));
+              await new Promise(r=>setTimeout(r,2800));
+              const count=p=>hits.filter(([k])=>k===p).length;
+              const bytes=()=>hits.reduce((a,b)=>a+b[1],0);
+              console.log('METRIC',dir,'home',count('/index.html'),'requests',hits.length,'bytes',bytes(),'dark images',hits.filter(([k])=>k.includes('-dark.webp')).length);
+              if(dir=='new'){
+                assert.equal(count('/index.html'),1);
+                assert(await page.evaluate(()=>!!navigator.serviceWorker.controller));
+                await page.evaluate(()=>document.documentElement.classList.add('dark'));
+                await page.waitForFunction(()=>document.querySelector('.hero-artwork-dark img').naturalWidth>0);
+                await page.evaluate(()=>selectHeroFeatureLens('ai',true));
+                await page.evaluate(()=>document.querySelector("#hero-lens-desktop-img").scrollIntoView());await page.waitForFunction(()=>document.querySelector('#hero-lens-desktop-img').naturalWidth>0);
+              }
+              hits.length=0;
+              await page.goto(base+'/app',{waitUntil:'domcontentloaded'}).catch(e=>console.log("Error:",e.message));
+              await new Promise(r=>setTimeout(r,2200));
+              console.log('METRIC',dir,'app',count('/app.html'),'requests',hits.length,'bytes',bytes(),'pro',count('/img/KothaPro.png'));
+              if(dir=='new'){
+                assert.equal(count('/app.html'),1);assert.equal(count('/img/KothaPro.png'),0);
+                await page.evaluate(()=>document.querySelector('#upgrade-modal').classList.remove('hidden'));
+                await page.waitForFunction(()=>document.querySelector('#upgrade-modal img').naturalWidth>0);
+                await page.goto(base+'/pricing',{waitUntil:'domcontentloaded'});
+                assert.equal(count('/pricing.html'),1);
+              }
+              await page.close();server.close()
+            }
+            console.log('PASS browser checks')
+            }finally{await browser.close()}
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+          node bench.cjs

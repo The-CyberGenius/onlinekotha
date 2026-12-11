@@ -214,16 +214,8 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('/sw.js?v=98').then(reg => {
-                    reg.update();
-                }).catch(() => { });
-                let refreshing = false;
-                navigator.serviceWorker.addEventListener('controllerchange', () => {
-                    if (!refreshing) {
-                        window.location.reload();
-                        refreshing = true;
-                    }
-                });
+                // Claim open tabs without interrupting a chat, upload or first visit.
+                navigator.serviceWorker.register('/sw.js?v=111').catch(() => {});
             }
         });
     </script>

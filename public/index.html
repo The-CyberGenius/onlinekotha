@@ -62,6 +62,14 @@
         (function () {
             var saved = null;
             try { saved = localStorage.getItem('kotha_theme'); } catch (_) {}
+            // Start only the active artwork before the large inline stylesheet.
+            const art = document.createElement('link');
+            art.rel = 'preload';
+            art.as = 'image';
+            art.type = 'image/webp';
+            art.href = '/img/hero-scene-' + (saved === 'dark' ? 'dark' : 'light') + '.webp';
+            art.fetchPriority = 'high';
+            document.head.appendChild(art);
             if (saved === 'dark') {
                 document.documentElement.classList.add('dark');
                 document.documentElement.classList.remove('light');
@@ -289,16 +297,8 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             if ('serviceWorker' in navigator) {
-                navigator.serviceWorker.register('/sw.js?v=98').then(reg => {
-                    reg.update();
-                }).catch(() => { });
-                let refreshing = false;
-                navigator.serviceWorker.addEventListener('controllerchange', () => {
-                    if (!refreshing) {
-                        window.location.reload();
-                        refreshing = true;
-                    }
-                });
+                // Claim open tabs without interrupting a chat, upload or first visit.
+                navigator.serviceWorker.register('/sw.js?v=111').catch(() => {});
             }
         });
     </script>
@@ -3796,11 +3796,11 @@
             <div class="hero-artwork-inner">
                 <picture class="hero-artwork-light">
                     <source srcset="/img/hero-scene-light.webp" type="image/webp">
-                    <img src="/img/hero-scene-light.jpg" alt="" class="hero-artwork-img" width="1376" height="768" fetchpriority="high" decoding="sync">
+                    <img src="/img/hero-scene-light.jpg" alt="" class="hero-artwork-img" width="1376" height="768" loading="lazy" fetchpriority="high" decoding="async">
                 </picture>
                 <picture class="hero-artwork-dark">
                     <source srcset="/img/hero-scene-dark.webp" type="image/webp">
-                    <img src="/img/hero-scene-dark.jpg" alt="" class="hero-artwork-img" width="1376" height="768" fetchpriority="high" decoding="sync">
+                    <img src="/img/hero-scene-dark.jpg" alt="" class="hero-artwork-img" width="1376" height="768" loading="lazy" fetchpriority="high" decoding="async">
                 </picture>
                 <div class="hero-artwork-scrim"></div>
             </div>
@@ -3871,13 +3871,13 @@
                             <div class="hero-desktop-img-wrap" id="hero-desktop-wrap">
                                 <picture class="hero-shot-light" id="hero-overview-desk-light">
                                     <source srcset="/img/hero-app-desktop-light.webp?v=2" type="image/webp">
-                                    <img src="/img/hero-app-desktop-light.png?v=2" alt="OnlineKotha Desktop Web App showing WhatsApp chat history, context highlight suggestions, and AI reply bar" width="832" height="568" fetchpriority="high" decoding="sync">
+                                    <img src="/img/hero-app-desktop-light.png?v=2" alt="OnlineKotha Desktop Web App showing WhatsApp chat history, context highlight suggestions, and AI reply bar" width="832" height="568" loading="lazy" decoding="async">
                                 </picture>
                                 <picture class="hero-shot-dark" id="hero-overview-desk-dark">
                                     <source srcset="/img/hero-app-desktop-dark.webp?v=2" type="image/webp">
-                                    <img src="/img/hero-app-desktop-dark.png?v=2" alt="OnlineKotha Desktop Web App Dark Mode showing WhatsApp chat memory and AI suggestions" width="832" height="568" fetchpriority="high" decoding="sync">
+                                    <img src="/img/hero-app-desktop-dark.png?v=2" alt="OnlineKotha Desktop Web App Dark Mode showing WhatsApp chat memory and AI suggestions" width="832" height="568" loading="lazy" decoding="async">
                                 </picture>
-                                <img id="hero-lens-desktop-img" class="hero-shot-swap hidden" src="/img/feature-ai-reply.webp" alt="OnlineKotha Desktop feature screenshot" width="832" height="568" loading="eager">
+                                <img id="hero-lens-desktop-img" class="hero-shot-swap hidden" alt="OnlineKotha Desktop feature screenshot" width="832" height="568" loading="lazy" decoding="async">
                             </div>
                         </a>
 
@@ -3885,13 +3885,13 @@
                             <div class="hero-mobile-img-wrap" id="hero-mobile-wrap">
                                 <picture class="hero-shot-light" id="hero-overview-mob-light">
                                     <source srcset="/img/hero-app-mobile-light.webp?v=2" type="image/webp">
-                                    <img src="/img/hero-app-mobile-light.png?v=2" alt="OnlineKotha Mobile App view showing WhatsApp bubbles, highlight suggestions, and Wrapped dock" width="473" height="1024" fetchpriority="high" decoding="sync">
+                                    <img src="/img/hero-app-mobile-light.png?v=2" alt="OnlineKotha Mobile App view showing WhatsApp bubbles, highlight suggestions, and Wrapped dock" width="473" height="1024" loading="lazy" decoding="async">
                                 </picture>
                                 <picture class="hero-shot-dark" id="hero-overview-mob-dark">
                                     <source srcset="/img/hero-app-mobile-dark.webp?v=2" type="image/webp">
-                                    <img src="/img/hero-app-mobile-dark.png?v=2" alt="OnlineKotha Mobile App Dark Mode showing WhatsApp bubbles and AI input" width="473" height="1024" fetchpriority="high" decoding="sync">
+                                    <img src="/img/hero-app-mobile-dark.png?v=2" alt="OnlineKotha Mobile App Dark Mode showing WhatsApp bubbles and AI input" width="473" height="1024" loading="lazy" decoding="async">
                                 </picture>
-                                <img id="hero-lens-mobile-img" class="hero-shot-swap hidden" src="/img/feature-mobile-links.webp" alt="OnlineKotha Mobile feature screenshot" width="473" height="1024" loading="eager">
+                                <img id="hero-lens-mobile-img" class="hero-shot-swap hidden" alt="OnlineKotha Mobile feature screenshot" width="473" height="1024" loading="lazy" decoding="async">
                             </div>
                         </a>
                     </div>
@@ -3914,14 +3914,14 @@
                     <div class="hero-filmstrip" role="tablist" aria-label="Explore OnlineKotha screenshots">
                         <button type="button" class="hero-thumb-card active" data-lens="overview" onclick="selectHeroFeatureLens('overview', true)">
                             <div class="hero-thumb-img-box">
-                                <img src="/img/hero-app-desktop-light.webp?v=2" alt="OnlineKotha App Overview" width="832" height="568" loading="eager">
+                                <img src="/img/hero-app-desktop-light.webp?v=2" alt="OnlineKotha App Overview" width="832" height="568" loading="lazy" decoding="async">
                             </div>
                             <span class="hero-thumb-title">App Overview</span>
                             <span class="hero-thumb-sub">Desktop + Mobile</span>
                         </button>
                         <button type="button" class="hero-thumb-card" data-lens="ai" onclick="selectHeroFeatureLens('ai', true)">
                             <div class="hero-thumb-img-box">
-                                <img src="/img/feature-ai-reply.webp" alt="Hinglish AI Memory Reply preview" width="832" height="568" loading="eager">
+                                <img src="/img/feature-ai-reply.webp" alt="Hinglish AI Memory Reply preview" width="832" height="568" loading="lazy" decoding="async">
                             </div>
                             <span class="hero-thumb-title">AI Chat Reply</span>
                             <span class="hero-thumb-sub">Exact tone &amp; chai jokes</span>
@@ -5385,8 +5385,15 @@
 
             const appStage = document.getElementById('hero-stage-app');
             if (appStage) {
+                let inView = !('IntersectionObserver' in window);
+                if (!inView) {
+                    const visibility = new IntersectionObserver(([entry]) => {
+                        inView = entry.isIntersecting;
+                    });
+                    visibility.observe(appStage);
+                }
                 lensAutoTimer = setInterval(() => {
-                    if (!appStage.classList.contains('active') || document.hidden) return;
+                    if (!inView || !appStage.classList.contains('active') || document.hidden) return;
                     const idx = (LENS_KEYS.indexOf(activeLens) + 1) % LENS_KEYS.length;
                     window.selectHeroFeatureLens(LENS_KEYS[idx], false);
                 }, 4800);
