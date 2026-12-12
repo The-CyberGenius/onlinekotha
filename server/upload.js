@@ -1,4 +1,16 @@
 const fs = require('fs');
+const { pipeline } = require('stream/promises');
+const MAX_BYTES = 2 * 1024 ** 3;
+const RESERVE = 256 * 1024 ** 2;
+const completing = new Set();
+
+async function checkSpace(bytes) {
+    if (!fs.promises.statfs) return;
+    const { bavail, bsize } = await fs.promises.statfs(TMP_DIR);
+    if (bavail * bsize < bytes + RESERVE) {
+        throw Object.assign(new Error('Not enough server storage to import this file. Try again later or export without media.'), {status:507});
+    }
+}
 const path = require('path');
 const multer = require('multer');
 const unzipper = require('unzipper');
@@ -18,23 +30,21 @@ ensureDir(SRC_DIR);
 ensureDir(TMP_DIR);
 
 // Clean up stale temporary upload sessions (> 2 hours old)
-function cleanupStaleTmpUploads() {
+async function cleanupStaleTmpUploads() {
     try {
-        if (!fs.existsSync(TMP_DIR)) return;
-        const now = Date.now();
-        const maxAge = 2 * 60 * 60 * 1000;
-        for (const entry of fs.readdirSync(TMP_DIR)) {
+        const cutoff = Date.now() - 2 * 60 * 60 * 1000;
+        for (const entry of await fs.promises.readdir(TMP_DIR)) {
             const full = path.join(TMP_DIR, entry);
             try {
-                const stat = fs.statSync(full);
-                if (now - stat.mtimeMs > maxAge) {
-                    rmrf(full);
+                const stat = await fs.promises.stat(full);
+                if (stat.mtimeMs < cutoff && !completing.has(entry)) {
+                    await fs.promises.rm(full, { recursive:true, force:true });
                 }
-            } catch {}
+            } catch (err) {
+                if (err.code !== 'ENOENT') console.warn('Temporary upload cleanup failed:', err.code);
+            }
         }
-    } catch (e) {
-        console.warn('Stale tmp cleanup error:', e.message);
-    }
+    } catch (err) { console.warn('Temporary upload cleanup failed:', err.code); }
 }
 setInterval(cleanupStaleTmpUploads, 60 * 60 * 1000).unref();
 cleanupStaleTmpUploads();
@@ -187,11 +197,17 @@ function uniqueChatDir(baseName, parentDir, ownerId, isGuest) {
 
 async function extractZip(zipPath, destDir) {
     ensureDir(destDir);
+    // Account for expansion before starting extraction, while the ZIP still exists.
+    const directory = await unzipper.Open.file(zipPath).catch(() => {
+        throw Object.assign(new Error('Cannot read this ZIP. Re-export the chat or select the TXT file.'), {status:400});
+    });
+    const expanded = directory.files.reduce((sum, entry) => sum + entry.uncompressedSize, 0);
+    await checkSpace(expanded);
     // 1. Try system unzip (fastest, lowest memory overhead)
     try {
         await new Promise((resolve, reject) => {
             execFile('unzip', ['-o', '-q', zipPath, '-d', destDir], (err) => {
-                if (err && !findChatFile(destDir)) reject(err);
+                if (err && err.code !== 1) reject(err);
                 else resolve();
             });
         });
@@ -209,25 +225,25 @@ async function extractZip(zipPath, destDir) {
     }
 }
 
-function flattenSingleSubfolder(dir) {
+async function flattenSingleSubfolder(dir) {
     const entries = fs.readdirSync(dir, { withFileTypes: true })
         .filter(e => e.name !== '__MACOSX' && e.name !== '.DS_Store' && !e.name.startsWith('._'));
     if (entries.length === 1 && entries[0].isDirectory()) {
         const inner = path.join(dir, entries[0].name);
-        for (const f of fs.readdirSync(inner)) {
+        for (const f of await fs.promises.readdir(inner)) {
             if (f === '.DS_Store' || f.startsWith('._')) continue;
-            fs.renameSync(path.join(inner, f), path.join(dir, f));
+            await fs.promises.rename(path.join(inner, f), path.join(dir, f));
         }
         rmrf(inner);
     }
 }
 
-function moveAllFiles(srcDir, destDir) {
+async function moveAllFiles(srcDir, destDir) {
     ensureDir(destDir);
     const stack = [srcDir];
     while (stack.length) {
         const cur = stack.pop();
-        for (const entry of fs.readdirSync(cur, { withFileTypes: true })) {
+        for (const entry of await fs.promises.readdir(cur, { withFileTypes: true })) {
             if (entry.name === '__MACOSX' || entry.name === '.DS_Store' || entry.name.startsWith('._')) {
                 continue;
             }
@@ -237,7 +253,7 @@ function moveAllFiles(srcDir, destDir) {
             } else {
                 const targetPath = path.join(destDir, entry.name);
                 if (!fs.existsSync(targetPath)) {
-                    fs.renameSync(full, targetPath);
+                    await fs.promises.rename(full, targetPath);
                 }
             }
         }
@@ -254,32 +270,36 @@ function rmrf(dir) {
 }
 
 // ── Merge chunks into final file with on-the-fly cleanup ──
-async function mergeChunks({ chunkDir, totalChunks, finalFilePath }) {
-    const writeStream = fs.createWriteStream(finalFilePath, { flags: 'w' });
+async function mergeChunks({ chunkDir, totalChunks, finalFilePath, totalSize }) {
+    // Validate before consuming any chunks. Stream with backpressure and
+    // release each part as it is read instead of holding a second full copy.
+    const parts = [];
+    let size = 0;
     for (let i = 0; i < totalChunks; i++) {
-        const chunkPath = path.join(chunkDir, `chunk_${i}`);
-        if (!fs.existsSync(chunkPath)) {
-            writeStream.close();
-            throw new Error(`Upload incomplete: missing chunk ${i} of ${totalChunks}`);
-        }
-        await new Promise((resolve, reject) => {
-            const readStream = fs.createReadStream(chunkPath);
-            readStream.pipe(writeStream, { end: false });
-            readStream.on('end', () => {
-                try { fs.unlinkSync(chunkPath); } catch {}
-                resolve();
-            });
-            readStream.on('error', (err) => {
-                writeStream.close();
-                reject(err);
-            });
+        const part = path.join(chunkDir, 'chunk_' + i);
+        const stat = await fs.promises.stat(part).catch(err => {
+            if (err.code !== 'ENOENT') throw err;
+            throw Object.assign(new Error('Upload incomplete. Please select the file again.'), {status:400});
         });
+        size += stat.size;
+        if (size > MAX_BYTES) throw Object.assign(new Error('Maximum upload size is 2 GB.'), {status:413});
+        parts.push(part);
     }
-    await new Promise((resolve, reject) => {
-        writeStream.end(resolve);
-        writeStream.on('error', reject);
-    });
-    rmrf(chunkDir);
+    if (!size || (totalSize != null && Number(totalSize) !== size)) {
+        throw Object.assign(new Error('Upload size mismatch. Please choose the file again.'), {status:400});
+    }
+    if (parts.length === 1) {
+        await fs.promises.rename(parts[0], finalFilePath);
+    } else {
+        async function* source() {
+            for (const part of parts) {
+                yield* fs.createReadStream(part, {highWaterMark:256 * 1024});
+                await fs.promises.unlink(part);
+            }
+        }
+        await pipeline(source(), fs.createWriteStream(finalFilePath, {flags:'wx'}));
+    }
+    await fs.promises.rm(chunkDir, {recursive:true, force:true});
 }
 
 // ── Common Chat Finalizer (processes extracted or uploaded files) ──
@@ -296,7 +316,7 @@ async function finalizeChatImport({ sessionDir, finalFilePath, fileName, origina
         ensureDir(extractDir);
         await extractZip(finalFilePath, extractDir);
         try { fs.unlinkSync(finalFilePath); } catch {}
-        flattenSingleSubfolder(extractDir);
+        await flattenSingleSubfolder(extractDir);
 
         const chatFile = findChatFile(extractDir);
         if (!chatFile) {
@@ -307,7 +327,8 @@ async function finalizeChatImport({ sessionDir, finalFilePath, fileName, origina
         baseName = sanitizeChatName(path.basename(originalName || fileName, '.zip'));
         finalDir = uniqueChatDir(baseName, myDir, ownerId, isGuest);
         ensureDir(finalDir);
-        moveAllFiles(extractDir, finalDir);
+        try { await moveAllFiles(extractDir, finalDir); }
+        catch (err) { rmrf(finalDir); throw err; }
     } else {
         const filesDir = fs.existsSync(path.join(sessionDir, 'files')) ? path.join(sessionDir, 'files') : sessionDir;
         const chatFile = findChatFile(filesDir);
@@ -324,7 +345,8 @@ async function finalizeChatImport({ sessionDir, finalFilePath, fileName, origina
         baseName = sanitizeChatName(folderName);
         finalDir = uniqueChatDir(baseName, myDir, ownerId, isGuest);
         ensureDir(finalDir);
-        moveAllFiles(filesDir, finalDir);
+        try { await moveAllFiles(filesDir, finalDir); }
+        catch (err) { rmrf(finalDir); throw err; }
     }
 
     rmrf(sessionDir);
@@ -465,12 +487,12 @@ async function handleUpload(req, res) {
 }
 
 // ── Chunk Handler ──
-function handleChunk(req, res) {
+async function handleChunk(req, res) {
     try {
         const uploadId = (req.query.uploadId || req.body.uploadId || '').replace(/[^a-zA-Z0-9_-]/g, '');
         const chunkIndex = parseInt(req.query.chunkIndex ?? req.body.chunkIndex, 10);
 
-        if (!uploadId || isNaN(chunkIndex)) {
+        if (!req.file || !uploadId || !Number.isInteger(chunkIndex) || chunkIndex < 0 || chunkIndex >= 2048) {
             return res.status(400).json({ error: 'Missing uploadId or chunkIndex' });
         }
 
@@ -483,6 +505,21 @@ function handleChunk(req, res) {
             }
         }
 
+        const session = path.join(TMP_DIR, uploadId);
+        const total = Number(req.body.totalSize);
+        if (total > MAX_BYTES) {
+            rmrf(session);
+            return res.status(413).json({error:'Maximum upload size is 2 GB.'});
+        }
+        const now = new Date();
+        await fs.promises.utimes(session, now, now);
+        try {
+            await checkSpace(chunkIndex === 0 && Number.isFinite(total) ? Math.max(0, total - req.file.size) : 0);
+        } catch (err) {
+            if (err.status !== 507) throw err;
+            rmrf(session);
+            return res.status(507).json({error:err.message});
+        }
         return res.json({ ok: true, chunkIndex, received: true });
     } catch (err) {
         console.error('handleChunk error:', err);
@@ -497,7 +534,7 @@ async function handleChunkComplete(req, res) {
     const fileName = (req.body.fileName || 'whatsapp_chat.zip').replace(/[^a-zA-Z0-9._-]/g, '_');
     const originalName = req.body.originalName || fileName;
 
-    if (!uploadId || isNaN(totalChunks) || totalChunks <= 0) {
+    if (!uploadId || isNaN(totalChunks) || totalChunks <= 0 || totalChunks > 2048 || !/\.(zip|txt)$/i.test(fileName)) {
         return res.status(400).json({ error: 'Invalid upload parameters' });
     }
 
@@ -514,9 +551,11 @@ async function handleChunkComplete(req, res) {
         return res.status(quota.status).json(quota.body);
     }
 
+    if (completing.has(uploadId)) return res.status(409).json({error:'Already processing this import.'});
+    completing.add(uploadId);
     try {
         const finalFilePath = path.join(sessionDir, fileName);
-        await mergeChunks({ chunkDir, totalChunks, finalFilePath });
+        await mergeChunks({ chunkDir, totalChunks, finalFilePath, totalSize:req.body.totalSize });
 
         await finalizeChatImport({
             sessionDir,
@@ -531,12 +570,15 @@ async function handleChunkComplete(req, res) {
     } catch (err) {
         console.error('Chunk complete error:', err);
         rmrf(sessionDir);
-        return res.status(err.status || 500).json({ error: err.message || 'Processing chat failed' });
+        if (err.code === 'ENOSPC') return res.status(507).json({error:'Server storage is full. Please retry later.'});
+        return res.status(err.status || 500).json({ error: err.status ? err.message : 'Processing chat failed. Please try again.' });
+    } finally {
+        completing.delete(uploadId);
     }
 }
 
 // ── Multi-file Handlers (for folder uploads) ──
-function handleIndividualFile(req, res) {
+async function handleIndividualFile(req, res) {
     const uploadId = (req.query.uploadId || req.body.uploadId || '').replace(/[^a-zA-Z0-9_-]/g, '');
     const fileIndex = parseInt(req.query.fileIndex ?? req.body.fileIndex, 10);
 
@@ -552,6 +594,12 @@ function handleIndividualFile(req, res) {
         }
     }
 
+    const now = new Date();
+    try {
+        await fs.promises.utimes(path.join(TMP_DIR, uploadId), now, now);
+    } catch {
+        return res.status(500).json({error:'Unable to update the upload session.'});
+    }
     return res.json({ ok: true, received: true });
 }
 

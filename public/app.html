@@ -225,7 +225,7 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GKQ286KWDG"></script>
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
     <script src="/js/analytics.js" async></script>
-    <link rel="stylesheet" href="/css/kotha.css?v=1">
+    <link rel="stylesheet" href="/css/kotha.css?v=2">
 </head>
 
 <body class="app-shell flex flex-col items-center justify-center fixed inset-0 w-full h-full overflow-hidden p-2 md:p-5 lg:p-6 bg-[#f0f2f5] dark:bg-[#0c1317]" style="background-color: #f0f2f5;">
@@ -1332,13 +1332,12 @@
             </div>
         </div>
     </div>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
     <script src="/socket.io/socket.io.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js" defer></script>
     <script src="/js/sample-chat-data.js?v=4" defer></script>
     <script src="/js/ai-panel.js?v=67" defer></script>
     <script src="/js/script.js?v=90" defer></script>
-    <script src="/js/upload.js?v=72" defer></script>
+    <script src="/js/upload.js?v=73" defer></script>
     <script src="/js/features.js?v=61" defer></script>
     <script src="/js/dm.js?v=62" defer></script>
     <script>
@@ -1760,41 +1759,32 @@
     </div>
 
     <script>
-        // iOS Safari Native App Feel Fix: Prevent keyboard from pushing body up
-        if (window.visualViewport) {
-            const fixViewport = () => {
-                document.body.style.height = window.visualViewport.height + 'px';
-                window.scrollTo(0, 0);
+        // Android keyboards can resize the layout or only the visual viewport.
+        // Keep nested scrolling and pinch zoom native in either case.
+        (() => {
+            const vv = window.visualViewport;
+            let frame = 0;
+            let restingHeight = 0;
+            let width = 0;
+            const update = () => {
+                frame = 0;
+                if (vv && Math.abs(vv.scale - 1) > 0.02) return;
+                const h = Math.round(vv?.height || innerHeight);
+                if (!h) return;
+                const editing = document.activeElement?.matches('textarea, input:not([type=checkbox]):not([type=radio]):not([type=file]), [contenteditable=true]');
+                if (width !== innerWidth || !editing) restingHeight = Math.max(h, innerHeight);
+                width = innerWidth;
+                document.body.style.setProperty('--visible-height', h + 'px');
+                document.body.classList.toggle('kotha-kb-open', !!editing && restingHeight - h > 100);
             };
-            window.visualViewport.addEventListener('resize', fixViewport);
-            window.visualViewport.addEventListener('scroll', fixViewport);
-            fixViewport();
-            // Fallback for orientation change / Safari glitches
-            window.addEventListener('resize', fixViewport);
-        }
-
-
-        
-        // Hide mobile quick-action nav when soft keyboard opens & allow scrolling inside scrollable sheets/search lists
-        document.addEventListener('focusin', (e) => {
-            if (window.innerWidth < 768 && e.target && e.target.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea')) {
-                document.body.classList.add('kotha-kb-open');
-            }
-        });
-        document.addEventListener('focusout', () => {
-            setTimeout(() => {
-                const a = document.activeElement;
-                if (!a || !a.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea')) {
-                    document.body.classList.remove('kotha-kb-open');
-                }
-            }, 80);
-        });
-
-        // Extra lock to prevent body scroll while allowing nested scrollable overlays
-        document.body.addEventListener('touchmove', function(e) {
-            if (e.target.closest('.overflow-y-auto, .overflow-x-auto, #inline-search-results-container, #kotha-lang-list, .ok-share-sheet, #mobile-filter-modal, #analytics-content, #analytics-modal, #upload-modal, #profile-modal, #settings-modal, #auth-modal, #upgrade-modal, textarea, input, select')) return;
-            e.preventDefault();
-        }, { passive: false });
+            const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+            vv?.addEventListener('resize', schedule);
+            window.addEventListener('resize', schedule);
+            window.addEventListener('pageshow', schedule);
+            document.addEventListener('focusin', schedule);
+            document.addEventListener('focusout', schedule);
+            update();
+        })();
     </script>
     <script src="/js/translator.js?v=3" defer></script>
 </body>

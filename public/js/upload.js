@@ -30,6 +30,7 @@
     const uploadPercentCounter = document.getElementById('upload-percent-counter');
 
     let pendingImportedChat = null;
+    let uploading = false;
 
     // Legacy fallbacks
     const progressWrap = document.getElementById('upload-progress');
@@ -65,7 +66,7 @@
             m.style.setProperty('display', 'flex', 'important');
             void m.offsetHeight;
             m.classList.remove('opacity-0');
-            resetUI();
+            if (!uploading) resetUI();
         }
     }
     window.openUploadModal = openModal;
@@ -417,8 +418,10 @@
                 if (xhr.status >= 200 && xhr.status < 300 && resp.ok) {
                     resolve(resp);
                 } else {
-                    const err = new Error(resp.error || `Chunk upload failed (${xhr.status})`);
-                    if (resp.requireAuth || xhr.status === 403) err.requireAuth = true;
+                    const err = new Error(resp.error || (xhr.status === 413 ? 'The server rejected this chunk. Try a smaller export.' : `Chunk upload failed (${xhr.status})`));
+                    err.permanent = xhr.status === 507 || (xhr.status >= 400 && xhr.status < 500 && xhr.status !== 408);
+                    if (xhr.status === 429) err.message = 'Too many uploads. Please wait and try again.';
+                    if (resp.requireAuth || (xhr.status === 403 && !resp.upgrade)) err.requireAuth = true;
                     if (resp.upgrade) err.upgrade = true;
                     reject(err);
                 }
@@ -434,10 +437,21 @@
         let lastErr;
         for (let attempt = 1; attempt <= maxRetries; attempt++) {
             try {
+                if (navigator.onLine === false) {
+                    if (uploadStatusSubtitle) uploadStatusSubtitle.textContent = 'Offline. Keep this screen open to resume when connected.';
+                    await new Promise((resolve, reject) => {
+                        const resume = () => { clearTimeout(timer); resolve(); };
+                        const timer = setTimeout(() => {
+                            window.removeEventListener('online', resume);
+                            reject(Object.assign(new Error('Still offline. Reconnect and choose the file again.'), { permanent:true }));
+                        }, 120000);
+                        window.addEventListener('online', resume, { once:true });
+                    });
+                }
                 return await uploadSingleChunk(opts);
             } catch (err) {
                 lastErr = err;
-                if (err.requireAuth || err.upgrade) throw err;
+                if (err.requireAuth || err.upgrade || err.permanent) throw err;
                 console.warn(`Chunk ${opts.chunkIndex} attempt ${attempt} failed:`, err.message);
                 if (attempt < maxRetries) {
                     await new Promise(r => setTimeout(r, attempt * 1200));
@@ -450,7 +464,9 @@
     // Upload single file (ZIP or TXT) via 5MB Chunks
     async function uploadSingleFileChunked(file) {
         const totalSize = file.size;
-        const totalChunks = Math.max(1, Math.ceil(totalSize / CHUNK_SIZE));
+        const slow = navigator.connection?.saveData || /^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType);
+        const chunkSize = slow ? 2 * 1024 * 1024 : CHUNK_SIZE;
+        const totalChunks = Math.max(1, Math.ceil(totalSize / chunkSize));
         const uploadId = 'up_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
 
         const rawName = (file.name || '').toLowerCase();
@@ -458,19 +474,13 @@
         const originalName = file.name;
 
         for (let chunkIndex = 0; chunkIndex < totalChunks; chunkIndex++) {
-            const start = chunkIndex * CHUNK_SIZE;
-            const end = Math.min(totalSize, start + CHUNK_SIZE);
+            const start = chunkIndex * chunkSize;
+            const end = Math.min(totalSize, start + chunkSize);
             const chunkSlice = file.slice(start, end);
 
-            // Read into in-memory ArrayBuffer to eliminate iOS Safari WebKit sliced-blob bug
-            const buffer = await new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = e => resolve(e.target.result);
-                reader.onerror = () => reject(new Error('Could not read file slice'));
-                reader.readAsArrayBuffer(chunkSlice);
-            });
-
-            const safeChunkBlob = new Blob([buffer], { type: 'application/octet-stream' });
+            // Chromium streams Blob slices directly. Keep the WebKit workaround for iOS.
+            const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const safeChunkBlob = ios ? new Blob([await chunkSlice.arrayBuffer()], {type:'application/octet-stream'}) : chunkSlice;
 
             await uploadChunkWithRetry({
                 uploadId,
@@ -481,17 +491,17 @@
                 totalSize,
                 chunkBlob: safeChunkBlob,
                 onProgress: (loadedInChunk) => {
-                    const loadedBytes = start + loadedInChunk;
+                    const loadedBytes = Math.min(end, start + loadedInChunk);
                     updateUploadProgress(loadedBytes, totalSize, `Uploading chunk ${chunkIndex + 1} of ${totalChunks}...`);
                 }
             });
         }
 
-        // All chunks uploaded: assemble & process on server (120s timeout safety)
+        // All chunks uploaded: assemble & process on server (15 minute processing deadline)
         startProcessingUI();
 
         const abortCtrl = new AbortController();
-        const tid = setTimeout(() => abortCtrl.abort(), 300000);
+        const tid = setTimeout(() => abortCtrl.abort(), 900000);
         let completeResp;
         try {
             completeResp = await fetch('/api/upload/chunk-complete', {
@@ -513,7 +523,7 @@
         const data = await completeResp.json().catch(() => ({}));
         if (!completeResp.ok || !data.ok) {
             const err = new Error(data.error || `Processing failed (${completeResp.status})`);
-            if (data.requireAuth || completeResp.status === 403) err.requireAuth = true;
+            if (data.requireAuth || (completeResp.status === 403 && !data.upgrade)) err.requireAuth = true;
             if (data.upgrade) err.upgrade = true;
             throw err;
         }
@@ -586,7 +596,7 @@
                             resolve(resp);
                         } else {
                             const err = new Error(resp.error || `Upload failed (${xhr.status})`);
-                            if (resp.requireAuth || xhr.status === 403) err.requireAuth = true;
+                            if (resp.requireAuth || (xhr.status === 403 && !resp.upgrade)) err.requireAuth = true;
                             if (resp.upgrade) err.upgrade = true;
                             err.status = xhr.status;
                             reject(err);
@@ -596,7 +606,7 @@
                     xhr.ontimeout = () => reject(new Error('Upload connection timed out'));
                     xhr.send(formData);
                 }).catch(async err => {
-                    if (err.requireAuth || err.upgrade) throw err;
+                    if (err.requireAuth || err.upgrade || err.permanent) throw err;
                     if (attempt < 3) {
                         console.warn(`File ${f.name} attempt ${attempt} failed (${err.message}), retrying...`);
                         await new Promise(r => setTimeout(r, attempt * 1000));
@@ -621,7 +631,7 @@
         startProcessingUI();
 
         const abortCtrl = new AbortController();
-        const tid = setTimeout(() => abortCtrl.abort(), 300000);
+        const tid = setTimeout(() => abortCtrl.abort(), 900000);
         let completeResp;
         try {
             completeResp = await fetch('/api/upload/files-complete', {
@@ -637,7 +647,7 @@
         const data = await completeResp.json().catch(() => ({}));
         if (!completeResp.ok || !data.ok) {
             const err = new Error(data.error || `Processing failed (${completeResp.status})`);
-            if (data.requireAuth || completeResp.status === 403) err.requireAuth = true;
+            if (data.requireAuth || (completeResp.status === 403 && !data.upgrade)) err.requireAuth = true;
             if (data.upgrade) err.upgrade = true;
             throw err;
         }
@@ -718,6 +728,7 @@
     }
 
     async function uploadFiles(files) {
+        if (uploading) return;
         if (!files || !files.length) return;
 
         if (window.__IS_GUEST__) {
@@ -768,6 +779,15 @@
 
         resetUI();
         startUploadingUI(totalSize);
+        uploading = true;
+        let lock;
+        let finished = false;
+        if (totalSize >= 10 * 1024 ** 2 && navigator.wakeLock) {
+            navigator.wakeLock.request('screen').then(value => {
+                if (finished) return value.release();
+                lock = value;
+            }).catch(() => {});
+        }
 
         try {
             let resp;
@@ -803,24 +823,34 @@
             } else {
                 showError(err.message || 'Upload failed. Please check your connection and try again.');
             }
+        } finally {
+            finished = true;
+            uploading = false;
+            lock?.release().catch(() => {});
         }
     }
 
-    // ── Share Target: file shared from WhatsApp → PWA ────────
+    // Android share target. Support a pending share from the previous worker too.
     async function handleSharedFile() {
-        if (!new URLSearchParams(location.search).has('shared')) return;
+        const id = new URLSearchParams(location.search).get('shared');
+        if (!id) return;
         try {
+            if (id !== '1' && !/^[0-9a-f]{32}$/.test(id)) throw new Error('Missing file');
             const cache = await caches.open('kotha-share');
-            const res = await cache.match('/__shared_chat');
-            if (res) {
-                const blob = await res.blob();
-                const name = res.headers.get('x-filename') || 'shared_chat.zip';
-                const file = new File([blob], name, { type: blob.type || 'application/zip' });
-                await cache.delete('/__shared_chat');
-                openModal();
-                uploadFiles([file]);
-            }
-        } catch (e) { /* no shared file */ }
+            const key = '/__shared_chat';
+            const res = await cache.match(key);
+            if (!res || (res.headers.get('x-share-id') || '1') !== id) throw new Error('Missing share');
+            const encoded = res.headers.get('x-name-encoded');
+            const name = encoded ? decodeURIComponent(encoded) : res.headers.get('x-filename') || 'shared_chat.zip';
+            const blob = await res.blob();
+            const file = new File([blob], name, {type:blob.type || 'application/zip'});
+            await cache.delete(key);
+            openModal();
+            uploadFiles([file]);
+        } catch {
+            openModal();
+            showError('Could not open this share. Save the WhatsApp ZIP or TXT to Files, then select it here (up to 2 GB).');
+        }
         history.replaceState({}, '', '/app');
     }
 
