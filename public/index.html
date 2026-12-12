@@ -1214,19 +1214,24 @@
             max-width: 1440px;
             height: 100%;
             margin: 0 auto;
+            /* Fade before the artwork container ends on wide displays. */
+            --side-fade: linear-gradient(to right, #000 86%, rgba(0,0,0,.9) 90%, rgba(0,0,0,.35) 96%, transparent 100%);
+            -webkit-mask-image: var(--side-fade);
+            mask-image: var(--side-fade);
         }
         .hero-artwork-img {
             position: absolute;
             top: 0;
-            right: -2%;
+            right: 0;
             width: min(74%, 1040px);
             height: 620px;
             object-fit: cover;
             object-position: right center;
             display: block;
             user-select: none;
-            -webkit-mask-image: radial-gradient(ellipse 84% 88% at 72% 42%, #000 42%, rgba(0, 0, 0, 0.55) 68%, transparent 94%);
-            mask-image: radial-gradient(ellipse 84% 88% at 72% 42%, #000 42%, rgba(0, 0, 0, 0.55) 68%, transparent 94%);
+            --vertical-fade: linear-gradient(to bottom, transparent, #000 16%, #000 72%, transparent 100%);
+            -webkit-mask-image: var(--vertical-fade);
+            mask-image: var(--vertical-fade);
         }
         .hero-artwork-light { display: block; opacity: 0.92; }
         .hero-artwork-dark { display: none; opacity: 0.96; }
