@@ -1,48 +1,30 @@
+// Show both choices without blocking a first import or the last free reply.
+function hasKothaPro(user = window.__USER__) {
+    return Boolean(user && (user.is_admin || user.is_impersonating ||
+        ['paid', 'pro', 'lifetime'].includes(user.effective_plan || user.plan)));
+}
 
-window.openUpgradeModal = function(reasonText, contactName) {
+window.openUpgradeModal = function(reason) {
     const modal = document.getElementById('upgrade-modal');
-    if (modal) {
-        const titleEl = document.getElementById('upgrade-modal-title');
-        if (titleEl) {
-            const rawHeader = contactName || document.getElementById('chat-header-name')?.textContent || '';
-            const cleanName = String(rawHeader).trim();
-            const generic = !cleanName || /^(kotha assistant|global chat room|sample chat|whatsapp chat|none)$/i.test(cleanName);
-            titleEl.textContent = generic ? 'Keep talking without limits' : `Keep talking with ${cleanName}`;
-        }
-        const subEl = document.getElementById('upgrade-modal-subtitle');
-        if (subEl) {
-            subEl.textContent = (typeof reasonText === 'string' && reasonText.trim())
-                ? reasonText.trim()
-                : 'Unlock unlimited AI replies, unlimited WhatsApp chat imports, and full memory recall immediately.';
-        }
-        modal.style.display = 'flex';
-        modal.classList.remove('hidden');
-        setTimeout(() => {
-            modal.classList.remove('opacity-0');
-            const card = modal.querySelector('.glass-upgrade-card');
-            if(card) {
-                card.classList.remove('scale-95');
-                card.classList.add('scale-100');
-            }
-        }, 10);
-    }
+    if (hasKothaPro() || !modal || modal.open) return;
+    const guest = window.__IS_GUEST__;
+    const exhausted = window.__AI_REMAINING__ === 0;
+    const importLimit = typeof reason === 'string' && /import|allows up to/i.test(reason);
+    document.getElementById('upgrade-modal-title').textContent = importLimit
+        ? 'Make room for more chats' : exhausted ? 'Keep chatting with AI' : 'Unlock Kotha Pro';
+    document.getElementById('upgrade-modal-subtitle').textContent = reason || (exhausted
+        ? 'Your free AI replies are used up. You can still read and search your chats.'
+        : 'Both options include the same features. Choose how you want to pay.');
+    document.getElementById('pro-billing').textContent = guest
+        ? 'Sign in first, then review your payment at checkout.'
+        : 'Prices in USD. Review the total at checkout.';
+    document.getElementById('pro-error').textContent = '';
+    modal.classList.remove('hidden');
+    modal.showModal();
 };
 
 window.closeUpgradeModal = function() {
-    const modal = document.getElementById('upgrade-modal');
-    if (modal) {
-        modal.classList.add('opacity-0');
-        const card = modal.querySelector('.glass-upgrade-card');
-        if(card) {
-            card.classList.remove('scale-100');
-            card.classList.add('scale-95');
-        }
-        setTimeout(() => {
-            modal.classList.add('hidden');
-            modal.style.removeProperty('display');
-            modal.style.display = 'none';
-        }, 250);
-    }
+    document.getElementById('upgrade-modal')?.close();
 };
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -57,73 +39,118 @@ document.addEventListener('DOMContentLoaded', () => {
     const payBtn = document.getElementById('modal-pay-btn');
     const payMonthlyBtn = document.getElementById('modal-pay-monthly-btn');
 
-    async function handlePayment(planType) {
-        // Wait briefly for auth-init if still resolving /api/auth/me
-        let tries = 0;
-        while (typeof window.__IS_GUEST__ === 'undefined' && tries < 30) {
-            await new Promise(r => setTimeout(r, 100));
-            tries++;
-        }
+    const plans = document.getElementById('upgrade-modal');
+    const strip = document.getElementById('pro-strip');
+    const summary = document.getElementById('pro-summary');
+    const proButtons = [payBtn, payMonthlyBtn];
+    const compactKey = () => 'kotha:plans:compact:' + (window.__USER__?.id || 'guest');
+    let minimized = false;
+    let lastRemaining;
+    let busy = false;
 
-        if (window.__IS_GUEST__ || !window.__USER__ || !window.__USER__.id) {
-            window.closeUpgradeModal();
-            window.openAuthModal("Sign in or create a free account to upgrade to Pro.");
+    plans.addEventListener('close', () => {
+        if (!plans.open) plans.classList.add('hidden');
+    });
+    plans.querySelectorAll('.pro-close,.pro-stay').forEach(button =>
+        button.addEventListener('click', window.closeUpgradeModal));
+    document.querySelectorAll('#pro-open,.pro-inline').forEach(button =>
+        button.addEventListener('click', () => window.openUpgradeModal()));
+    document.getElementById('pro-less').addEventListener('click', () => {
+        minimized = true;
+        try { localStorage.setItem(compactKey(), '1'); } catch {}
+        window.renderKothaPlans();
+        document.getElementById('pro-open').focus();
+    });
+
+    window.renderKothaPlans = function() {
+        const hide = typeof window.__IS_GUEST__ === 'undefined' || hasKothaPro();
+        strip.hidden = hide;
+        document.querySelectorAll('.pro-inline').forEach(b => { b.hidden = hide; });
+        document.getElementById('profile-upgrade-btn')?.classList.toggle('hidden', hide);
+        const pill = document.getElementById('ai-quota-pill');
+        const remaining = window.__AI_REMAINING__;
+        if (hide) {
+            pill.classList.add('hidden');
+            if (plans.open) plans.close();
             return;
         }
-
-        if (window.__USER__.effective_plan === 'paid') {
-            window.closeUpgradeModal();
-            if (window.kothaToast) window.kothaToast("You're already on Kotha Pro!");
-            return;
+        const guest = window.__IS_GUEST__;
+        const empty = remaining === 0;
+        const low = Number.isFinite(remaining) && remaining <= (guest ? 3 : 5);
+        strip.classList.toggle('compact', minimized);
+        summary.textContent = empty ? 'Free replies used · $6/mo or $49 once'
+            : 'Pro · $6/month or $49 lifetime';
+        strip.querySelector('span').textContent = empty ? 'Continue with unlimited AI replies' : 'Unlimited AI replies and chat imports';
+        pill.classList.toggle('hidden', !low);
+        if (!low) return;
+        document.getElementById('ai-quota-pill-text').textContent = empty
+            ? (guest ? 'Preview complete' : 'Free replies used. Your archive is still available.')
+            : remaining + ' free AI ' + (remaining === 1 ? 'reply' : 'replies') + ' left';
+        const cta = document.getElementById('ai-quota-pill-cta');
+        cta.textContent = guest ? 'Sign in free' : 'View Pro';
+        cta.onclick = () => guest ? window.openAuthModal('Sign in to save your chat and get free AI replies.') : window.openUpgradeModal();
+    };
+    window.kothaUpdateAiQuota = function(remaining, limit) {
+        if (remaining === 0 && lastRemaining > 0) minimized = false;
+        lastRemaining = remaining;
+        window.__AI_REMAINING__ = remaining;
+        const label = document.getElementById('my-email-display');
+        if (label && window.__IS_GUEST__ && Number.isFinite(remaining)) {
+            label.textContent = Math.max(0, remaining) + '/' + (limit || 5) + ' free preview replies';
         }
+        window.renderKothaPlans();
+    };
+    Promise.resolve(window.__AUTH_READY__).then(() => {
+        try { minimized = localStorage.getItem(compactKey()) === '1'; } catch {}
+        const user = window.__USER__;
+        const guest = window.__GUEST_STATUS__;
+        window.kothaUpdateAiQuota(user?.ai_messages_remaining ?? guest?.aiMsgsRemaining ?? null,
+            user?.ai_messages_limit ?? guest?.maxAiMsgs);
+    });
 
-        const btn = planType === 'pro_lifetime' ? payBtn : payMonthlyBtn;
-        const originalText = btn ? btn.innerHTML : '';
-        if (btn) {
-            btn.innerHTML = '<span class="text-[14px] font-bold mx-auto">Connecting to checkout...</span>';
-            btn.disabled = true;
-            btn.classList.add('opacity-75');
-        }
-
-        try {
-            const resp = await fetch('/api/dodo/create-checkout', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ plan: planType })
-            });
-            const data = await resp.json().catch(() => ({}));
-            if (resp.ok && data.url) {
-                window.location.href = data.url;
-                return;
-            }
-            throw new Error(data.error || 'Payment gateway unavailable right now.');
-        } catch (err) {
-            if (btn) {
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-                btn.classList.remove('opacity-75');
-            }
-            // Fallback to safe direct checkout link only when Dodo API key is unconfigured on server
-            const userId = window.__USER__?.id || '';
-            const email = window.__USER__?.email || '';
-            if (userId && err.message && err.message.includes('not configured')) {
-                const pid = planType === 'pro_lifetime' ? 'pdt_0NmeknVE7dw1eni6bdKN1' : 'pdt_0NmImonOlRx3cxyGfsvry';
-                window.location.href = `https://checkout.dodopayments.com/buy/${pid}?quantity=1&metadata_user_id=${userId}&metadata_plan=${planType}&customer_email=${encodeURIComponent(email)}`;
-                return;
-            }
-            if (window.kothaToast) window.kothaToast(err.message || 'Could not start checkout');
-            else alert(err.message || 'Could not start checkout');
+    function resetCheckout() {
+        busy = false;
+        for (const b of proButtons) {
+            if (b.dataset.original) b.innerHTML = b.dataset.original;
+            b.disabled = false;
         }
     }
-
-    window.addEventListener('pageshow', () => {
-        [payBtn, payMonthlyBtn].forEach(b => {
-            if (b && b.disabled) {
-                b.disabled = false;
-                b.classList.remove('opacity-75');
-            }
-        });
-    });
+    window.addEventListener('pageshow', event => { if (event.persisted) resetCheckout(); });
+    async function handlePayment(planType) {
+        if (busy) return;
+        busy = true;
+        await window.__AUTH_READY__;
+        if (hasKothaPro()) {
+            window.closeUpgradeModal();
+            resetCheckout();
+            return;
+        }
+        const signIn = '/login?next=' + encodeURIComponent('/app?checkout=' + planType);
+        if (window.__IS_GUEST__ || !window.__USER__?.id) {
+            location.assign(signIn);
+            return;
+        }
+        const btn = planType === 'pro_lifetime' ? payBtn : payMonthlyBtn;
+        for (const b of proButtons) b.disabled = true;
+        btn.dataset.original = btn.innerHTML;
+        btn.textContent = 'Opening checkout…';
+        document.getElementById('pro-error').textContent = '';
+        try {
+            const resp = await fetch('/api/dodo/create-checkout', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ plan: planType })
+            });
+            if (resp.status === 401) return location.assign(signIn);
+            const data = await resp.json();
+            const url = data.url || data.checkout_url;
+            if (!resp.ok || !url) throw new Error(data.error || 'Checkout unavailable. Please try again.');
+            location.assign(url);
+        } catch (err) {
+            resetCheckout();
+            if (!plans.open) window.openUpgradeModal();
+            document.getElementById('pro-error').textContent = err.message || 'Please try again.';
+        }
+    }
 
     const headerRenameBtn = document.getElementById('header-rename-btn');
     if (headerRenameBtn) {
@@ -175,12 +202,12 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const r = await fetch('/api/auth/me');
                 const d = await r.json();
-                if (d.user) window.__USER__ = d.user;
+                if (d.user) { window.__USER__ = d.user; window.renderKothaPlans(); }
             } catch {}
             if (window.kothaToast) {
                 window.kothaToast(window.__USER__?.effective_plan === 'paid'
                     ? 'Welcome to Kotha Pro! All unlimited features are active.'
-                    : 'Payment received! Your Pro access activates within seconds.');
+                    : 'Checking your payment. Refresh to see your plan status.');
             }
             const cleanUrl = window.location.pathname;
             window.history.replaceState({}, '', cleanUrl);
@@ -189,9 +216,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const checkoutPlan = urlParams.get('checkout');
     if (checkoutPlan === 'pro_lifetime' || checkoutPlan === 'pro_monthly' || checkoutPlan === '1') {
         const plan = checkoutPlan === '1' ? 'pro_lifetime' : checkoutPlan;
-        setTimeout(() => {
-            handlePayment(plan);
-        }, 400);
+        urlParams.delete('checkout');
+        history.replaceState({}, '', location.pathname + (urlParams.size ? '?' + urlParams : '') + location.hash);
+        Promise.resolve(window.__AUTH_READY__).then(() => {
+            if (window.__IS_GUEST__) window.openUpgradeModal();
+            else handlePayment(plan);
+        });
     }
     
     // Auto-trigger demo or import modal from URL
@@ -2243,7 +2273,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <!-- Cute Pill Badges -->
                 <div class="kotha-cute-badges-row">
                     <span class="kotha-cute-pill kotha-cute-pill-private">
-                        <span>🔒</span> 100% Private
+                        <span>🔒</span> Searchable
                     </span>
                     <span class="kotha-cute-pill kotha-cute-pill-ai">
                         <span>✨</span> Smart AI
@@ -2771,8 +2801,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
 
                     <!-- Headline -->
-                    <h2 class="text-lg sm:text-xl font-semibold tracking-tight text-gray-900 dark:text-white mb-1">Your chats, preserved cleanly</h2>
-                    <p class="text-[12.5px] sm:text-[13px] text-gray-500 dark:text-gray-400 max-w-[290px] leading-relaxed mb-4">Read exported histories in real bubbles, search moments by date, or continue talking in their voice.</p>
+                    <h2 class="text-lg sm:text-xl font-semibold tracking-tight text-gray-900 dark:text-white mb-1">Bring your chats back</h2>
+                    <p class="text-[12.5px] sm:text-[13px] text-gray-500 dark:text-gray-400 max-w-[290px] leading-relaxed mb-4">Find a favorite message, make a Wrapped card, or try an AI conversation based on your chat.</p>
 
                     <!-- 3-Step Guided Walkthrough Card -->
                     <div class="w-full empty-guide-card rounded-xl p-4 border text-left mb-4">
@@ -2803,21 +2833,21 @@ document.addEventListener('DOMContentLoaded', () => {
                         </button>
                         <button id="empty-demo-btn" class="w-full font-medium text-[12.5px] rounded-xl px-3.5 py-2.5 bg-white hover:bg-gray-50 dark:bg-white/5 dark:hover:bg-white/10 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-white/10 transition flex items-center justify-center gap-1.5 cursor-pointer">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                            <span>Try Interactive Sample AI Chat</span>
+                            <span>Try a sample chat</span>
                         </button>
                         <button id="empty-dm-btn" class="w-full font-semibold text-[11.5px] rounded-xl px-3 py-2 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                            <span>Direct Message Friend</span>
+                            <span>Message a friend</span>
                         </button>
                     </div>
 
                     <!-- Trust badges -->
                     <div class="flex items-center justify-center gap-3 text-[10.5px] font-medium empty-trust-badges">
-                        <span class="flex items-center gap-1"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> 100% Private</span>
+                        <span class="flex items-center gap-1"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> Searchable</span>
                         <span class="w-1 h-1 rounded-full empty-trust-dot"></span>
                         <span class="flex items-center gap-1"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> AI-Powered</span>
                         <span class="w-1 h-1 rounded-full empty-trust-dot"></span>
-                        <span class="flex items-center gap-1"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Encrypted</span>
+                        <span class="flex items-center gap-1"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Chat Wrapped</span>
                     </div>
                 </div> <!-- End of relative z-10 wrapper -->
             </div>
@@ -3059,73 +3089,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     // ── Onboarding Flow (first-time users) ──
-    function showOnboarding() {
-        if (localStorage.getItem('kotha_onboarded')) return;
-        const steps = [
-            {
-                icon: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>',
-                title: 'Upload your chat',
-                desc: 'Export your chat history as a .zip file and drop it here. We support Android, iPhone, individual and group chats.',
-            },
-            {
-                icon: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="1.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
-                title: 'See your chats beautifully',
-                desc: 'Messages appear in beautiful chat bubbles with photos, videos, and voice notes inline. Search through years instantly.',
-            },
-            {
-                icon: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="1.5"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>',
-                title: 'Talk with AI',
-                desc: 'AI learns how your contact texts — their slang, emojis, humor — and responds just like them. Type in the bar below to start!',
-            },
-        ];
-        let step = 0;
-
-        function renderStep() {
-            const s = steps[step];
-            const dots = steps.map((_, i) => `<div class="onboarding-step-dot ${i === step ? 'active' : ''}"></div>`).join('');
-            const isLast = step === steps.length - 1;
-            document.getElementById('onboarding-overlay').innerHTML = `
-                <div class="onboarding-card relative bg-white dark:bg-[#1f2c34] border border-gray-100 dark:border-white/10 shadow-2xl">
-                    <button id="onboard-close" class="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/10 transition cursor-pointer" title="Close">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-                    </button>
-                    <div class="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 flex items-center justify-center mx-auto mb-5">${s.icon}</div>
-                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">${s.title}</h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-6 max-w-xs mx-auto">${s.desc}</p>
-                    <div class="flex items-center justify-center gap-2 mb-5">${dots}</div>
-                    <div class="flex gap-3 justify-center">
-                        <button id="onboard-skip" class="text-sm text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 font-medium px-4 py-2 transition cursor-pointer">${isLast ? '' : 'Skip'}</button>
-                        <button id="onboard-next" class="bg-gray-900 hover:bg-gray-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 text-white font-semibold text-sm rounded-xl px-6 py-2.5 transition cursor-pointer">${isLast ? 'Get Started' : 'Next'}</button>
-                    </div>
-                </div>
-            `;
-            document.getElementById('onboard-next').addEventListener('click', () => {
-                if (isLast) { closeOnboarding(); return; }
-                step++;
-                renderStep();
-            });
-            const skipBtn = document.getElementById('onboard-skip');
-            if (skipBtn) skipBtn.addEventListener('click', closeOnboarding);
-            const closeBtn = document.getElementById('onboard-close');
-            if (closeBtn) closeBtn.addEventListener('click', closeOnboarding);
-        }
-
-        function closeOnboarding() {
-            localStorage.setItem('kotha_onboarded', '1');
-            const overlay = document.getElementById('onboarding-overlay');
-            if (overlay) { overlay.style.opacity = '0'; setTimeout(() => overlay.remove(), 300); }
-        }
-
-        const overlay = document.createElement('div');
-        overlay.id = 'onboarding-overlay';
-        overlay.className = 'onboarding-overlay';
-        overlay.addEventListener('click', (e) => {
-            if (e.target === overlay) closeOnboarding();
-        });
-        document.body.appendChild(overlay);
-        renderStep();
-    }
-
     // ── Global Chat Room Logic ──
     let globalEventSource = null;
     const globalChatItem = document.getElementById('global-chat-item');
@@ -3753,7 +3716,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Initialize application by fetching the list of available chats
     loadChatsList();
-    setTimeout(showOnboarding, 800);
+    // The empty state already gives import instructions. Avoid stacking a
+    // second welcome overlay on top of a shared file, checkout or sample chat.
 
     // Quick Action Listeners
     const scrollToTopAction = () => {

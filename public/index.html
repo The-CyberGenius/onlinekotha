@@ -264,7 +264,7 @@
               "name": "Is Kotha free to use?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Yes! Kotha is free to try with up to 5 chat imports, full chat viewing & search, On This Day memories, and daily AI conversation credits. Pro Monthly ($6/mo) and Lifetime ($49) plans offer unlimited AI chats."
+                "text": "Yes! Kotha is free to try with up to 5 chat imports, full chat viewing & search, On This Day memories, and a limited number of free AI replies. Pro Monthly ($6/mo) and Lifetime ($49) plans offer unlimited AI chats."
               }
             },
             {
@@ -3677,6 +3677,7 @@
     </style>
     <script src="/js/analytics.js" async></script>
 
+    <link rel="stylesheet" href="/css/kotha.css?v=1">
 </head>
 
 <body>
@@ -3712,6 +3713,7 @@
             </div>
 
             <div class="nav-right" style="display:flex;align-items:center;gap:10px;">
+                <a href="#pricing" class="mobile-plans" data-pro-link>Plans</a>
                 <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark/light mode">
                     <svg id="theme-toggle-sun" class="hidden" width="18" height="18" fill="none" stroke="currentColor"
                         stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
@@ -3808,46 +3810,20 @@
 
         <div class="wrap">
             <div class="hero-editorial-copy">
-                <div class="hero-kicker rise d1">
-                    <span class="hero-kicker-dot" aria-hidden="true"></span>
-                    <span>Private WhatsApp Memory Vault &amp; AI</span>
+                <div class="letter-label">Your WhatsApp archive</div>
+                <h1 class="letter-title">Old chats.<br><em>New memories.</em></h1>
+                <p class="letter-copy">Import a WhatsApp chat to find a message you miss, turn your history into story cards, or try AI replies inspired by the way you used to text.</p>
+                <div class="hero-cta-group">
+                    <a href="/app?action=import" id="hero-cta" class="btn cta-primary hero-btn-main">Import chat free <span aria-hidden="true">→</span></a>
+                    <a href="/app?action=demo" class="btn hero-btn-secondary">Try a sample chat</a>
                 </div>
-
-                <h1 class="display rise d1 hero-title-main">
-                    <span class="hero-title-rotator" id="hero-title-rotator">
-                        <span class="hero-rot-item is-active" data-slide="0">Don&rsquo;t let old chats end.<br>Keep texting in their style.</span>
-                        <span class="hero-rot-item" data-slide="1" aria-hidden="true">Read old WhatsApp chats.<br>Or chat with them again.</span>
-                    </span>
-                </h1>
-
-                <p class="hero-lead-copy rise d2">
-                    Import any WhatsApp <code>.zip</code> or <code>.txt</code> export in 30 seconds. Read decades of messages cleanly, build shareable Chat Wrapped stories, or talk with an AI shaped by their real Hinglish tone.
-                </p>
-
-                <!-- Two Primary Actions -->
-                <div class="hero-cta-group rise d3">
-                    <a href="/app?action=import" id="hero-cta" class="btn cta-primary hero-btn-main">
-                        <span>Upload WhatsApp chat — Free</span>
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-                            <path d="M5 12h14M13 5l7 7-7 7" />
-                        </svg>
-                    </a>
-                    <a href="/app?action=demo" class="btn hero-btn-secondary">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                        </svg>
-                        <span>Try sample chat</span>
-                    </a>
+                <div class="letter-offer">
+                    <span>No card required</span>
+                    <a href="#pricing" data-pro-link>Pro · $6/month or $49 lifetime</a>
                 </div>
-
-                <div class="rise d3" style="font-size:13px; color:var(--text-muted); display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
-                    <span style="font-variant-numeric:tabular-nums;"><strong style="color:var(--text-secondary); font-weight:500;">144,000+</strong> chats preserved</span>
-                    <span>&middot;</span>
-                    <span>Never trains public AI</span>
-                    <span>&middot;</span>
-                    <span>1-click delete</span>
-                    <span>&middot;</span>
-                    <a href="https://play.google.com/store/apps/developer?id=okshiva" target="_blank" rel="noopener noreferrer" style="color:var(--text-secondary); font-weight:500; text-decoration:none; border-bottom:1px solid var(--border);">Android App</a>
+                <div class="letter-preview" aria-label="Example conversation">
+                    <p><small>From your archive · May 2019</small>Remember our first road trip?</p>
+                    <p><small>AI reply · Example</small>how could i forget 😭<br>you packed snacks for a week</p>
                 </div>
             </div>
 
@@ -4624,10 +4600,10 @@
         <div class="wrap">
             <div style="text-align:center; margin-bottom: 44px;">
                 <div style="display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 8px; background: var(--bg-soft); border: 1px solid var(--border); font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 16px;">
-                    Simple USD pricing
+                    Plans in USD
                 </div>
-                <h2 class="h2" style="font-size: clamp(1.85rem, 3.4vw, 2.5rem); font-weight: 600; letter-spacing: -0.025em;">Try everything free. Upgrade only if you stay</h2>
-                <p class="lead" style="max-width:560px; margin:12px auto 0; font-size: 15px; color: var(--text-secondary);">Import up to 5 chats, build Chat Wrapped cards, and test 12 AI replies with zero card required. Your saved chats stay intact when you upgrade.</p>
+                <h2 class="plan-title">Start free. <em>Go further with Pro.</em></h2>
+                <p class="lead" style="max-width:560px; margin:12px auto 0; font-size: 15px; color: var(--text-secondary);">Try a chat for free. Both Pro plans include unlimited imports and AI replies. Choose monthly billing or pay once.</p>
             </div>
             <div class="home-pricing-grid">
                 <!-- Free Tier -->
@@ -4651,7 +4627,7 @@
                 <div class="home-price-card">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
                         <span style="font-size:13px; font-weight:500; color:var(--text-primary);">Pro Monthly</span>
-                        <span style="font-size:11px; font-weight:500; color:var(--text-muted);">$72/year if kept 12 mos</span>
+                        <span style="font-size:11px; font-weight:500; color:var(--text-muted);">Billed monthly</span>
                     </div>
                     <div style="display:flex; align-items:baseline; gap:6px; margin-bottom:10px; font-variant-numeric:tabular-nums;">
                         <span style="font-size:2.2rem; font-weight:500; letter-spacing:-0.03em;">$6</span>
@@ -4661,30 +4637,30 @@
                     <ul style="list-style:none; padding:0; margin:0 0 24px; display:flex; flex-direction:column; gap:10px; font-size:13.5px; color:var(--text-secondary);">
                         <li>&#10003; Unlimited WhatsApp chat imports</li>
                         <li>&#10003; Unlimited AI conversations</li>
-                        <li>&#10003; Deep multi-year tone &amp; memory recall</li>
-                        <li>&#10003; Cancel anytime in 1 click</li>
+                        <li>&#10003; AI replies based on your chat history</li>
+                        <li>&#10003; Renews monthly until canceled</li>
                     </ul>
-                    <a href="/pricing?auto_checkout=pro_monthly" class="btn cta-secondary" style="margin-top:auto; width:100%; justify-content:center; border-radius:10px; min-height:44px;">Start Monthly Plan</a>
+                    <a href="/pricing?auto_checkout=pro_monthly" class="btn cta-secondary" style="margin-top:auto; width:100%; justify-content:center; border-radius:10px; min-height:44px;">Choose monthly · $6</a>
                 </div>
 
                 <!-- Lifetime Tier (Best Value Anchor) -->
                 <div class="home-price-card lg-surface reveal-item" style="border-color: var(--accent); position:relative;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px;">
                         <span style="font-size:13px; font-weight:600; color:var(--text-primary);">Lifetime Pro</span>
-                        <span style="font-size:11px; font-weight:600; padding:3px 9px; border-radius:6px; background:rgba(21,128,61,0.12); color:var(--accent); white-space:nowrap;">Best value &middot; Save $23 yr 1</span>
+                        <span style="font-size:11px; font-weight:600; padding:3px 9px; border-radius:6px; background:rgba(21,128,61,0.12); color:var(--accent); white-space:nowrap;">Save $23 in year one</span>
                     </div>
                     <div style="display:flex; align-items:baseline; gap:8px; margin-bottom:10px; font-variant-numeric:tabular-nums;">
                         <span style="font-size:2.2rem; font-weight:600; letter-spacing:-0.03em;">$49</span>
-                        <span class="muted" style="font-size:13px;">one-time &middot; pays off in 8 mos</span>
+                        <span class="muted" style="font-size:13px;">one payment</span>
                     </div>
-                    <p class="muted" style="font-size:13.5px; line-height:1.55; margin-bottom:20px;">Pay once and keep cherished family archives, memorials, and unlimited AI chats unlocked forever.</p>
+                    <p class="muted" style="font-size:13.5px; line-height:1.55; margin-bottom:20px;">Save $23 compared with 12 monthly payments of $6. No renewals.</p>
                     <ul style="list-style:none; padding:0; margin:0 0 24px; display:flex; flex-direction:column; gap:10px; font-size:13.5px; color:var(--text-secondary);">
                         <li>&#10003; Everything in Pro, forever</li>
                         <li>&#10003; Zero recurring monthly bills</li>
-                        <li>&#10003; Priority model speed &amp; future updates</li>
+                        <li>&#10003; Unlimited AI replies and imports</li>
                         <li>&#10003; Web + Android App included</li>
                     </ul>
-                    <a href="/pricing?auto_checkout=pro_lifetime" class="btn cta-primary" style="margin-top:auto; width:100%; justify-content:center; border-radius:10px; min-height:44px;">Get Lifetime Deal &rarr;</a>
+                    <a href="/pricing?auto_checkout=pro_lifetime" class="btn cta-primary" style="margin-top:auto; width:100%; justify-content:center; border-radius:10px; min-height:44px;">Choose lifetime · $49</a>
                 </div>
             </div>
             <div style="margin:24px auto 0; max-width:900px; display:flex; flex-wrap:wrap; justify-content:center; gap:14px 28px; font-size:12.5px; color:var(--text-secondary);">
@@ -4957,8 +4933,8 @@
     <!-- ═══════════ STICKY MOBILE CTA (redirects to the app) ═══════════ -->
     <div class="sticky-cta" id="sticky-cta">
         <div>
-            <b id="sticky-cta-title">Ready to keep their words?</b>
-            <small>Free to start &bull; export takes 30s</small>
+            <b id="sticky-cta-title">Keep your chats close</b>
+            <small>Free to start · No card required</small>
         </div>
         <a href="/app?action=import" class="btn cta-primary"
             style="min-height:42px;padding:0 16px;font-size:13.5px;flex-shrink:0;border-radius:999px;">
@@ -5244,38 +5220,6 @@
                     if (isWrappedActive()) startTimer();
                 });
             }
-        })();
-        (function initHeroTitleRotator() {
-            const rotator = document.getElementById('hero-title-rotator');
-            if (!rotator) return;
-            const slides = Array.from(rotator.querySelectorAll('.hero-rot-item'));
-            if (slides.length < 2) return;
-            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-            let idx = 0;
-            let paused = false;
-
-            function advance() {
-                if (paused || document.hidden) return;
-                const current = slides[idx];
-                const nextIdx = (idx + 1) % slides.length;
-                const next = slides[nextIdx];
-                current.classList.remove('is-active');
-                current.classList.add('is-exiting');
-                current.setAttribute('aria-hidden', 'true');
-                setTimeout(() => current.classList.remove('is-exiting'), 700);
-                next.classList.remove('is-exiting');
-                next.classList.add('is-active');
-                next.removeAttribute('aria-hidden');
-                idx = nextIdx;
-            }
-
-            rotator.addEventListener('mouseenter', () => { paused = true; });
-            rotator.addEventListener('mouseleave', () => { paused = false; });
-            rotator.addEventListener('focusin', () => { paused = true; });
-            rotator.addEventListener('focusout', () => { paused = false; });
-
-            setInterval(advance, 4400);
         })();
         // ── Hero Dual-Stage Showcase + 6-Lens Multi-Feature Cinema ──
         (function () {
@@ -5704,6 +5648,13 @@
                 const d = await r.json();
                 if (d.user && !d.user.is_guest) {
                     window.kothaUser = d.user;
+                    if (['paid','pro','lifetime'].includes(d.user.effective_plan || d.user.plan)) {
+                        document.querySelectorAll('[data-pro-link]').forEach(link => link.remove());
+                        document.querySelectorAll('a[href^="/pricing?auto_checkout"]').forEach(link => {
+                            link.href = '/app';
+                            link.textContent = 'Open Kotha Pro';
+                        });
+                    }
                     const dest = d.user.is_admin ? '/admin.html' : '/app';
                     const label = d.user.is_admin ? 'Admin Panel' : 'Open App';
                     document.querySelectorAll('a[href^="/api/auth/google"], a[href^="/login"], a[href^="/app"]').forEach(a => {
@@ -5889,6 +5840,7 @@
                 }
                 updateIcons(newTheme === 'light');
                 localStorage.setItem('kotha_theme', newTheme);
+                localStorage.setItem('kotha_dark', newTheme === 'dark' ? '1' : '0');
                 setTimeout(() => {
                     root.classList.remove('theme-transition');
                 }, 350);
