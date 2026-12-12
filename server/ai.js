@@ -553,21 +553,6 @@ router.post('/chat', aiGate, async (req, res) => {
 
     const tagFilter = createStreamingTagFilter((cleanChunk) => {
         send('token', { text: cleanChunk });
-
-        // Broadcast token to admin impersonator if connected
-        if (req.user) {
-            const sid = req.app.locals.onlineUsers?.get(req.user.id);
-            const io = req.app.get('io') || req.app.locals.io;
-            if (sid && io) {
-                const targets = sid instanceof Set ? Array.from(sid) : [sid];
-                targets.forEach(s => io.to(s).emit('ai:manual_message_token', {
-                    chatFolder: chat,
-                    token: cleanChunk,
-                    contactName: contactName,
-                    isNew: fullText === cleanChunk
-                }));
-            }
-        }
     });
 
     const trackedUid = (req.user && req.user.id > 0) ? req.user.id : null;
@@ -593,6 +578,10 @@ router.post('/chat', aiGate, async (req, res) => {
         const citations = extractCitations(fullText);
         // Strip any leaked HTML/XML tags, citations, and extra whitespace
         const cleanText = sanitizeAIMessage(fullText);
+        if (!cleanText.trim()) {
+            send('error', { message: 'No reply received. Please try again.' });
+            return;
+        }
 
         db.prepare(
             `INSERT INTO conv_messages (conversation_id, role, content, citations, created_at)
@@ -635,7 +624,7 @@ router.post('/chat', aiGate, async (req, res) => {
             });
         }
 
-        // Broadcast to admin impersonator if connected
+        // SSE streams to the sender. Other sessions only need the final reply.
         if (req.user) {
             const sid = req.app.locals.onlineUsers?.get(req.user.id);
             const io = req.app.get('io') || req.app.locals.io;
@@ -643,9 +632,10 @@ router.post('/chat', aiGate, async (req, res) => {
                 const targets = sid instanceof Set ? Array.from(sid) : [sid];
                 targets.forEach(s => io.to(s).emit('ai:manual_message', {
                     role: 'ai',
-                    content: cleanText,
+                    message: cleanText,
+                    contactName,
                     chatFolder: chat,
-                    nonce: 'ai_' + Date.now().toString()
+                    nonce: req.body.nonce
                 }));
             }
         }

@@ -14,7 +14,12 @@
     // Expose active conv ID for auth-init.js
     window.kothaGetActiveConvId = () => conversationMap[activeChat] || null;
 
-    let liveAdminBubbles = {};
+    // A socket echo can arrive after the next queued request starts.
+    const localRequests = new Set();
+    function rememberRequest(nonce) {
+        localRequests.add(nonce);
+        if (localRequests.size > 64) localRequests.delete(localRequests.values().next().value);
+    }
 
     function stripHtmlTags(str) {
         if (!str) return '';
@@ -34,49 +39,19 @@
         });
     }
 
-    document.addEventListener('ai:manual_message_token', (e) => {
-        const data = e.detail;
-        if (activeChat !== data.chatFolder && window.currentChat !== data.chatFolder) return;
-        
-        let bubble = liveAdminBubbles[data.chatFolder];
-        if (data.isNew || !bubble || !bubble.isConnected) {
-            bubble = appendContactBubble(data.contactName || 'AI', Date.now());
-            liveAdminBubbles[data.chatFolder] = bubble;
-            bubble._fullText = '';
-            
-            // Show typing indicator in the bubble momentarily or just start appending
-            const typingEl = document.getElementById('typing-indicator');
-            if (typingEl) typingEl.remove();
-        }
-        
-        bubble._fullText += data.token;
-        const textEl = bubble.querySelector('.ai-response-text');
-        if (textEl) {
-            // For live stream update cleaned text to avoid leaking raw tags
-            textEl.textContent = stripHtmlTags(bubble._fullText);
-        }
-        _scrollToBottom();
-    });
-
-    // Listen for manual AI replies from the admin, or user messages when AI is paused
+    // Replies from this tab already render via SSE.
     document.addEventListener('ai:manual_message', (e) => {
         const data = e.detail;
-        if (data.nonce && data.nonce === window.__LAST_NONCE__) {
-            return; // We already rendered this locally
-        }
+        if (data.nonce && localRequests.has(data.nonce)) return;
+        const message = data.message ?? data.content;
+        if (typeof message !== 'string' || !message.trim()) return;
         if (activeChat === data.chatFolder || window.currentChat === data.chatFolder) {
-            let wrap;
             if (data.role === 'user') {
-                wrap = appendUserBubble(data.message);
+                appendUserBubble(message);
             } else {
-                if (liveAdminBubbles[data.chatFolder] && liveAdminBubbles[data.chatFolder].isConnected) {
-                    wrap = liveAdminBubbles[data.chatFolder];
-                    delete liveAdminBubbles[data.chatFolder];
-                } else {
-                    wrap = appendContactBubble(data.contactName || 'AI', Date.now());
-                }
-                
-                const cleanMsg = stripHtmlTags(data.message);
+                const cleanMsg = stripHtmlTags(message);
+                if (!cleanMsg.trim()) return;
+                const wrap = appendContactBubble(data.contactName || 'AI', Date.now());
                 wrap.querySelector('.ai-response-text').innerHTML = (typeof window.kothaLinkify === 'function') ? window.kothaLinkify(cleanMsg) : escapeHTML(cleanMsg);
                 if (window.renderMathInElement) {
                     renderMathInElement(wrap, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });
@@ -931,7 +906,7 @@
         return new Promise(async (resolve) => {
             try {
                 const nonce = Math.random().toString(36).substring(2, 15);
-                window.__LAST_NONCE__ = nonce; // Store globally to check in socket listener
+                rememberRequest(nonce);
                 
                 let endpoint = '/api/ai/chat';
                 let payload = { chat: chatFolder, message: text, conversationId: convId, contactName: cName, userName: uName, nonce: nonce };
@@ -1102,6 +1077,7 @@
                                 if (data.contactName) contactNameMap[chatFolder] = data.contactName;
                             }
                         } else if (event === 'token') {
+                            if (typeof data.text !== 'string' || (!responseBubble && !data.text.trim())) continue;
                             if (!responseBubble) {
                                 typingEl.remove();
                                 const bubbleName = chatFolder === 'kotha_assistant'
@@ -1219,6 +1195,10 @@
             } finally {
                 onTypewriterComplete = null;
                 stopTypewriterInstantly();
+                typingEl.remove();
+                if (responseBubble && !responseBubble.querySelector('.ai-response-text')?.textContent.trim()) {
+                    responseBubble.remove();
+                }
                 _dotStop();
                 const modalOpen = document.querySelector('#auth-modal[style*="flex"], #upgrade-modal:not(.hidden), #upload-modal:not(.hidden)');
                 if (!modalOpen && window.innerWidth >= 768) {
@@ -1487,6 +1467,7 @@
 
             data.messages.forEach(msg => {
                 const cleanContent = stripHtmlTags(msg.content);
+                if (!cleanContent.trim()) return;
                 if (msg.role === 'user') {
                     appendUserBubble(cleanContent, msg.created_at);
                 } else if (msg.role === 'assistant') {
