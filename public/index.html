@@ -3041,60 +3041,6 @@
         }
 
         /* ── Auth modal ── */
-        #auth-modal {
-            position: fixed;
-            inset: 0;
-            z-index: 100000;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            opacity: 0;
-            transition: opacity .28s ease;
-            pointer-events: none;
-        }
-
-        #auth-overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(0, 0, 0, .65);
-        }
-
-        #auth-card {
-            position: relative;
-            width: min(400px, 100%);
-            background: #0f1523;
-            border: 1px solid rgba(255, 255, 255, .1);
-            border-radius: 16px;
-            overflow: hidden;
-            transform: translateY(40px) scale(.97);
-            transition: transform .28s cubic-bezier(.16, 1, .3, 1);
-            box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
-        }
-
-        #auth-modal-close {
-            position: absolute;
-            top: 14px;
-            right: 14px;
-            z-index: 2;
-            width: 30px;
-            height: 30px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, .06);
-            border: none;
-            color: #a1a1aa;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all .2s;
-        }
-
-        #auth-modal-close:hover {
-            color: #fff;
-            background: rgba(255, 255, 255, .12);
-        }
-
         /* ── How-it-works modal ── */
         #how-modal {
             position: fixed;
@@ -3602,12 +3548,7 @@
             letter-spacing: -.05em;
             gap: 9px;
         }
-        .brand .memory-loop {
-            color: var(--pine);
-            width: 1.25em;
-            height: 1em;
-            flex: none;
-        }
+        #nav .brand img, footer .brand img { width: 40px; height: 32px; object-fit: contain; flex: none; }
         .hero.sec .letter-title {
             font-family: var(--type-display);
             font-size: clamp(56px, 6.55vw, 78px);
@@ -3653,11 +3594,13 @@
         }
         @media (max-width: 380px) {
             #nav .brand { font-size: 20px !important; }
-            #nav .brand .memory-loop { display: none; }
+            #nav .brand span { display: none; }
             #nav #nav-cta { padding-inline: 8px !important; }
             .hero.sec .hero-cta-group .btn { flex-basis: 100%; }
         }
     </style>
+<link rel="stylesheet" href="/css/access.css?v=1">
+    <script src="/js/access.js?v=1" defer></script>
 </head>
 
 <body>
@@ -3668,10 +3611,7 @@
         <div class="nav-inner">
             <div class="nav-left">
                 <a href="/" class="brand" aria-label="Kotha home">
-                    <svg class="memory-loop" viewBox="0 0 44 34" aria-hidden="true" fill="none">
-                        <path d="M22 17C18 10 15 6 10.8 6C.8 6 .8 28 10.8 28C19.4 28 24.6 6 33.2 6C43.2 6 43.2 28 33.2 28C29 28 26 24 22 17Z" stroke="currentColor" stroke-width="5.4" stroke-linecap="round"/>
-                        <circle cx="33" cy="17" r="2.8" fill="#da9043"/>
-                    </svg>
+                    <img src="/img/logo.svg" alt="" width="40" height="32">
                     <span>Kotha</span>
                 </a>
             </div>
@@ -3730,9 +3670,9 @@
                             style="font-size: 11px; color: var(--text-secondary); text-decoration: none;">Logout</a>
                     </div>
                 </div>
-                <a href="/app?action=import" id="nav-cta" class="btn cta-primary"
+                <a href="/login?next=%2Fapp#signup" id="nav-cta" class="btn cta-primary"
                     style="min-height:36px;padding:0 16px;border-radius:8px;font-size:13.5px;">
-                    <span>Try free</span>
+                    <span>Sign up</span>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
                         stroke-linecap="round">
                         <path d="M5 12h14M13 5l7 7-7 7" />
@@ -4819,10 +4759,7 @@
         <div class="wrap" style="padding-top:64px;padding-bottom:40px;">
             <div style="display:grid;grid-template-columns:1.4fr 1fr 1.2fr 1fr 1fr;gap:36px;" class="foot-grid">
                 <div>
-                    <a href="/" class="brand" style="margin-bottom:14px;"><svg class="memory-loop" viewBox="0 0 44 34" aria-hidden="true" fill="none">
-                        <path d="M22 17C18 10 15 6 10.8 6C.8 6 .8 28 10.8 28C19.4 28 24.6 6 33.2 6C43.2 6 43.2 28 33.2 28C29 28 26 24 22 17Z" stroke="currentColor" stroke-width="5.4" stroke-linecap="round"/>
-                        <circle cx="33" cy="17" r="2.8" fill="#da9043"/>
-                    </svg><span>Kotha</span></a>
+                    <a href="/" class="brand" style="margin-bottom:14px;"><img src="/img/logo.svg" alt="" width="40" height="32"><span>Kotha</span></a>
                     <p class="muted" style="font-size:13px;line-height:1.7;max-width:260px;margin-bottom:20px;">A home for the conversations you want to keep.</p>
                     <div class="footer-badges"
                         style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px;">
@@ -5694,110 +5631,9 @@
                     }
                 } else {
                     window.kothaUser = null;
-                    // Not logged in: Show Google One Tap cleanly with FedCM support
-                    try {
-                        const idRes = await fetch('/api/auth/google/client-id');
-                        const idData = await idRes.json();
-                        if (idData && idData.clientId) {
-                            window.googleClientId = idData.clientId;
-                            window.handleGoogleOneTap = async (response) => {
-                                if (!response || !response.credential) return;
-                                try {
-                                    const res = await fetch('/api/auth/google/onetap', {
-                                        method: 'POST',
-                                        headers: { 'Content-Type': 'application/json' },
-                                        body: JSON.stringify({ credential: response.credential })
-                                    });
-                                    const data = await res.json();
-                                    if (data && data.ok) {
-                                        window.location.href = data.redirect || '/app?chat=kotha_assistant';
-                                    }
-                                } catch (e) {
-                                    console.error('One Tap Error', e);
-                                }
-                            };
-                            const initOneTapGis = () => {
-                                if (window.oneTapInitialized) return;
-                                if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
-                                window.oneTapInitialized = true;
-                                try {
-                                    window.google.accounts.id.initialize({
-                                        client_id: idData.clientId,
-                                        callback: window.handleGoogleOneTap,
-                                        auto_select: false,
-                                        cancel_on_tap_outside: false,
-                                        context: 'signin',
-                                        itp_support: true,
-                                        use_fedcm_for_prompt: true
-                                    });
-                                    window.google.accounts.id.prompt();
-                                } catch (err) {
-                                    // Ignore prompt collision or user dismissal
-                                }
-                            };
-                            if (window.google && window.google.accounts && window.google.accounts.id) {
-                                initOneTapGis();
-                            } else {
-                                const script = document.createElement('script');
-                                script.src = 'https://accounts.google.com/gsi/client';
-                                script.async = true;
-                                script.defer = true;
-                                script.onload = () => setTimeout(initOneTapGis, 100);
-                                document.head.appendChild(script);
-                            }
-                        }
-                    } catch (e) { }
                 }
             } catch { }
         })();
-        // ── Auth Modal Management & Trigger ──
-        window.openAuthModal = function (nextUrl = '/app?chat=kotha_assistant') {
-            const modal = document.getElementById('auth-modal');
-            const card = document.getElementById('auth-card');
-            const googleBtn = document.getElementById('auth-modal-google-btn');
-            const signupBtn = document.getElementById('auth-modal-signup-btn');
-            const signinBtn = document.getElementById('auth-modal-signin-btn');
-            if (googleBtn) googleBtn.href = `/api/auth/google?next=${encodeURIComponent(nextUrl)}`;
-            if (signupBtn) signupBtn.href = `/login?next=${encodeURIComponent(nextUrl)}#signup`;
-            if (signinBtn) signinBtn.href = `/login?next=${encodeURIComponent(nextUrl)}`;
-            if (modal && card) {
-                modal.style.display = 'flex';
-                modal.style.pointerEvents = 'auto';
-                modal.setAttribute('aria-hidden', 'false');
-                document.body.style.overflow = 'hidden';
-                void modal.offsetWidth; // Trigger reflow
-                modal.style.opacity = '1';
-                card.style.transform = 'translateY(0) scale(1)';
-            }
-        };
-        window.closeAuthModal = function () {
-            const modal = document.getElementById('auth-modal');
-            const card = document.getElementById('auth-card');
-            if (modal && card) {
-                modal.style.opacity = '0';
-                modal.style.pointerEvents = 'none';
-                card.style.transform = 'translateY(40px) scale(0.97)';
-                modal.setAttribute('aria-hidden', 'true');
-                document.body.style.overflow = '';
-                setTimeout(() => {
-                    if (modal.getAttribute('aria-hidden') === 'true') {
-                        modal.style.display = 'none';
-                    }
-                }, 280);
-            }
-        };
-        document.addEventListener('DOMContentLoaded', () => {
-            document.getElementById('auth-overlay')?.addEventListener('click', window.closeAuthModal);
-            document.getElementById('auth-modal-close')?.addEventListener('click', window.closeAuthModal);
-            window.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    window.closeAuthModal();
-                }
-            });
-            if (window.location.hash === '#open-auth' || window.location.search.includes('auth=true')) {
-                setTimeout(() => window.openAuthModal(), 200);
-            }
-        });
         // ── Theme Switcher ──
         (function () {
             const toggleBtn = document.getElementById('theme-toggle');
@@ -5936,83 +5772,6 @@
         };
     </script>
     <!-- ═══════════ AUTH / LOGIN MODAL ═══════════ -->
-    <div id="auth-modal" aria-hidden="true">
-        <div id="auth-overlay"></div>
-        <div id="auth-card">
-            <div class="h-[2px] w-full" style="background:var(--accent);height:2px;">
-            </div>
-            <button id="auth-modal-close" type="button" aria-label="Close modal">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <path d="M18 6L6 18M6 6l12 12" />
-                </svg>
-            </button>
-            <div class="flex justify-center pt-3 sm:hidden">
-                <div class="w-10 h-1 rounded-full bg-white/15"></div>
-            </div>
-            <div class="px-7 pt-6 pb-7 text-center">
-                <div class="w-14 h-14 mx-auto mb-4 rounded-xl flex items-center justify-center border border-white/10"
-                    style="background: rgba(255,255,255,0.04);">
-                    <img src="./img/logo.svg" alt="OnlineKotha Logo"
-                        style="width: 38px; height: 38px; display: block;" />
-                </div>
-                <h3 class="text-xl font-extrabold text-white tracking-tight mb-1.5">Sign In to Continue</h3>
-                <p class="text-zinc-400 text-xs font-normal mb-6 max-w-[280px] mx-auto leading-relaxed">
-                    Create or access your account to generate your Chat Wrapped &amp; explore AI memories securely.
-                </p>
-                <div class="space-y-3">
-                    <a id="auth-modal-google-btn" href="/api/auth/google?next=%2Fapp%3Fchat%3Dkotha_assistant"
-                        class="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-2xl font-bold text-sm bg-white hover:bg-slate-50 transition shadow-md cursor-pointer border border-white/20"
-                        style="color:#0f172a !important;background-color:#ffffff !important;text-decoration:none;">
-                        <svg width="18" height="18" viewBox="0 0 48 48">
-                            <path fill="#FFC107"
-                                d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6.2 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z" />
-                            <path fill="#FF3D00"
-                                d="M6.3 14.7l6.6 4.8C14.6 16 19 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6.2 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
-                            <path fill="#4CAF50"
-                                d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.4-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z" />
-                            <path fill="#1976D2"
-                                d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C41.9 35.4 44 30 44 24c0-1.3-.1-2.3-.4-3.5z" />
-                        </svg>
-                        <span>Continue with Google</span>
-                    </a>
-                    <div class="flex items-center my-3">
-                        <div class="flex-1 border-t border-white/10"></div>
-                        <span class="px-3 text-[11px] font-semibold text-zinc-500 uppercase tracking-widest">or</span>
-                        <div class="flex-1 border-t border-white/10"></div>
-                    </div>
-                    <a id="auth-modal-signup-btn" href="/login?next=%2Fapp%3Fchat%3Dkotha_assistant#signup"
-                        class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-medium text-xs text-white transition cursor-pointer border border-white/15 hover:border-white/30"
-                        style="background: rgba(255, 255, 255, 0.08); color:#ffffff !important; text-decoration:none;">
-                        <span>Create New Account</span>
-                    </a>
-                    <a id="auth-modal-signin-btn" href="/login?next=%2Fapp%3Fchat%3Dkotha_assistant"
-                        class="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-semibold text-xs text-zinc-400 hover:text-white transition cursor-pointer hover:bg-white/5"
-                        style="color:#a1a1aa !important; text-decoration:none;">
-                        <span>Sign In with PIN &rarr;</span>
-                    </a>
-                </div>
-                <div
-                    class="mt-5 pt-3 border-t border-white/5 flex items-center justify-center gap-4 text-[11px] text-zinc-500">
-                    <span class="flex items-center gap-1.5">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                        </svg>
-                        <span>Private &amp; Encrypted</span>
-                    </span>
-                    <span>&bull;</span>
-                    <span class="flex items-center gap-1.5">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                        </svg>
-                        <span>Instant Access</span>
-                    </span>
-                </div>
-            </div>
-        </div>
-    </div>
     <script src="/js/translator.js?v=3" defer></script>
 </body>
 

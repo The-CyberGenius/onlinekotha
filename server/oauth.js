@@ -8,12 +8,19 @@ const geoip = require('geoip-lite');
 const { sendWelcomeEmail } = require('./email');
 
 const router = express.Router();
+const { randomBytes } = require('crypto');
+const stateCookie = { httpOnly: true, secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax', path: '/api/auth/google/callback' };
 
 function safeNextPath(raw, fallback = '/app') {
     if (typeof raw !== 'string') return fallback;
     const s = raw.trim();
-    if (!s.startsWith('/') || s.startsWith('//') || s.startsWith('/\\')) return fallback;
-    return s;
+    if (!s.startsWith('/') || s.startsWith('//') || /[\\\x00-\x1f]/.test(s)) return fallback;
+    try {
+        const url = new URL(s, 'https://local.invalid');
+        if (url.origin !== 'https://local.invalid' || !/^\/(app|pricing|admin)(\.html)?\/?$/.test(url.pathname)) return fallback;
+        return url.pathname + url.search;
+    } catch { return fallback; }
 }
 
 function getBaseUrl(req) {
@@ -54,7 +61,8 @@ function ensureStrategy(req) {
             const displayName = profile.displayName || null;
             const avatarUrl = profile.photos?.[0]?.value || null;
 
-            if (!email) return done(new Error('Google account has no email'));
+            if (!email || !(profile.emails?.[0]?.verified === true || profile._json?.email_verified === true))
+                return done(new Error('Verified Google email required'));
 
             let user = db.prepare('SELECT * FROM users WHERE google_id = ?').get(googleId);
             if (user) {
@@ -122,25 +130,35 @@ function configured() {
 }
 
 router.get('/status', (req, res) => {
-    res.json({ google: configured() });
+    res.json({ google: configured(), emailSignup: require('./email').configured() });
 });
 
 router.get('/google', (req, res, next) => {
-    if (!ensureStrategy(req)) return res.status(503).send('Google OAuth not configured');
-    const next_ = safeNextPath(req.query.next, '/app');
+    if (!ensureStrategy(req)) return res.redirect('/login?error=auth_failed');
+    const target = safeNextPath(req.query.next, '/app');
+    const callbackOrigin = new URL(getBaseUrl(req)).origin;
+    if (['https://www.onlinekotha.com', 'https://onlinekotha.com'].includes(callbackOrigin)
+        && new URL(callbackOrigin).host !== req.get('host')) {
+        return res.redirect(callbackOrigin + '/api/auth/google?next=' + encodeURIComponent(target));
+    }
+    const state = randomBytes(24).toString('hex');
+    res.cookie('kotha_google', { state, target }, { ...stateCookie, maxAge: 600000 });
     passport.authenticate('google', {
         scope: ['profile', 'email'],
-        state: next_,
+        state,
         session: false,
     })(req, res, next);
 });
 
 router.get('/google/callback', (req, res, next) => {
-    if (!ensureStrategy(req)) return res.status(503).send('Google OAuth not configured');
+    if (!ensureStrategy(req)) return res.redirect('/login?error=auth_failed');
+    const pending = req.cookies?.kotha_google;
+    if (!pending?.state || pending.state !== req.query.state) return res.redirect('/login?error=auth_failed');
+    res.clearCookie('kotha_google', stateCookie);
     passport.authenticate('google', { session: false }, (err, user) => {
         if (err) {
             console.error('OAuth callback error:', err);
-            return res.redirect(`/login?error=${encodeURIComponent(err.message || 'auth_failed')}`);
+            return res.redirect('/login?error=auth_failed');
         }
         if (!user) return res.redirect('/login?error=no_user');
         if (user.is_suspended) return res.redirect('/login?error=suspended');
@@ -160,7 +178,7 @@ router.get('/google/callback', (req, res, next) => {
         });
         res.clearCookie('kotha_guest_id', { path: '/' });
 
-        const state = safeNextPath(req.query.state, user.is_admin ? '/admin.html' : '/app');
+        const state = safeNextPath(pending.target, user.is_admin ? '/admin.html' : '/app');
         
         if (user._isNewUser) {
             sendWelcomeEmail(user.email, user.display_name).catch(err => console.error('OAuth welcome email failed:', err.message));
@@ -198,7 +216,7 @@ router.post('/google/onetap', async (req, res) => {
                 const tokenResp = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
                 if (tokenResp.ok) {
                     const tokenData = await tokenResp.json();
-                    if (tokenData.aud === clientId || tokenData.azp === clientId) {
+                    if (tokenData.aud === clientId) {
                         payload = tokenData;
                     }
                 }
@@ -206,7 +224,7 @@ router.post('/google/onetap', async (req, res) => {
                 console.error('Google One-Tap tokeninfo fallback error:', fetchErr);
             }
         }
-        if (!payload || payload.email_verified === false || payload.email_verified === 'false') {
+        if (!payload || ![true, 'true'].includes(payload.email_verified)) {
             return res.status(400).json({ error: 'Invalid or unverified Google token' });
         }
 
