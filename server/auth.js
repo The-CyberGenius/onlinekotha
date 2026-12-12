@@ -301,7 +301,7 @@ function getUserAiQuota(user) {
     if (effectivePlan(user) === 'paid') {
         return { unlimited: true, used: 0, limit: null, remaining: null };
     }
-    const limit = Number(getSetting('free_lifetime_messages', '12'));
+    const limit = require('./memories').lifetimeLimit(user.id);
     const used = getUserLifetimeAiCount(user.id);
     const remaining = limit > 0 ? Math.max(0, limit - used) : null;
     return { unlimited: false, used, limit, remaining };

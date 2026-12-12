@@ -517,6 +517,7 @@
             d.ftr.innerHTML = `
                 <span>onlinekotha.com</span>
                 <span>Chat Wrapped</span>`;
+            if (this.stats.monthLabel) d.ftr.lastElementChild.textContent = this.stats.monthLabel + ' · Wrapped';
             d.cv.appendChild(d.ftr);
 
             // Nav zones (inside viewport, outside canvas)
@@ -839,7 +840,7 @@
             ctx.font = '700 26px Inter, -apple-system, sans-serif';
             ctx.textAlign = 'right';
             ctx.textBaseline = 'middle';
-            ctx.fillText(new Date().getFullYear() + ' EDITION', 1008, 111);
+            ctx.fillText(s.monthLabel || new Date().getFullYear() + ' EDITION', 1008, 111);
             ctx.restore();
 
             ctx.textAlign = 'center';

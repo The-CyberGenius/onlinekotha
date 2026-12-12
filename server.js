@@ -204,6 +204,7 @@ const generalApiLimiter = rateLimit({
 });
 app.use('/api/', generalApiLimiter);
 
+require('./server/memories').mount(app);
 const authRouter = require('./server/routes/auth.routes');
 app.use('/api/auth', authRouter);
 

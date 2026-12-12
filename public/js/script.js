@@ -7,6 +7,7 @@ function hasKothaPro(user = window.__USER__) {
 window.openUpgradeModal = function(reason) {
     const modal = document.getElementById('upgrade-modal');
     if (hasKothaPro() || !modal || modal.open) return;
+    window.trackKothaEvent?.('plans_viewed');
     const guest = window.__IS_GUEST__;
     const exhausted = window.__AI_REMAINING__ === 0;
     const importLimit = typeof reason === 'string' && /import|allows up to/i.test(reason);
@@ -136,6 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.textContent = 'Opening checkout…';
         document.getElementById('pro-error').textContent = '';
         try {
+            window.trackKothaEvent?.('plan_selected', {plan:planType});
             const resp = await fetch('/api/dodo/create-checkout', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ plan: planType })
@@ -321,6 +323,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return new Set();
         }
     }
+    window.kothaSavedMoments = () => getBookmarkedIds(currentChat);
     window.kothaToggleBookmark = function(msgId, btnEl) {
         if (!currentChat || msgId === undefined || msgId === null) return false;
         const key = getBookmarkStorageKey(currentChat);
@@ -401,7 +404,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // View state
     let renderStart = 0;
     let renderEnd = 0;
-    const CHUNK_SIZE = 100;
+    const compactArchive = window.innerWidth < 768 || window.navigator?.deviceMemory <= 4;
+    const CHUNK_SIZE = compactArchive ? 60 : 100;
+    const renderLimit = compactArchive ? 300 : 600;
 
     // Fast HTML escape utility
     function escapeHTML(s) {
@@ -1071,9 +1076,9 @@ document.addEventListener('DOMContentLoaded', () => {
         renderChats(newStart, renderStart, 'older');
 
         // Memory prune from bottom while counting actual message nodes
-        if (renderEnd - renderStart > 600) {
+        if (renderEnd - renderStart > renderLimit) {
             const msgCount = chatContainer.querySelectorAll('[id^="msg-"]').length;
-            const excess = Math.max(addedCount, msgCount - 550);
+            const excess = Math.max(addedCount, msgCount - (renderLimit - 50));
             let removedMsgs = 0;
             while (removedMsgs < excess && chatContainer.lastElementChild) {
                 const el = chatContainer.lastElementChild;
@@ -1095,9 +1100,9 @@ document.addEventListener('DOMContentLoaded', () => {
         renderChats(renderEnd, newEnd, 'newer');
 
         // Prune from top cleanly and compensate scrollTop by exact removed height
-        if (renderEnd - renderStart > 600) {
+        if (renderEnd - renderStart > renderLimit) {
             const msgNodes = chatContainer.querySelectorAll('[id^="msg-"]').length;
-            const excess = Math.max(CHUNK_SIZE, msgNodes - 550);
+            const excess = Math.max(CHUNK_SIZE, msgNodes - (renderLimit - 50));
             const heightBefore = scrollArea.scrollHeight;
             let removedMsgs = 0;
             while (removedMsgs < excess && chatContainer.firstElementChild) {
@@ -1372,6 +1377,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const loadData = async (chatName) => {
         // Mark messages for this chat as still loading and clear previous chat immediately to avoid stale flashes
         window.kothaChatLoading = true;
+        document.querySelectorAll('[data-open-memories]').forEach(b=>b.hidden=true);
         window.kothaLoadedChat = null;
         allMessages = [];
         displayedMessages = [];
@@ -1488,6 +1494,17 @@ document.addEventListener('DOMContentLoaded', () => {
             // loading, abort — never render one chat's data under another's name.
             if (currentChat !== chatName) { window.kothaChatLoading = false; return; }
 
+            if (data === window.__SAMPLE_CHAT_DATA__?.messages) data.forEach((m,i)=>{m.id ??= i;});
+            // Keep recent chats warm, releasing large, inactive arrays first.
+            const recent = window._chatMsgCache;
+            delete recent[chatName];
+            recent[chatName] = data;
+            let count = 0, total = 0;
+            for (const key of Object.keys(recent).reverse()) {
+                if (key === 'kotha_assistant' || !Array.isArray(recent[key])) continue;
+                total += recent[key].length;
+                if ((++count > (compactArchive ? 2 : 4) || total > (compactArchive ? 85000 : 200000)) && key !== chatName) delete recent[key];
+            }
             allMessages = data;
             // Messages now belong to this chat — safe for Wrapped to read.
             window.kothaLoadedChat = chatName;
@@ -2209,6 +2226,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     return;
                 }
 
+                if (!['kotha_assistant','__global__'].includes(chatName) && allMessages.length)
+                    document.querySelectorAll('[data-open-memories]').forEach(b=>b.hidden=false);
                 // Initial render: last CHUNK_SIZE messages
                 const end = allMessages.length;
                 const start = Math.max(0, end - CHUNK_SIZE);
@@ -2737,6 +2756,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function showEmptyState() {
+        document.querySelectorAll('[data-open-memories]').forEach(b=>b.hidden=true);
         // If the user is currently viewing a DM, do not show the WhatsApp empty state
         if (window.location.hash && window.location.hash.startsWith('#chat-')) return;
         
@@ -3684,6 +3704,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const smartFilters = document.getElementById('smart-filters-container');
             if (smartFilters) smartFilters.classList.add('hidden');
 
+            document.querySelectorAll('[data-open-memories]').forEach(b=>b.hidden=true);
             // Reset displayed messages so scroll/other filters don't operate on old data
             displayedMessages = [];
             allMessages = [];
