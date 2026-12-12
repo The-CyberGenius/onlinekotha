@@ -1,6 +1,6 @@
 // Service Worker for Kotha PWA
-const CACHE_NAME = 'kotha-v111';
-const DYNAMIC_CACHE = 'kotha-dynamic-v111';
+const CACHE_NAME = 'kotha-v112';
+const DYNAMIC_CACHE = 'kotha-dynamic-v112';
 // Pages request versioned scripts and styles. Cache them on use instead of
 // downloading the entire app a second time under unversioned URLs.
 const STATIC_ASSETS = ['/img/favicon.svg', '/manifest.json'];
@@ -27,18 +27,18 @@ self.addEventListener('fetch', (e) => {
     // ── Share Target: receive a file shared from WhatsApp (POST /share-target) ──
     if (e.request.method === 'POST' && url.pathname === '/share-target') {
         e.respondWith((async () => {
+            const redirect = state => Response.redirect(new URL('/app?shared=' + state, self.location.origin).href, 303);
             try {
                 const form = await e.request.formData();
                 const file = form.get('files');
-                if (file) {
-                    const cache = await caches.open('kotha-share');
-                    // Stash the shared file with its name so the page can pick it up
-                    const headers = new Headers({ 'x-filename': file.name || 'shared_chat.zip' });
-                    await cache.put('/__shared_chat', new Response(file, { headers }));
-                }
-            } catch (err) { /* ignore */ }
-            // Redirect into the app, which will pick up the stashed file
-            return Response.redirect('/app?shared=1', 303);
+                if (!file?.size || file.size > 2 * 1024 ** 3) return redirect('failed');
+                const cache = await caches.open('kotha-share');
+                // Header values must support Hindi names and emoji. Bound pending storage to the most recent share.
+                const id = Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8,'0')).join('');
+                const headers = new Headers({'x-share-id':id, 'x-filename':file.name?.toLowerCase().endsWith('.txt') ? 'shared_chat.txt' : 'shared_chat.zip', 'x-name-encoded':encodeURIComponent(file.name || 'shared_chat.zip')});
+                await cache.put('/__shared_chat', new Response(file, { headers }));
+                return redirect(id);
+            } catch { return redirect('failed'); }
         })());
         return;
     }

@@ -134,3 +134,48 @@ body #empty-upload-btn{background:#08604f!important;color:#fff!important}
 #pricing{scroll-margin-top:65px}
 @media(max-width:960px){.letter-preview{background-position:95% center;background-size:cover}}
 @media(max-width:410px){#nav .nav-inner{gap:4px}#nav .nav-right{gap:6px!important}#nav #nav-user-profile:not(.hidden)~#nav-cta{display:none}}
+
+/* Phone and installed PWA layouts share one keyboard-aware viewport. */
+@media (max-width:767px), (pointer:coarse) and (max-height:540px) {
+  html body.app-shell {
+    height:100%;height:var(--visible-height,100dvh)!important;min-height:0!important;
+    padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)!important;
+    box-sizing:border-box;overflow:hidden;overscroll-behavior:none;
+  }
+  body.app-shell #mac-frame:not(.mac-minimized) {
+    width:100%!important;height:100%!important;max-height:100%!important;
+    min-height:0!important;max-width:none!important;border:none;border-radius:0;box-shadow:none;
+  }
+  .app-shell :is(#app,#main-panel,#sidebar,#chat-list-ui,#chat-scroll-area,#dm-chat-area,#dm-input,#bottom-ai-input,#ai-input-wrap,#pro-strip>div) {min-width:0;min-height:0}
+  .app-shell :is(#dm-input,#bottom-ai-input,#inline-search-input){font-size:16px!important}
+  .app-shell #guest-preview-banner{white-space:normal;flex-wrap:wrap;gap:4px 8px;text-align:center}
+  .app-shell #mobile-bottom-nav{padding-bottom:0}
+  .app-shell #mobile-bottom-nav button{min-width:0;min-height:46px}
+  .app-shell #mobile-bottom-nav button span{font-size:10px}
+  .app-shell #bottom-ai-bar{padding:6px 8px}
+  .app-shell :is(#chat-scroll-area,#chat-list-ui,.overflow-y-auto){overscroll-behavior:contain;scroll-behavior:auto}
+  .app-shell :is(#bottom-ai-send,#dm-send-btn,#dm-attach-btn,#dm-mic-btn,#close-upload,#pro-less,#upgrade-modal .pro-close){min-width:40px;min-height:40px}
+  .app-shell #pro-open{min-height:40px}
+  .app-shell #pro-strip{padding:4px 8px;gap:4px}
+  .app-shell :is(#upload-modal,#auth-modal,#profile-modal,#settings-modal,#analytics-modal,#search-modal,#identity-modal){
+    max-height:var(--visible-height,100dvh)!important;overflow-y:auto;overscroll-behavior:contain;
+  }
+  .app-shell :is(#upload-modal,#auth-modal,#profile-modal,#settings-modal,#identity-modal)>div:first-child,
+  .app-shell #upgrade-modal{max-height:calc(var(--visible-height,100dvh) - 36px)!important;overflow-y:auto!important;overscroll-behavior:contain}
+  .app-shell #upload-modal>div:first-child{padding:16px}
+  .app-shell :is(#upload-error,#upload-status-subtitle,#upgrade-modal,#pro-strip){overflow-wrap:anywhere}
+  .app-shell :is(#upload-modal,#auth-modal,#profile-modal,#upgrade-modal)::backdrop{backdrop-filter:none}
+  .app-shell :is(#auth-modal,#upload-modal,#profile-modal,#analytics-modal){backdrop-filter:none}
+  .app-shell.kotha-kb-open :is(#ai-starter-chips,#guest-preview-banner,#pro-strip span,#pro-less){display:none!important}
+  .app-shell.kotha-kb-open #pro-strip{padding-block:1px}
+  .app-shell.kotha-kb-open #pro-open{min-height:34px;padding-block:4px}
+}
+@media(max-width:360px){
+  .app-shell #pro-strip strong,.app-shell #pro-strip span{font-size:11px}
+  .app-shell #upgrade-modal{padding:18px 14px}
+  .app-shell #upgrade-modal .pro-choice{flex-wrap:wrap;gap:5px;padding:10px}
+}
+@media(max-height:480px) and (pointer:coarse){
+  .app-shell :is(#mac-titlebar,#pro-strip span,#pro-less,#ai-starter-chips){display:none!important}
+  .app-shell #chat-header-bar{height:46px}
+}

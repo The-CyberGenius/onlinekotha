@@ -489,11 +489,25 @@ app.get('/blog/:slug', (req, res, next) => {
 
 // Share Target fallback — if the service worker isn't active yet, the shared
 // POST hits the server. Just bounce into the app (SW handles it once installed).
-app.post('/share-target', (req, res) => res.redirect('/app'));
+app.post('/share-target', (req, res) => res.redirect(303, '/app?shared=failed'));
 app.get('/share-target', (req, res) => res.redirect('/app'));
 
 // Health check
-app.get('/healthz', (req, res) => res.json({ ok: true, time: Date.now() }));
+const healthQuery = db.prepare('SELECT 1 FROM sqlite_master LIMIT 1');
+app.get('/healthz', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+        healthQuery.get();
+        await fs.promises.access(SRC_DIR, fs.constants.W_OK);
+        if (fs.promises.statfs) {
+            const disk = await fs.promises.statfs(SRC_DIR);
+            if (disk.bavail * disk.bsize < 256 * 1024 ** 2) throw new Error('Low storage');
+        }
+        res.json({ ok: true, time: Date.now() });
+    } catch {
+        res.status(503).json({ ok: false, time: Date.now() });
+    }
+});
 
 // Static frontend (landing /, login, admin, css, js, etc.) with caching
 app.get('/admin.html', (req, res) => {
@@ -612,7 +626,7 @@ app.use(express.static(path.join(__dirname, 'public'), {
         res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
         res.setHeader('Access-Control-Allow-Origin', '*');
         res.setHeader('Vary', 'Accept-Encoding');
-        if (filePath.endsWith('.html') || filePath.endsWith('.txt') || filePath.endsWith('.xml') || filePath.endsWith('.json')) {
+        if (filePath.endsWith('/sw.js') || filePath.endsWith('.html') || filePath.endsWith('.txt') || filePath.endsWith('.xml') || filePath.endsWith('.json')) {
             res.setHeader('Cache-Control', 'no-cache, must-revalidate');
         } else if (/\.(png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(filePath)) {
             res.setHeader('Cache-Control', 'public, max-age=604800, stale-while-revalidate=2592000');
