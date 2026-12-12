@@ -2507,10 +2507,7 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
         }
         try {
-            const [resp, metaResp] = await Promise.all([
-                fetch('/api/chats'),
-                fetch('/api/chats/meta').catch(() => null),
-            ]);
+            const resp = await fetch('/api/chats?include=meta');
             if (resp.status === 401) {
                 return;
             }
@@ -2522,7 +2519,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             const rawChats = await resp.json();
-            let chats = Array.isArray(rawChats) ? rawChats : [];
+            // An older server returns the original array during a rolling deploy.
+            const legacy = Array.isArray(rawChats);
+            const chats = legacy ? rawChats : (rawChats?.folders || []);
+            const metaMap = legacy
+                ? await fetch('/api/chats/meta').then(r => r.ok ? r.json() : null).catch(() => null)
+                : rawChats?.meta;
 
             // Kotha Assistant Injection
             const assistantHidden = localStorage.getItem('hide_kotha_assistant') === 'true';
@@ -2531,11 +2533,11 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             loadedChats = chats;
 
-            if (metaResp && metaResp.ok) {
+            if (metaMap) {
                 try {
-                    const metaMap = await metaResp.json();
                     if (!window._chatMetaCache) window._chatMetaCache = {};
                     for (const [folder, meta] of Object.entries(metaMap)) {
+                        if (Object.prototype.hasOwnProperty.call(Object.prototype, folder)) continue;
                         if (!window._chatMetaCache[folder]) window._chatMetaCache[folder] = {};
                         if (typeof meta === 'object' && meta !== null) {
                             window._chatMetaCache[folder].contactName = meta.display_name;

@@ -21,23 +21,22 @@ function getOwnerId(req, res) {
     return getOrCreateGuestId(req, res);
 }
 
+function chatRows(req, ownerId, withMeta) {
+    const registered = req.user && (!req.user.is_impersonating || !req.user.guest_id);
+    const fields = withMeta ? ', display_name, message_count, is_group, participants' : '';
+    const ownerColumn = registered ? 'user_id' : 'guest_id';
+    return db.prepare(`SELECT folder_name, created_at, deleted_by_user, user_id${fields}
+        FROM chats WHERE ${ownerColumn} = ?`).all(registered ? req.user.id : ownerId);
+}
+
 router.get('/chats', requireUserOrGuest, (req, res) => {
+    res.set('Cache-Control', 'private, no-store');
     const ownerId = getOwnerId(req, res);
     const myDir = userDir(ownerId);
-    
-    let deletedSet = new Set();
-    let dbChats = [];
-    if (req.user && (!req.user.is_impersonating || !req.user.guest_id)) {
-        dbChats = db.prepare('SELECT folder_name, created_at, deleted_by_user, user_id FROM chats WHERE user_id = ?').all(req.user.id);
-        const deletedRows = dbChats.filter(r => r.deleted_by_user === 1);
-        deletedSet = new Set(deletedRows.map(r => r.folder_name));
-    } else {
-        dbChats = db.prepare('SELECT folder_name, created_at, deleted_by_user, user_id FROM chats WHERE guest_id = ?').all(ownerId);
-        const deletedRows = dbChats.filter(r => r.deleted_by_user === 1);
-        deletedSet = new Set(deletedRows.map(r => r.folder_name));
-    }
-    
-    const timeMap = {};
+    const withMeta = req.query.include === 'meta';
+    const dbChats = chatRows(req, ownerId, withMeta);
+    const deletedSet = new Set(dbChats.filter(r => r.deleted_by_user === 1).map(r => r.folder_name));
+    const timeMap = Object.create(null);
     for (const r of dbChats) timeMap[r.folder_name] = r.created_at || 0;
 
     const foldersSet = new Set();
@@ -79,20 +78,24 @@ router.get('/chats', requireUserOrGuest, (req, res) => {
             const timeB = timeMap[b] || 0;
             return timeA - timeB; // Oldest first
         });
-    res.json(folders);
+    if (!withMeta) return res.json(folders);
+    const visible = new Set(folders);
+    const meta = buildMeta(myDir, dbChats.filter(row => visible.has(row.folder_name)));
+    res.json({ folders, meta });
 });
 
+// Older clients can still request metadata separately.
 router.get('/chats/meta', requireUserOrGuest, (req, res) => {
+    res.set('Cache-Control', 'private, no-store');
     const ownerId = getOwnerId(req, res);
-    let rows = [];
-    if (req.user && (!req.user.is_impersonating || !req.user.guest_id)) {
-        rows = db.prepare('SELECT folder_name, display_name, deleted_by_user, message_count, is_group, participants FROM chats WHERE user_id = ?').all(req.user.id);
-    } else {
-        rows = db.prepare('SELECT folder_name, display_name, message_count, is_group, participants FROM chats WHERE guest_id = ?').all(ownerId);
-    }
-    const map = {};
-    const myDir = userDir(ownerId);
+    res.json(buildMeta(userDir(ownerId), chatRows(req, ownerId, true)));
+});
+
+function buildMeta(myDir, rows) {
+    const map = Object.create(null);
     for (const r of rows) {
+        if (!r.folder_name || path.basename(r.folder_name) !== r.folder_name ||
+            r.folder_name === '.' || r.folder_name === '..') continue;
         let parts = [];
         if (r.participants) {
             try { parts = JSON.parse(r.participants); } catch(e){}
@@ -121,8 +124,8 @@ router.get('/chats/meta', requireUserOrGuest, (req, res) => {
             participants: parts
         };
     }
-    res.json(map);
-});
+    return map;
+}
 
 router.get('/messages', requireUserOrGuest, async (req, res) => {
     const chatName = req.query.chat;
