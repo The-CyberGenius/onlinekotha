@@ -70,12 +70,12 @@
             }
         })();
     </script>
-    <meta name="theme-color" content="#0a0a0f">
+    <meta name="theme-color" content="#08604f">
     <!-- Performance: non-blocking font load to maximize LCP/FCP speed -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"></noscript>
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400..900&amp;display=swap" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;1,500&amp;family=Inter:wght@400..900&amp;display=swap"></noscript>
     <link rel="dns-prefetch" href="https://fonts.gstatic.com">
     <link rel="alternate" type="text/plain" href="https://www.onlinekotha.com/llms.txt" title="LLM Context">
     <!-- JSON-LD Structured Data -->
@@ -299,7 +299,7 @@
         .display,
         .hero-title-main,
         .h2 {
-            font-family: 'Inter', sans-serif !important;
+            font-family: 'Inter', system-ui, sans-serif;
             letter-spacing: -0.02em;
         }
 
@@ -3593,6 +3593,71 @@
     <script src="/js/analytics.js" async></script>
 
     <link rel="stylesheet" href="/css/kotha.css?v=1">
+    <style>
+        /* Landing typography. Keep the app previews in their original UI font. */
+        :root { --type-display: 'Fraunces', Georgia, 'Times New Roman', serif; }
+        #nav .brand, footer .brand {
+            font: 600 28px/1.15 var(--type-display);
+            color: var(--ink);
+            letter-spacing: -.05em;
+            gap: 9px;
+        }
+        .brand .memory-loop {
+            color: var(--pine);
+            width: 1.25em;
+            height: 1em;
+            flex: none;
+        }
+        .hero.sec .letter-title {
+            font-family: var(--type-display);
+            font-size: clamp(56px, 6.55vw, 78px);
+            font-weight: 500;
+            line-height: 1.035;
+            letter-spacing: -.052em;
+            margin: 20px 0;
+            max-width: 55%;
+            overflow-wrap: break-word;
+        }
+        .letter-title em, #pricing .plan-title em {
+            font-weight: 500;
+            font-style: italic;
+            letter-spacing: -.045em;
+        }
+        .hero.sec .letter-copy {
+            font-size: clamp(16px, 1.35vw, 18px);
+            max-width: min(45%, 465px);
+            line-height: 1.62;
+            letter-spacing: -.012em;
+            text-wrap: pretty;
+        }
+        .hero .letter-label { font-weight: 650; letter-spacing: .135em; }
+        .hero .letter-label::before { width: 24px; border-width: 1px; }
+        h2.h2, h2.display, #pricing h2.plan-title {
+            font-family: var(--type-display);
+            font-weight: 500;
+            line-height: 1.12;
+            letter-spacing: -.04em;
+            text-wrap: balance;
+        }
+        .hero.sec .hero-cta-group .btn { font-weight: 600; letter-spacing: -.015em; }
+        @media (max-width: 960px) {
+            .hero.sec .letter-title { max-width: 100%; font-size: clamp(36px, 11.3vw, 70px); }
+            .hero.sec .letter-copy { max-width: 460px; font-size: 16px; }
+        }
+        @media (max-width: 620px) {
+            #nav .brand { font-size: 22px !important; gap: 5px !important; }
+            #nav .nav-right { gap: 5px !important; }
+            .hero.sec .letter-title { margin: 15px 0 16px; line-height: 1.08; }
+            .hero.sec .letter-copy { line-height: 1.55; text-wrap: balance; }
+            .hero.sec .hero-cta-group .btn { padding-inline: 8px; }
+        }
+        @media (max-width: 380px) {
+            #nav .brand { font-size: 20px !important; }
+            #nav .brand .memory-loop { display: none; }
+            #nav #nav-cta { padding-inline: 8px !important; }
+            .hero.sec .hero-cta-group .btn { flex-basis: 100%; }
+        }
+    </style>
 </head>
 
 <body>
@@ -3602,8 +3667,11 @@
     <nav id="nav">
         <div class="nav-inner">
             <div class="nav-left">
-                <a href="/" class="brand" aria-label="Go to homepage">
-                    <img src="./img/logo.svg" alt="Kotha Logo" />
+                <a href="/" class="brand" aria-label="Kotha home">
+                    <svg class="memory-loop" viewBox="0 0 44 34" aria-hidden="true" fill="none">
+                        <path d="M22 17C18 10 15 6 10.8 6C.8 6 .8 28 10.8 28C19.4 28 24.6 6 33.2 6C43.2 6 43.2 28 33.2 28C29 28 26 24 22 17Z" stroke="currentColor" stroke-width="5.4" stroke-linecap="round"/>
+                        <circle cx="33" cy="17" r="2.8" fill="#da9043"/>
+                    </svg>
                     <span>Kotha</span>
                 </a>
             </div>
@@ -3727,7 +3795,7 @@
             <div class="hero-editorial-copy">
                 <div class="letter-label">Your WhatsApp archive</div>
                 <h1 class="letter-title">Old chats.<br><em>New memories.</em></h1>
-                <p class="letter-copy">Import a WhatsApp chat to find a message you miss, turn your history into story cards, or try AI replies inspired by the way you used to text.</p>
+                <p class="letter-copy">Find that one message, turn years of WhatsApp chats into story cards, or try AI replies inspired by your conversations.</p>
                 <div class="hero-cta-group">
                     <a href="/app?action=import" id="hero-cta" class="btn cta-primary hero-btn-main">Import chat free <span aria-hidden="true">→</span></a>
                     <a href="/app?action=demo" class="btn hero-btn-secondary">Try a sample chat</a>
@@ -4012,10 +4080,10 @@
                     What OnlineKotha does
                 </div>
                 <h2 class="h2" style="font-size: clamp(2rem, 3.8vw, 2.8rem); font-weight: 600; letter-spacing: -0.03em; margin-bottom: 16px; line-height: 1.18;">
-                    Turn exported WhatsApp chats<br>into real conversations again.
+                    Rediscover the little things<br>you said to each other.
                 </h2>
                 <p class="lead" style="max-width: 640px; margin: 0 auto; font-size: 16px; color: var(--text-secondary); line-height: 1.65;">
-                    Upload any exported WhatsApp file once — read years of messages cleanly, build shareable Chat Wrapped stories, or keep texting with an AI shaped strictly by your chat history.
+                    Import a WhatsApp export to search by date, see your Chat Wrapped, or explore an AI conversation based on your messages.
                 </p>
             </div>
 
@@ -4751,10 +4819,11 @@
         <div class="wrap" style="padding-top:64px;padding-bottom:40px;">
             <div style="display:grid;grid-template-columns:1.4fr 1fr 1.2fr 1fr 1fr;gap:36px;" class="foot-grid">
                 <div>
-                    <a href="/" class="brand" style="margin-bottom:14px;"><img src="./img/logo.svg"
-                            alt="Kotha Logo" /><span>Kotha</span></a>
-                    <p class="muted" style="font-size:13px;line-height:1.7;max-width:260px;margin-bottom:20px;">Keep
-                        your loved ones always online. Chat with the people who matter — in their own words.</p>
+                    <a href="/" class="brand" style="margin-bottom:14px;"><svg class="memory-loop" viewBox="0 0 44 34" aria-hidden="true" fill="none">
+                        <path d="M22 17C18 10 15 6 10.8 6C.8 6 .8 28 10.8 28C19.4 28 24.6 6 33.2 6C43.2 6 43.2 28 33.2 28C29 28 26 24 22 17Z" stroke="currentColor" stroke-width="5.4" stroke-linecap="round"/>
+                        <circle cx="33" cy="17" r="2.8" fill="#da9043"/>
+                    </svg><span>Kotha</span></a>
+                    <p class="muted" style="font-size:13px;line-height:1.7;max-width:260px;margin-bottom:20px;">A home for the conversations you want to keep.</p>
                     <div class="footer-badges"
                         style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px;">
                         <a href="https://nicklaunches.com/products/onlinekotha/?utm_source=onlinekotha.com&utm_medium=badge&utm_campaign=featured"
