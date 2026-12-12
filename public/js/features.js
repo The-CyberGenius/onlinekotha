@@ -981,33 +981,22 @@
     }
 
     
-    // ── Preload Wrapped ──
-    window.kothaWrappedCache = {};
-    window.preloadWrappedStory = function(chatName) {
-        if (!chatName || chatName === 'kotha_assistant') return;
-        const raw = window.kothaGetAllMessages ? window.kothaGetAllMessages() : [];
-        const msgs = raw.filter(m => m.sender && m.type !== 'system');
-        if (msgs.length < 5) return;
-
-        const stats = computeWrappedStats(msgs);
-        const isClientSample = chatName === 'Sample Chat (Sarah & Alex)';
-        const compatPromise = isClientSample
-            ? Promise.resolve({ score: 94, summary: 'Warm late-night banter, mutual initiation, and high playful chemistry!' })
-            : fetch(`/api/ai/chat/${encodeURIComponent(chatName)}/compatibility`, { method: 'POST' })
-                .then(res => res.json())
-                .catch(() => null);
-
-        window.kothaWrappedCache[chatName] = { stats, compatPromise };
-
-        compatPromise.then(() => {
-            if (window.kothaGetCurrentChat && window.kothaGetCurrentChat() === chatName) {
-                ['btn-wrapped', 'btn-wrapped-2'].forEach(id => {
-                    const b = document.getElementById(id);
-                    if (b) b.classList.add('wrapped-ready-pop');
-                });
-            }
-        });
-    };
+    // Keep results only while this particular message array is in use.
+    const wrappedResults = new WeakMap();
+    let storyLoad;
+    function loadStoryEngine() {
+        if (window.StoryEngine) return Promise.resolve(true);
+        if (!storyLoad) {
+            storyLoad = new Promise(resolve => {
+                const script = document.createElement('script');
+                script.src = '/js/story.js?v=58';
+                script.onload = () => resolve(Boolean(window.StoryEngine));
+                script.onerror = () => resolve(false);
+                document.head.appendChild(script);
+            }).finally(() => { storyLoad = null; });
+        }
+        return storyLoad;
+    }
 
     // ── Launch Wrapped ──
     async function launchWrapped() {
@@ -1016,10 +1005,13 @@
 
         // Wait until the messages currently loaded belong to the chat the user
         // clicked on — prevents showing a previous chat's Wrapped (no mismatch).
+        if (document.getElementById('wrapped-loader')) return;
         showWrappedLoader();
+        const loader = document.getElementById('wrapped-loader');
         try {
             const t0 = Date.now();
             while (window.kothaChatLoading || window.kothaLoadedChat !== targetChat) {
+                if (!loader?.isConnected) return;
                 if (window.kothaGetCurrentChat && window.kothaGetCurrentChat() !== targetChat) {
                     // User switched to a different chat mid-load — abort silently.
                     hideWrappedLoader();
@@ -1032,56 +1024,26 @@
                 }
                 await new Promise(r => setTimeout(r, 80));
             }
+            if (!loader?.isConnected) return;
+            await loadStoryEngine();
+            if (!loader.isConnected) return;
         } finally {
-            // loader removed below right before building (or on early returns above)
+            loader?.remove();
         }
+        if (window.kothaLoadedChat !== targetChat || window.kothaGetCurrentChat() !== targetChat) return;
+        if (!window.StoryEngine) { showToast('Could not load Wrapped. Please try again.'); return; }
 
-        const raw = window.kothaGetAllMessages ? window.kothaGetAllMessages() : [];
-        if (!raw || raw.length === 0) { hideWrappedLoader(); showToast('Open a chat first!'); return; }
-
-
-        const msgs = raw.filter(m => m.sender && m.type !== 'system');
-        if (msgs.length < 5) { hideWrappedLoader(); showToast('Need at least 5 messages for Wrapped!'); return; }
-
-        let stats, compatPromise;
-        const cache = window.kothaWrappedCache && window.kothaWrappedCache[targetChat];
-        if (cache) {
-             stats = cache.stats;
-             compatPromise = cache.compatPromise;
-        } else {
-             stats = computeWrappedStats(msgs);
-             const isClientSample = targetChat === 'Sample Chat (Sarah & Alex)';
-             compatPromise = isClientSample
-                 ? Promise.resolve({ score: 94, summary: 'Warm late-night banter, mutual initiation, and high playful chemistry!' })
-                 : fetch(`/api/ai/chat/${encodeURIComponent(targetChat)}/compatibility`, { method: 'POST' })
-                     .then(res => res.json())
-                     .catch(() => null);
+        const raw = window.kothaGetAllMessages();
+        if (!raw?.length) { showToast('Open a chat first!'); return; }
+        let result = wrappedResults.get(raw);
+        if (!result || result.length !== raw.length || result.chat !== targetChat) {
+            const msgs = raw.filter(m => m.sender && m.type !== 'system');
+            if (msgs.length < 5) { showToast('Need at least 5 messages for Wrapped!'); return; }
+            const stats = computeWrappedStats(msgs);
+            result = { chat: targetChat, length: raw.length, msgs, stats };
+            wrappedResults.set(raw, result);
         }
-        
-        ['btn-wrapped', 'btn-wrapped-2'].forEach(id => {
-            const b = document.getElementById(id);
-            if (b) b.classList.remove('wrapped-ready-pop');
-        });
-
-        hideWrappedLoader();
-
-        if (!window.StoryEngine) {
-            // Dynamically load modern story.js with cache-busting
-            await new Promise((resolve) => {
-                const s = document.createElement('script');
-                s.src = '/js/story.js?v=' + Date.now();
-                s.onload = () => resolve(true);
-                s.onerror = () => resolve(false);
-                document.head.appendChild(s);
-            });
-        }
-
-        if (window.StoryEngine) {
-            window.StoryEngine.launch(stats, msgs, targetChat, compatPromise);
-            return;
-        }
-
-        showToast('Story cards are updating. Please refresh in a moment.');
+        window.StoryEngine.launch(result.stats, result.msgs, targetChat);
     }
 
     function exportStatsCanvas(stats, action) {

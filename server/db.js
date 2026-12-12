@@ -494,6 +494,8 @@ CREATE INDEX IF NOT EXISTS idx_convmsg_conv_role_time ON conv_messages(conversat
 CREATE INDEX IF NOT EXISTS idx_users_ip ON users(ip_address);
 CREATE INDEX IF NOT EXISTS idx_demo_updated ON demo_usage(updated_at);
 CREATE INDEX IF NOT EXISTS idx_dm_msg_unread ON dm_messages(conv_id, sender_id, read_at);
+-- Latest preview by row id on the conversation list.
+CREATE INDEX IF NOT EXISTS idx_dm_latest ON dm_messages(conv_id, id);
 CREATE INDEX IF NOT EXISTS idx_dm_msg_media ON dm_messages(media_url);
 CREATE INDEX IF NOT EXISTS idx_analytics_events_time ON analytics_events(created_at, event_type);
 CREATE INDEX IF NOT EXISTS idx_analytics_sessions_active ON analytics_sessions(last_active, visitor_id);
