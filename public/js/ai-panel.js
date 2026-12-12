@@ -997,7 +997,10 @@
                         const data = await resp.json();
                         errMsg = data.error || errMsg; 
                         if (data.requireAuth) requireAuth = true;
-                        if (data.upgrade) needsUpgrade = true;
+                        if (data.upgrade) {
+                            needsUpgrade = true;
+                            if (data.lifetime_limit_reached) window.kothaUpdateAiQuota?.(0, data.limit);
+                        }
                         if (data.isDemoLimit) isDemoLimit = true;
                         if (data.upgrade || resp.status === 429 || errMsg.toLowerCase().includes('limit')) isLimit = true;
                     } catch { }
@@ -1025,7 +1028,7 @@
                         return resolve();
                     }
 
-                    const isGuestCap = window.__IS_GUEST__ && (requireAuth || isDemoLimit || isLimit || errMsg.toLowerCase().includes('guest') || errMsg.toLowerCase().includes('sign up'));
+                    const isGuestCap = window.__IS_GUEST__ && (requireAuth || isDemoLimit || errMsg.toLowerCase().includes('guest') || errMsg.toLowerCase().includes('sign up'));
                     if (isGuestCap) {
                         msgQueue = [];
                         if (typeof window.openAuthModal === 'function') {
@@ -1038,7 +1041,7 @@
                     } else if (chatFolder === 'kotha_assistant' && isLimit) {
                         msgQueue = [];
                         appendErrorBubble(errMsg || 'Daily Kotha Assistant limit reached. Upload any WhatsApp chat or check back shortly!');
-                    } else if (needsUpgrade || isLimit) {
+                    } else if (needsUpgrade) {
                         msgQueue = [];
                         const upgradeCard = document.createElement('div');
                         upgradeCard.className = 'flex justify-center my-3 animate-message';
@@ -1046,8 +1049,8 @@
                             <div class="rounded-2xl p-4 max-w-[85%] border border-amber-500/30 bg-amber-500/10 text-center shadow-sm">
                                 <div class="text-sm font-bold text-amber-700 dark:text-amber-400 mb-1">Continue This Conversation</div>
                                 <p class="text-xs text-gray-700 dark:text-gray-300 mb-3 leading-relaxed">${escapeHTML(errMsg)} Your imported messages stay saved.</p>
-                                <button type="button" onclick="window.openUpgradeModal && window.openUpgradeModal(null, '${escapeHTML(cName || '')}')" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold shadow-sm transition cursor-pointer">
-                                    Unlock Unlimited Pro ($49 once / $6 mo)
+                                <button type="button" onclick="window.openUpgradeModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold shadow-sm transition cursor-pointer">
+                                    See Pro · $6/month or $49 once
                                 </button>
                             </div>`;
                         chatContainer.appendChild(upgradeCard);

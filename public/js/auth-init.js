@@ -809,111 +809,10 @@ window.__AUTH_READY__ = (async function () {
         initDOM();
     }
 
-    window.openUpgradeModal = window.openUpgradeModal || function(reasonText, contactName) {
-        const modal = document.getElementById('upgrade-modal');
-        if (modal) {
-            const titleEl = document.getElementById('upgrade-modal-title');
-            if (titleEl) {
-                const rawHeader = contactName || document.getElementById('chat-header-name')?.textContent || '';
-                const cleanName = String(rawHeader).trim();
-                const generic = !cleanName || /^(kotha assistant|global chat room|sample chat|whatsapp chat|none)$/i.test(cleanName);
-                titleEl.textContent = generic ? 'Keep talking without limits' : `Keep talking with ${cleanName}`;
-            }
-            const subEl = document.getElementById('upgrade-modal-subtitle');
-            if (subEl) {
-                subEl.textContent = (typeof reasonText === 'string' && reasonText.trim())
-                    ? reasonText.trim()
-                    : 'Unlock unlimited AI replies, unlimited WhatsApp chat imports, and full memory recall immediately.';
-            }
-            modal.style.display = 'flex';
-            modal.classList.remove('hidden');
-            setTimeout(() => {
-                modal.classList.remove('opacity-0');
-                const card = modal.querySelector('.glass-upgrade-card');
-                if (card) {
-                    card.classList.remove('scale-95');
-                    card.classList.add('scale-100');
-                }
-            }, 10);
-        } else {
-            window.location.href = '/pricing';
-        }
-    };
-
-    window.kothaUpdateAiQuota = function (remaining, limit) {
-        window.__AI_REMAINING__ = remaining;
-        const user = window.__USER__;
-        const isPro = user && (user.effective_plan === 'paid' || user.effective_plan === 'pro' || user.plan === 'paid' || user.plan === 'pro');
-        const pill = document.getElementById('ai-quota-pill');
-        const pillText = document.getElementById('ai-quota-pill-text');
-        const pillCta = document.getElementById('ai-quota-pill-cta');
-        const emailDisplay = document.getElementById('my-email-display');
-
-        if (window.__IS_GUEST__ && emailDisplay && typeof remaining === 'number') {
-            emailDisplay.textContent = `${Math.max(0, remaining)}/${limit || 5} Free Preview Replies`;
-        }
-
-        if (!pill || !pillText || !pillCta || isPro || typeof remaining !== 'number') {
-            if (pill) pill.classList.add('hidden');
-            return;
-        }
-
-        const threshold = window.__IS_GUEST__ ? 3 : 5;
-        if (remaining > threshold) {
-            pill.classList.add('hidden');
-            return;
-        }
-
-        const count = Math.max(0, remaining);
-        if (window.__IS_GUEST__) {
-            pillText.textContent = count > 0
-                ? `${count} free guest ${count === 1 ? 'reply' : 'replies'} left`
-                : 'Free preview complete · Save your chat & get 12 more';
-            pillCta.textContent = 'Continue free →';
-            pillCta.onclick = () => {
-                if (window.openAuthModal) window.openAuthModal('Sign in with Google to save chats permanently and unlock 12 free AI replies.');
-            };
-        } else {
-            pillText.textContent = count > 0
-                ? `${count} free AI ${count === 1 ? 'reply' : 'replies'} remaining`
-                : 'Free replies used · Imported chats stay saved';
-            pillCta.textContent = 'Unlock Pro ($49 once / $6 mo) →';
-            pillCta.onclick = () => window.openUpgradeModal();
-        }
-        pill.classList.remove('hidden');
-    };
-
-    function kothaUpdateUpgradeVisibility(forceHasChats) {
-        const badge = document.getElementById('compact-plan-badge');
-        const planBanner = document.getElementById('plan-banner');
-        const profileUpgradeBtn = document.getElementById('profile-upgrade-btn');
-        const user = window.__USER__;
-        const isPro = user && (user.effective_plan === 'paid' || user.effective_plan === 'pro' || user.plan === 'paid' || user.plan === 'pro');
-
-        if (isPro) {
-            if (badge) badge.classList.remove('hidden');
-            if (planBanner) planBanner.classList.add('hidden');
-            if (profileUpgradeBtn) profileUpgradeBtn.classList.add('hidden');
-            return;
-        }
-
-        let hasChats = false;
-        if (typeof forceHasChats === 'boolean') {
-            hasChats = forceHasChats;
-        } else if (Array.isArray(window.loadedChats)) {
-            hasChats = window.loadedChats.some(c => c && c !== 'kotha_assistant' && c !== '__global__');
-        } else if (user && (user.chat_count > 0 || user.chats_count > 0)) {
-            hasChats = true;
-        }
-
-        if (!hasChats) {
-            if (badge) badge.classList.remove('hidden');
-            if (planBanner) planBanner.classList.add('hidden');
-            if (profileUpgradeBtn) profileUpgradeBtn.classList.remove('hidden');
-        } else {
-            if (badge) badge.classList.remove('hidden');
-            if (profileUpgradeBtn) profileUpgradeBtn.classList.remove('hidden');
-        }
+    // Auth can resolve before or after deferred scripts. Render again once
+    // the DOM is ready so the initial quota never depends on network speed.
+    function kothaUpdateUpgradeVisibility() {
+        window.renderKothaPlans?.();
     }
     window.kothaUpdateUpgradeVisibility = kothaUpdateUpgradeVisibility;
 
@@ -977,7 +876,6 @@ window.__AUTH_READY__ = (async function () {
             if (profileUpgradeBtn) profileUpgradeBtn.classList.remove('hidden');
         }
 
-        // Only show upgrade buttons/badges if user has imported at least 1 chat
         kothaUpdateUpgradeVisibility();
     }
 })();

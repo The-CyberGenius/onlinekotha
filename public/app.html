@@ -219,12 +219,13 @@
         }
     </style>
 
-    <script src="/js/auth-init.js?v=5.6"></script>
-    <script>if (localStorage.getItem('kotha_dark') === '1') document.documentElement.classList.add('dark');</script>
+    <script src="/js/auth-init.js?v=5.7"></script>
+    <script>try { const theme = localStorage.getItem('kotha_theme'); if (theme ? theme === 'dark' : localStorage.getItem('kotha_dark') === '1') document.documentElement.classList.add('dark'); } catch {}</script>
     <!-- Google Analytics — async, non-blocking -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GKQ286KWDG"></script>
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
     <script src="/js/analytics.js" async></script>
+    <link rel="stylesheet" href="/css/kotha.css?v=1">
 </head>
 
 <body class="app-shell flex flex-col items-center justify-center fixed inset-0 w-full h-full overflow-hidden p-2 md:p-5 lg:p-6 bg-[#f0f2f5] dark:bg-[#0c1317]" style="background-color: #f0f2f5;">
@@ -249,6 +250,11 @@
             <div id="mac-titlebar-admin-controls" class="ml-auto hidden items-center gap-2 z-10"></div>
         </div>
 
+        <aside id="pro-strip" aria-label="Kotha Pro" hidden>
+            <div><strong id="pro-summary"></strong><span>Unlimited AI replies and chat imports</span></div>
+            <button type="button" id="pro-open" aria-haspopup="dialog">Upgrade</button>
+            <button type="button" id="pro-less" aria-label="Minimize plan details">×</button>
+        </aside>
         <!-- App content -->
         <div id="app"
             class="flex flex-1 min-h-0 w-full overflow-hidden relative bg-white dark:bg-[#111b21]">
@@ -360,16 +366,6 @@
 
             <!-- ── CHATS TAB content ── -->
             <div id="sidebar-chats-tab" class="flex-1 min-h-0 flex flex-col overflow-hidden">
-
-            <!-- Trial / Plan badge -->
-            <div id="plan-banner" class="hidden shrink-0">
-                <div id="plan-badge"
-                    class="rounded-xl px-3 py-2 text-xs font-bold flex items-center justify-between gap-2">
-                    <span id="plan-text"></span>
-                        <button id="upgrade-usd-btn"
-                            class="hidden bg-white/80 text-indigo-700 px-2.5 py-1 rounded-lg text-[10px] uppercase tracking-wider hover:bg-white transition">Upgrade</button>
-                </div>
-            </div>
 
             <!-- Hidden select (kept for script.js?v=29 compatibility) -->
             <select id="chat-selector" class="hidden">
@@ -1126,6 +1122,7 @@
                 </button>
             </div>
 
+            <button type="button" class="pro-inline" hidden>Unlimited imports with Pro · $6/mo or $49 once →</button>
             <!-- ── Active Upload & Processing State ── -->
             <div id="upload-active-section" class="hidden py-2 text-center">
                 <!-- Multi-state Icon -->
@@ -1339,8 +1336,8 @@
     <script src="/socket.io/socket.io.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js" defer></script>
     <script src="/js/sample-chat-data.js?v=4" defer></script>
-    <script src="/js/ai-panel.js?v=66" defer></script>
-    <script src="/js/script.js?v=89" defer></script>
+    <script src="/js/ai-panel.js?v=67" defer></script>
+    <script src="/js/script.js?v=90" defer></script>
     <script src="/js/upload.js?v=72" defer></script>
     <script src="/js/features.js?v=61" defer></script>
     <script src="/js/dm.js?v=62" defer></script>
@@ -1495,6 +1492,7 @@
             </button>
 
             <!-- Collapsible Manual Auth Section (Hidden by Default) -->
+            <button type="button" class="pro-inline" hidden>View Pro · Unlimited AI replies and imports →</button>
             <div id="modal-email-accordion" class="hidden transition-all duration-300 text-left pt-1">
                 <!-- Modal Auth Tabs -->
                 <div class="flex rounded-xl bg-gray-100 dark:bg-gray-800 p-1 mb-3 border border-gray-200 dark:border-gray-700">
@@ -1684,105 +1682,26 @@
 
 
 
-    <!-- ── Subscription Paywall / Upgrade Modal ── -->
-    <style>
-        .apple-glass-card { background-color: rgba(255, 255, 255, 0.85); border-color: rgba(0,0,0,0.05); }
-        .dark .apple-glass-card { background-color: rgba(20, 20, 20, 0.85) !important; border-color: rgba(255,255,255,0.1) !important; }
-        
-        .apple-list-bg { background-color: rgba(0,0,0,0.04); border-color: rgba(0,0,0,0.05); }
-        .dark .apple-list-bg { background-color: rgba(255,255,255,0.04) !important; border-color: rgba(255,255,255,0.05) !important; }
-        
-        .apple-text-primary { color: #111827; }
-        .dark .apple-text-primary { color: #ffffff !important; }
-        
-        .apple-text-secondary { color: #6b7280; }
-        .dark .apple-text-secondary { color: #9ca3af !important; }
-
-        .apple-lifetime-btn { background-color: #000000; color: #ffffff; }
-        .apple-lifetime-btn:hover { background-color: #1a1a1a; }
-        .dark .apple-lifetime-btn { background-color: #ffffff !important; color: #000000 !important; }
-        .dark .apple-lifetime-btn:hover { background-color: #f3f4f6 !important; }
-
-        .apple-monthly-btn { background-color: transparent; color: #111827; border-color: rgba(0,0,0,0.1); }
-        .apple-monthly-btn:hover { background-color: rgba(0,0,0,0.05); }
-        .dark .apple-monthly-btn { background-color: transparent !important; color: #ffffff !important; border-color: rgba(255,255,255,0.15) !important; }
-        .dark .apple-monthly-btn:hover { background-color: rgba(255,255,255,0.05) !important; }
-        
-        .apple-close-btn { background-color: rgba(0,0,0,0.05); color: #374151; }
-        .apple-close-btn:hover { background-color: rgba(0,0,0,0.1); }
-        .dark .apple-close-btn { background-color: rgba(255,255,255,0.1) !important; color: #d1d5db !important; }
-        .dark .apple-close-btn:hover { background-color: rgba(255,255,255,0.2) !important; }
-    </style>
-    <div id="upgrade-modal" class="fixed inset-0 z-[10000] bg-black/70 backdrop-blur-md flex items-center justify-center hidden opacity-0 transition-all duration-400 px-4">
-        <div class="glass-upgrade-card apple-glass-card w-full mx-auto rounded-[28px] p-6 text-center relative overflow-hidden transform scale-95 transition-all duration-400 shadow-[0_12px_40px_rgba(0,0,0,0.14)] border backdrop-blur-xl" style="max-width: 380px;">
-            
-            <button onclick="closeUpgradeModal()" class="apple-close-btn absolute top-4 right-4 w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer z-10 backdrop-blur-md" title="Close">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
-            </button>
-            
-            <div class="relative w-12 h-12 mx-auto mb-3 mt-1">
-                <img src="./img/KothaPro.png" loading="lazy" decoding="async" fetchpriority="low" alt="Kotha Pro" class="w-full h-full object-contain drop-shadow-sm">
-            </div>
-            
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10.5px] font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/40 mb-2">
-                Your imported chats &amp; conversation stay saved
-            </span>
-            <h3 id="upgrade-modal-title" class="apple-text-primary text-[20px] font-semibold tracking-tight mb-1.5">Keep talking without limits</h3>
-            <p id="upgrade-modal-subtitle" class="apple-text-secondary text-xs max-w-[290px] mx-auto leading-relaxed mb-4">
-                Unlock unlimited AI replies, unlimited WhatsApp chat imports, and full memory recall immediately.
-            </p>
-            
-            <div class="apple-list-bg rounded-2xl p-3.5 mb-4 border text-left">
-                <ul class="space-y-2.5">
-                    <li class="flex items-start gap-2.5">
-                        <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                        <span class="apple-text-primary text-[12.5px] font-medium leading-tight">Unlimited Hinglish, Hindi &amp; English AI replies</span>
-                    </li>
-                    <li class="flex items-start gap-2.5">
-                        <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                        <span class="apple-text-primary text-[12.5px] font-medium leading-tight">Unlimited WhatsApp chat imports &amp; archives</span>
-                    </li>
-                    <li class="flex items-start gap-2.5">
-                        <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                        <span class="apple-text-primary text-[12.5px] font-medium leading-tight">Multi-year memory recall &amp; priority speed</span>
-                    </li>
-                    <li class="flex items-start gap-2.5">
-                        <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-                        <span class="apple-text-primary text-[12.5px] font-medium leading-tight">Instant activation — pick up right where you paused</span>
-                    </li>
-                </ul>
-            </div>
-            
-            <div class="flex flex-col gap-2.5">
-                <button id="modal-pay-btn" data-plan="pro_lifetime" class="apple-lifetime-btn w-full rounded-[14px] transition-all active:scale-95 py-3 px-4 flex items-center justify-between shadow-sm cursor-pointer">
-                    <div class="flex flex-col items-start text-left">
-                        <div class="flex items-center gap-1.5">
-                            <span class="font-bold text-[14px] leading-tight tracking-tight">Lifetime Pro</span>
-                            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-emerald-600 text-white">Best value</span>
-                        </div>
-                        <span class="text-[11px] opacity-80 font-medium mt-0.5">Pay once · Save $23 vs $72/yr</span>
-                    </div>
-                    <div class="flex flex-col items-end">
-                        <span class="text-[16px] font-black tracking-tight">$49</span>
-                        <span class="text-[9.5px] opacity-75">forever</span>
-                    </div>
-                </button>
-                
-                <button id="modal-pay-monthly-btn" data-plan="pro_monthly" class="apple-monthly-btn w-full border rounded-[14px] transition-all active:scale-95 py-2.5 px-4 flex items-center justify-between cursor-pointer">
-                    <div class="flex flex-col items-start text-left">
-                        <span class="font-semibold text-[13px] leading-tight">Monthly Plan</span>
-                        <span class="apple-text-secondary text-[10.5px]">Flexible · Cancel anytime in 1 click</span>
-                    </div>
-                    <span class="text-[13.5px] font-bold">$6/mo</span>
-                </button>
-            </div>
-            
-            <p class="apple-text-secondary text-[10.5px] font-medium mt-4 flex items-center justify-center gap-1.5 opacity-85">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                Instant unlock · Encrypted checkout · Never trains AI
-            </p>
-        </div>
-    </div>
+    <dialog id="upgrade-modal" class="hidden" aria-labelledby="upgrade-modal-title" aria-describedby="upgrade-modal-subtitle">
+        <button type="button" class="pro-close" aria-label="Close plans" autofocus>×</button>
+        <div class="pro-label">Kotha Pro</div>
+        <h2 id="upgrade-modal-title">Keep the conversation going</h2>
+        <p id="upgrade-modal-subtitle"></p>
+        <ul>
+            <li>Get unlimited AI replies in your imported chats</li>
+            <li>Import as many WhatsApp chats as you like</li>
+            <li>Keep your saved chats, search and Wrapped cards</li>
+        </ul>
+        <button type="button" id="modal-pay-monthly-btn" class="pro-choice" data-plan="pro_monthly">
+            <span>Monthly<small>Renews monthly until canceled</small></span><b>$6 <small>/ month</small></b>
+        </button>
+        <button type="button" id="modal-pay-btn" class="pro-choice" data-plan="pro_lifetime">
+            <span>Lifetime<small>Save $23 vs. 12 monthly payments</small></span><b>$49 <small>once</small></b>
+        </button>
+        <p class="pro-note" id="pro-billing"></p>
+        <p role="alert" id="pro-error"></p>
+        <button type="button" class="pro-stay">Not now</button>
+    </dialog>
 
     <!-- Identity Selection Modal (Onboarding) -->
     <div id="identity-modal" class="hidden fixed inset-0 z-[10000] flex items-center justify-center bg-black/70 backdrop-blur-md px-4 py-4" style="padding: 16px; max-height: 100dvh; overflow: hidden;">
