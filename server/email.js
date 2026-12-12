@@ -240,7 +240,18 @@ async function sendManualEmail(to, userId, subject, bodyHtml) {
     });
 }
 
+async function sendSignupCode(to, code) {
+    if (!configured()) throw new Error('Email delivery unavailable');
+    const result = await sendMail({
+        to, type: 'verify', subject: 'Your OnlineKotha verification code',
+        text: 'Your OnlineKotha code is ' + code + '. It expires in 10 minutes. Never share it. If you did not request it, ignore this email.',
+        html: emailLayout('Confirm your email', 'Enter this code in OnlineKotha within 10 minutes.<p style="font-size:28px;letter-spacing:5px"><b>' + code + '</b></p>Never share it. If you did not request it, ignore this email.')
+    });
+    if (!result.ok || result.mode !== 'smtp') throw new Error('Email delivery failed');
+}
+
 module.exports = {
+    sendSignupCode,
     sendVerifyEmail,
     sendPasswordResetEmail,
     consumeToken,

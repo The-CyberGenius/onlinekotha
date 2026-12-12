@@ -4,8 +4,18 @@ window.__AUTH_READY__ = (async function () {
     try {
         me = await (await fetch('/api/auth/me?_t=' + Date.now())).json();
     } catch {
-        window.location.href = '/login?next=/app';
-        return null;
+        // A connectivity failure is not a sign-out.
+        const offline = () => {
+            const card = document.createElement('dialog');
+            card.className = 'ok-access';
+            card.innerHTML = '<h2>Connection interrupted</h2><p>We couldn’t check your account. Reconnect and try again.</p><button type="button">Retry</button>';
+            card.querySelector('button').onclick = () => location.reload();
+            card.oncancel = e => e.preventDefault();
+            document.body.append(card);
+            card.showModal();
+        };
+        if (document.body) offline(); else document.addEventListener('DOMContentLoaded', offline);
+        return new Promise(() => {});
     }
 
     if (!me.user) {
@@ -16,203 +26,6 @@ window.__AUTH_READY__ = (async function () {
         window.__USER__ = me.user;
         window.__IS_GUEST__ = false;
     }
-
-    // Global Modal Controllers
-    window.toggleModalEmailAuth = function (forceState) {
-        const accordion = document.getElementById('modal-email-accordion');
-        const arrow = document.getElementById('modal-email-arrow');
-        if (!accordion) return;
-        const isHidden = accordion.classList.contains('hidden');
-        const show = typeof forceState === 'boolean' ? forceState : isHidden;
-        if (show) {
-            accordion.classList.remove('hidden');
-            if (arrow) arrow.style.transform = 'rotate(180deg)';
-        } else {
-            accordion.classList.add('hidden');
-            if (arrow) arrow.style.transform = 'rotate(0deg)';
-        }
-    };
-
-    window.openAuthModal = function (reason) {
-        const modal = document.getElementById('auth-modal');
-        if (!modal) return;
-        if (reason) {
-            const sub = document.getElementById('auth-modal-sub');
-            if (sub) sub.textContent = reason;
-        }
-        const googleBtn = document.getElementById('modal-google-btn');
-        if (googleBtn) {
-            try {
-                const nextUrl = new URL(window.location.href);
-                nextUrl.searchParams.delete('auth');
-                const nextTarget = nextUrl.pathname + (nextUrl.search || '?chat=kotha_assistant');
-                googleBtn.href = `/api/auth/google?next=${encodeURIComponent(nextTarget)}`;
-            } catch (e) {
-                googleBtn.href = '/api/auth/google?next=%2Fapp.html%3Fchat%3Dkotha_assistant';
-            }
-        }
-        // Always reset manual email/PIN section to collapsed cute state
-        window.toggleModalEmailAuth(false);
-
-        modal.classList.remove('hidden');
-        requestAnimationFrame(() => {
-            modal.classList.remove('opacity-0');
-            const card = modal.querySelector('div');
-            if (card) {
-                card.classList.remove('scale-95');
-                card.classList.add('scale-100');
-            }
-        });
-    };
-
-    window.closeAuthModal = function () {
-        const modal = document.getElementById('auth-modal');
-        if (!modal) return;
-        modal.classList.add('opacity-0');
-        const card = modal.querySelector('div');
-        if (card) {
-            card.classList.remove('scale-100');
-            card.classList.add('scale-95');
-        }
-        setTimeout(() => {
-            modal.classList.add('hidden');
-            window.toggleModalEmailAuth(false);
-        }, 300);
-    };
-
-    document.addEventListener('DOMContentLoaded', () => {
-        const authModal = document.getElementById('auth-modal');
-        if (authModal) {
-            authModal.addEventListener('click', (e) => {
-                if (e.target === authModal) window.closeAuthModal();
-            });
-        }
-        window.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                const modal = document.getElementById('auth-modal');
-                if (modal && !modal.classList.contains('hidden')) {
-                    window.closeAuthModal();
-                }
-            }
-        });
-    });
-
-    window.switchModalAuthTab = function (tab) {
-        const signinBtn = document.getElementById('modal-tab-signin');
-        const signupBtn = document.getElementById('modal-tab-signup');
-        const signinForm = document.getElementById('modal-signin-form');
-        const signupForm = document.getElementById('modal-signup-form');
-        const errEl = document.getElementById('modal-auth-error');
-        if (errEl) errEl.classList.add('hidden');
-        window.toggleModalEmailAuth(true);
-
-        if (tab === 'signin') {
-            if (signinBtn) signinBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg transition-all bg-white dark:bg-gray-700 text-emerald-700 dark:text-emerald-300 shadow-xs cursor-pointer';
-            if (signupBtn) signupBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg transition-all modal-sub hover:text-gray-900 dark:hover:text-white cursor-pointer';
-            signinForm?.classList.remove('hidden');
-            signupForm?.classList.add('hidden');
-        } else {
-            if (signupBtn) signupBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg transition-all bg-white dark:bg-gray-700 text-emerald-700 dark:text-emerald-300 shadow-xs cursor-pointer';
-            if (signinBtn) signinBtn.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg transition-all modal-sub hover:text-gray-900 dark:hover:text-white cursor-pointer';
-            signupForm?.classList.remove('hidden');
-            signinForm?.classList.add('hidden');
-        }
-    };
-
-    window.handleModalEmailLogin = async function (e) {
-        e.preventDefault();
-        const email = (document.getElementById('modal-signin-email')?.value || '').trim();
-        const pin = (document.getElementById('modal-signin-pin')?.value || '').trim();
-        const btn = document.getElementById('modal-signin-btn');
-        const errEl = document.getElementById('modal-auth-error');
-        if (errEl) errEl.classList.add('hidden');
-
-        if (!email || !pin) {
-            if (errEl) { errEl.textContent = 'Please enter your email and 6-digit PIN'; errEl.classList.remove('hidden'); }
-            return;
-        }
-
-        if (btn) {
-            btn.disabled = true;
-            btn.innerHTML = '<span class="inline-block animate-spin mr-1">⏳</span> Signing in...';
-        }
-
-        try {
-            const res = await fetch('/api/auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify({ email, pin }),
-            });
-            const data = await res.json();
-            if (!res.ok || !data.ok) throw new Error(data.error || 'Invalid email or PIN');
-
-            if (window.trackKothaEvent) {
-                window.trackKothaEvent('login_completed', { user_id: data.user ? data.user.id : undefined });
-            }
-            window.location.reload();
-        } catch (err) {
-            if (errEl) {
-                errEl.textContent = err.message || 'Login failed';
-                errEl.classList.remove('hidden');
-            }
-            if (btn) {
-                btn.disabled = false;
-                btn.textContent = 'Sign In';
-            }
-        }
-    };
-
-    window.handleModalEmailSignup = async function (e) {
-        e.preventDefault();
-        const name = (document.getElementById('modal-signup-name')?.value || '').trim();
-        const email = (document.getElementById('modal-signup-email')?.value || '').trim();
-        const pin = (document.getElementById('modal-signup-pin')?.value || '').trim();
-        const phone = (document.getElementById('modal-signup-phone')?.value || '').trim();
-        const phoneCountryCode = (document.getElementById('modal-signup-phone-code')?.value || '+91').trim();
-        const btn = document.getElementById('modal-signup-btn');
-        const errEl = document.getElementById('modal-auth-error');
-        if (errEl) errEl.classList.add('hidden');
-
-        if (!email || !pin) {
-            if (errEl) { errEl.textContent = 'Email and 6-digit PIN are required'; errEl.classList.remove('hidden'); }
-            return;
-        }
-        if (pin.length < 4) {
-            if (errEl) { errEl.textContent = 'PIN must be 4 to 6 digits'; errEl.classList.remove('hidden'); }
-            return;
-        }
-
-        if (btn) {
-            btn.disabled = true;
-            btn.innerHTML = '<span class="inline-block animate-spin mr-1">⏳</span> Creating account...';
-        }
-
-        try {
-            const res = await fetch('/api/auth/signup', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'same-origin',
-                body: JSON.stringify({ email, pin, name, phone, phone_country_code: phoneCountryCode }),
-            });
-            const data = await res.json();
-            if (!res.ok || !data.ok) throw new Error(data.error || 'Signup failed');
-
-            if (window.trackKothaEvent) {
-                window.trackKothaEvent('signup_completed', { user_id: data.user ? data.user.id : undefined });
-            }
-            window.location.reload();
-        } catch (err) {
-            if (errEl) {
-                errEl.textContent = err.message || 'Signup failed';
-                errEl.classList.remove('hidden');
-            }
-            if (btn) {
-                btn.disabled = false;
-                btn.textContent = 'Create Account & Sign In';
-            }
-        }
-    };
 
     let currentProfileEditMode = false;
 
@@ -430,63 +243,10 @@ window.__AUTH_READY__ = (async function () {
             const authParam = urlParams.get('auth');
             if (authParam === 'google' || authParam === 'true' || authParam === '1' || authParam === 'signin' || authParam === 'login') {
                 setTimeout(() => {
-                    window.openAuthModal('Sign in with Google to save your chats permanently and unlock AI features!');
+                    window.openAuthModal();
                 }, 400);
             }
 
-            // Trigger Google One Tap for Guest (except when actively importing a chat)
-            (async () => {
-            try {
-                if (urlParams.get('action') === 'import') return;
-                const idRes = await fetch('/api/auth/google/client-id');
-                const idData = await idRes.json();
-                if (idData && idData.clientId) {
-                    window.handleGoogleOneTap = async (response) => {
-                        if (!response || !response.credential) return;
-                        try {
-                            const res = await fetch('/api/auth/google/onetap', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ credential: response.credential })
-                            });
-                            const data = await res.json();
-                            if (data && data.ok) window.location.reload();
-                        } catch (e) {
-                            console.error('One Tap Error', e);
-                        }
-                    };
-                    const initOneTapGis = () => {
-                        if (window.oneTapInitialized) return;
-                        if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
-                        window.oneTapInitialized = true;
-                        try {
-                            window.google.accounts.id.initialize({
-                                client_id: idData.clientId,
-                                callback: window.handleGoogleOneTap,
-                                auto_select: false,
-                                cancel_on_tap_outside: false,
-                                context: 'signin',
-                                itp_support: true,
-                                use_fedcm_for_prompt: true
-                            });
-                            window.google.accounts.id.prompt();
-                        } catch (err) {}
-                    };
-                    if (window.google && window.google.accounts && window.google.accounts.id) {
-                        initOneTapGis();
-                    } else {
-                        const script = document.createElement('script');
-                        script.src = 'https://accounts.google.com/gsi/client';
-                        script.async = true;
-                        script.defer = true;
-                        script.onload = () => setTimeout(initOneTapGis, 100);
-                        document.head.appendChild(script);
-                    }
-                }
-            } catch(e){}
-            })();
-
-            // Guest Sidebar Profile
             const info = document.getElementById('sidebar-user-info');
             if (info) info.textContent = 'Guest User';
 
@@ -507,7 +267,7 @@ window.__AUTH_READY__ = (async function () {
 
             const avatarWrap = document.getElementById('my-avatar-wrap');
             if (avatarWrap) {
-                avatarWrap.title = 'Click to Sign In with Google';
+                avatarWrap.title = 'Sign in or create an account';
                 avatarWrap.onclick = () => window.openAuthModal();
             }
 
@@ -568,13 +328,6 @@ window.__AUTH_READY__ = (async function () {
         const guestSigninBtn = document.getElementById('guest-signin-btn');
         if (guestSigninBtn) {
             guestSigninBtn.classList.add('hidden');
-        }
-
-        // Auto-prompt if not prompted yet and no phone (never for guests or impersonation)
-        if (!me.user.is_impersonating && me.user.plan !== 'guest' && !me.user.phone_prompted && !me.user.phone) {
-            setTimeout(() => {
-                window.openProfileModal(false);
-            }, 700);
         }
 
         const isAdminOrImpersonating = Boolean(

@@ -128,7 +128,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const signIn = '/login?next=' + encodeURIComponent('/app?checkout=' + planType);
         if (window.__IS_GUEST__ || !window.__USER__?.id) {
-            location.assign(signIn);
+            if (!window.openAuthModal) return location.assign(signIn);
+            window.closeUpgradeModal();
+            resetCheckout();
+            window.openAuthModal('Sign in to continue to checkout.', '/app?checkout=' + planType);
             return;
         }
         const btn = planType === 'pro_lifetime' ? payBtn : payMonthlyBtn;

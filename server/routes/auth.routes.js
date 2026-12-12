@@ -38,7 +38,26 @@ const forgotLimiter = rateLimit({
     validate: false,
 });
 
-// Self-serve Signup with Name, Email, 6-Digit PIN, and Optional Phone
+const signupCodes = require('../signupCodes');
+const { sendSignupCode } = require('../email');
+const codeLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10, validate: false,
+    message: { error: 'Too many requests. Please wait or continue with Google.' } });
+router.post('/signup-code', codeLimiter, async (req, res) => {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    if (!signupCodes.validEmail(email)) return res.status(400).json({ error: 'Check your email address.' });
+    if (db.prepare('SELECT id FROM users WHERE email = ?').get(email)) {
+        return res.status(409).json({ error: 'Already registered. Sign in with your PIN or Google.' });
+    }
+    try {
+        if (!await signupCodes.issue(email, sendSignupCode)) {
+            return res.status(429).json({ error: 'Please wait a minute before requesting another code.' });
+        }
+        res.json({ ok: true });
+    } catch {
+        res.status(503).json({ error: 'We couldn’t send a code. Try again later or continue with Google.' });
+    }
+});
+
 router.post('/signup', authLimiter, async (req, res) => {
     try {
         const { email, pin, password, name, display_name, phone, phone_country_code } = req.body || {};
@@ -50,8 +69,11 @@ router.post('/signup', authLimiter, async (req, res) => {
         }
 
         const authSecret = (pin || password || '').trim();
-        if (!authSecret || !/^\d{4,6}$/.test(authSecret)) {
-            return res.status(400).json({ error: 'Please enter a 4 to 6-digit PIN (numbers only)' });
+        if (!/^\d{6}$/.test(authSecret)) {
+            return res.status(400).json({ error: 'Choose a 6-digit PIN.' });
+        }
+        if (!signupCodes.consume(cleanEmail, req.body.code)) {
+            return res.status(400).json({ error: 'Check your email code or request a new one. Refresh the app if you don’t see a code field.' });
         }
 
         const ip = req.ip || req.socket.remoteAddress;
