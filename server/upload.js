@@ -288,23 +288,38 @@ async function mergeChunks({ chunkDir, totalChunks, finalFilePath, totalSize }) 
     if (!size || (totalSize != null && Number(totalSize) !== size)) {
         throw Object.assign(new Error('Upload size mismatch. Please choose the file again.'), {status:400});
     }
+    const hash = require('node:crypto').createHash('sha256');
     if (parts.length === 1) {
+        for await (const bytes of fs.createReadStream(parts[0])) hash.update(bytes);
         await fs.promises.rename(parts[0], finalFilePath);
     } else {
         async function* source() {
             for (const part of parts) {
-                yield* fs.createReadStream(part, {highWaterMark:256 * 1024});
+                for await (const bytes of fs.createReadStream(part, {highWaterMark:256 * 1024})) {
+                    hash.update(bytes);
+                    yield bytes;
+                }
                 await fs.promises.unlink(part);
             }
         }
         await pipeline(source(), fs.createWriteStream(finalFilePath, {flags:'wx'}));
     }
     await fs.promises.rm(chunkDir, {recursive:true, force:true});
+    return hash.digest('hex');
 }
 
 // ── Common Chat Finalizer (processes extracted or uploaded files) ──
 async function finalizeChatImport({ sessionDir, finalFilePath, fileName, originalName, ownerId, guestId, req, res }) {
     const myDir = userDir(ownerId);
+    if (req.importDigest && !guestId) {
+        const existing = db.prepare(`SELECT c.folder_name AS chat, c.display_name AS displayName, c.message_count AS messageCount
+            FROM memory_imports i JOIN chats c ON c.id=i.chat_id
+            WHERE i.digest=? AND c.user_id=? AND c.deleted_by_user=0`).get(req.importDigest,ownerId);
+        if (existing && fs.existsSync(path.join(myDir, existing.chat))) {
+            rmrf(sessionDir);
+            return res.json({ok:true, duplicate:true, ...existing});
+        }
+    }
     let finalDir;
     let baseName;
 
@@ -437,6 +452,12 @@ async function finalizeChatImport({ sessionDir, finalFilePath, fileName, origina
         recordGuestChatImport(req, res);
     }
 
+    if (!guestId && req.importDigest) {
+        db.prepare('INSERT OR IGNORE INTO memory_imports(chat_id,digest) SELECT id,? FROM chats WHERE user_id=? AND folder_name=?')
+            .run(req.importDigest,ownerId,folderName);
+        require('./memories').claim(req,res);
+    }
+
     if (typeof req.app?.locals?.emitAdminEvent === 'function') {
         req.app.locals.emitAdminEvent('admin:activity', {
             action: 'chat_uploaded',
@@ -527,6 +548,23 @@ async function handleChunk(req, res) {
     }
 }
 
+// Bound expensive merge/extract/parse jobs while keeping chunk transfers independent.
+const pendingImports = [];
+const busyOwners = new Set();
+function drainImports() {
+    const limit = process.memoryUsage().rss > 420 * 1024 ** 2 ? 1 : 2;
+    while (busyOwners.size < limit) {
+        const index = pendingImports.findIndex(entry => !busyOwners.has(entry.owner));
+        if (index < 0) return;
+        const {owner,run} = pendingImports.splice(index,1)[0];
+        busyOwners.add(owner);
+        run(() => { busyOwners.delete(owner); drainImports(); });
+    }
+}
+function reserveImport(owner) {
+    return new Promise(run => { pendingImports.push({owner,run}); drainImports(); });
+}
+
 // ── Chunk Complete Handler ──
 async function handleChunkComplete(req, res) {
     const uploadId = (req.body.uploadId || req.query.uploadId || '').replace(/[^a-zA-Z0-9_-]/g, '');
@@ -545,17 +583,17 @@ async function handleChunkComplete(req, res) {
         return res.status(400).json({ error: 'No chunks found for session' });
     }
 
-    const quota = checkUploadQuota(req, res);
-    if (!quota.allowed) {
-        rmrf(sessionDir);
-        return res.status(quota.status).json(quota.body);
-    }
-
     if (completing.has(uploadId)) return res.status(409).json({error:'Already processing this import.'});
     completing.add(uploadId);
+    const release = await reserveImport(req.user?.id > 0 ? 'u'+req.user.id : 'g'+uploadId);
     try {
+        const quota = checkUploadQuota(req, res);
+        if (!quota.allowed) {
+            rmrf(sessionDir);
+            return res.status(quota.status).json(quota.body);
+        }
         const finalFilePath = path.join(sessionDir, fileName);
-        await mergeChunks({ chunkDir, totalChunks, finalFilePath, totalSize:req.body.totalSize });
+        req.importDigest = await mergeChunks({ chunkDir, totalChunks, finalFilePath, totalSize:req.body.totalSize });
 
         await finalizeChatImport({
             sessionDir,
@@ -574,6 +612,7 @@ async function handleChunkComplete(req, res) {
         return res.status(err.status || 500).json({ error: err.status ? err.message : 'Processing chat failed. Please try again.' });
     } finally {
         completing.delete(uploadId);
+        release();
     }
 }
 

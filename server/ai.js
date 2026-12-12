@@ -98,7 +98,7 @@ function aiGate(req, res, next) {
 
     // Strict lifetime free AI response cap across ALL non-paid users (trial & free)
     // Counts usage_log + conv_messages so deleting conversations cannot reset the cap.
-    const freeLifetimeMax = Number(getSetting('free_lifetime_messages', '12'));
+    const freeLifetimeMax = require('./memories').lifetimeLimit(req.user.id);
     const usedLifetime = getUserLifetimeAiCount(req.user.id) + inFlight;
     if (freeLifetimeMax > 0 && usedLifetime >= freeLifetimeMax) {
         return res.status(429).json({

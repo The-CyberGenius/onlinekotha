@@ -149,7 +149,9 @@
         if (progressWrap) progressWrap.classList.add('hidden');
     }
 
+    let transferStarted;
     function startUploadingUI(totalSize) {
+        transferStarted = performance.now();
         if (processingTicker) {
             clearInterval(processingTicker);
             processingTicker = null;
@@ -184,7 +186,14 @@
         const mbUploaded = (loadedBytes / (1024 * 1024)).toFixed(1);
         const mbTotal = (totalSize / (1024 * 1024)).toFixed(1);
         if (uploadMbCounter) uploadMbCounter.textContent = `${mbUploaded} / ${mbTotal} MB`;
-        if (uploadStatusSubtitle && chunkText) uploadStatusSubtitle.textContent = chunkText;
+        if (uploadStatusSubtitle && chunkText) {
+            const elapsed = (performance.now() - transferStarted) / 1000;
+            const seconds = Math.ceil(elapsed * (totalSize - loadedBytes) / loadedBytes);
+            const estimate = elapsed > 4 && loadedBytes > 0 && seconds > 1
+                ? ' · About ' + (seconds >= 60 ? Math.ceil(seconds/60)+' min' : seconds+' sec') + ' left'
+                : '';
+            uploadStatusSubtitle.textContent = chunkText + estimate;
+        }
 
         // Legacy compatibility
         if (progressBar) progressBar.style.width = pct + '%';
@@ -661,6 +670,7 @@
 
     function handleUploadSuccess(resp) {
         finishProcessingUI();
+        window.trackKothaEvent?.(resp.duplicate ? 'duplicate_import' : 'import_ready');
         if (window.__IS_GUEST__ && window.__GUEST_STATUS__) {
             window.__GUEST_STATUS__.chatsRemaining = Math.max(0, (window.__GUEST_STATUS__.chatsRemaining || 1) - 1);
             window.__GUEST_STATUS__.chatsImported = (window.__GUEST_STATUS__.chatsImported || 0) + 1;
@@ -686,6 +696,8 @@
 
         setTimeout(() => {
             if (uploadSuccessSection) {
+                const summary = document.getElementById('upload-success-summary');
+                if (summary) summary.textContent = resp.duplicate ? 'Already saved. Open your existing chat below.' : 'Your chat is ready. Open Memories to find a date or create a monthly Wrapped.';
                 if (uploadActiveSection) uploadActiveSection.classList.add('hidden');
                 if (uploadInputSection) uploadInputSection.classList.add('hidden');
                 if (closeBtn) closeBtn.classList.remove('hidden');
@@ -701,7 +713,7 @@
                 }
                 uploadSuccessSection.classList.remove('hidden');
                 if (window.kothaToast) {
-                    window.kothaToast(`✨ Imported ${displayTitle}! Tap "Open Imported Chat" to start.`);
+                    window.kothaToast(resp.duplicate ? 'Already saved. No second copy created.' : 'Chat imported successfully.');
                 }
             } else {
                 closeModal();

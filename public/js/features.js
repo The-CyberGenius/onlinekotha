@@ -989,7 +989,7 @@
         if (!storyLoad) {
             storyLoad = new Promise(resolve => {
                 const script = document.createElement('script');
-                script.src = '/js/story.js?v=58';
+                script.src = '/js/story.js?v=59';
                 script.onload = () => resolve(Boolean(window.StoryEngine));
                 script.onerror = () => resolve(false);
                 document.head.appendChild(script);
@@ -999,7 +999,9 @@
     }
 
     // ── Launch Wrapped ──
-    async function launchWrapped() {
+    window.kothaMonthlyWrapped = month => launchWrapped(month);
+    async function launchWrapped(period) {
+        const month = typeof period === 'string' && /^\d{4}-\d{2}$/.test(period) ? period : null;
         const targetChat = window.kothaGetCurrentChat ? window.kothaGetCurrentChat() : null;
         if (!targetChat) { showToast('Open a chat first!'); return; }
 
@@ -1035,6 +1037,13 @@
 
         const raw = window.kothaGetAllMessages();
         if (!raw?.length) { showToast('Open a chat first!'); return; }
+        if (month) {
+            const selected = raw.filter(m => m.sender && m.type !== 'system' && m.date?.slice(0,7) === month);
+            if (selected.length < 5) return showToast('Choose a month with at least five messages.');
+            const stats = computeWrappedStats(selected);
+            stats.monthLabel = new Date(month+'-01T12:00:00').toLocaleDateString('en',{month:'short',year:'numeric'});
+            return window.StoryEngine.launch(stats,selected,targetChat);
+        }
         let result = wrappedResults.get(raw);
         if (!result || result.length !== raw.length || result.chat !== targetChat) {
             const msgs = raw.filter(m => m.sender && m.type !== 'system');

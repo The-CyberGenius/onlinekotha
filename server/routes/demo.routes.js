@@ -91,7 +91,7 @@ function getLiveUserContext(session, req) {
                  WHERE c.user_id = ? AND cm.role = 'assistant'`
             ).get(u.id);
             usedTotal = Math.max(logRow ? logRow.n : 0, convRow ? convRow.n : 0);
-            freeLifetimeMax = Number(getSetting('free_lifetime_messages', '12'));
+            freeLifetimeMax = require('../memories').lifetimeLimit(u.id);
             remaining = isPro ? null : Math.max(0, freeLifetimeMax - usedTotal);
         } catch (e) {}
 
