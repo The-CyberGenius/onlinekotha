@@ -136,11 +136,7 @@ router.get('/status', (req, res) => {
 router.get('/google', (req, res, next) => {
     if (!ensureStrategy(req)) return res.redirect('/login?error=auth_failed');
     const target = safeNextPath(req.query.next, '/app');
-    const callbackOrigin = new URL(getBaseUrl(req)).origin;
-    if (['https://www.onlinekotha.com', 'https://onlinekotha.com'].includes(callbackOrigin)
-        && new URL(callbackOrigin).host !== req.get('host')) {
-        return res.redirect(callbackOrigin + '/api/auth/google?next=' + encodeURIComponent(target));
-    }
+    // The edge handles canonical host redirects. Keep the configured OAuth callback.
     const state = randomBytes(24).toString('hex');
     res.cookie('kotha_google', { state, target }, { ...stateCookie, maxAge: 600000 });
     passport.authenticate('google', {
