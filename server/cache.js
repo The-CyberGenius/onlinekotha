@@ -2,6 +2,9 @@ const fs = require('fs');
 const path = require('path');
 const { parseChatFile, findChatFile } = require('./parser');
 
+const { pipeline } = require('node:stream/promises');
+const { randomUUID } = require('node:crypto');
+const pending = new Map();
 const CACHE_VERSION = 13;
 const CACHE_NAME = '_chat.cache.json';
 const META_NAME = '_meta.cache.json';
@@ -26,8 +29,21 @@ function getLru(chatDir, sourceMtime, sourceSize) {
 function setLru(chatDir, sourceMtime, sourceSize, data) {
     if (memCache.has(chatDir)) memCache.delete(chatDir);
     memCache.set(chatDir, { sourceMtime, sourceSize, data });
-    while (memCache.size > MAX_LRU_CHATS) {
+    // Bound both long messages and high object counts. Huge archives stay on disk.
+    let bytes = 0, rows = 0;
+    for (const entry of memCache.values()) {
+        bytes += entry.sourceSize;
+        rows += entry.data.messages.length;
+    }
+    if (sourceSize > 32 * 1024 * 1024 || data.messages.length > 250000) {
+        memCache.delete(chatDir);
+        return;
+    }
+    while (memCache.size > MAX_LRU_CHATS || bytes > 32 * 1024 * 1024 || rows > 250000) {
         const oldestKey = memCache.keys().next().value;
+        const oldest = memCache.get(oldestKey);
+        bytes -= oldest.sourceSize;
+        rows -= oldest.data.messages.length;
         memCache.delete(oldestKey);
     }
 }
@@ -91,10 +107,38 @@ async function getMessages(chatDir) {
         };
     }
 
+    const key = JSON.stringify([chatFile, chatStat.mtimeMs, chatStat.size, chatStat.ino]);
+    let job = pending.get(chatDir);
+    if (!job || job.key !== key) {
+        job = { key };
+        pending.set(chatDir, job);
+        job.promise = loadMessages(chatDir, chatFile, chatStat, cachePath, job)
+            .finally(() => {
+                if (pending.get(chatDir) === job) pending.delete(chatDir);
+            });
+    }
+    const result = await job.promise;
+    return { ...result, messages: result.messages.slice() };
+}
+
+function* encodeCache(meta, messages) {
+    let chunk = JSON.stringify(meta).slice(0, -1) + ',"messages":[';
+    for (let i = 0; i < messages.length; i++) {
+        chunk += (i ? ',' : '') + JSON.stringify(messages[i]);
+        if (chunk.length >= 65536) {
+            yield chunk;
+            chunk = '';
+        }
+    }
+    yield chunk + ']}';
+}
+
+async function loadMessages(chatDir, chatFile, chatStat, cachePath, job) {
+    const current = () => pending.get(chatDir) === job;
     if (fs.existsSync(cachePath)) {
         try {
-            const cached = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
-            if (
+            const cached = JSON.parse(await fs.promises.readFile(cachePath, 'utf8'));
+            if (current() &&
                 cached.version === CACHE_VERSION &&
                 cached.sourceMtime === chatStat.mtimeMs &&
                 cached.sourceSize === chatStat.size &&
@@ -122,7 +166,6 @@ async function getMessages(chatDir) {
                 }
                 return {
                     ...payload,
-                    messages: payload.messages.slice(),
                     cached: true,
                 };
             }
@@ -131,6 +174,7 @@ async function getMessages(chatDir) {
         }
     }
 
+    if (!current()) throw new Error('Chat changed');
     const { messages, format } = await parseChatFile(chatFile);
 
     const sendersCount = {};
@@ -169,36 +213,25 @@ async function getMessages(chatDir) {
         participantStats[p] = sendersCount[p] || 0;
     }
 
+    const tempPath = cachePath + '.' + randomUUID() + '.tmp';
+    const meta = {
+        version: CACHE_VERSION, sourceMtime: chatStat.mtimeMs, sourceSize: chatStat.size,
+        format, isGroup, participants, participantStats
+    };
+    if (!current()) throw new Error('Chat changed');
     try {
-        const ws = fs.createWriteStream(cachePath);
-        const meta = {
-            version: CACHE_VERSION,
-            sourceMtime: chatStat.mtimeMs,
-            sourceSize: chatStat.size,
-            format,
-            isGroup,
-            participants,
-            participantStats
-        };
-        writeSidecarMeta(chatDir, { ...meta, messageCount: messages.length });
-        ws.write(JSON.stringify(meta).slice(0, -1)); // remove closing brace
-        ws.write(',"messages":[');
-        let first = true;
-        for (const m of messages) {
-            if (!first) ws.write(',');
-            ws.write(JSON.stringify(m));
-            first = false;
+        await pipeline(encodeCache(meta, messages),
+            fs.createWriteStream(tempPath, { flags: 'wx', mode: 0o600 }));
+        if (current()) {
+            fs.renameSync(tempPath, cachePath);
+            writeSidecarMeta(chatDir, { ...meta, messageCount: messages.length });
         }
-        ws.write(']}');
-        ws.end();
-        
-        await new Promise((resolve, reject) => {
-            ws.on('finish', resolve);
-            ws.on('error', reject);
-        });
     } catch (err) {
         console.warn('Cache write failed:', err.message);
+    } finally {
+        if (fs.existsSync(tempPath)) await fs.promises.unlink(tempPath).catch(() => {});
     }
+    if (!current()) throw new Error('Chat changed');
 
     setLru(chatDir, chatStat.mtimeMs, chatStat.size, {
         messages,
@@ -221,7 +254,7 @@ async function getMessages(chatDir) {
         }
         const whereClause = isGuestDir ? 'folder_name = ? AND guest_id = ?' : 'folder_name = ? AND user_id = ?';
         const ownerKey = isGuestDir ? ownerVal : Number(ownerVal);
-        if (!isGuestDir && isNaN(ownerKey)) return { messages: messages.slice(), cached: false, format, isGroup, participants, participantStats };
+        if (!isGuestDir && isNaN(ownerKey)) return { messages, cached: false, format, isGroup, participants, participantStats };
 
         if (dispName) {
             db.prepare(`UPDATE chats SET is_group = ?, participants = ?, message_count = ?, display_name = CASE WHEN display_name IS NULL OR TRIM(display_name) = '' OR LOWER(TRIM(display_name)) IN ('_chat','chat','whatsapp chat','shared_chat','whatsapp_chat') THEN ? ELSE display_name END WHERE ${whereClause}`)
@@ -232,10 +265,11 @@ async function getMessages(chatDir) {
         }
     } catch (e) {}
 
-    return { messages: messages.slice(), cached: false, format, isGroup, participants, participantStats };
+    return { messages, cached: false, format, isGroup, participants, participantStats };
 }
 
 function invalidateCache(chatDir) {
+    pending.delete(chatDir);
     memCache.delete(chatDir);
     const cachePath = path.join(chatDir, CACHE_NAME);
     const metaPath = path.join(chatDir, META_NAME);
