@@ -471,7 +471,58 @@
     }
 
     // Upload single file (ZIP or TXT) via 5MB Chunks
+    async function driveRequest(path, data, retries=0) {
+        const chunk = data instanceof Blob;
+        for (let attempt=0;;attempt++) {
+            const controller = new AbortController();
+            const timeout=setTimeout(()=>controller.abort(),240000);
+            try {
+                const res = await fetch('/api/upload/'+path,{
+                    method:chunk?'PUT':'POST',signal:controller.signal,
+                    headers:{'Content-Type':chunk?'application/octet-stream':'application/json'},
+                    body:chunk?data:JSON.stringify(data)
+                });
+                const result=await res.json().catch(()=>null);
+                if (!res.ok || !result) {
+                    const message = result?.error || (res.status===413?'Upload block exceeds the network limit.':'Select the same ZIP to resume.');
+                    throw Object.assign(new Error(message),{status:res.status,requireAuth:result?.requireAuth,upgrade:result?.upgrade});
+                }
+                return result;
+            } catch (error) {
+                if (attempt>=retries || (error.status && error.status<500 && ![429,408].includes(error.status))) {
+                    if(!error.status)throw new Error('Upload interrupted. Select the same ZIP within 48 hours to resume.');
+                    throw error;
+                }
+                if(uploadStatusSubtitle)uploadStatusSubtitle.textContent='Connection interrupted. Retrying…';
+                await new Promise(resolve=>setTimeout(resolve,Math.min(16000,1500*2**attempt)));
+            } finally {clearTimeout(timeout);}
+        }
+    }
+    async function driveUpload(file,part) {
+        const digest=async blob=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),
+            byte=>byte.toString(16).padStart(2,'0')).join('');
+        const fingerprint=await digest(new Blob([file.slice(0,65536),file.slice(-65536)]));
+        const {id,received,hashes}=await driveRequest('drive/start',{size:file.size,fingerprint});
+        for (let i=0;i<hashes.length;i++) {
+            updateUploadProgress(i*part,file.size,'Checking saved progress…');
+            if(await digest(file.slice(i*part,(i+1)*part))!==hashes[i])throw new Error('This file differs from the saved upload. Choose the original ZIP.');
+        }
+        const count=Math.ceil(file.size/part);
+        for(let idx=Math.ceil(received/part);idx<count;idx++) {
+            const start=idx*part,end=Math.min(file.size,start+part);
+            updateUploadProgress(start,file.size,'Uploading with media · '+(idx+1)+' of '+count);
+            const result=await driveRequest('drive/'+id+'/'+idx,file.slice(start,end),5);
+            if(result.received!==end)throw new Error('Select the same ZIP to resume.');
+        }
+        startProcessingUI();
+        return driveRequest('drive/'+id+'/finish',{name:file.name});
+    }
+
     async function uploadSingleFileChunked(file) {
+        if (/\.zip$/i.test(file.name)) {
+            const storage=await driveRequest('storage',{size:file.size});
+            if(storage.cloud)return driveUpload(file,storage.part);
+        }
         const totalSize = file.size;
         const slow = navigator.connection?.saveData || /^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType);
         const chunkSize = slow ? 2 * 1024 * 1024 : CHUNK_SIZE;
@@ -783,9 +834,9 @@
             }
         }
 
-        // Allow up to 2 GB uploads
-        if (totalSize > 2048 * 1024 * 1024) {
-            showError("Chat file exceeds 2 GB limit. Please export a smaller date range in WhatsApp and try again.");
+        const oneZip=files.length===1 && /\.zip$/i.test(files[0].name);
+        if (totalSize > (oneZip?7:2)*1024**3) {
+            showError('Choose one ZIP up to 7 GB. TXT and folder imports are limited to 2 GB.');
             return;
         }
 
@@ -861,7 +912,7 @@
             uploadFiles([file]);
         } catch {
             openModal();
-            showError('Could not open this share. Save the WhatsApp ZIP or TXT to Files, then select it here (up to 2 GB).');
+            showError('Could not open this share. Save the WhatsApp ZIP or TXT to Files, then select it here (one ZIP up to 7 GB).');
         }
         history.replaceState({}, '', '/app');
     }

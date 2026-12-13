@@ -54,6 +54,7 @@ function claim(req,res) {
 }
 
 function mount(app) {
+    require('./retention').mount(app);
     app.get('/invite/:code',(req,res) => {
         res.set({'Cache-Control':'no-store','X-Robots-Tag':'noindex','Referrer-Policy':'no-referrer'});
         const code = req.params.code;

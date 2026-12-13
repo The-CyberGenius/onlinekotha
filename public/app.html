@@ -375,6 +375,7 @@
                 <option value="">Select a chat...</option>
             </select>
 
+            <button type="button" id="archive-home" aria-haspopup="dialog"><span>My memories</span><small>Dashboard &amp; guide ↗</small></button>
             <button type="button" data-open-memories id="memory-launch" hidden>
                 <strong>Memories</strong><span>Timeline · Ask · Journal</span><span aria-hidden="true">↗</span>
             </button>
@@ -1347,9 +1348,16 @@
     <script src="/js/sample-chat-data.js?v=4" defer></script>
     <script src="/js/ai-panel.js?v=68" defer></script>
     <script src="/js/script.js?v=92" defer></script>
-    <script src="/js/upload.js?v=74" defer></script>
+    <script src="/js/upload.js?v=75" defer></script>
     <script src="/js/features.js?v=62" defer></script>
     <script src="/js/memories.js?v=1" defer></script>
+    <link rel="stylesheet" href="/css/archive-home.css?v=1">
+    <script src="/js/archive-home.js?v=1" defer></script>
+    <dialog id="archive-panel" aria-labelledby="archive-title">
+        <div class="ah-header"><img src="/img/logo.svg" alt="" width="32" height="26"><strong>OnlineKotha</strong>
+        <button type="button" aria-label="Close dashboard" class="ah-light" id="archive-close">×</button></div>
+        <div id="archive-view"></div>
+    </dialog>
     <script src="/js/dm.js?v=62" defer></script>
     <script>
         if ('serviceWorker' in navigator) {

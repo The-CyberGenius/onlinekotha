@@ -86,6 +86,9 @@ router.post('/create-checkout', requireUser, async (req, res) => {
         }
         const { checkout_url: url } = await response.json();
         if (!url || new URL(url).protocol !== 'https:') return unavailable();
+        // Telemetry must never interrupt checkout.
+        try { require('../retention').markCheckout(req.user.id); }
+        catch { console.warn('Checkout tracking unavailable'); }
         res.json({ url, checkout_url: url });
     } catch (error) {
         console.error('Dodo checkout unavailable', error.name);

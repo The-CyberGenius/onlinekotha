@@ -115,7 +115,7 @@ function createSession(userId) {
 function getSession(token) {
     if (!token) return null;
     const row = db.prepare(
-        `SELECT s.token, s.expires_at, u.id, u.email, u.plan, u.trial_expires_at, u.is_admin, u.is_suspended,
+        `SELECT s.token, s.expires_at, u.id, u.created_at, u.email, u.plan, u.trial_expires_at, u.is_admin, u.is_suspended,
                 u.display_name, u.avatar_url, u.last_active_at, u.phone, u.phone_country_code, u.phone_prompted
          FROM sessions s JOIN users u ON u.id = s.user_id
          WHERE s.token = ?`
@@ -133,6 +133,7 @@ function getSession(token) {
         token: row.token,
         user: {
             id: row.id,
+            created_at: row.created_at,
             email: row.email,
             plan: row.plan,
             trial_expires_at: row.trial_expires_at,
