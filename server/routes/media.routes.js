@@ -63,7 +63,7 @@ function getOwnerId(req, res) {
 }
 
 // Media: serve only the requesting user's files
-router.get('/*rest', requireUserOrGuest, (req, res, next) => {
+router.get('/*rest', requireUserOrGuest, async (req, res, next) => {
     const ownerId = getOwnerId(req, res);
     const rel = Array.isArray(req.params.rest)
         ? req.params.rest.join('/')
@@ -81,6 +81,7 @@ router.get('/*rest', requireUserOrGuest, (req, res, next) => {
 
     let finalFullPath = fullPath;
     if (!fs.existsSync(finalFullPath)) {
+        if (await require('../driveImport').media(req,res,ownerId,rel)) return;
         // Fallback 1: Admin or Admin Impersonating has access across any user folder
         if (req.user && (req.user.is_admin || req.user.original_admin_id)) {
             const relParts = rel.split('/');

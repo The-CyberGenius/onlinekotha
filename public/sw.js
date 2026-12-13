@@ -31,7 +31,7 @@ self.addEventListener('fetch', (e) => {
             try {
                 const form = await e.request.formData();
                 const file = form.get('files');
-                if (!file?.size || file.size > 2 * 1024 ** 3) return redirect('failed');
+                if (!file?.size || file.size > 7 * 1024 ** 3) return redirect('failed');
                 const cache = await caches.open('kotha-share');
                 // Header values must support Hindi names and emoji. Bound pending storage to the most recent share.
                 const id = Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16).padStart(8,'0')).join('');

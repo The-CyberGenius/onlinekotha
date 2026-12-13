@@ -146,7 +146,15 @@ router.get('/google', (req, res, next) => {
     })(req, res, next);
 });
 
+const driveStorage = require('./driveStorage');
+router.get('/drive-status',(req,res)=>{
+    if (!driveStorage.owner(req)) return res.sendStatus(403);
+    const cfg=driveStorage.config();
+    res.set('Cache-Control','no-store').json({connected:!!cfg,email:cfg?.email});
+});
+router.post('/drive-connect',(req,res)=>driveStorage.connect(req,res,getBaseUrl(req)+'/api/auth/google/callback'));
 router.get('/google/callback', (req, res, next) => {
+    if (String(req.query.state).startsWith('drive_')) return driveStorage.callback(req,res);
     if (!ensureStrategy(req)) return res.redirect('/login?error=auth_failed');
     const pending = req.cookies?.kotha_google;
     if (!pending?.state || pending.state !== req.query.state) return res.redirect('/login?error=auth_failed');

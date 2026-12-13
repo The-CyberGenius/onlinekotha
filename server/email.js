@@ -251,6 +251,7 @@ async function sendSignupCode(to, code) {
 }
 
 module.exports = {
+    sendMail,
     sendSignupCode,
     sendVerifyEmail,
     sendPasswordResetEmail,

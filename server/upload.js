@@ -438,10 +438,15 @@ async function finalizeChatImport({ sessionDir, finalFilePath, fileName, origina
     }
 
     if (req.user && req.user.id > 0 && req.user.plan !== 'guest') {
-        db.prepare(
-            `INSERT INTO chats (user_id, folder_name, display_name, created_at, message_count, is_group, participants)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`
-        ).run(req.user.id, folderName, finalDisplayName, Date.now(), message_count, is_group, JSON.stringify(participants));
+        const save = () => {
+            const info = db.prepare(
+                `INSERT INTO chats (user_id, folder_name, display_name, created_at, message_count, is_group, participants)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)`
+            ).run(req.user.id, folderName, finalDisplayName, Date.now(), message_count, is_group, JSON.stringify(participants));
+            if (req.attachArchive) req.attachArchive(info.lastInsertRowid);
+        };
+        try { if (req.attachArchive) db.transaction(save)(); else save(); }
+        catch (error) { rmrf(finalDir); throw error; }
     } else {
         const effectiveGuestId = guestId || (req.user && req.user.guest_id);
         const { recordGuestChatImport } = require('./guest');
@@ -676,6 +681,7 @@ async function handleCompleteMultiFiles(req, res) {
 }
 
 module.exports = {
+    TMP_DIR, checkSpace, reserveImport, finalizeChatImport,
     checkUploadQuota,
     upload,
     handleUpload,

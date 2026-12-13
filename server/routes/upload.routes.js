@@ -48,4 +48,5 @@ router.post('/file', (req, res, next) => {
 // Multi-file completion & assembly
 router.post('/files-complete', express.json(), handleCompleteMultiFiles);
 
+require('../driveImport').mount(router);
 module.exports = router;

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Weekly memories | OnlineKotha</title>
+<style>
+body{background:#edf6f3;color:#133b33;font:16px/1.6 system-ui;margin:0;padding:20px}
+main{max-width:420px;margin:10vh auto;padding:26px;border-radius:24px;background:white}
+button,a{display:inline-block;padding:12px 16px;background:#116550;color:white;border:none;border-radius:12px;font:inherit;cursor:pointer}
+a{background:none;color:#116550}button:disabled{opacity:.6}
+</style></head><body><main>
+<img src="/img/logo.svg" alt="OnlineKotha" width="42">
+<h1>Weekly memories</h1><p role="status">Open the link from your email to manage weekly memories.</p>
+<button hidden></button><a href="/app?memories=1">Open OnlineKotha</a>
+</main><script>
+const [action,key]=location.hash.slice(1).split('/');
+history.replaceState(null,'',location.pathname);
+const statusText=document.querySelector('p'), button=document.querySelector('button');
+const off=action==='unsubscribe';
+if ((off || action==='confirm') && /^[a-f0-9]{64}$/.test(key)) {
+    statusText.textContent=off?'Stop receiving weekly memories? Your saved chats will stay in your account.':'Get one email a week with archive counts and a link back to your memories. You can unsubscribe at any time.';
+    button.hidden=false;
+    button.textContent=off?'Unsubscribe':'Confirm weekly emails';
+    button.onclick=async()=>{
+        button.disabled=true;
+        try {
+            const res=await fetch('/api/weekly-link',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,key})});
+            if (!res.ok && res.status!==400) throw Error();
+            statusText.textContent=res.ok?(off?'Weekly emails are off.':'You’re subscribed. Your first reminder will arrive in a week if you have saved chats.'):'This link has expired or was already used. Manage your subscription in My memories.';
+            button.hidden=true;
+        } catch {button.disabled=false; statusText.textContent='Please try again in a moment.';}
+    };
+}
+</script></body></html>
