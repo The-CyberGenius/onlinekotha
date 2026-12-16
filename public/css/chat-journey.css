@@ -12,7 +12,7 @@
 .journey-top,.journey-note{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .journey-top [role=group]{display:flex;gap:4px;padding:4px;background:#05191691;border:1px solid #dcfff12e;border-radius:32px}
 .journey-top button{appearance:none;color:#dbece5;border:0;background:transparent;border-radius:24px;font:600 14px/1.1 system-ui;padding:0 22px;min-height:44px;cursor:pointer}
-.journey-top button:hover{background:#ffffff18}
+.journey-top button:not([aria-pressed=true]):hover{background:#ffffff18}
 .journey-top [aria-pressed=true]{background:var(--spark);color:#102927}
 .journey-top .journey-motion{border:1px solid #ffffff4a;width:44px;padding:0;flex:none}
 .journey-board :focus-visible{outline:3px solid white;outline-offset:3px}
