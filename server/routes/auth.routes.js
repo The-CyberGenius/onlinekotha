@@ -193,6 +193,11 @@ router.post('/logout', (req, res) => {
 router.use('/', oauthRouter);
 
 router.get('/me', (req, res) => {
+    res.set('Cache-Control', 'private, no-store');
+    // Public pages only need account state. Opening the app still initializes quotas.
+    if (req.query.preview === '1' && !req.user) {
+        return res.json({ user: null, is_guest: true, guest: null });
+    }
     const guestStatus = getGuestStatus(req, res);
     if (!req.user) {
         return res.json({

@@ -62,6 +62,7 @@
         }
         const m = document.getElementById('upload-modal');
         if (m) {
+            window.trackKothaEvent?.('import_opened');
             m.classList.remove('hidden');
             m.style.setProperty('display', 'flex', 'important');
             void m.offsetHeight;
@@ -134,6 +135,7 @@
     }
 
     function showError(msg) {
+        window.trackKothaEvent?.('import_error');
         if (processingTicker) {
             clearInterval(processingTicker);
             processingTicker = null;
@@ -793,6 +795,7 @@
     async function uploadFiles(files) {
         if (uploading) return;
         if (!files || !files.length) return;
+        window.trackKothaEvent?.('import_selected');
 
         if (window.__IS_GUEST__) {
             const guestStatus = window.__GUEST_STATUS__ || {};

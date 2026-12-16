@@ -1230,6 +1230,12 @@
 
             <!-- ── File Input Section (Hidden during active upload) ── -->
             <div id="upload-input-section">
+                <details class="mb-3 text-sm text-gray-700 dark:text-gray-200">
+                    <summary class="font-semibold cursor-pointer py-2">Need a file? Export a WhatsApp chat</summary>
+                    <p class="mt-2">Android · Open the chat → ⋮ → More → Export chat.</p>
+                    <p class="mt-2">iPhone · Tap the contact or group name → Export Chat.</p>
+                    <p class="mt-2">Choose Without media for a smaller file. Save it to Files, then select the TXT or ZIP here. Only upload chats you have permission to share.</p>
+                </details>
                 <div id="drop-zone"
                     class="group border border-dashed border-gray-300 dark:border-white/20 rounded-xl p-8 text-center hover:border-emerald-600 dark:hover:border-emerald-500 hover:bg-emerald-50/30 dark:hover:bg-white/[0.02] transition-colors duration-200 cursor-pointer">
                     <div class="w-11 h-11 rounded-xl bg-gray-100 dark:bg-white/5 flex items-center justify-center mx-auto mb-3.5 border border-gray-200/80 dark:border-white/10">
@@ -1291,13 +1297,7 @@
                         class="mt-2 w-full bg-gray-900 hover:bg-gray-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 text-white rounded-xl py-2 text-xs font-semibold transition cursor-pointer">Import Pasted Chat</button>
                 </div>
 
-                <details class="mt-4 text-xs text-gray-400 dark:text-gray-400">
-                    <summary class="font-semibold cursor-pointer hover:text-gray-600 dark:hover:text-gray-200 transition">How to export from WhatsApp</summary>
-                    <div class="mt-2 space-y-1.5 pl-2 text-gray-500 dark:text-gray-400 text-[11px]">
-                        <p><b class="text-gray-700 dark:text-gray-300">iPhone:</b> Open chat &gt; contact name &gt; Export Chat &gt; Without Media &gt; Save .zip</p>
-                        <p><b class="text-gray-700 dark:text-gray-300">Android:</b> Open chat &gt; 3 dots menu &gt; More &gt; Export chat &gt; Without media &gt; Save .zip</p>
-                    </div>
-                </details>
+
             </div>
 
             <!-- Legacy IDs kept hidden for backward compatibility -->
@@ -1348,7 +1348,7 @@
     <script src="/js/sample-chat-data.js?v=4" defer></script>
     <script src="/js/ai-panel.js?v=68" defer></script>
     <script src="/js/script.js?v=92" defer></script>
-    <script src="/js/upload.js?v=75" defer></script>
+    <script src="/js/upload.js?v=76" defer></script>
     <script src="/js/features.js?v=62" defer></script>
     <script src="/js/memories.js?v=1" defer></script>
     <link rel="stylesheet" href="/css/archive-home.css?v=1">
