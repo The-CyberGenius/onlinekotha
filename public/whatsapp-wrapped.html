@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WhatsApp Wrapped Generator — Spotify-Style Chat Recap Cards | OnlineKotha</title>
-    <meta name="description" content="Create interactive Spotify-style WhatsApp Chat Wrapped slides and downloadable 1080x1920 Story PNG cards for couples, best friends, and family groups right in your browser.">
+    <title>WhatsApp Wrapped Generator — Free Chat Story Cards | OnlineKotha</title>
+    <meta name="description" content="Create free interactive WhatsApp Chat Wrapped slides and downloadable 1080x1920 Story PNG cards for couples, best friends, and family groups right in your browser.">
     <link rel="canonical" href="https://www.onlinekotha.com/whatsapp-wrapped">
     <meta property="og:type" content="website">
     <meta property="og:title" content="WhatsApp Wrapped Generator — OnlineKotha">
@@ -89,11 +89,6 @@
         .dropzone.is-dragover { border-color:var(--accent); background:rgba(99,102,241,0.06); }
         .studio-wrap { margin-top:24px; display:none; grid-template-columns:1fr 340px; gap:24px; align-items:center; }
         @media(max-width:820px){ .studio-wrap{ grid-template-columns:1fr; } }
-        .story-stage { width:100%; max-width:340px; aspect-ratio:9/16; margin:0 auto; border-radius:24px; padding:24px 22px; color:#fff; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 24px 48px -16px rgba(15,23,42,0.45); position:relative; overflow:hidden; }
-        .story-bars { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
-        .story-bar { height:3px; border-radius:999px; background:rgba(255,255,255,0.28); cursor:pointer; }
-        .story-bar.active { background:#ffffff; }
-        .story-nav-row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:14px; max-width:340px; margin-left:auto; margin-right:auto; }
         .sec { padding:48px 0; border-top:1px solid var(--border); }
         .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
         @media(max-width:800px){ .grid3{grid-template-columns:1fr;} }
@@ -104,6 +99,34 @@
         #invite-note,#slide-big,#slide-desc {overflow-wrap:anywhere}
         #choices button {min-height:44px;flex:1;white-space:nowrap}
         @media(max-width:600px){.tool-box{padding:12px}.dropzone{padding:15px 8px}.hero{padding:24px 0 4px}.studio-wrap{grid-template-columns:minmax(0,1fr)}#choices button{padding:10px 6px}}
+    </style>
+    <link rel="stylesheet" href="/css/wrapped-cards.css?v=1">
+    <style>
+    :root{--bg:#faf7ed;--bg-soft:#f1f4e9;--text:#143c33;--muted:#50675d;--border:#20483d25;--accent:#14624f;--card:#fffef9}
+    html.dark{--bg:#0c1916;--bg-soft:#182f28;--card:#10231e;--text:#f8f4df;--muted:#b0c9bc;--accent:#d8fa87;--border:#9ab4a747}
+    .tool-box{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 42px;padding:clamp(18px,4vw,46px);margin-top:32px;align-items:center;max-width:1050px;border-radius:30px;box-shadow:0 15px 50px #152c230a}
+    .hero{text-align:left;padding:0}
+    h1{font:normal clamp(46px,5vw,72px)/.99 Georgia,serif;letter-spacing:-.06em}
+    h1 em{color:var(--accent)}
+    .pill{border-radius:30px;background:#dffa9c;color:#153a31;font-weight:700}
+    .lead{margin:16px 0}
+    .dropzone{padding:16px;border:1px dashed var(--accent);margin-top:10px}
+    .btn{min-height:44px;border-radius:26px;text-align:center;justify-content:center;padding:11px 16px}
+    .dropzone .btn-primary{width:100%;font-size:16px;background:#115543;color:white}
+    .dropzone .btn-secondary{padding:9px 12px;font-size:13px}
+    .studio-wrap{margin:0;grid-template-columns:minmax(0,1fr);gap:16px;text-align:center}
+    .studio-wrap label,.studio-wrap div{justify-content:center}
+    .studio-wrap .wk-row{justify-content:space-between}
+    .studio-wrap .wk-player{width:min(100%,305px,49vh)}
+    .wk-panel{padding:22px;background:var(--bg-soft);border-radius:24px}
+    #guess{grid-column:1/-1;margin-top:0!important}
+    @media(max-width:780px){
+      .tool-box{grid-template-columns:minmax(0,1fr);margin:12px auto 28px;padding:16px;gap:18px}
+      .wk-panel{padding:15px 10px}
+      .hero{text-align:center}.lead{font-size:14px}
+      .nav-links{display:none}
+      .studio-wrap .wk-player{width:min(96%,295px)}
+    }
     </style>
 </head>
 <body>
@@ -125,13 +148,13 @@
     </nav>
 
     <main class="wrap">
-        <section class="hero">
-            <span class="pill">WhatsApp Wrapped · Free · No signup</span>
-            <h1>Who texts more?</h1>
-            <p class="lead">Guess the split, then reveal your chat in seven story cards. Try a sample or choose a WhatsApp export. The preview runs on this device.</p>
-        </section>
-
-        <section class="tool-box" id="challenge" aria-label="WhatsApp Wrapped challenge">
+        <section class="tool-box" id="challenge" aria-label="Free Chat Wrapped">
+          <div>
+            <div class="hero">
+                <span class="pill">FREE · NO SIGNUP</span>
+                <h1>Your WhatsApp<br><em>Wrapped.</em></h1>
+                <p class="lead">From your longest streak to your favorite emojis. Swipe through seven cards and save the ones that feel like you.</p>
+            </div>
             <details style="margin-bottom:14px;font-size:14px">
                 <summary style="cursor:pointer;padding:10px 0">How to get your chat file</summary>
                 <p>Android · Open the chat → ⋮ → More → Export chat.</p>
@@ -141,16 +164,40 @@
             <div class="dropzone" id="dropzone" onclick="document.getElementById('wr-input').click()">
                 <input type="file" id="wr-input" onclick="event.stopPropagation()" accept=".txt,.zip" hidden>
                 <div style="font-weight:600;font-size:15px;margin-bottom:6px;">Choose a WhatsApp TXT or ZIP · Up to 64 MB</div>
-                <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Preview only. Nothing is imported into your account.</p>
+                <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">The preview stays on this device. Names are hidden by default.</p>
                 <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-primary" onclick="event.stopPropagation();document.getElementById('wr-input').click()">Use my chat</button>
-                    <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();loadSampleDeck('couple')">Sample: Couple</button>
-                    <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();loadSampleDeck('friends')">Sample: Best Friends</button>
-                    <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();loadSampleDeck('family')">Sample: Family</button>
+                    <button type="button" class="btn btn-primary" onclick="event.stopPropagation();document.getElementById('wr-input').click()">Choose my chat →</button>
+                    <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();loadSampleDeck('couple')">Couple</button>
+                    <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();loadSampleDeck('friends')">Friends</button>
+                    <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();loadSampleDeck('family')">Family</button>
                 </div>
                 <div id="wr-status" role="status" style="font-size:12px;color:var(--accent);margin-top:10px;display:none;"></div>
             </div>
 
+            <p style="margin-top:14px;font-size:13px;color:var(--muted)">Have a larger export? <a href="/app?action=import" style="color:var(--accent)">Upload to the full app</a></p>
+          </div>
+            <div class="studio-wrap wk-panel notranslate" translate="no" id="studio-wrap">
+                <div class="wk-player" id="deck"></div>
+                <div>
+                    <div style="margin-bottom:16px;">
+                        <h2 id="wr-deck-title" style="font-size:1.35rem;font-weight:700;margin-bottom:6px;">Your Chat Wrapped</h2>
+                        <p id="wr-deck-sub" style="font-size:13.5px;color:var(--muted);">7 story slides built from your conversation history.</p>
+                    </div>
+                    <a href="#guess" id="play-split" style="color:var(--accent);font-weight:700;font-size:14px">Play the texting challenge ↓</a>
+                    <div style="display:flex;flex-direction:column;gap:12px;margin:12px 0 18px;">
+                        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;cursor:pointer;">
+                            <input type="checkbox" id="wr-hide-names" checked>
+                            <span>Hide names on cards and downloads</span>
+                        </label>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                        <button type="button" id="wr-download-btn" class="btn btn-primary">Save PNG</button>
+                        <button type="button" id="wr-share-btn" class="btn btn-secondary">Share card</button>
+                        <button type="button" id="wr-handoff-btn" class="btn btn-secondary">Explore sample in app →</button>
+                    </div>
+                </div>
+
+            </div>
             <div id="guess" hidden tabindex="-1" style="scroll-margin-top:86px;background:#103c34;color:white;border-radius:18px;padding:20px;margin-top:18px">
                 <small id="guess-source" style="color:#adf1d0;font-weight:600"></small>
                 <h2 style="font-size:1.25rem;margin:8px 0">How evenly did you text?</h2>
@@ -163,71 +210,6 @@
                 <div aria-live="polite" id="split-result"></div>
                 <button type="button" id="invite" class="btn" style="margin-top:12px;min-height:44px;background:#b8f4d4;color:#103c34">Copy challenge link</button>
                 <small style="display:block;margin-top:8px" id="invite-note" role="status">The link contains no chat data or scores.</small>
-            </div>
-            <div class="studio-wrap notranslate" translate="no" id="studio-wrap">
-                <div>
-                    <div style="margin-bottom:16px;">
-                        <h2 id="wr-deck-title" style="font-size:1.35rem;font-weight:700;margin-bottom:6px;">Your Chat Wrapped</h2>
-                        <p id="wr-deck-sub" style="font-size:13.5px;color:var(--muted);">7 story slides built from your conversation history.</p>
-                    </div>
-                    <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:18px;">
-                        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;cursor:pointer;">
-                            <input type="checkbox" id="wr-hide-names" checked>
-                            <span>Hide names on cards and downloads</span>
-                        </label>
-                    </div>
-                    <div style="display:flex;flex-wrap:wrap;gap:10px;">
-                        <button type="button" id="wr-download-btn" class="btn btn-primary">Download 1080&times;1920 PNG</button>
-                        <button type="button" id="wr-share-btn" class="btn btn-secondary">Share on WhatsApp / Status</button>
-                        <button type="button" id="wr-handoff-btn" class="btn btn-secondary">Explore sample in app →</button>
-                    </div>
-                </div>
-
-                <div>
-                    <div class="story-stage" id="story-stage">
-                        <div class="story-bars" id="story-bars"></div>
-                        <div style="margin:auto 0;">
-                            <div id="slide-eyebrow" style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;opacity:0.8;margin-bottom:10px;">THE NUMBERS</div>
-                            <div id="slide-big" style="font-size:2.7rem;font-weight:800;letter-spacing:-0.03em;line-height:1.08;margin-bottom:12px;">0</div>
-                            <div id="slide-desc" style="font-size:14.5px;opacity:0.92;line-height:1.5;"></div>
-                        </div>
-                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:0.75;border-top:1px solid rgba(255,255,255,0.2);padding-top:12px;">
-                            <span id="slide-footer">onlinekotha.com</span>
-                            <span id="slide-counter">1 / 7</span>
-                        </div>
-                    </div>
-                    <div class="story-nav-row">
-                        <button type="button" id="slide-prev" class="btn btn-secondary" style="padding:7px 14px;font-size:12.5px;">&larr; Prev</button>
-                        <button type="button" id="slide-next" class="btn btn-secondary" style="padding:7px 14px;font-size:12.5px;">Next &rarr;</button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="sec">
-            <h2 style="font-size:1.6rem;font-weight:700;margin-bottom:20px;text-align:center;">Inside OnlineKotha Chat Wrapped (Web &amp; Mobile)</h2>
-            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-bottom:28px; align-items:center;">
-                <div style="border-radius:16px; overflow:hidden; border:1px solid var(--border); background:#0d1017;">
-                    <img src="/img/feature-wrapped.webp" alt="Desktop Chat Wrapped slide card preview" width="832" height="568" loading="lazy" style="width:100%; height:auto; display:block;">
-                </div>
-                <div style="max-width:210px; margin:0 auto; border-radius:22px; overflow:hidden; border:2px solid var(--border); background:#0d1017;">
-                    <img src="/img/feature-mobile-wrapped.webp" alt="Mobile 9:16 Chat Wrapped Story preview" width="473" height="1024" loading="lazy" style="width:100%; height:auto; display:block;">
-                </div>
-            </div>
-            <h2 style="font-size:1.45rem;font-weight:700;margin-bottom:18px;text-align:center;">Included Inside Every Chat Wrapped</h2>
-            <div class="grid3">
-                <div class="card">
-                    <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">Couples &amp; Anniversaries</h3>
-                    <p style="font-size:13.5px;color:var(--muted);">Reveal total love/heart emojis, longest unbroken texting streak, and who usually starts the day first.</p>
-                </div>
-                <div class="card">
-                    <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">Best Friends &amp; Squad Groups</h3>
-                    <p style="font-size:13.5px;color:var(--muted);">See group chat message rankings, late-night chaos hours, and signature emojis across multi-year groups.</p>
-                </div>
-                <div class="card">
-                    <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px;">1080&times;1920 PNG Card Studio</h3>
-                    <p style="font-size:13.5px;color:var(--muted);">Download high-resolution Story cards with privacy name-masking ready for WhatsApp Status and Instagram Stories.</p>
-                </div>
             </div>
         </section>
     </main>
@@ -245,6 +227,7 @@
         </div>
     </footer>
 
+    <script src="/js/wrapped-cards.js?v=1"></script>
     <script>
         document.getElementById('yr').textContent = new Date().getFullYear();
         document.getElementById('tool-theme-btn')?.addEventListener('click', () => {
@@ -257,20 +240,7 @@
 
         let selection = 0;
         let activeFile = null;
-        let currentSlides = [];
-        let slideIdx = 0;
-        let latestStats = null;
-
-        const PALETTES = [
-            ['#0f172a', '#1e3a8a'],
-            ['#064e3b', '#047857'],
-            ['#1e1b4b', '#4338ca'],
-            ['#3f1d2b', '#be185d'],
-            ['#0c4a6e', '#0369a1'],
-            ['#14532d', '#15803d'],
-            ['#18181b', '#312e81']
-        ];
-
+        let player, latestStats, worker;
         function setWrStatus(msg) {
             const el = document.getElementById('wr-status');
             if (!el) return;
@@ -279,7 +249,7 @@
         }
 
         function computeWrappedFromText(text, label) {
-            const lines = text.split(/\r?\n/);
+            const lines = text.matchAll(/[^\r\n]+/g);
             const dPat = '(?:\\d{4}[年년]\\s*\\d{1,2}[月월]\\s*\\d{1,2}[日일](?:\\([^)]{1,4}\\))?|\\d{1,4}\\s*[\\/\\.\\-]\\s*\\d{1,2}\\s*[\\/\\.\\-]\\s*\\d{2,4}\\.?)';
             const mPat = 'AM|PM|am|pm|a\\.\\s*m\\.|p\\.\\s*m\\.|上午|下午|午後|午前|오전|오후|ص|م';
             const tPat = `(?:(?:${mPat})\\s*)?\\d{1,2}[:\\.]\\d{2}(?:[:\\.]\\d{2})?(?:\\s*(?:${mPat}))?`;
@@ -290,11 +260,11 @@
             const hours = new Array(24).fill(0);
             const weekdays = new Array(7).fill(0);
             const emojiCounts = {};
-            const daySet = new Set();
+            const daySet = new Set(), dayTotals=new Map();
             const starters = Object.create(null);
             let total = 0, nightCount = 0, lastDay = '';
 
-            for (const rawLine of lines) {
+            for (const [rawLine] of lines) {
                 const line = rawLine.replace(/[\uFEFF\u200E\u200F\u200B\u202A-\u202E\u2060\u2066-\u2069]/g, '').replace(/[\u202F\u00A0\u2000-\u200A\u205F\u3000]/g, ' ');
                 const m = line.match(bracketRx) || line.match(dashRx);
                 if (!m) continue;
@@ -314,29 +284,36 @@
                     hours[h]++;
                     if (h >= 23 || h < 5) nightCount++;
                 }
-                const dp = rawD.split(/[\/.\-]/);
-                if (dp.length === 3) {
-                    let p0 = parseInt(dp[0], 10), p1 = parseInt(dp[1], 10), y = dp[2].length === 2 ? 2000 + parseInt(dp[2], 10) : parseInt(dp[2], 10);
-                    if (p1 > 12) { const t = p0; p0 = p1; p1 = t; }
-                    const dt = new Date(y, p1 - 1, p0);
-                    if (!isNaN(dt.getTime())) weekdays[dt.getDay()]++;
-                }
+                dayTotals.set(rawD,(dayTotals.get(rawD)||0)+1);
                 const ems = body.match(emojiRx);
                 if (ems) ems.forEach(e => { emojiCounts[e] = (emojiCounts[e] || 0) + 1; });
             }
             if (!total) {
-                setWrStatus('No WhatsApp timestamps matched in this file.');
+
                 return null;
             }
-            setWrStatus('');
             const topSenders = Object.entries(senders).sort((a, b) => b[1] - a[1]);
             const topStarter = Object.entries(starters).sort((a, b) => b[1] - a[1])[0] || topSenders[0];
-            let peakH = 0;
-            hours.forEach((c, i) => { if (c > hours[peakH]) peakH = i; });
-            const peakHrFmt = ((peakH % 12) || 12) + ':00 ' + (peakH >= 12 ? 'PM' : 'AM');
-            const wdNames = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
-            let peakW = 0;
-            weekdays.forEach((c, i) => { if (c > weekdays[peakW]) peakW = i; });
+            const dates = [...daySet].map(key=>key.split(/[^0-9]+/).filter(Boolean).map(Number));
+            const us = dates.some(d=>d[0]<=12 && d[1]>12);
+            const days = new Set();
+            let di=0;
+            const totals=[...dayTotals.values()];
+            for(const d of dates){
+                const count=totals[di++];
+                if(d.length<3)continue;
+                let [dd,mm,yy]=d;
+                if(dd>999)[yy,mm,dd]=d;
+                else if(us)[mm,dd]=d;
+                if(yy<100)yy+=2000;
+                const serial=Date.UTC(yy,mm-1,dd)/86400000;
+                days.add(serial);
+                weekdays[((serial+4)%7+7)%7]+=count;
+            }
+            let streak=0,run=0,last=-Infinity;
+            for(const n of [...days].sort((a,b)=>a-b)){
+                run=n===last+1?run+1:1;last=n;streak=Math.max(run,streak);
+            }
             const topEmojis = Object.entries(emojiCounts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(e => e[0]);
             return {
                 label,
@@ -344,59 +321,36 @@
                 daysCount: daySet.size || 1,
                 topSenders,
                 topStarter,
-                peakHrFmt,
+                hours,weekdays,streak,
                 nightCount,
-                peakDayName: wdNames[peakW],
+
                 topEmojis
             };
         }
 
-        function buildSlides(stats, hideNames) {
-            const mask = (n, i) => hideNames ? ('Person ' + String.fromCharCode(65 + i)) : n;
-            const s1 = mask(stats.topSenders[0] ? stats.topSenders[0][0] : 'Person A', 0);
-            const s2 = mask(stats.topSenders[1] ? stats.topSenders[1][0] : 'Person B', 1);
-            const starterIdx = stats.topSenders.findIndex(x => x[0] === (stats.topStarter && stats.topStarter[0]));
-            const starterName = mask(stats.topStarter ? stats.topStarter[0] : s1, starterIdx >= 0 ? starterIdx : 0);
-            const starterPct = stats.daysCount ? Math.min(100, Math.round(((stats.topStarter ? stats.topStarter[1] : 1) / stats.daysCount) * 100)) : 50;
-
-            return [
-                { eyebrow: 'THE NUMBERS', big: stats.total.toLocaleString(), desc: 'messages shared across ' + stats.daysCount.toLocaleString() + ' active days together.', sub: hideNames ? "OnlineKotha" : stats.label },
-                { eyebrow: 'WHO TEXTED FIRST', big: starterName, desc: 'sent the first message on ' + starterPct + '% of active days.', sub: s1 + ' & ' + s2 },
-                { eyebrow: 'NIGHT OWL HOUR', big: stats.peakHrFmt, desc: 'your peak texting hour — with ' + stats.nightCount.toLocaleString() + ' late-night messages sent after 11 PM.', sub: 'Peak Hour' },
-                { eyebrow: 'FAVORITE DAY', big: stats.peakDayName, desc: 'was officially your busiest day of the week to talk.', sub: 'Weekly Rhythm' },
-                { eyebrow: 'SIGNATURE VIBES', big: stats.topEmojis.slice(0, 3).join(' ') || '0', desc: stats.topEmojis.length ? 'your most used emojis.' : 'emojis found in this export.', sub: 'Top Reactions' },
-                { eyebrow: 'TOP CONTRIBUTORS', big: stats.topSenders[0] ? Math.round((stats.topSenders[0][1] / stats.total) * 100) + '%' : '100%', desc: s1 + ' sent ' + (stats.topSenders[0] ? stats.topSenders[0][1].toLocaleString() : stats.total) + ' messages' + (stats.topSenders[1] ? ' alongside ' + s2 + '.' : '.'), sub: 'Balance' },
-                { eyebrow: 'MEMORY ARCHIVE', big: stats.daysCount + ' Days', desc: 'of stories worth keeping close forever. Talk to your AI companion anytime on OnlineKotha.', sub: 'onlinekotha.com' }
-            ];
+        // Aggregate large exports off the UI thread. Only counts and sender labels return.
+        async function analyze(text) {
+            if (!window.Worker || text.length < 150000) return computeWrappedFromText(text,'My chat');
+            const src = computeWrappedFromText.toString() + "\nself.onmessage=e=>postMessage(computeWrappedFromText(e.data,'My chat'));";
+            const url = URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+            let job;
+            try {
+                job = new Worker(url);
+                worker = job;
+                return await new Promise((resolve,reject)=>{
+                    job.cancel=()=>{ job.terminate(); resolve(null); };
+                    job.onmessage=e=>resolve(e.data);
+                    job.onerror=reject;
+                    job.postMessage(text);
+                });
+            } catch {
+                return computeWrappedFromText(text,'My chat');
+            } finally {
+                job?.terminate();
+                if(worker===job)worker=null;
+                URL.revokeObjectURL(url);
+            }
         }
-
-        function renderSlide() {
-            if (!latestStats) return;
-            const hideNames = document.getElementById('wr-hide-names').checked;
-            currentSlides = buildSlides(latestStats, hideNames);
-            if (slideIdx < 0) slideIdx = currentSlides.length - 1;
-            if (slideIdx >= currentSlides.length) slideIdx = 0;
-
-            const s = currentSlides[slideIdx];
-            const pal = PALETTES[slideIdx % PALETTES.length];
-            const stage = document.getElementById('story-stage');
-            stage.style.background = 'linear-gradient(155deg, ' + pal[0] + ', ' + pal[1] + ')';
-            document.getElementById('slide-eyebrow').textContent = s.eyebrow;
-            document.getElementById('slide-big').textContent = s.big;
-            document.getElementById('slide-desc').textContent = s.desc;
-            document.getElementById('slide-footer').textContent = hideNames ? 'onlinekotha.com' : s.sub;
-            document.getElementById('slide-counter').textContent = (slideIdx + 1) + ' / ' + currentSlides.length;
-
-            const bars = document.getElementById('story-bars');
-            bars.innerHTML = '';
-            currentSlides.forEach((_, idx) => {
-                const b = document.createElement('div');
-                b.className = 'story-bar' + (idx <= slideIdx ? ' active' : '');
-                b.onclick = () => { slideIdx = idx; renderSlide(); };
-                bars.appendChild(b);
-            });
-        }
-
         const quiz = document.getElementById('guess');
         const choices = [...document.querySelectorAll('#choices button')];
         const splitResult = document.getElementById('split-result');
@@ -422,9 +376,9 @@
             bar.style.background = 'linear-gradient(90deg,#99efcf '+pct+'%,#efbc78 '+pct+'%)';
             const verdict = document.createElement('b');
             verdict.textContent = (right === index ? 'You got it! ' : 'The split was ') + pct + '% vs ' + (100-pct) + '%';
-            splitResult.replaceChildren(verdict,bar,'Across '+latestStats.total.toLocaleString()+' messages. Uncheck “Hide names” below to see who sent more.');
-            slideIdx = 5;
-            renderSlide();
+            splitResult.replaceChildren(verdict,bar,'Across '+latestStats.total.toLocaleString()+' messages. Uncheck “Hide names” on the card to see who sent more.');
+            player.show(5);
+            document.getElementById('studio-wrap').scrollIntoView({block:'start'});
             window.trackKothaEvent?.(activeFile ? 'wrapped_personal_play' : 'wrapped_sample_play');
         }));
 
@@ -436,96 +390,24 @@
             document.getElementById('wr-handoff-btn').textContent = personal ? 'Upload to OnlineKotha for AI →' : 'Explore sample in app →';
             document.getElementById('wr-hide-names').checked = true;
             quiz.hidden = stats.topSenders.length !== 2;
+            document.getElementById('play-split').hidden=quiz.hidden;
             document.getElementById('guess-source').textContent = personal ? 'YOUR CHAT · ON THIS DEVICE' : 'SAMPLE · '+stats.label;
             choices.forEach(btn => {btn.disabled = false; btn.removeAttribute('style');});
             splitResult.replaceChildren();
             inviteNote.textContent = 'The link contains no chat data or scores.';
-            slideIdx = 0;
+            setWrStatus('');
             document.getElementById('wr-deck-title').textContent = personal ? 'Your Chat Wrapped' : 'Sample · ' + stats.label;
-            document.getElementById('wr-deck-sub').textContent = stats.total.toLocaleString() + ' messages analyzed locally across ' + stats.daysCount.toLocaleString() + ' active days.';
+            document.getElementById('wr-deck-sub').textContent = stats.total.toLocaleString() + ' messages analyzed locally across ' + stats.daysCount.toLocaleString() + ' active days. Swipe or tap a card.';
             document.getElementById('studio-wrap').style.display = 'grid';
-            renderSlide();
+            player=KothaCards.mount(document.getElementById('deck'),stats,personal?'CHAT WRAPPED':'SAMPLE');
         }
-
-        document.getElementById('slide-prev').addEventListener('click', () => { slideIdx--; renderSlide(); });
-        document.getElementById('slide-next').addEventListener('click', () => { slideIdx++; renderSlide(); });
-        document.getElementById('wr-hide-names').addEventListener('change', renderSlide);
-
-        function renderWrappedCardCanvas() {
-            if (!currentSlides.length) return null;
-            const s = currentSlides[slideIdx];
-            const pal = PALETTES[slideIdx % PALETTES.length];
-            const canvas = document.createElement('canvas');
-            canvas.width = 1080;
-            canvas.height = 1920;
-            const ctx = canvas.getContext('2d');
-            const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
-            grad.addColorStop(0, pal[0]);
-            grad.addColorStop(1, pal[1]);
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, 1080, 1920);
-
-            ctx.fillStyle = 'rgba(255,255,255,0.78)';
-            ctx.font = 'bold 34px Inter, sans-serif';
-            ctx.fillText(s.eyebrow, 96, 620);
-
-            ctx.fillStyle = '#ffffff';
-            ctx.font = '800 132px Inter, sans-serif';
-            ctx.fillText(String(s.big).slice(0, 16), 96, 800);
-
-            ctx.font = '500 46px Inter, sans-serif';
-            ctx.fillStyle = 'rgba(255,255,255,0.92)';
-            const words = s.desc.split(' ');
-            let line = '', y = 920;
-            for (const w of words) {
-                const test = line ? line + ' ' + w : w;
-                if (ctx.measureText(test).width > 880) {
-                    ctx.fillText(line, 96, y);
-                    line = w;
-                    y += 68;
-                } else {
-                    line = test;
-                }
-            }
-            if (line) ctx.fillText(line, 96, y);
-
-            ctx.fillStyle = 'rgba(255,255,255,0.68)';
-            ctx.font = '600 32px Inter, sans-serif';
-            ctx.fillText('Make yours free · onlinekotha.com/whatsapp-wrapped', 96, 1780);
-            return canvas;
+        document.getElementById('wr-hide-names').onchange=e=>player.mask(e.target.checked);
+        for (const kind of ['download','share']) {
+            document.getElementById('wr-'+kind+'-btn').onclick=async()=>{
+                try { await KothaCards.save(player,kind==='share'); }
+                catch { setWrStatus('Could not save this card. Please try again.'); }
+            };
         }
-
-        function triggerPngDownload(canvas) {
-            const a = document.createElement('a');
-            a.download = 'kotha-wrapped-slide-' + (slideIdx + 1) + '.png';
-            a.href = canvas.toDataURL('image/png');
-            a.click();
-        }
-
-        document.getElementById('wr-download-btn').addEventListener('click', () => {
-            const canvas = renderWrappedCardCanvas();
-            if (canvas) triggerPngDownload(canvas);
-        });
-
-        document.getElementById('wr-share-btn')?.addEventListener('click', async () => {
-            const canvas = renderWrappedCardCanvas();
-            if (!canvas) return;
-            const shareText = 'Who texts more? Guess your split on OnlineKotha. https://www.onlinekotha.com/whatsapp-wrapped?utm_source=story&utm_campaign=guess_split#challenge';
-            try {
-                const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-                if (blob && navigator.canShare) {
-                    const file = new File([blob], 'whatsapp-wrapped.png', { type: 'image/png' });
-                    if (navigator.canShare({ files: [file] })) {
-                        await navigator.share({ files: [file], title: 'WhatsApp Chat Wrapped', text: shareText });
-                        return;
-                    }
-                }
-            } catch (e) {
-                if (e && e.name === 'AbortError') return;
-            }
-            triggerPngDownload(canvas);
-            window.open('https://wa.me/?text=' + encodeURIComponent(shareText), '_blank', 'noopener');
-        });
 
         async function loadJSZipLazy() {
             if (window.JSZip) return window.JSZip;
@@ -542,11 +424,13 @@
 
         async function handleFileInput(file) {
             if (!file) return;
+            worker?.cancel();
             const ticket = ++selection;
             activeFile = null;
             quiz.hidden = true;
             document.getElementById('studio-wrap').style.display = 'none';
             let text;
+            setWrStatus('Reading on this device…');
             if (file.size > 64 * 1024 * 1024) {
                 setWrStatus('For a quick preview, export without media and choose a file under 64 MB. Larger imports are available in the full app.');
                 return;
@@ -585,11 +469,13 @@
                     text = await file.text();
                 }
                 if (selection !== ticket) return;
-                const stats = computeWrappedFromText(text, 'My chat');
-                if (!stats) return;
+                setWrStatus('Finding your highlights…');
+                const stats = await analyze(text);
+                if (selection !== ticket) return;
+                if (!stats) return setWrStatus('No messages found. Choose a WhatsApp chat export.');
                 activeFile = file;
                 openDeck(stats);
-                (quiz.hidden ? document.getElementById('studio-wrap') : quiz).scrollIntoView({block:'start'});
+                document.getElementById('studio-wrap').scrollIntoView({block:'start'});
             } catch (e) {
                 if (ticket === selection) setWrStatus('Could not read this file. Try exporting again without media.');
             }
@@ -641,6 +527,7 @@
         });
 
         window.loadSampleDeck = function (kind, initial = false) {
+            worker?.cancel();
             selection++;
             activeFile = null;
             const samples = {
@@ -675,7 +562,7 @@
             };
             const pick = samples[kind] || samples.couple;
             openDeck(computeWrappedFromText(pick.txt, pick.label));
-            if (!initial) (quiz.hidden ? document.getElementById('studio-wrap') : quiz).scrollIntoView({block:'start'});
+            if (!initial) document.getElementById('studio-wrap').scrollIntoView({block:'start'});
         };
         window.loadSampleDeck('couple', true);
     </script>

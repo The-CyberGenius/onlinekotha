@@ -562,7 +562,7 @@
         const totalMessages = messages.length;
 
         // Sender breakdown
-        const senderCounts = {};
+        const senderCounts = Object.create(null);
         messages.forEach(m => {
             if (m.sender) senderCounts[m.sender] = (senderCounts[m.sender] || 0) + 1;
         });
@@ -584,9 +584,11 @@
         );
 
         // Peak time
+        const hours = Array(24).fill(0);
         const tc = { morning: 0, afternoon: 0, evening: 0, night: 0 };
         messages.forEach(m => {
             const h = getHour(m.time);
+            if (h >= 0 && h < 24) hours[h]++;
             if (h >= 6 && h < 12) tc.morning++;
             else if (h >= 12 && h < 17) tc.afternoon++;
             else if (h >= 17 && h < 22) tc.evening++;
@@ -740,10 +742,12 @@
 
         // Who texts first (by date — first message of each day)
         let s1First = 0, s2First = 0;
+        const openers = new Map();
         const seenDates = new Set();
         messages.forEach(m => {
             if (m.date && !seenDates.has(m.date)) {
                 seenDates.add(m.date);
+                openers.set(m.sender,(openers.get(m.sender)||0)+1);
                 if (m.sender === s1[0]) s1First++;
                 else s2First++;
             }
@@ -753,6 +757,9 @@
         const longestMsgPreview = longestMsg.length > 80 ? longestMsg.slice(0, 77) + '...' : longestMsg;
 
         return {
+            cardStats:{total:totalMessages,daysCount:totalDays,streak:maxStreak,topSenders:sorted,
+                topStarter:[...openers].sort((a,b)=>b[1]-a[1])[0]||[s1[0],0],
+                hours,weekdays:dayCounts,topEmojis,nightCount:hours[23]+hours.slice(0,5).reduce((a,b)=>a+b,0)},
             totalMessages, otherName,
             sender1Name: s1[0], sender1Percent: s1Pct,
             sender2Name: s2[0], sender2Percent: s2Pct,
@@ -998,6 +1005,36 @@
         return storyLoad;
     }
 
+    async function openRecap(stats,msgs,chat) {
+        const more=async()=>{
+            await loadStoryEngine();
+            if(window.kothaGetCurrentChat()!==chat)return;
+            if(window.StoryEngine)window.StoryEngine.launch(stats,msgs,chat);
+            else showToast('Could not load additional stories.');
+        };
+        if(!window.KothaCards || !window.HTMLDialogElement)return more();
+        if(document.querySelector('.wk-modal'))return;
+        const modal=document.createElement('dialog');
+        modal.className='wk-modal notranslate';
+        modal.setAttribute('aria-label','Chat Wrapped');
+        modal.innerHTML=`<div class="wk-player"></div>
+            <div class="wk-actions"><button>Save PNG</button><button>Share</button><button>Close</button></div>
+            <div style="display:flex;align-items:center;justify-content:space-evenly;font-size:14px">
+            <label><input type="checkbox" checked> Hide names</label>
+            <button style="min-height:44px;color:inherit;text-decoration:underline">More stories →</button></div>`;
+        const player=window.KothaCards.mount(modal.querySelector('.wk-player'),stats.cardStats,stats.monthLabel);
+        const [save,share,close]=modal.querySelectorAll('.wk-actions button');
+        const send=share=>window.KothaCards.save(player,share).catch(()=>showToast('Could not save this card.'));
+        save.onclick=()=>send(false);
+        share.onclick=()=>send(true);
+        close.onclick=()=>modal.close();
+        modal.querySelector('input').onchange=e=>player.mask(e.target.checked);
+        modal.querySelector('label + button').onclick=()=>{modal.close();more();};
+        modal.onclose=()=>modal.remove();
+        document.body.append(modal);
+        modal.showModal();
+    }
+
     // ── Launch Wrapped ──
     window.kothaMonthlyWrapped = month => launchWrapped(month);
     async function launchWrapped(period) {
@@ -1027,13 +1064,13 @@
                 await new Promise(r => setTimeout(r, 80));
             }
             if (!loader?.isConnected) return;
-            await loadStoryEngine();
+            if(!window.KothaCards || !window.HTMLDialogElement) await loadStoryEngine();
             if (!loader.isConnected) return;
         } finally {
             loader?.remove();
         }
         if (window.kothaLoadedChat !== targetChat || window.kothaGetCurrentChat() !== targetChat) return;
-        if (!window.StoryEngine) { showToast('Could not load Wrapped. Please try again.'); return; }
+        if (!window.KothaCards && !window.StoryEngine) { showToast('Could not load Wrapped. Please try again.'); return; }
 
         const raw = window.kothaGetAllMessages();
         if (!raw?.length) { showToast('Open a chat first!'); return; }
@@ -1042,7 +1079,7 @@
             if (selected.length < 5) return showToast('Choose a month with at least five messages.');
             const stats = computeWrappedStats(selected);
             stats.monthLabel = new Date(month+'-01T12:00:00').toLocaleDateString('en',{month:'short',year:'numeric'});
-            return window.StoryEngine.launch(stats,selected,targetChat);
+            return openRecap(stats,selected,targetChat);
         }
         let result = wrappedResults.get(raw);
         if (!result || result.length !== raw.length || result.chat !== targetChat) {
@@ -1052,7 +1089,7 @@
             result = { chat: targetChat, length: raw.length, msgs, stats };
             wrappedResults.set(raw, result);
         }
-        window.StoryEngine.launch(result.stats, result.msgs, targetChat);
+        openRecap(result.stats, result.msgs, targetChat);
     }
 
     function exportStatsCanvas(stats, action) {
