@@ -1,0 +1,13 @@
+.wk-player{width:min(100%,315px);margin:auto;min-width:0;touch-action:pan-y}
+.wk-player canvas{width:100%;height:auto;display:block;aspect-ratio:9/16;border-radius:22px;box-shadow:0 14px 38px #06131630;cursor:pointer;touch-action:pan-y}
+.wk-row{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:12px}
+.wk-row span{font:700 10px/1.4 system-ui;letter-spacing:.045em;text-align:center}
+.wk-row button,.wk-actions button{font:600 14px/1 system-ui;color:inherit;min-height:44px;min-width:44px;border-radius:24px;background:transparent;border:1px solid currentColor;cursor:pointer}
+.wk-row button{font-size:21px}
+.wk-row button:hover,.wk-actions button:hover{background:#8b9e8b33}
+dialog.wk-modal{box-sizing:border-box;position:fixed;inset:0;margin:auto;background:#101e1c;color:#fff9ea;border:0;border-radius:24px;padding:14px;width:min(96vw,460px);max-height:98dvh;overflow:auto}
+.wk-modal::backdrop{background:#04100ee8}
+.wk-modal .wk-player{width:min(100%,max(160px,calc((96dvh - 212px)*.5625)))}
+.wk-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.wk-actions button{padding:0 15px}
+.wk-actions button:first-child{background:#d8fa87;color:#172d29;border:0}

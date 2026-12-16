@@ -3601,6 +3601,8 @@
     </style>
 <link rel="stylesheet" href="/css/access.css?v=1">
     <script src="/js/access.js?v=1" defer></script>
+<link rel="stylesheet" href="/css/wrapped-cards.css?v=1">
+    <script defer src="/js/wrapped-cards.js?v=1"></script>
 </head>
 
 <body>
@@ -3743,7 +3745,7 @@
                         <button type="button" aria-pressed="false">Alex</button>
                     </div>
                     <div id="guess-reveal" aria-live="polite"></div>
-                    <a href="/whatsapp-wrapped#challenge" id="guess-own" style="display:block;color:var(--pine);font-weight:650;padding:10px 0 12px;text-decoration:underline;text-underline-offset:4px">Try with my chat · No upload →</a>
+                    <a href="/whatsapp-wrapped#challenge" id="guess-own" style="display:block;color:var(--pine);font-weight:650;padding:10px 0 12px;text-decoration:underline;text-underline-offset:4px">Make my free Chat Wrapped →</a>
                     <small>Read a moment from their chat</small>
                     <div class="moment-buttons" role="group" aria-label="Choose a memory">
                         <button type="button" aria-pressed="false">First text</button>
@@ -3827,18 +3829,18 @@
             <!-- Real Desktop + Mobile App Showcase & Interactive Wrapped Toggle (Rising below Hero Scene) -->
             <div class="mockup-wrapper" id="demo-story-mockup" style="margin-top:28px;">
                 <div class="hero-stage-tabs" role="tablist" aria-label="Product preview mode">
-                    <button type="button" class="hero-stage-tab active" role="tab" aria-selected="true" data-stage="app" onclick="switchHeroShowcase('app')">
+                    <button type="button" class="hero-stage-tab" role="tab" aria-selected="false" data-stage="app" onclick="switchHeroShowcase('app')">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                        <span>Live App (Desktop + Mobile)</span>
+                        <span>Inside the app</span>
                     </button>
-                    <button type="button" class="hero-stage-tab" role="tab" aria-selected="false" data-stage="wrapped" onclick="switchHeroShowcase('wrapped')">
+                    <button type="button" class="hero-stage-tab active" role="tab" aria-selected="true" data-stage="wrapped" onclick="switchHeroShowcase('wrapped')">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                        <span>7-Slide Chat Wrapped</span>
+                        <span>Free Chat Wrapped</span>
                     </button>
                 </div>
 
                 <!-- Mode 1: Real Desktop + Mobile Interactive Feature Cinema inside Apple Liquid Glass Frames -->
-                <div class="hero-stage-pane active" id="hero-stage-app">
+                <div class="hero-stage-pane" id="hero-stage-app">
                     <div class="hero-device-stage">
                         <a href="/app?action=demo" class="hero-desktop-shell" title="Open live interactive Sarah &amp; Alex sample chat">
                             <div class="hero-desktop-img-wrap" id="hero-desktop-wrap">
@@ -3930,157 +3932,30 @@
                     </div>
                 </div>
 
-                <!-- Mode 2: Interactive Virtual Phone Mockup Showcase (7-Slide Wrapped Preview) -->
-                <div class="hero-stage-pane" id="hero-stage-wrapped">
-                    <div class="wrapped-hud-pill">
-                        <span class="hud-beacon" aria-hidden="true"></span>
-                        <span>Interactive 7-Slide Chat Wrapped Preview</span>
-                    </div>
-
-                    <div class="phone-presentation-wrapper">
-                    <!-- Realistic Titanium Phone Mockup Chassis -->
-                    <div class="phone-mockup" id="landing-phone-mockup">
-                        <span class="phone-hw-btn phone-hw-action" aria-hidden="true"></span>
-                        <span class="phone-hw-btn phone-hw-vol-up" aria-hidden="true"></span>
-                        <span class="phone-hw-btn phone-hw-vol-down" aria-hidden="true"></span>
-                        <span class="phone-hw-btn phone-hw-power" aria-hidden="true"></span>
-                        <div class="phone-screen" id="phone-screen-container">
-                            <!-- Authentic iOS Status Bar & Home Indicator -->
-                            <div class="ios-status-bar" aria-hidden="true">
-                                <span>9:41</span>
-                                <span style="display:inline-flex;align-items:center;gap:4px;">
-                                    <svg width="13" height="10" viewBox="0 0 18 12" fill="currentColor"><rect x="1" y="7" width="2.5" height="4" rx="0.8"/><rect x="5" y="5" width="2.5" height="6" rx="0.8"/><rect x="9" y="3" width="2.5" height="8" rx="0.8"/><rect x="13" y="1" width="2.5" height="10" rx="0.8"/></svg>
-                                    <svg width="12" height="10" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a9.5 9.5 0 0 1 13 0"/><path d="M4.2 7a5.8 5.8 0 0 1 7.6 0"/><circle cx="8" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
-                                    <svg width="19" height="10" viewBox="0 0 24 12" fill="none"><rect x="1" y="1.5" width="19" height="9" rx="2.5" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.2"/><rect x="2.8" y="3.2" width="15" height="5.6" rx="1.2" fill="currentColor"/><path d="M21.5 4.2v3.6" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.5" stroke-linecap="round"/></svg>
-                                </span>
-                            </div>
-                            <div class="ios-home-indicator" aria-hidden="true"></div>
-
-                            <!-- ═════════ CHAT WRAPPED CAROUSEL VIEW ═════════ -->
-                            <div class="mockup-view-pane active" id="mockup-view-wrapped" style="display: flex;">
-                                <!-- iPhone Dynamic Island -->
-                                <div class="dynamic-island">
-                                    <div class="dynamic-island-lens"></div>
-                                </div>
-
-                                <!-- Story Progress Indicators -->
-                                <div class="story-progress-container" id="story-progress">
-                                    <div class="story-progress-bar"><div class="story-progress-fill"></div></div>
-                                    <div class="story-progress-bar"><div class="story-progress-fill"></div></div>
-                                    <div class="story-progress-bar"><div class="story-progress-fill"></div></div>
-                                    <div class="story-progress-bar"><div class="story-progress-fill"></div></div>
-                                    <div class="story-progress-bar"><div class="story-progress-fill"></div></div>
-                                    <div class="story-progress-bar"><div class="story-progress-fill"></div></div>
-                                    <div class="story-progress-bar"><div class="story-progress-fill"></div></div>
-                                </div>
-
-                                <!-- Share Button -->
-                                <div class="story-share-btn" id="story-share" title="Share your story">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                        <circle cx="18" cy="5" r="3"></circle>
-                                        <circle cx="6" cy="12" r="3"></circle>
-                                        <circle cx="18" cy="19" r="3"></circle>
-                                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                                    </svg>
-                                </div>
-
-                                <!-- Story Slides Container -->
-                                <div class="story-container" id="story-carousel">
-                                    <!-- Slide 1: Intro -->
-                                    <div class="story-card story-bg-1">
-                                        <h2 class="story-subtitle">Memory Retrospective</h2>
-                                        <h3 class="story-title">Your Chat, Wrapped</h3>
-                                        <p class="story-text" style="margin-top: 12px;">See what your WhatsApp conversations reveal about your bond.</p>
-                                        <span
-                                            style="display: inline-block; margin-top: 16px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; background: rgba(255,255,255,0.14); padding: 5px 12px; border-radius: 6px;">Tap to advance</span>
-                                    </div>
-
-                                    <!-- Slide 2: Stats -->
-                                    <div class="story-card story-bg-2">
-                                        <h2 class="story-subtitle">The Numbers</h2>
-                                        <div class="story-highlight" style="font-size: 2.4rem; padding: 12px 24px; font-variant-numeric: tabular-nums;">12,842</div>
-                                        <p class="story-text">messages preserved over</p>
-                                        <div class="story-highlight">574 Days</div>
-                                    </div>
-
-                                    <!-- Slide 3: Vibe Check -->
-                                    <div class="story-card story-bg-3">
-                                        <h2 class="story-subtitle">Tone Analysis</h2>
-                                        <div style="margin-bottom: 12px; color: rgba(255,255,255,0.9);">
-                                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                                        </div>
-                                        <div class="story-highlight" style="width: 85%;">80% Banter &amp; Humor</div>
-                                        <div class="story-highlight" style="width: 85%;">20% Wholesome Support</div>
-                                    </div>
-
-                                    <!-- Slide 4: Top Words -->
-                                    <div class="story-card story-bg-4">
-                                        <h2 class="story-subtitle">Most Used Words</h2>
-                                        <div class="story-highlight"
-                                            style="width: 85%; font-size: 1rem; text-align: left; padding: 8px 16px;">#1 literally</div>
-                                        <div class="story-highlight"
-                                            style="width: 85%; font-size: 1rem; text-align: left; padding: 8px 16px;">#2 actually</div>
-                                        <div class="story-highlight"
-                                            style="width: 85%; font-size: 1rem; text-align: left; padding: 8px 16px;">#3 haha</div>
-                                        <div class="story-highlight"
-                                            style="width: 85%; font-size: 1rem; text-align: left; padding: 8px 16px;">#4 always</div>
-                                    </div>
-
-                                    <!-- Slide 5: Time Patterns -->
-                                    <div class="story-card story-bg-5">
-                                        <h2 class="story-subtitle">Time Patterns</h2>
-                                        <div style="margin-bottom: 8px; color: rgba(255,255,255,0.9);">
-                                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                                        </div>
-                                        <h3 class="story-title" style="font-size: 1.85rem;">Late-Night Conversations</h3>
-                                        <p class="story-text" style="margin-top: 8px;">Peak conversations happened at <b>2:14 AM</b></p>
-                                    </div>
-
-                                    <!-- Slide 6: AI Conversation -->
-                                    <div class="story-card story-bg-6">
-                                        <h2 class="story-subtitle">Real Texting Style</h2>
-                                        <h3 class="story-title" style="font-size: 1.85rem;">AI Memory Companion</h3>
-                                        <p class="story-text" style="margin-top: 10px; font-size: 14px;">Learns their exact tone, cadence, humor, and advice.</p>
-                                        <div class="story-highlight"
-                                            style="margin-top: 14px; font-size: 13.5px; font-weight: 500; text-align: left; background: rgba(255,255,255,0.18);">
-                                            "Wait, are you serious right now?"
-                                        </div>
-                                    </div>
-
-                                    <!-- Slide 7: Outro -->
-                                    <div class="story-card story-bg-7">
-                                        <h3 class="story-title" style="font-size: 2rem;">Preserve Your Memories</h3>
-                                        <p class="story-text" style="margin-top: 8px; margin-bottom: 22px;">Import your chat &amp; relive cherished moments securely.</p>
-                                        <a href="/app?action=import" id="story-cta-btn" class="btn cta-primary"
-                                            style="min-height: 44px; padding: 0 24px; border-radius: 8px;">
-                                            <span>Try free now</span>
-                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                                stroke-width="1.5" stroke-linecap="round">
-                                                <path d="M5 12h14M13 5l7 7-7 7" />
-                                            </svg>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-
+                <div class="hero-stage-pane active" id="hero-stage-wrapped">
+                    <style>
+                    .wk-ad{box-sizing:border-box;display:grid;width:100%;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;padding:clamp(28px,5vw,72px);border-radius:32px;background:radial-gradient(ellipse at 83% 42%,#396959,transparent 50%),#102a26;color:#fff7e3;text-align:left;isolation:isolate}
+                    .wk-ad h2{font:normal clamp(44px,5.3vw,76px)/1 Georgia,serif;letter-spacing:-.055em;color:inherit;margin:24px 0}
+                    .wk-ad em,.wk-ad small{color:#d7f78c}
+                    .wk-ad small{font:700 12px system-ui;letter-spacing:.12em}
+                    .wk-ad p{font:400 17px/1.5 system-ui;max-width:410px;margin-bottom:24px;color:#e0ebe4}
+                    .wk-ad a{display:inline-flex;align-items:center;padding:15px 24px;font:700 16px system-ui;background:#d7f78c;color:#102a26;border-radius:28px;text-decoration:none}
+                    .wk-ad .wk-player{position:relative;width:min(76%,270px)}
+                    .wk-ad canvas{outline:1px solid #ffffff55}
+                    .wk-ad .wk-player:before,.wk-ad .wk-player:after{position:absolute;content:"";inset:0 0 56px;transform:rotate(-10deg);background:#ffa479;border-radius:22px;z-index:-2}
+                    .wk-ad .wk-player:after{transform:rotate(9deg);background:#c3abff;z-index:-1}
+                    @media(max-width:720px){.wk-ad{grid-template-columns:minmax(0,1fr);text-align:center;padding:28px 16px;gap:32px}.wk-ad p{margin:0 auto 18px;font-size:15px}.wk-ad h2{margin:14px 0}.wk-ad .wk-player{width:min(79%,242px)}}
+                    </style>
+                    <div class="wk-ad">
+                        <div>
+                            <small>CHAT WRAPPED · FREE</small>
+                            <h2>Your chat.<br><em>Seven stories.</em></h2>
+                            <p>Who says hello first? What hour belongs to you two? Turn your WhatsApp chat into cards you can keep or share.</p>
+                            <a href="/whatsapp-wrapped" id="wk-create">Make my Wrapped →</a>
+                            <p style="font-size:13px;margin:14px 0 0">No signup · Preview on your device</p>
                         </div>
+                        <div class="wk-player" id="wk-demo" aria-label="Swipe through sample cards"></div>
                     </div>
-                </div>
-
-                <div id="wrapped-browse-hint"
-                    style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--text-muted); font-weight:600; margin-top:6px;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M15 18l-6-6 6-6" />
-                    </svg>
-                    <span>Tap left or right inside the phone to browse stories</span>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M9 18l6-6-6-6" />
-                    </svg>
-                </div>
                 </div>
             </div>
         </div>
@@ -4614,7 +4489,7 @@
                     <ul style="list-style:none; padding:0; margin:0 0 24px; display:flex; flex-direction:column; gap:10px; font-size:13.5px; color:var(--text-secondary);">
                         <li>&#10003; Up to 5 WhatsApp chat imports</li>
                         <li>&#10003; Full Chat Viewer &amp; Date Search</li>
-                        <li>&#10003; Complete 7-Slide Chat Wrapped + PNG</li>
+                        <li>&#10003; Complete Free Chat Wrapped + PNG</li>
                         <li>&#10003; 12 free AI replies included</li>
                     </ul>
                     <a href="/app?action=import" class="btn cta-secondary" style="margin-top:auto; width:100%; justify-content:center; border-radius:10px; min-height:44px;">Start free now</a>
@@ -5053,172 +4928,20 @@
             }, { passive: true });
         })();
 
-        // ── Interactive Virtual Phone Presentation (Chat Wrapped) ──
-        (function () {
-            const phoneScreen = document.querySelector('.phone-screen');
-            const carousel = document.getElementById('story-carousel');
-            const shareBtn = document.getElementById('story-share');
-            const progressFills = document.querySelectorAll('.story-progress-fill');
-            const wrappedPane = document.getElementById('mockup-view-wrapped');
-
-            let currentSlide = 0;
-            const totalSlides = 7;
-            const slideDuration = 4500;
-            let storyInterval = null;
-
-            function isWrappedActive() {
-                return Boolean(wrappedPane);
-            }
-
-            function updateProgressBars() {
-                progressFills.forEach((fill, index) => {
-                    if (index < currentSlide) {
-                        fill.style.width = '100%';
-                        fill.style.transition = 'none';
-                    } else if (index > currentSlide) {
-                        fill.style.width = '0%';
-                        fill.style.transition = 'none';
-                    }
-                });
-
-                const currentFill = progressFills[currentSlide];
-                if (currentFill) {
-                    currentFill.style.width = '0%';
-                    currentFill.style.transition = 'none';
-                    void currentFill.offsetWidth;
-                    currentFill.style.transition = `width ${slideDuration}ms linear`;
-                    currentFill.style.width = '100%';
-                }
-            }
-
-            function goToSlide(index, instant = false) {
-                if (!carousel) return;
-                if (index < 0) index = 0;
-                if (index >= totalSlides) index = 0;
-
-                currentSlide = index;
-                const slideWidth = carousel.clientWidth;
-                if (slideWidth > 0) {
-                    carousel.scrollTo({ left: slideWidth * currentSlide, behavior: instant ? 'auto' : 'smooth' });
-                }
-
-                updateProgressBars();
-                startTimer();
-            }
-
-            function startTimer() {
-                clearInterval(storyInterval);
-                const duration = (currentSlide === totalSlides - 1) ? 8000 : slideDuration;
-                storyInterval = setInterval(() => {
-                    goToSlide(currentSlide + 1);
-                }, duration);
-            }
-
-            window.startStoryTimer = startTimer;
-            window.pauseStoryTimer = function() { clearInterval(storyInterval); };
-            window.switchMockupView = function(view, opts = {}) {
-                if (opts && opts.reset) currentSlide = 0;
-                requestAnimationFrame(() => goToSlide(currentSlide, Boolean(opts && opts.instant)));
-            };
-
-            requestAnimationFrame(() => goToSlide(0, true));
-
-            // Share button handler (non-blocking Liquid Glass toast)
-            if (shareBtn) {
-                shareBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    if (navigator.share) {
-                        navigator.share({
-                            title: 'OnlineKotha Chat Wrapped',
-                            text: 'Relive your WhatsApp memories with OnlineKotha!',
-                            url: window.location.href,
-                        }).catch(() => { });
-                    } else {
-                        navigator.clipboard?.writeText(window.location.href).catch(() => {});
-                        let toast = document.getElementById('hero-share-toast');
-                        if (!toast) {
-                            toast = document.createElement('div');
-                            toast.id = 'hero-share-toast';
-                            toast.className = 'hero-share-toast';
-                            toast.textContent = '✓ Story link copied to clipboard';
-                            document.body.appendChild(toast);
-                        }
-                        toast.classList.add('show');
-                        clearTimeout(toast._t);
-                        toast._t = setTimeout(() => toast.classList.remove('show'), 2400);
-                    }
-                });
-            }
-
-            // Touch and Click navigation (wrapped view only)
-            let touchStartX = 0;
-            let touchStartY = 0;
-            let isSwiping = false;
-            let lastNavTime = 0;
-
-            if (phoneScreen) {
-                phoneScreen.addEventListener('touchstart', (e) => {
-                    if (!isWrappedActive()) return;
-                    if (e.target.closest('#story-cta-btn') || e.target.closest('#story-share')) return;
-                    if (e.touches && e.touches.length > 0) {
-                        touchStartX = e.touches[0].clientX;
-                        touchStartY = e.touches[0].clientY;
-                        isSwiping = false;
-                    }
-                    clearInterval(storyInterval);
-                }, { passive: true });
-
-                phoneScreen.addEventListener('touchend', (e) => {
-                    if (!isWrappedActive()) return;
-                    if (e.target.closest('#story-cta-btn') || e.target.closest('#story-share')) return;
-                    if (e.changedTouches && e.changedTouches.length > 0) {
-                        const touchEndX = e.changedTouches[0].clientX;
-                        const touchEndY = e.changedTouches[0].clientY;
-                        const diffX = touchEndX - touchStartX;
-                        const diffY = touchEndY - touchStartY;
-
-                        if (Math.abs(diffX) > 35 && Math.abs(diffX) > Math.abs(diffY)) {
-                            isSwiping = true;
-                            lastNavTime = Date.now();
-                            if (diffX < 0) {
-                                goToSlide(currentSlide + 1);
-                            } else {
-                                goToSlide(currentSlide - 1);
-                            }
-                            return;
-                        }
-                    }
-                    startTimer();
-                }, { passive: true });
-
-                phoneScreen.addEventListener('click', (e) => {
-                    if (!isWrappedActive()) return;
-                    if (e.target.closest('#story-cta-btn') || e.target.closest('#story-share')) return;
-                    const now = Date.now();
-                    if (isSwiping || (now - lastNavTime < 300)) {
-                        isSwiping = false;
-                        return;
-                    }
-                    lastNavTime = now;
-
-                    const rect = phoneScreen.getBoundingClientRect();
-                    const clickX = e.clientX - rect.left;
-                    if (clickX < rect.width * 0.35) {
-                        goToSlide(currentSlide - 1);
-                    } else {
-                        goToSlide(currentSlide + 1);
-                    }
-                });
-
-                phoneScreen.addEventListener('mouseenter', () => {
-                    if (isWrappedActive()) clearInterval(storyInterval);
-                });
-                phoneScreen.addEventListener('mouseleave', () => {
-                    if (isWrappedActive()) startTimer();
-                });
-            }
-        })();
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('wk-create').onclick=()=>window.trackKothaEvent?.('wrapped_ad_click');
+            const sample = document.getElementById('wk-demo');
+            const start = () => window.KothaCards?.mount(sample,{
+                total:12846,daysCount:218,streak:46,topSenders:[['A',6940],['B',5906]],topStarter:['B',120],
+                hours:[1100,452,272,146,64,60,80,103,136,215,246,320,500,642,410,380,250,290,680,780,1060,1280,1620,1760],
+                weekdays:[1780,1250,1390,1580,1720,2200,2926],topEmojis:['😂','❤️','🥹'],nightCount:3794
+            },'SAMPLE');
+            if(!window.IntersectionObserver) return start();
+            const observer=new IntersectionObserver(([entry])=>{
+                if(entry.isIntersecting){observer.disconnect();start();}
+            },{rootMargin:'360px'});
+            observer.observe(sample);
+        });
         // ── Hero Dual-Stage Showcase + 6-Lens Multi-Feature Cinema ──
         (function () {
             const LENS_DATA = {
@@ -5355,12 +5078,6 @@
                 const wrappedPane = document.getElementById('hero-stage-wrapped');
                 appPane?.classList.toggle('active', !isWrapped);
                 wrappedPane?.classList.toggle('active', isWrapped);
-                if (isWrapped && typeof window.switchMockupView === 'function') {
-                    window.switchMockupView('wrapped', { reset: false, instant: true });
-                    window.startStoryTimer?.();
-                } else {
-                    window.pauseStoryTimer?.();
-                }
             };
 
             document.querySelectorAll('#hero-scroll-demo, a[href="#demo-story-mockup"]').forEach((trigger) => {
