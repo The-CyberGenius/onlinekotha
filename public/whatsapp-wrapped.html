@@ -100,6 +100,10 @@
         .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; }
         footer { border-top:1px solid var(--border); padding:32px 0; font-size:13px; color:var(--muted); text-align:center; }
         footer a { color:var(--muted); text-decoration:none; margin:0 10px; }
+        #challenge,#studio-wrap {scroll-margin-top:80px}
+        #invite-note,#slide-big,#slide-desc {overflow-wrap:anywhere}
+        #choices button {min-height:44px;flex:1;white-space:nowrap}
+        @media(max-width:600px){.tool-box{padding:12px}.dropzone{padding:15px 8px}.hero{padding:24px 0 4px}.studio-wrap{grid-template-columns:minmax(0,1fr)}#choices button{padding:10px 6px}}
     </style>
 </head>
 <body>
@@ -122,26 +126,45 @@
 
     <main class="wrap">
         <section class="hero">
-            <span class="pill">Spotify-Style WhatsApp Story Recap</span>
-            <h1>Generate Your WhatsApp Chat Wrapped in 30 Seconds</h1>
-            <p class="lead">Drop your WhatsApp <code>.zip</code> or <code>.txt</code> export to build 7 interactive Wrapped slides and download crisp 1080&times;1920 Story PNG cards locally.</p>
+            <span class="pill">WhatsApp Wrapped · Free · No signup</span>
+            <h1>Who texts more?</h1>
+            <p class="lead">Guess the split, then reveal your chat in seven story cards. Try a sample or choose a WhatsApp export. The preview runs on this device.</p>
         </section>
 
-        <section class="tool-box" aria-label="Interactive WhatsApp Wrapped generator">
+        <section class="tool-box" id="challenge" aria-label="WhatsApp Wrapped challenge">
+            <details style="margin-bottom:14px;font-size:14px">
+                <summary style="cursor:pointer;padding:10px 0">How to get your chat file</summary>
+                <p>Android · Open the chat → ⋮ → More → Export chat.</p>
+                <p>iPhone · Tap the contact name → Export Chat.</p>
+                <p>Choose Without media and save to Files. Use a chat you have permission to share.</p>
+            </details>
             <div class="dropzone" id="dropzone" onclick="document.getElementById('wr-input').click()">
-                <input type="file" id="wr-input" accept=".txt,.zip" hidden>
-                <div style="font-weight:600;font-size:15px;margin-bottom:6px;">Drag &amp; Drop a WhatsApp <code>.zip</code> or <code>.txt</code> Export</div>
-                <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Runs privately in your browser, or test instantly with a sample persona deck:</p>
+                <input type="file" id="wr-input" onclick="event.stopPropagation()" accept=".txt,.zip" hidden>
+                <div style="font-weight:600;font-size:15px;margin-bottom:6px;">Choose a WhatsApp TXT or ZIP · Up to 64 MB</div>
+                <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Preview only. Nothing is imported into your account.</p>
                 <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-primary" onclick="event.stopPropagation();document.getElementById('wr-input').click()">Upload .zip / .txt</button>
+                    <button type="button" class="btn btn-primary" onclick="event.stopPropagation();document.getElementById('wr-input').click()">Use my chat</button>
                     <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();loadSampleDeck('couple')">Sample: Couple</button>
                     <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();loadSampleDeck('friends')">Sample: Best Friends</button>
                     <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();loadSampleDeck('family')">Sample: Family</button>
                 </div>
-                <div id="wr-status" style="font-size:12px;color:var(--accent);margin-top:10px;display:none;"></div>
+                <div id="wr-status" role="status" style="font-size:12px;color:var(--accent);margin-top:10px;display:none;"></div>
             </div>
 
-            <div class="studio-wrap" id="studio-wrap">
+            <div id="guess" hidden tabindex="-1" style="scroll-margin-top:86px;background:#103c34;color:white;border-radius:18px;padding:20px;margin-top:18px">
+                <small id="guess-source" style="color:#adf1d0;font-weight:600"></small>
+                <h2 style="font-size:1.25rem;margin:8px 0">How evenly did you text?</h2>
+                <p style="font-size:14px">Guess the larger share of messages. A perfect tie is 50%.</p>
+                <div id="choices" style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0">
+                    <button class="btn btn-secondary" type="button">50–59%</button>
+                    <button class="btn btn-secondary" type="button">60–74%</button>
+                    <button class="btn btn-secondary" type="button">75–100%</button>
+                </div>
+                <div aria-live="polite" id="split-result"></div>
+                <button type="button" id="invite" class="btn" style="margin-top:12px;min-height:44px;background:#b8f4d4;color:#103c34">Copy challenge link</button>
+                <small style="display:block;margin-top:8px" id="invite-note" role="status">The link contains no chat data or scores.</small>
+            </div>
+            <div class="studio-wrap notranslate" translate="no" id="studio-wrap">
                 <div>
                     <div style="margin-bottom:16px;">
                         <h2 id="wr-deck-title" style="font-size:1.35rem;font-weight:700;margin-bottom:6px;">Your Chat Wrapped</h2>
@@ -149,14 +172,14 @@
                     </div>
                     <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:18px;">
                         <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;cursor:pointer;">
-                            <input type="checkbox" id="wr-hide-names">
-                            <span>Hide real names on exported Story PNG (Privacy mode)</span>
+                            <input type="checkbox" id="wr-hide-names" checked>
+                            <span>Hide names on cards and downloads</span>
                         </label>
                     </div>
                     <div style="display:flex;flex-wrap:wrap;gap:10px;">
                         <button type="button" id="wr-download-btn" class="btn btn-primary">Download 1080&times;1920 PNG</button>
                         <button type="button" id="wr-share-btn" class="btn btn-secondary">Share on WhatsApp / Status</button>
-                        <button type="button" id="wr-handoff-btn" class="btn btn-secondary">Talk to Chat&rsquo;s AI in App &rarr;</button>
+                        <button type="button" id="wr-handoff-btn" class="btn btn-secondary">Explore sample in app →</button>
                     </div>
                 </div>
 
@@ -232,6 +255,7 @@
             try { localStorage.setItem('kotha_theme', toDark ? 'dark' : 'light'); } catch (_) {}
         });
 
+        let selection = 0;
         let activeFile = null;
         let currentSlides = [];
         let slideIdx = 0;
@@ -262,12 +286,12 @@
             const bracketRx = new RegExp(`^\\[(${dPat})(?:[,\\s]+|\\s+(?:à|um|at|om)\\s+)(${tPat})\\]\\s+([^:]+?):\\s([\\s\\S]*)$`);
             const dashRx = new RegExp(`^(${dPat})(?:[,\\s]+|\\s+(?:à|um|at|om)\\s+)(${tPat})\\s*[-–—]\\s+([^:]+?):\\s([\\s\\S]*)$`);
             const emojiRx = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu;
-            const senders = {};
+            const senders = Object.create(null);
             const hours = new Array(24).fill(0);
             const weekdays = new Array(7).fill(0);
             const emojiCounts = {};
             const daySet = new Set();
-            const starters = {};
+            const starters = Object.create(null);
             let total = 0, nightCount = 0, lastDay = '';
 
             for (const rawLine of lines) {
@@ -323,7 +347,7 @@
                 peakHrFmt,
                 nightCount,
                 peakDayName: wdNames[peakW],
-                topEmojis: topEmojis.length ? topEmojis : ['❤️', '😂', '✨']
+                topEmojis
             };
         }
 
@@ -336,11 +360,11 @@
             const starterPct = stats.daysCount ? Math.min(100, Math.round(((stats.topStarter ? stats.topStarter[1] : 1) / stats.daysCount) * 100)) : 50;
 
             return [
-                { eyebrow: 'THE NUMBERS', big: stats.total.toLocaleString(), desc: 'messages shared across ' + stats.daysCount.toLocaleString() + ' active days together.', sub: stats.label },
-                { eyebrow: 'WHO TEXTED FIRST', big: starterName, desc: 'kicked off ' + starterPct + '% of conversations first across your timeline.', sub: s1 + ' & ' + s2 },
+                { eyebrow: 'THE NUMBERS', big: stats.total.toLocaleString(), desc: 'messages shared across ' + stats.daysCount.toLocaleString() + ' active days together.', sub: hideNames ? "OnlineKotha" : stats.label },
+                { eyebrow: 'WHO TEXTED FIRST', big: starterName, desc: 'sent the first message on ' + starterPct + '% of active days.', sub: s1 + ' & ' + s2 },
                 { eyebrow: 'NIGHT OWL HOUR', big: stats.peakHrFmt, desc: 'your peak texting hour — with ' + stats.nightCount.toLocaleString() + ' late-night messages sent after 11 PM.', sub: 'Peak Hour' },
                 { eyebrow: 'FAVORITE DAY', big: stats.peakDayName, desc: 'was officially your busiest day of the week to talk.', sub: 'Weekly Rhythm' },
-                { eyebrow: 'SIGNATURE VIBES', big: stats.topEmojis.slice(0, 3).join(' '), desc: 'the top emojis woven through your favorite inside jokes & replies.', sub: 'Top Reactions' },
+                { eyebrow: 'SIGNATURE VIBES', big: stats.topEmojis.slice(0, 3).join(' ') || '0', desc: stats.topEmojis.length ? 'your most used emojis.' : 'emojis found in this export.', sub: 'Top Reactions' },
                 { eyebrow: 'TOP CONTRIBUTORS', big: stats.topSenders[0] ? Math.round((stats.topSenders[0][1] / stats.total) * 100) + '%' : '100%', desc: s1 + ' sent ' + (stats.topSenders[0] ? stats.topSenders[0][1].toLocaleString() : stats.total) + ' messages' + (stats.topSenders[1] ? ' alongside ' + s2 + '.' : '.'), sub: 'Balance' },
                 { eyebrow: 'MEMORY ARCHIVE', big: stats.daysCount + ' Days', desc: 'of stories worth keeping close forever. Talk to your AI companion anytime on OnlineKotha.', sub: 'onlinekotha.com' }
             ];
@@ -373,11 +397,51 @@
             });
         }
 
+        const quiz = document.getElementById('guess');
+        const choices = [...document.querySelectorAll('#choices button')];
+        const splitResult = document.getElementById('split-result');
+        const inviteNote = document.getElementById('invite-note');
+        document.getElementById('invite').addEventListener('click', async () => {
+            const link = 'https://www.onlinekotha.com/whatsapp-wrapped?utm_source=friend&utm_campaign=guess_split#challenge';
+            try {
+                await navigator.clipboard.writeText(link);
+                inviteNote.textContent = 'Copied! Send it to a friend to try their own chat.';
+            } catch { inviteNote.textContent = link; }
+        });
+        choices.forEach((btn,index) => btn.addEventListener('click', () => {
+            if (!latestStats || quiz.hidden) return;
+            const pct = Math.round(100 * latestStats.topSenders[0][1] / latestStats.total);
+            const right = pct < 60 ? 0 : pct < 75 ? 1 : 2;
+            choices.forEach((choice,i) => {
+                choice.disabled = true;
+                choice.style.background = i === right ? '#b8f4d4' : '#e4e7e6';
+                choice.style.color = '#103c34';
+            });
+            const bar = document.createElement('div');
+            bar.style.cssText = 'height:12px;border-radius:12px;margin:10px 0';
+            bar.style.background = 'linear-gradient(90deg,#99efcf '+pct+'%,#efbc78 '+pct+'%)';
+            const verdict = document.createElement('b');
+            verdict.textContent = (right === index ? 'You got it! ' : 'The split was ') + pct + '% vs ' + (100-pct) + '%';
+            splitResult.replaceChildren(verdict,bar,'Across '+latestStats.total.toLocaleString()+' messages. Uncheck “Hide names” below to see who sent more.');
+            slideIdx = 5;
+            renderSlide();
+            window.trackKothaEvent?.(activeFile ? 'wrapped_personal_play' : 'wrapped_sample_play');
+        }));
+
         function openDeck(stats) {
             if (!stats) return;
             latestStats = stats;
+            const personal = Boolean(activeFile);
+            if (personal) window.trackKothaEvent?.('wrapped_preview_ready');
+            document.getElementById('wr-handoff-btn').textContent = personal ? 'Upload to OnlineKotha for AI →' : 'Explore sample in app →';
+            document.getElementById('wr-hide-names').checked = true;
+            quiz.hidden = stats.topSenders.length !== 2;
+            document.getElementById('guess-source').textContent = personal ? 'YOUR CHAT · ON THIS DEVICE' : 'SAMPLE · '+stats.label;
+            choices.forEach(btn => {btn.disabled = false; btn.removeAttribute('style');});
+            splitResult.replaceChildren();
+            inviteNote.textContent = 'The link contains no chat data or scores.';
             slideIdx = 0;
-            document.getElementById('wr-deck-title').textContent = stats.label + ' Wrapped';
+            document.getElementById('wr-deck-title').textContent = personal ? 'Your Chat Wrapped' : 'Sample · ' + stats.label;
             document.getElementById('wr-deck-sub').textContent = stats.total.toLocaleString() + ' messages analyzed locally across ' + stats.daysCount.toLocaleString() + ' active days.';
             document.getElementById('studio-wrap').style.display = 'grid';
             renderSlide();
@@ -446,7 +510,7 @@
         document.getElementById('wr-share-btn')?.addEventListener('click', async () => {
             const canvas = renderWrappedCardCanvas();
             if (!canvas) return;
-            const shareText = `Look at our WhatsApp Chat Wrapped (${latestStats ? latestStats.total.toLocaleString() + ' messages' : '7 story cards'})! Make yours free in 30s: https://www.onlinekotha.com/whatsapp-wrapped`;
+            const shareText = 'Who texts more? Guess your split on OnlineKotha. https://www.onlinekotha.com/whatsapp-wrapped?utm_source=story&utm_campaign=guess_split#challenge';
             try {
                 const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
                 if (blob && navigator.canShare) {
@@ -478,12 +542,22 @@
 
         async function handleFileInput(file) {
             if (!file) return;
-            activeFile = file;
+            const ticket = ++selection;
+            activeFile = null;
+            quiz.hidden = true;
+            document.getElementById('studio-wrap').style.display = 'none';
+            let text;
+            if (file.size > 64 * 1024 * 1024) {
+                setWrStatus('For a quick preview, export without media and choose a file under 64 MB. Larger imports are available in the full app.');
+                return;
+            }
             try {
                 if (file.name.toLowerCase().endsWith('.zip')) {
                     const JSZip = await loadJSZipLazy();
+                    if (selection !== ticket) return;
                     setWrStatus('Unpacking archive locally...');
                     const zip = await JSZip.loadAsync(file);
+                    if (selection !== ticket) return;
                     const entries = Object.values(zip.files).filter(f => {
                         if (f.dir) return false;
                         const low = f.name.toLowerCase();
@@ -492,12 +566,32 @@
                     });
                     const txtEntry = entries.find(f => f.name.toLowerCase().endsWith('/_chat.txt') || f.name.toLowerCase() === '_chat.txt') || entries.find(f => /chat/i.test(f.name)) || entries[0];
                     if (!txtEntry) { setWrStatus('No .txt file found inside ZIP archive.'); return; }
-                    openDeck(computeWrappedFromText(await txtEntry.async('string'), file.name.replace(/\.(zip|txt)$/i, '')));
+                    const reader = txtEntry.internalStream('uint8array');
+                    text = await new Promise((resolve,reject) => {
+                        const decoder = new TextDecoder();
+                        const parts = [];
+                        let bytes = 0;
+                        reader.on('data', chunk => {
+                            bytes += chunk.length;
+                            if (bytes > 64 * 1024 * 1024 || ticket !== selection) {
+                                reader.pause();
+                                reject(new Error('Preview stopped'));
+                                return;
+                            }
+                            parts.push(decoder.decode(chunk,{stream:true}));
+                        }).on('error', reject).on('end', () => resolve(parts.join('')+decoder.decode())).resume();
+                    });
                 } else {
-                    openDeck(computeWrappedFromText(await file.text(), file.name.replace(/\.txt$/i, '')));
+                    text = await file.text();
                 }
+                if (selection !== ticket) return;
+                const stats = computeWrappedFromText(text, 'My chat');
+                if (!stats) return;
+                activeFile = file;
+                openDeck(stats);
+                (quiz.hidden ? document.getElementById('studio-wrap') : quiz).scrollIntoView({block:'start'});
             } catch (e) {
-                setWrStatus(e.message || 'Could not process file.');
+                if (ticket === selection) setWrStatus('Could not read this file. Try exporting again without media.');
             }
         }
 
@@ -512,15 +606,18 @@
         });
         document.getElementById('wr-input').addEventListener('change', (e) => {
             const f = e.target.files[0];
+            e.target.value = '';
             if (f) handleFileInput(f);
         });
 
         document.getElementById('wr-handoff-btn').addEventListener('click', async () => {
+            if (activeFile && !confirm('Upload this export to OnlineKotha for chat import and AI? The preview alone stays on this device.')) return;
             if (!activeFile || !window.indexedDB) {
                 window.location.href = activeFile ? '/app?action=import' : '/app?action=demo';
                 return;
             }
             try {
+                const approvedFile = activeFile;
                 const db = await new Promise((resolve, reject) => {
                     const req = indexedDB.open('kotha_handoff', 1);
                     req.onupgradeneeded = () => {
@@ -529,10 +626,10 @@
                     req.onsuccess = () => resolve(req.result);
                     req.onerror = () => reject(req.error);
                 });
-                const buf = await activeFile.arrayBuffer();
+                const buf = await approvedFile.arrayBuffer();
                 await new Promise((resolve, reject) => {
                     const tx = db.transaction('pending', 'readwrite');
-                    tx.objectStore('pending').put({ name: activeFile.name, type: activeFile.type, buffer: buf }, 'ok_pending_import');
+                    tx.objectStore('pending').put({ name: approvedFile.name, type: approvedFile.type, buffer: buf }, 'ok_pending_import');
                     tx.oncomplete = resolve;
                     tx.onerror = () => reject(tx.error);
                 });
@@ -543,25 +640,26 @@
             }
         });
 
-        window.loadSampleDeck = function (kind) {
+        window.loadSampleDeck = function (kind, initial = false) {
+            selection++;
             activeFile = null;
             const samples = {
                 couple: {
-                    label: 'Sarah & Alex',
+                    label: 'Mia & Leo',
                     txt: [
-                        '14/02/2023, 23:18 - Sarah: Still awake? Remember our cold coffee run 😂❤️',
-                        '14/02/2023, 23:19 - Alex: Always for you ❤️ best chaotic Friday ever!',
-                        '15/02/2023, 00:08 - Sarah: You still lost your left shoe that night 😂',
-                        '16/02/2023, 22:45 - Alex: Dinner together this Friday? ✨',
-                        '16/02/2023, 22:47 - Sarah: Locked in ❤️❤️'
+                        '14/02/2023, 23:18 - Mia: Still awake? Remember our cold coffee run 😂❤️',
+                        '14/02/2023, 23:19 - Leo: Always for you ❤️ best chaotic Friday ever!',
+                        '15/02/2023, 00:08 - Mia: You still lost your left shoe that night 😂',
+                        '16/02/2023, 22:45 - Leo: Dinner together this Friday? ✨',
+                        '16/02/2023, 22:47 - Mia: Locked in ❤️❤️'
                     ].join('\n')
                 },
                 friends: {
-                    label: 'Goa Squad',
+                    label: 'Goa trip',
                     txt: [
                         '10/08/2024, 23:40 - Rohan: Bro who canceled at the last second again 💀',
                         '10/08/2024, 23:42 - Kabir: Definitely Dev 😂😂 every single trip',
-                        '11/08/2024, 01:12 - Dev: Bhai 2 AM Maggi session at my place 🔥',
+                        '11/08/2024, 01:12 - Rohan: Bhai 2 AM Maggi session at my place 🔥',
                         '12/08/2024, 19:20 - Rohan: Tickets booked letss goooo 🚀'
                     ].join('\n')
                 },
@@ -577,9 +675,11 @@
             };
             const pick = samples[kind] || samples.couple;
             openDeck(computeWrappedFromText(pick.txt, pick.label));
+            if (!initial) (quiz.hidden ? document.getElementById('studio-wrap') : quiz).scrollIntoView({block:'start'});
         };
-        loadSampleDeck('couple');
+        window.loadSampleDeck('couple', true);
     </script>
+    <script src="/js/analytics.js" async></script>
     <script src="/js/translator.js?v=3" defer></script>
 </body>
 </html>
