@@ -76,3 +76,9 @@
 @media(prefers-reduced-motion:reduce){.journey-board .j-wire path+path,.journey-board .j-core:after{animation:none}.journey-top .journey-motion{display:none}}
 
 #sticky-cta[hidden],.journey-motion[hidden]{display:none!important}
+.journey-top button,.journey-note a{transition:none!important}
+@media(max-width:380px){
+  #nav .brand img{display:block;width:32px;height:28px}
+  .j-node strong{font-size:15px;overflow-wrap:anywhere}
+  .journey.wrap{padding-inline:14px}
+}
