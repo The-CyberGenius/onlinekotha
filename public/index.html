@@ -3735,16 +3735,23 @@
             <div class="hero-editorial-copy">
                 <div class="letter-label">Your WhatsApp archive</div>
                 <h1 class="letter-title">Old chats.<br><em>New memories.</em></h1>
-                <p class="letter-copy">Find the first “hey”, a late-night pep talk or the day you got good news in an old WhatsApp chat.</p>
+                <p class="letter-copy">Turn an old WhatsApp chat into a story. Start with a guess.</p>
                 <section id="memory-taster" aria-label="Interactive sample chat" hidden>
-                    <strong>Pick a moment in Sarah &amp; Alex’s sample chat</strong>
+                    <strong>Who sent more texts? <span style="font-weight:400">45 messages · Sample chat</span></strong>
+                    <div class="moment-buttons" id="guess-sender" role="group" aria-label="Guess who sent more messages">
+                        <button type="button" aria-pressed="false">Sarah</button>
+                        <button type="button" aria-pressed="false">Alex</button>
+                    </div>
+                    <div id="guess-reveal" aria-live="polite"></div>
+                    <a href="/whatsapp-wrapped#challenge" id="guess-own" style="display:block;color:var(--pine);font-weight:650;padding:10px 0 12px;text-decoration:underline;text-underline-offset:4px">Try with my chat · No upload →</a>
+                    <small>Read a moment from their chat</small>
                     <div class="moment-buttons" role="group" aria-label="Choose a memory">
                         <button type="button" aria-pressed="false">First text</button>
                         <button type="button" aria-pressed="false">Late night</button>
                         <button type="button" aria-pressed="false">Good news</button>
                     </div>
                     <div aria-live="polite" aria-atomic="true" id="moment-result"></div>
-                    <small id="moment-hint">One tap · No signup or upload</small>
+                    <small id="moment-hint">No signup needed</small>
                 </section>
                 <div class="hero-cta-group" id="moment-actions">
                     <a href="/app?action=import" id="hero-cta" class="btn cta-primary hero-btn-main">Import my chat <span aria-hidden="true">→</span></a>
@@ -3777,7 +3784,19 @@
                 (() => {
                     const sample = document.getElementById('memory-taster');
                     const result = document.getElementById('moment-result');
-                    const buttons = sample.querySelectorAll('button');
+                    const buttons = sample.querySelectorAll('.moment-buttons:not(#guess-sender) button');
+                    const guesses = sample.querySelectorAll('#guess-sender button');
+                    const reveal = document.getElementById('guess-reveal');
+                    guesses.forEach((guess,index) => guess.addEventListener('click', () => {
+                        guesses.forEach(b => b.setAttribute('aria-pressed',String(b === guess)));
+                        const score = document.createElement('strong');
+                        score.textContent = (index === 0 ? 'You got it! ' : 'So close! ') + 'Sarah 24 · Alex 21';
+                        const bar = document.createElement('div');
+                        bar.style.cssText = 'height:8px;border-radius:8px;background:linear-gradient(90deg,#149779 53.33%,#e2a559 53.33%);margin:7px 0';
+                        reveal.replaceChildren(score,bar);
+                        window.trackKothaEvent?.('moment_opened');
+                    }));
+                    document.getElementById('guess-own').addEventListener('click', () => window.trackKothaEvent?.('wrapped_challenge_click'));
                     const moments = [
                         ['12 Mar 2024','10:14 AM','Hey Alex! Are you going to the concert this weekend? 🎶','10:16 AM','Hey! Yes absolutely! Got tickets yesterday. You guys coming?'],
                         ['2 Apr 2024','1:25 AM','Working on that presentation for tomorrow. Overthinking everything as usual 😅','1:28 AM','You worked on it all week! It’s going to be great. Just get some sleep, trust yourself.'],
