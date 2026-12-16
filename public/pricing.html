@@ -2668,7 +2668,7 @@
 
         (async () => {
             try {
-                const r = await fetch('/api/auth/me?_t=' + Date.now());
+                const r = await fetch('/api/auth/me?preview=1&_t=' + Date.now());
                 const d = await r.json();
                 if (d.user && d.user.plan !== 'guest' && d.user.id > 0) {
                     window.kothaUser = d.user;

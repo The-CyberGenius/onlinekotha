@@ -1377,6 +1377,9 @@
                 </div>
 
                 <section class="stat-card" style="padding:18px;margin-bottom:18px">
+                    <h3 style="font-size:16px;margin-bottom:6px">Homepage trial · Last 30 days</h3>
+                    <p style="font-size:12px;color:var(--text-muted)">Browser sessions with the new homepage, counted once per action since launch. Steps can be skipped. Errors and successes can overlap. Automated visits may be included.</p>
+                    <div id="trial-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:16px 0 24px" aria-live="polite"></div>
                     <h3 style="font-size:16px;margin-bottom:6px">Signup to purchase · Last 30 days</h3>
                     <p style="font-size:12px;color:var(--text-muted)">New non-admin accounts, counted once per milestone. Each percentage uses all signups. Users can skip steps.</p>
                     <div id="conversion-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:12px;margin:16px 0" aria-live="polite"></div>
@@ -1664,7 +1667,7 @@
                 <div class="section-header">
                     <div class="section-header-title">
                         <h2>Guest Sessions</h2>
-                        <p>Temporary guest sessions, chat archives, and activity before registration.</p>
+                        <p>Sessions, not unique people. Chats move to accounts after sign-in. See Analytics for sample activity and signups.</p>
                     </div>
                     <div class="controls-row">
                         <div class="search-container">
@@ -2250,6 +2253,18 @@
                 const res = await fetch('/api/admin/analytics/conversion');
                 if (!res.ok) throw Error();
                 const data = await res.json();
+                const trial = document.getElementById('trial-grid');
+                trial.replaceChildren();
+                if (data.trial) {
+                    for (const [key,label] of Object.entries({seen:'Homepage',tried:'Read sample',demo:'Full demo clicks',intent:'Import clicks',opened:'Import dialog',selected:'File or paste',errors:'Import error',ready:'New chat ready'})) {
+                        const cell = document.createElement('div');
+                        const count = document.createElement('strong');
+                        count.style.cssText='display:block;font-size:19px;margin:4px 0';
+                        count.textContent = data.trial[key];
+                        cell.append(label,count);
+                        trial.append(cell);
+                    }
+                }
                 grid.replaceChildren();
                 for (const [key,title] of Object.entries({signups:'Signed up',imports:'Saved a chat',ai:'Received AI reply',checkouts:'Started checkout',paid:'Purchased'})) {
                     const cell = document.createElement('div');
@@ -2263,7 +2278,7 @@
                     cell.append(title,value,bar); grid.append(cell);
                 }
                 plans.textContent='First purchase · $6 monthly '+data.monthly+' · $49 lifetime '+data.lifetime;
-            } catch {grid.textContent='Conversion data unavailable. Refresh to retry.';plans.textContent='';}
+            } catch {document.getElementById('trial-grid').textContent='Trial data unavailable.';grid.textContent='Conversion data unavailable. Refresh to retry.';plans.textContent='';}
         }
         function loadAnalytics() {
             loadConversion();

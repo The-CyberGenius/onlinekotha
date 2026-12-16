@@ -108,6 +108,29 @@ function conversion() {
         count(purchased) paid, count(*) FILTER(WHERE purchased='pro_monthly') monthly,
         count(*) FILTER(WHERE purchased='pro_lifetime') lifetime FROM cohort`).get(since);
 }
+// Compare actions in the same browser tab. Repeated clicks count only once.
+function trialActivity() {
+    return db.prepare(`WITH trials AS (
+        SELECT visitor_id, session_id,
+            min(created_at) FILTER (WHERE event_type IN ('moment_shown','moment_opened','hero_import','hero_demo')) AS first_seen,
+            max(created_at) FILTER (WHERE event_type='moment_opened') AS tried,
+            max(created_at) FILTER (WHERE event_type='hero_demo') AS demo,
+            max(created_at) FILTER (WHERE event_type='hero_import') AS intent,
+            max(created_at) FILTER (WHERE event_type='import_opened') AS opened,
+            max(created_at) FILTER (WHERE event_type='import_selected') AS selected,
+            max(created_at) FILTER (WHERE event_type='import_error') AS errors,
+            max(created_at) FILTER (WHERE event_type='import_ready') AS ready
+        FROM analytics_events
+        WHERE created_at >= ? AND session_id IS NOT NULL
+          AND event_type IN ('moment_shown','moment_opened','hero_demo','hero_import',
+              'import_opened','import_selected','import_error','import_ready')
+        GROUP BY visitor_id, session_id
+    ) SELECT count(first_seen) AS seen, count(tried) AS tried, count(demo) AS demo,
+        count(intent) AS intent, count(*) FILTER (WHERE opened>=first_seen) AS opened,
+        count(*) FILTER (WHERE selected>=first_seen) AS selected,
+        count(*) FILTER (WHERE errors>=first_seen) AS errors,
+        count(*) FILTER (WHERE ready>=first_seen) AS ready FROM trials`).get(Date.now()-30*day);
+}
 function mount(app) {
     const self = (req,res,next)=>{
         const u = !req.user.is_impersonating && !req.user.original_admin_id && account.get(req.user.id);
@@ -141,7 +164,7 @@ function mount(app) {
         res.status(ok?200:400).json({ok:!!ok});
     });
     app.get('/api/admin/analytics/conversion',requireAdmin,(req,res)=>{
-        res.set('Cache-Control','private, no-store').json(conversion());
+        res.set('Cache-Control','private, no-store').json({...conversion(), trial:trialActivity()});
     });
     setInterval(()=>sendDue().catch(()=>console.error('Weekly memory job failed')),60000).unref();
 }
