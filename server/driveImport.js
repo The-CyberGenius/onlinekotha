@@ -71,13 +71,21 @@ function quota(req,res){
 function mount(router){
     router.post('/storage',async(req,res)=>{
         const size=Number(req.body?.size);
+        const hasMedia=Boolean(req.body?.hasMedia);
         if(!Number.isSafeInteger(size)||size<=0||size>7*GiB)return res.status(413).json({error:'Choose one ZIP up to 7 GB.'});
         let low=false;
         try{await uploads.checkSpace(3*size);}catch{low=true;}
-        const cloud=size>2*GiB||low||!!(valid(req)&&pending.get(req.user.id)?.size===size);
-        if(!cloud)return res.json({cloud:false});
-        if(!valid(req))return res.status(401).json({requireAuth:true,error:'Sign in to import this ZIP with media.'});
-        if(!drive.config())return res.status(503).json({error:'Large archive storage is not connected yet. Try a smaller export.'});
+        const isSignedIn=valid(req);
+        const driveReady=Boolean(drive.config());
+        const hasPending=Boolean(isSignedIn&&pending.get(req.user.id)?.size===size);
+        const mustUseCloud=size>2*GiB||low||hasPending;
+        const preferCloud=isSignedIn&&driveReady&&(hasMedia||size>25*1024*1024);
+        if(!mustUseCloud&&!preferCloud)return res.json({cloud:false});
+        if(!isSignedIn)return res.status(401).json({requireAuth:true,error:'Sign in to import this ZIP with media.'});
+        if(!driveReady){
+            if(!mustUseCloud)return res.json({cloud:false});
+            return res.status(503).json({error:'Large archive storage is not connected yet. Try a smaller export.'});
+        }
         if(!quota(req,res))return;
         res.json({cloud:true,part});
     });

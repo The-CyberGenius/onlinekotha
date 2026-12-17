@@ -520,10 +520,153 @@
         return driveRequest('drive/'+id+'/finish',{name:file.name});
     }
 
+    const CRC32_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+            let c = i;
+            for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+            t[i] = c >>> 0;
+        }
+        return t;
+    })();
+
+    async function computeBlobCrc32(blob) {
+        let crc = 0xffffffff;
+        const step = 2 * 1024 * 1024;
+        for (let off = 0; off < blob.size; off += step) {
+            const bytes = new Uint8Array(await blob.slice(off, Math.min(blob.size, off + step)).arrayBuffer());
+            for (let i = 0; i < bytes.length; i++) {
+                crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+            }
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    async function zipHasMedia(file) {
+        if (!file || !file.size) return false;
+        if (file.size > 25 * 1024 * 1024) return true;
+        try {
+            const tailLen = Math.min(file.size, 131072);
+            const tailStart = file.size - tailLen;
+            let buf = new Uint8Array(await file.slice(tailStart, file.size).arrayBuffer());
+            let dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+            let p = buf.length - 22;
+            while (p >= 0 && (dv.getUint32(p, true) !== 0x06054b50 || p + 22 + dv.getUint16(p + 20, true) !== buf.length)) {
+                p--;
+            }
+            if (p < 0) return false;
+            const count = dv.getUint16(p + 10, true);
+            const dirSize = dv.getUint32(p + 12, true);
+            const dirOffset = dv.getUint32(p + 16, true);
+            if (count === 0xffff || dirSize === 0xffffffff || dirOffset === 0xffffffff || dirSize > 4 * 1024 * 1024) {
+                return true;
+            }
+            let cdStart = 0;
+            if (dirOffset >= tailStart && dirOffset + dirSize <= file.size) {
+                cdStart = dirOffset - tailStart;
+            } else {
+                buf = new Uint8Array(await file.slice(dirOffset, dirOffset + dirSize).arrayBuffer());
+                dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+            }
+            const td = new TextDecoder();
+            let pos = cdStart;
+            const cdEnd = cdStart + dirSize;
+            while (pos + 46 <= cdEnd && pos + 46 <= buf.length && dv.getUint32(pos, true) === 0x02014b50) {
+                const packed = dv.getUint32(pos + 20, true);
+                const size = dv.getUint32(pos + 24, true);
+                const nLen = dv.getUint16(pos + 28, true);
+                const xLen = dv.getUint16(pos + 30, true);
+                const cLen = dv.getUint16(pos + 32, true);
+                const rawName = td.decode(buf.subarray(pos + 46, pos + 46 + nLen));
+                pos += 46 + nLen + xLen + cLen;
+                const low = rawName.toLowerCase();
+                const base = low.split('/').pop();
+                if (!size && !packed) continue;
+                if (!base || low.endsWith('/') || low.startsWith('__macosx/') || base.startsWith('._') || base === '.ds_store' || base === 'thumbs.db') continue;
+                if (!base.endsWith('.txt')) return true;
+            }
+            return false;
+        } catch {
+            return false;
+        }
+    }
+
+    async function buildStoreZipFile(files, outZipName, totalBytes) {
+        const enc = new TextEncoder();
+        const parts = [];
+        const cdRecords = [];
+        const seen = new Set();
+        let offset = 0;
+        let doneBytes = 0;
+
+        for (let i = 0; i < files.length; i++) {
+            const f = files[i];
+            if (!f.size) continue;
+            let safePath = String(f.webkitRelativePath || f.name || 'file').replace(/\\/g, '/').replace(/^\/+/, '');
+            safePath = safePath.split('/').filter(seg => seg && seg !== '.' && seg !== '..').join('/') || ('file_' + i);
+            if (seen.has(safePath)) safePath = `${i}_${safePath}`;
+            seen.add(safePath);
+
+            const nameBytes = enc.encode(safePath);
+            if (nameBytes.length > 512) throw new Error('Filename too long inside folder.');
+            updateUploadProgress(Math.round(doneBytes * 0.15), totalBytes, `Packaging chat & media (${i + 1} of ${files.length})…`);
+            const crc = await computeBlobCrc32(f);
+
+            const lfh = new Uint8Array(30 + nameBytes.length);
+            const ldv = new DataView(lfh.buffer);
+            ldv.setUint32(0, 0x04034b50, true);
+            ldv.setUint16(4, 20, true);
+            ldv.setUint16(6, 0x0800, true);
+            ldv.setUint16(8, 0, true);
+            ldv.setUint32(14, crc, true);
+            ldv.setUint32(18, f.size, true);
+            ldv.setUint32(22, f.size, true);
+            ldv.setUint16(26, nameBytes.length, true);
+            lfh.set(nameBytes, 30);
+
+            cdRecords.push({ nameBytes, crc, size: f.size, offset });
+            parts.push(lfh, f);
+            offset += lfh.length + f.size;
+            doneBytes += f.size;
+        }
+
+        const cdOffset = offset;
+        let cdSize = 0;
+        for (const rec of cdRecords) {
+            const cdh = new Uint8Array(46 + rec.nameBytes.length);
+            const cdv = new DataView(cdh.buffer);
+            cdv.setUint32(0, 0x02014b50, true);
+            cdv.setUint16(4, 20, true);
+            cdv.setUint16(6, 20, true);
+            cdv.setUint16(8, 0x0800, true);
+            cdv.setUint16(10, 0, true);
+            cdv.setUint32(16, rec.crc, true);
+            cdv.setUint32(20, rec.size, true);
+            cdv.setUint32(24, rec.size, true);
+            cdv.setUint16(28, rec.nameBytes.length, true);
+            cdv.setUint32(42, rec.offset, true);
+            cdh.set(rec.nameBytes, 46);
+            parts.push(cdh);
+            cdSize += cdh.length;
+        }
+
+        const eocd = new Uint8Array(22);
+        const edv = new DataView(eocd.buffer);
+        edv.setUint32(0, 0x06054b50, true);
+        edv.setUint16(8, cdRecords.length, true);
+        edv.setUint16(10, cdRecords.length, true);
+        edv.setUint32(12, cdSize, true);
+        edv.setUint32(16, cdOffset, true);
+        parts.push(eocd);
+
+        return new File(parts, outZipName, { type: 'application/zip' });
+    }
+
     async function uploadSingleFileChunked(file) {
         if (/\.zip$/i.test(file.name)) {
-            const storage=await driveRequest('storage',{size:file.size});
-            if(storage.cloud)return driveUpload(file,storage.part);
+            const hasMedia = await zipHasMedia(file);
+            const storage = await driveRequest('storage', { size: file.size, hasMedia });
+            if (storage.cloud) return driveUpload(file, storage.part);
         }
         const totalSize = file.size;
         const slow = navigator.connection?.saveData || /^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType);
@@ -627,12 +770,34 @@
         let uploadedBytes = 0;
 
         let firstFolder = 'whatsapp_chat';
+        for (const f of files) {
+            const relPath = f.webkitRelativePath || f.name;
+            if (relPath.includes('/')) {
+                firstFolder = relPath.split('/')[0];
+                break;
+            }
+        }
+
+        const hasMediaFiles = files.some(f => {
+            const low = f.name.toLowerCase();
+            return f.size > 0 && !low.endsWith('.txt') && !low.endsWith('.zip');
+        });
+        if (hasMediaFiles && !window.__IS_GUEST__ && totalBytes > 0 && totalBytes <= 2 * 1024 ** 3 && files.length <= 20000) {
+            try {
+                const storage = await driveRequest('storage', { size: totalBytes + files.length * 160 + 256, hasMedia: true });
+                if (storage.cloud) {
+                    const outZipName = `${firstFolder && firstFolder !== 'whatsapp_chat' ? firstFolder : 'whatsapp_chat'}.zip`;
+                    const packedZip = await buildStoreZipFile(files, outZipName, totalBytes);
+                    return await driveUpload(packedZip, storage.part);
+                }
+            } catch (err) {
+                if (err.requireAuth || err.upgrade) throw err;
+            }
+        }
+
         for (let i = 0; i < files.length; i++) {
             const f = files[i];
             const relPath = f.webkitRelativePath || f.name;
-            if (relPath.includes('/') && firstFolder === 'whatsapp_chat') {
-                firstFolder = relPath.split('/')[0];
-            }
 
             const sendFileWithRetry = async (attempt = 1) => {
                 const query = `uploadId=${encodeURIComponent(uploadId)}&fileIndex=${i}&totalFiles=${files.length}&relPath=${encodeURIComponent(relPath)}`;
