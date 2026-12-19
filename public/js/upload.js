@@ -992,11 +992,17 @@
                 return;
             }
         } else {
-            const hasTxtOrZip = Array.from(files).some(f => {
-                const n = (f.name || '').toLowerCase();
-                return (n.endsWith('.txt') || n.endsWith('.zip')) && !n.startsWith('._');
-            });
-            if (!hasTxtOrZip) {
+            const names = Array.from(files, f => f.name.toLowerCase()).filter(n => !n.startsWith('._'));
+            if (names.some(n => n.endsWith('.zip'))) {
+                showError('Select one ZIP by itself. To add another export, choose Import Another Chat after the first finishes.');
+                return;
+            }
+            const logs = names.filter(n => n.endsWith('.txt'));
+            if (logs.length > 1 && logs.length === names.length) {
+                showError('Select one chat transcript at a time. Use Import Another Chat for the next chat.');
+                return;
+            }
+            if (!logs.length) {
                 showError('No WhatsApp .txt chat log found in your selection.');
                 return;
             }
@@ -1022,16 +1028,8 @@
 
         try {
             let resp;
-            const zipFiles = Array.from(files).filter(f => f.name.toLowerCase().endsWith('.zip'));
             if (files.length === 1) {
-                // Single file (ZIP or TXT) -> Chunked Upload
                 resp = await uploadSingleFileChunked(files[0]);
-            } else if (zipFiles.length >= 1) {
-                // Prevent sending .zip archives into multi-file endpoint which expects raw extracted files
-                if (zipFiles.length > 1) {
-                    throw new Error('Please upload one WhatsApp .zip archive at a time.');
-                }
-                resp = await uploadSingleFileChunked(zipFiles[0]);
             } else {
                 // Multiple extracted files / folder drop
                 resp = await uploadMultipleFiles(files);
