@@ -3737,30 +3737,14 @@
 
         <div class="wrap">
             <div class="hero-editorial-copy">
-                <div class="letter-label">Your WhatsApp archive</div>
-                <h1 class="letter-title">Old chats.<br><em>New memories.</em></h1>
-                <p class="letter-copy">Turn an old WhatsApp chat into a story. Start with a guess.</p>
-                <section id="memory-taster" aria-label="Interactive sample chat" hidden>
-                    <strong>Who sent more texts? <span style="font-weight:400">45 messages · Sample chat</span></strong>
-                    <div class="moment-buttons" id="guess-sender" role="group" aria-label="Guess who sent more messages">
-                        <button type="button" aria-pressed="false">Sarah</button>
-                        <button type="button" aria-pressed="false">Alex</button>
-                    </div>
-                    <div id="guess-reveal" aria-live="polite"></div>
-                    <a href="/whatsapp-wrapped#challenge" id="guess-own" style="display:block;color:var(--pine);font-weight:650;padding:10px 0 12px;text-decoration:underline;text-underline-offset:4px">Make my free Chat Wrapped →</a>
-                    <small>Read a moment from their chat</small>
-                    <div class="moment-buttons" role="group" aria-label="Choose a memory">
-                        <button type="button" aria-pressed="false">First text</button>
-                        <button type="button" aria-pressed="false">Late night</button>
-                        <button type="button" aria-pressed="false">Good news</button>
-                    </div>
-                    <div aria-live="polite" aria-atomic="true" id="moment-result"></div>
-                    <small id="moment-hint">No signup needed</small>
-                </section>
+                <div class="letter-label">Free WhatsApp Wrapped</div>
+                <h1 class="letter-title">When was<br><em>your first ❤️?</em></h1>
+                <p class="letter-copy">Find the first heart, late-night text and “miss you” in your WhatsApp export. Turn the rest into seven story cards.</p>
                 <div class="hero-cta-group" id="moment-actions">
-                    <a href="/app?action=import" id="hero-cta" class="btn cta-primary hero-btn-main">Import my chat <span aria-hidden="true">→</span></a>
-                    <a href="/app?action=demo" class="btn hero-btn-secondary">Full sample chat</a>
+                    <a href="/whatsapp-wrapped#challenge" id="guess-own" class="btn cta-primary hero-btn-main">Find my firsts free →</a>
+                    <a href="/app?action=import" id="hero-cta" data-journey-link class="btn hero-btn-secondary">Import to app</a>
                 </div>
+                <p style="font-size:14px;color:var(--soft-ink);margin:10px 0 16px">Free preview stays on your device. No signup. <a href="/app?action=demo" id="first-demo" style="color:var(--pine);text-decoration:underline">Try a sample chat</a></p>
                 <div class="letter-offer">
                     <a href="#trust">Where does my chat go?</a>
                     <a href="/blog/large-whatsapp-chat-export">Large ZIP? Check size &amp; time</a>
@@ -3773,61 +3757,16 @@
             </div>
 
             <style>
-                #memory-taster{box-sizing:border-box;width:min(49%,470px);margin:0 0 16px;padding:15px;border:1px solid var(--line);border-radius:20px;background:var(--glass);text-align:left;color:var(--ink);font-size:15px;line-height:1.4}
-                #memory-taster small{display:block;font-size:13px;color:var(--soft-ink)}
-                .moment-buttons{display:flex;gap:6px;margin:11px 0}
-                .moment-buttons button{flex:1;min-height:44px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:var(--tint);color:var(--pine);padding:5px 2px}
-                .moment-buttons button:is(:hover,[aria-pressed=true]){background:#105947;color:white}
-                .moment-buttons button:focus-visible{outline:2px solid var(--pine);outline-offset:2px}
-                #moment-result p{margin:6px 0 10px;padding:9px 12px;border-radius:14px 14px 14px 3px;background:var(--tint);color:var(--ink);font-size:14px;line-height:1.4}
-                #moment-result p:last-child{margin-left:10%;border-radius:14px 14px 3px 14px;background:#105947;color:white}
-                #moment-result b{display:block;font-size:12px;margin-bottom:3px}
-                @media(max-width:960px){#memory-taster{width:min(100%,500px);margin-inline:auto}}
-                @media(max-width:600px){#memory-taster{padding:12px}.moment-buttons button{font-size:13px}.hero.sec .letter-title{margin:10px 0}.hero.sec .letter-copy{margin-bottom:14px}}
+                @media(max-width:600px){.hero.sec .letter-title{margin:10px 0}.hero.sec .letter-copy{margin-bottom:14px}}
                 </style>
                 <script>
-                (() => {
-                    const sample = document.getElementById('memory-taster');
-                    const result = document.getElementById('moment-result');
-                    const buttons = sample.querySelectorAll('.moment-buttons:not(#guess-sender) button');
-                    const guesses = sample.querySelectorAll('#guess-sender button');
-                    const reveal = document.getElementById('guess-reveal');
-                    guesses.forEach((guess,index) => guess.addEventListener('click', () => {
-                        guesses.forEach(b => b.setAttribute('aria-pressed',String(b === guess)));
-                        const score = document.createElement('strong');
-                        score.textContent = (index === 0 ? 'You got it! ' : 'So close! ') + 'Sarah 24 · Alex 21';
-                        const bar = document.createElement('div');
-                        bar.style.cssText = 'height:8px;border-radius:8px;background:linear-gradient(90deg,#149779 53.33%,#e2a559 53.33%);margin:7px 0';
-                        reveal.replaceChildren(score,bar);
-                        window.trackKothaEvent?.('moment_opened');
-                    }));
-                    document.getElementById('guess-own').addEventListener('click', () => window.trackKothaEvent?.('wrapped_challenge_click'));
-                    const moments = [
-                        ['12 Mar 2024','10:14 AM','Hey Alex! Are you going to the concert this weekend? 🎶','10:16 AM','Hey! Yes absolutely! Got tickets yesterday. You guys coming?'],
-                        ['2 Apr 2024','1:25 AM','Working on that presentation for tomorrow. Overthinking everything as usual 😅','1:28 AM','You worked on it all week! It’s going to be great. Just get some sleep, trust yourself.'],
-                        ['2 Apr 2024','4:15 PM','THEY APPROVED THE ENTIRE PROJECT!! 🎉🎉','4:16 PM','LETS GOOO!! Told you!! So proud of you!! 🥳']
-                    ];
-                    buttons.forEach((button,index) => button.addEventListener('click', () => {
-                        const [date,time,first,replyTime,second] = moments[index];
-                        const bubble = (label,text) => {
-                            const p = document.createElement('p');
-                            const by = document.createElement('b');
-                            by.textContent = label;
-                            p.append(by,text);
-                            return p;
-                        };
-                        result.replaceChildren(bubble('Sarah · '+date+' · '+time,first),bubble('Alex · '+replyTime,second));
-                        buttons.forEach(b => b.setAttribute('aria-pressed',String(b === button)));
-                        document.getElementById('moment-hint').textContent = 'Your turn. In WhatsApp, choose Export chat, then import the TXT or ZIP below.';
-                        window.trackKothaEvent?.('moment_opened');
-                    }));
-                    document.querySelectorAll('#moment-actions a').forEach(a => a.addEventListener('click', () => {
-                        const action = new URL(a.href).searchParams.get('action');
-                        if (action === 'demo' || action === 'import') window.trackKothaEvent?.('hero_' + action);
-                    }));
-                    sample.hidden = false;
-                    window.addEventListener('load', () => window.trackKothaEvent?.('moment_shown'), {once:true});
-                })();
+                window.addEventListener('load', () => window.trackKothaEvent?.('moment_shown'), {once:true});
+                document.getElementById('first-demo').addEventListener('click', () => window.trackKothaEvent?.('hero_demo'));
+                document.getElementById('guess-own').addEventListener('click', () => {
+                    window.trackKothaEvent?.('moment_opened');
+                    window.trackKothaEvent?.('wrapped_challenge_click');
+                });
+                document.getElementById('hero-cta').addEventListener('click', () => window.trackKothaEvent?.('hero_import'));
                 </script>
             <!-- Real Desktop + Mobile App Showcase & Interactive Wrapped Toggle (Rising below Hero Scene) -->
             <div class="mockup-wrapper" id="demo-story-mockup" style="margin-top:28px;">

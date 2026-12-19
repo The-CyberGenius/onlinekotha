@@ -114,6 +114,14 @@
     .btn{min-height:44px;border-radius:26px;text-align:center;justify-content:center;padding:11px 16px}
     .dropzone .btn-primary{width:100%;font-size:16px;background:#115543;color:white}
     .dropzone .btn-secondary{padding:9px 12px;font-size:13px}
+    #firsts{background:linear-gradient(125deg,#113d35,#185748);color:#fffcf2;padding:18px;border-radius:20px;text-align:left;width:100%}
+    #firsts h2{font:normal 28px/1.12 Georgia,serif;margin:6px 0 12px}
+    #firsts small{color:#c6edda;font-size:12px}
+    #first-list p{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;border-top:1px solid #ffffff35;padding:8px 0;font-size:14px;margin:0}
+    #first-list b{font-weight:600;color:#e4ffac;font-variant-numeric:tabular-nums}
+    #first-action{background:#e4ffac;color:#123d32;width:100%;margin-top:12px}
+    #next-step{border-top:1px solid var(--border);margin-top:18px;padding-top:16px;font-size:14px}
+    #next-step a{display:block;padding:12px 0;color:var(--accent);font-weight:bold;text-decoration:underline}
     .studio-wrap{margin:0;grid-template-columns:minmax(0,1fr);gap:16px;text-align:center}
     .studio-wrap label,.studio-wrap div{justify-content:center}
     .studio-wrap .wk-row{justify-content:space-between}
@@ -153,7 +161,7 @@
             <div class="hero">
                 <span class="pill">FREE · NO SIGNUP</span>
                 <h1>Your WhatsApp<br><em>Wrapped.</em></h1>
-                <p class="lead">From your longest streak to your favorite emojis. Swipe through seven cards and save the ones that feel like you.</p>
+                <p class="lead">Find your first ❤️, late-night text or “miss you” in an export. Then swipe through seven free story cards.</p>
             </div>
             <details style="margin-bottom:14px;font-size:14px">
                 <summary style="cursor:pointer;padding:10px 0">How to get your chat file</summary>
@@ -166,7 +174,7 @@
                 <div style="font-weight:600;font-size:15px;margin-bottom:6px;">Choose a WhatsApp TXT or ZIP · Up to 64 MB</div>
                 <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">The preview stays on this device. Names are hidden by default.</p>
                 <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-primary" onclick="event.stopPropagation();document.getElementById('wr-input').click()">Choose my chat →</button>
+                    <button type="button" class="btn btn-primary" onclick="event.stopPropagation();document.getElementById('wr-input').click()">Find my firsts free →</button>
                     <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();loadSampleDeck('couple')">Couple</button>
                     <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();loadSampleDeck('friends')">Friends</button>
                     <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();loadSampleDeck('family')">Family</button>
@@ -177,6 +185,13 @@
             <p style="margin-top:14px;font-size:13px;color:var(--muted)">Have a larger export? <a href="/app?action=import" style="color:var(--accent)">Upload to the full app</a></p>
           </div>
             <div class="studio-wrap wk-panel notranslate" translate="no" id="studio-wrap">
+                <div id="firsts">
+                    <small id="first-label"></small>
+                    <h2>Little firsts</h2>
+                    <div id="first-list"></div>
+                    <small>First matches in export order. Dates appear as written in the chat. Only the story cards are shared.</small>
+                    <button type="button" class="btn" id="first-action">Try my chat</button>
+                </div>
                 <div class="wk-player" id="deck"></div>
                 <div>
                     <div style="margin-bottom:16px;">
@@ -194,6 +209,13 @@
                         <button type="button" id="wr-download-btn" class="btn btn-primary">Save PNG</button>
                         <button type="button" id="wr-share-btn" class="btn btn-secondary">Share card</button>
                         <button type="button" id="wr-handoff-btn" class="btn btn-secondary">Explore sample in app →</button>
+                    </div>
+                    <div id="next-step" hidden>
+                        <strong>Want to read what came next?</strong>
+                        <p>Import to search by date, revisit the messages and try AI replies. Importing sends your file to Kotha.</p>
+                        <a href="/privacy">How storage and AI work</a>
+                        <p>Keeping more than five chats? Pro includes unlimited imports and AI conversations.</p>
+                        <a href="/pricing" id="first-plans">Compare $6 monthly and $49 lifetime →</a>
                     </div>
                 </div>
 
@@ -264,12 +286,24 @@
             const starters = Object.create(null);
             let total = 0, nightCount = 0, lastDay = '';
 
+            const firsts = new Map();
+            const phrases = [
+                ['First heart', /[❤💕💖💗💘💙💚💛💜🖤🤍🤎🧡🩷🩵🩶]/u],
+                ['Miss you', /\bmiss(?:ing|ed)? (?:you|u)\b|yaad aa|याद आ/i],
+                ['Checking in', /\breached (?:home|safely)\b|ghar (?:pahu|poh|ponch)|घर पहुँच|घर पहुंच/i],
+                ['Love you', /\blove (?:you|u)\b|प्यार करता|प्यार करती/i],
+                ['A shared laugh', /😂|🤣|\b(?:haha|hehe|lol)\b/i]
+            ];
             for (const [rawLine] of lines) {
                 const line = rawLine.replace(/[\uFEFF\u200E\u200F\u200B\u202A-\u202E\u2060\u2066-\u2069]/g, '').replace(/[\u202F\u00A0\u2000-\u200A\u205F\u3000]/g, ' ');
                 const m = line.match(bracketRx) || line.match(dashRx);
                 if (!m) continue;
                 total++;
                 const rawD = m[1].trim(), rawT = m[2].trim().replace(/(\d{1,2})\.(\d{2})/g, '$1:$2'), sender = m[3].trim(), body = m[4];
+                if (!firsts.has('First message')) firsts.set('First message',rawD);
+                for (const [tag,rx] of phrases) {
+                    if (!firsts.has(tag) && rx.test(body)) firsts.set(tag,rawD);
+                }
                 senders[sender] = (senders[sender] || 0) + 1;
                 daySet.add(rawD);
                 if (rawD !== lastDay) {
@@ -282,7 +316,10 @@
                     if (/(pm|p\.\s*m\.|下午|午後|오후|م)/i.test(rawT) && h < 12) h += 12;
                     if (/(am|a\.\s*m\.|上午|午前|오전|ص)/i.test(rawT) && h === 12) h = 0;
                     hours[h]++;
-                    if (h >= 23 || h < 5) nightCount++;
+                    if (h >= 23 || h < 5) {
+                        nightCount++;
+                        if (!firsts.has('Late night')) firsts.set('Late night',rawD);
+                    }
                 }
                 dayTotals.set(rawD,(dayTotals.get(rawD)||0)+1);
                 const ems = body.match(emojiRx);
@@ -318,6 +355,7 @@
             return {
                 label,
                 total,
+                firsts: [...firsts],
                 daysCount: daySet.size || 1,
                 topSenders,
                 topStarter,
@@ -328,7 +366,7 @@
             };
         }
 
-        // Aggregate large exports off the UI thread. Only counts and sender labels return.
+        // Return aggregate stats, sender labels and first-match dates only.
         async function analyze(text) {
             if (!window.Worker || text.length < 150000) return computeWrappedFromText(text,'My chat');
             const src = computeWrappedFromText.toString() + "\nself.onmessage=e=>postMessage(computeWrappedFromText(e.data,'My chat'));";
@@ -378,14 +416,30 @@
             verdict.textContent = (right === index ? 'You got it! ' : 'The split was ') + pct + '% vs ' + (100-pct) + '%';
             splitResult.replaceChildren(verdict,bar,'Across '+latestStats.total.toLocaleString()+' messages. Uncheck “Hide names” on the card to see who sent more.');
             player.show(5);
-            document.getElementById('studio-wrap').scrollIntoView({block:'start'});
+            splitResult.scrollIntoView({block:'nearest'});
             window.trackKothaEvent?.(activeFile ? 'wrapped_personal_play' : 'wrapped_sample_play');
         }));
 
+        const firstAction = document.getElementById('first-action');
+        firstAction.onclick = () => {
+            if (activeFile) document.getElementById('wr-handoff-btn').click();
+            else document.getElementById('wr-input').click();
+        };
+        document.getElementById('first-plans').onclick = () => window.trackKothaEvent?.('wrapped_plans_click');
         function openDeck(stats) {
             if (!stats) return;
             latestStats = stats;
             const personal = Boolean(activeFile);
+            document.getElementById('first-label').textContent = personal ? 'YOUR EXPORT · ON THIS DEVICE' : 'SAMPLE · ' + stats.label;
+            document.getElementById('first-list').replaceChildren(...stats.firsts.map(([name,date]) => {
+                const row = document.createElement('p');
+                const value = document.createElement('b');
+                value.textContent = date;
+                row.append(name,value);
+                return row;
+            }));
+            firstAction.textContent = personal ? 'Upload to find these messages →' : 'Try with my chat →';
+            document.getElementById('next-step').hidden = !personal;
             if (personal) window.trackKothaEvent?.('wrapped_preview_ready');
             document.getElementById('wr-handoff-btn').textContent = personal ? 'Upload to OnlineKotha for AI →' : 'Explore sample in app →';
             document.getElementById('wr-hide-names').checked = true;
@@ -487,6 +541,7 @@
         dz.addEventListener('drop', (e) => {
             e.preventDefault();
             dz.classList.remove('is-dragover');
+            if (e.dataTransfer?.files.length > 1) return setWrStatus('Choose one export at a time.');
             const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
             if (f) handleFileInput(f);
         });
@@ -498,6 +553,7 @@
 
         document.getElementById('wr-handoff-btn').addEventListener('click', async () => {
             if (activeFile && !confirm('Upload this export to OnlineKotha for chat import and AI? The preview alone stays on this device.')) return;
+            if (activeFile) window.trackKothaEvent?.('wrapped_import_confirmed');
             if (!activeFile || !window.indexedDB) {
                 window.location.href = activeFile ? '/app?action=import' : '/app?action=demo';
                 return;
