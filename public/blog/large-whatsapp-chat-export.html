@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Large WhatsApp Chat Export With Media | Free Size Checker</title>
+<meta name="description" content="Check multiple WhatsApp ZIP and TXT sizes on your device. Estimate upload time, plan imports up to 7 GB per ZIP and find old photos, voice notes and messages.">
+<link rel="canonical" href="https://www.onlinekotha.com/blog/large-whatsapp-chat-export">
+<link rel="icon" href="/img/favicon.svg">
+<meta property="og:title" content="How big is your WhatsApp history?">
+<meta property="og:description" content="Plan a large import in seconds. Check file sizes and upload times without sending your chats.">
+<meta property="og:url" content="https://www.onlinekotha.com/blog/large-whatsapp-chat-export">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.onlinekotha.com/og-image.jpg?v=5">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"WhatsApp export size checker","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","url":"https://www.onlinekotha.com/blog/large-whatsapp-chat-export","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<script defer src="/js/analytics.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:0 5vw 48px;max-width:1240px;background:#f7f7ef;color:#153c32;font:16px/1.55 system-ui,sans-serif}
+a{color:#11634d;text-underline-offset:4px;font-weight:600}
+nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{padding:22px 0;border-bottom:1px solid #d4dfd5}
+nav a:first-child{display:flex;align-items:center;gap:9px;font: bold 26px Georgia;text-decoration:none}
+header,section{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,65px);align-items:center;padding:clamp(30px,6vw,80px) 0}
+h1,h2{font:normal clamp(43px,5.4vw,74px)/1.03 Georgia,serif;letter-spacing:-.045em;margin:14px 0 22px}
+h2{font-size:clamp(32px,3.4vw,46px)}
+em{color:#137357}
+small{font-weight:700;letter-spacing:.12em;font-size:12px}
+p,li{max-width:54ch;color:#405e55}
+aside{padding:clamp(19px,3vw,36px);border-radius:26px;background:radial-gradient(ellipse at 100% 0,#226b53,transparent 65%),#103d34;color:white;box-shadow:0 16px 35px #17372f17;min-width:0}
+aside p{color:#d5eee3;font-size:14px}
+aside h2{font-size:32px;margin-top:0}
+button,select,.btn{font:inherit;font-weight:650;color:#103d34;background:#cdffac;padding:13px 18px;border:none;border-radius:14px;cursor:pointer}
+select{background:white;padding:10px;max-width:100%}
+button{width:100%;margin:18px 0 0}
+.btn{display:inline-block;background:#125541;color:white;text-decoration:none}
+#results{max-height:260px;overflow:auto;font-size:14px}
+#results div{border-top:1px solid #ffffff40;padding:10px 0}
+#summary{font-weight:700;color:#cdffac}
+section,footer{border-top:1px solid #d4dfd5;align-items:start}
+ol{margin:0;padding-left:22px}li{margin-bottom:16px}
+article{overflow-wrap:anywhere;background:#e2eee0;padding:24px;border-radius:22px}
+footer{padding-top:24px;font-size:14px}
+@media(max-width:800px){header,section{grid-template-columns:1fr}nav{font-size:14px}nav a:first-child{font-size:22px}}
+</style>
+</head>
+<body>
+<nav><a href="/"><img src="/img/logo.svg" width="36" height="30" alt="">Kotha</a><a href="/app?action=demo">Open sample chat ↗</a></nav>
+<main>
+<header>
+<div>
+<small>FREE TOOL &nbsp; / &nbsp; NO SIGNUP</small>
+<h1>Years of messages.<br><em>One big ZIP?</em></h1>
+<p>Check your WhatsApp chat exports before you upload. Pick several files to see which fit and how long each might take on your connection.</p>
+<a class="btn" href="/app?action=import">Import a chat →</a>
+<p>Importing sends your file to Kotha. Only import chats you have permission to share. <a href="/privacy">Storage and privacy</a></p>
+</div>
+<aside aria-label="WhatsApp export size checker">
+<h2>Plan your upload</h2>
+<div class="row"><label for="speed">Upload speed</label>
+<select id="speed"><option value="2">2 Mbps</option><option value="5">5 Mbps</option><option value="10" selected>10 Mbps</option><option value="20">20 Mbps</option><option value="50">50 Mbps</option><option value="100">100 Mbps</option></select></div>
+<input id="files" type="file" accept=".zip,.txt" multiple hidden>
+<button type="button" id="pick">Check ZIP or TXT files</button>
+<p>Only the extension and size are checked on this device. No chat contents are read or uploaded here.</p>
+<p id="summary" role="status"></p>
+<div id="results"></div>
+<p id="note">For example, a 1 GB file takes about 14 minutes at 10 Mbps. Processing and connection drops add time.</p>
+<noscript>Enable JavaScript for the checker. The size limits are below.</noscript>
+</aside>
+</header>
+<section>
+<div>
+<h2>How to import a large WhatsApp chat with media</h2>
+<ol>
+<li><b>Export one conversation.</b> On Android, open the chat and tap ⋮ → More → Export chat. On iPhone, tap the chat name → Export Chat. Choose media for photos and voice notes. Keep the original file.</li>
+<li><b>Check the limit.</b> A single ZIP can be up to 7 GB when signed in and cloud storage is available. TXT files and extracted folders are limited to 2 GB per import. Above the limit? Export without media or keep the media separately.</li>
+<li><b>Start with one file.</b> Sign in for multiple chats. Keep Kotha open on stable Wi-Fi. When it finishes, choose <b>Import Another Chat</b>. The checker cannot verify archive contents, storage availability or your plan quota.</li>
+</ol>
+<a href="/blog/export-whatsapp-chat-android-iphone-2026">See the export guide ↗</a>
+</div>
+<article>
+<small>THE MEMORY CHALLENGE</small>
+<h2>Who said “let’s go” first?</h2>
+<p>Find the message that started a trip, the nickname that stuck or the first “reached home?” in your family chat. Try searching a sample before using your own.</p>
+<a href="/app?action=demo">Explore the sample →</a>
+<p>Then guess who texts more. Try free Wrapped with a TXT or ZIP up to 64 MB and compare the result with a friend.</p>
+<a href="/whatsapp-wrapped#challenge">Play with your chat →</a>
+<button id="share" type="button">Invite a friend to guess</button>
+<p id="feedback" role="status"></p>
+</article>
+</section>
+</main>
+<footer><a href="/blog">All guides</a><a href="/whatsapp-chat-viewer">Chat viewer</a><a href="/pricing">Plans</a><a href="/privacy">Privacy</a></footer>
+<script>
+const byId = id => document.getElementById(id);
+const input = byId('files');
+const speed = byId('speed');
+const pick = byId('pick');
+let exportsList = [];
+function estimate(bytes) {
+    const mins = Math.ceil(bytes * 8 / (Number(speed.value) * 60000000));
+    return mins < 60 ? mins + ' min' : Math.floor(mins / 60) + ' h ' + (mins % 60) + ' min';
+}
+function render() {
+    const results = byId('results');
+    results.replaceChildren();
+    let count = 0, total = 0;
+    exportsList.forEach(({type,size}, index) => {
+        const zip = type === 'ZIP';
+        const limit = (zip ? 7 : 2) * 1024 ** 3;
+        let message;
+        if (!type) message = 'Choose a WhatsApp TXT or ZIP';
+        else if (!size || (zip && size < 22)) message = 'Incomplete file. Export again.';
+        else if (size > limit) message = 'Over the ' + (zip ? 7 : 2) + ' GB limit';
+        else {
+            count++;
+            total += size;
+            message = estimate(size) + (size > 2 * 1024 ** 3 ? ' · Sign in for cloud import' : ' · Within size limit');
+        }
+        const row = document.createElement('div');
+        const mb = size / 1024 ** 2;
+        row.textContent = '#' + (index + 1) + ' ' + type + ' · ' + (mb < 1 ? '<1' : mb.toFixed(1)) + ' MB · ' + message;
+        results.append(row);
+    });
+    byId('summary').textContent = count + ' of ' + exportsList.length + ' within size limits' + (count ? ' · About ' + estimate(total) + ' combined' : '');
+    byId('note').textContent = 'Estimate for separate uploads at the selected speed. Allow extra time for processing. Select each file again in the app to import it.';
+    pick.textContent = 'Check other files';
+}
+pick.onclick = () => input.click();
+input.onchange = () => {
+    if (!input.files.length) return;
+    exportsList = Array.from(input.files, f => ({type: f.name.match(/\.(zip|txt)$/i)?.[1].toUpperCase() || '', size:f.size}));
+    input.value = '';
+    render();
+    window.trackKothaEvent?.('size_check');
+};
+speed.onchange = () => { if (exportsList.length) render(); };
+byId('share').onclick = async () => {
+    const url = 'https://www.onlinekotha.com/whatsapp-wrapped?utm_source=friend&utm_medium=share&utm_campaign=memory_challenge#challenge';
+    const text = 'Who sends more messages, you or me? Guess before you check.';
+    try {
+        if (navigator.share) await navigator.share({text,url});
+        else {
+            await navigator.clipboard.writeText(text + ' ' + url);
+            byId('feedback').textContent = 'Invitation copied. Only the question and link are included.';
+        }
+    } catch (err) {
+        if (err.name !== 'AbortError') byId('feedback').textContent = 'Copy this link to invite a friend: ' + url;
+    }
+};
+</script>
+</body>
+</html>
