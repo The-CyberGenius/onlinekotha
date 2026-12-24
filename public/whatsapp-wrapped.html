@@ -102,26 +102,26 @@
     </style>
     <link rel="stylesheet" href="/css/wrapped-cards.css?v=1">
     <style>
-    :root{--bg:#faf7ed;--bg-soft:#f1f4e9;--text:#143c33;--muted:#50675d;--border:#20483d25;--accent:#14624f;--card:#fffef9}
-    html.dark{--bg:#0c1916;--bg-soft:#182f28;--card:#10231e;--text:#f8f4df;--muted:#b0c9bc;--accent:#d8fa87;--border:#9ab4a747}
-    .tool-box{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 42px;padding:clamp(18px,4vw,46px);margin-top:32px;align-items:center;max-width:1050px;border-radius:30px;box-shadow:0 15px 50px #152c230a}
+    :root{--bg:#faf9fc;--bg-soft:#f1eef9;--text:#262333;--muted:#615e70;--border:#2c23451c;--accent:#6245c1;--card:#ffffff}
+    html.dark{--bg:#15141c;--bg-soft:#302943;--card:#201f2a;--text:#f5f3fa;--muted:#c1bdce;--accent:#bdaaff;--border:#e0d8ff25}
+    .tool-box{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 42px;padding:clamp(18px,4vw,46px);margin-top:32px;align-items:center;max-width:1050px;border-radius:30px;box-shadow:0 15px 50px #211a370a}
     .hero{text-align:left;padding:0}
     h1{font:normal clamp(46px,5vw,72px)/.99 Georgia,serif;letter-spacing:-.06em}
     h1 em{color:var(--accent)}
-    .pill{border-radius:30px;background:#dffa9c;color:#153a31;font-weight:700}
+    .pill{border-radius:30px;background:#e4dafa;color:#402866;font-weight:700}
     .lead{margin:16px 0}
     .dropzone{padding:16px;border:1px dashed var(--accent);margin-top:10px}
     .btn{min-height:44px;border-radius:26px;text-align:center;justify-content:center;padding:11px 16px}
-    .dropzone .btn-primary{width:100%;font-size:16px;background:#115543;color:white}
+    .dropzone .btn-primary{width:100%;font-size:16px;background:#6245c1;color:white}
     .dropzone .btn-secondary{padding:9px 12px;font-size:13px}
-    #firsts{background:linear-gradient(125deg,#113d35,#185748);color:#fffcf2;padding:18px;border-radius:20px;text-align:left;width:100%}
+    #firsts{background:linear-gradient(125deg,#302345,#554079);color:#f9f6ff;padding:18px;border-radius:20px;text-align:left;width:100%}
     #firsts h2{font:normal 28px/1.12 Georgia,serif;margin:6px 0 12px}
-    #firsts small{color:#c6edda;font-size:12px}
+    #firsts small{color:#e9dfff;font-size:12px}
     #first-list p{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;border-top:1px solid #ffffff35;padding:8px 0;font-size:14px;margin:0}
-    #first-list b{font-weight:600;color:#e4ffac;font-variant-numeric:tabular-nums}
+    #first-list b{font-weight:600;color:#dacbff;font-variant-numeric:tabular-nums}
     #wr-save-all[hidden]{display:none!important}
     #pick-export{scroll-margin-top:110px}
-    #first-action{background:#e4ffac;color:#123d32;width:100%;margin-top:12px}
+    #first-action{background:#dacbff;color:#302345;width:100%;margin-top:12px}
     #next-step{border-top:1px solid var(--border);margin-top:18px;padding-top:16px;font-size:14px}
     #next-step a{display:block;padding:12px 0;color:var(--accent);font-weight:bold;text-decoration:underline}
     .studio-wrap{margin:0;grid-template-columns:minmax(0,1fr);gap:16px;text-align:center}
@@ -224,8 +224,8 @@
                 </div>
 
             </div>
-            <div id="guess" hidden tabindex="-1" style="scroll-margin-top:86px;background:#103c34;color:white;border-radius:18px;padding:20px;margin-top:18px">
-                <small id="guess-source" style="color:#adf1d0;font-weight:600"></small>
+            <div id="guess" hidden tabindex="-1" style="scroll-margin-top:86px;background:#302345;color:white;border-radius:18px;padding:20px;margin-top:18px">
+                <small id="guess-source" style="color:#dacbff;font-weight:600"></small>
                 <h2 style="font-size:1.25rem;margin:8px 0">How evenly did you text?</h2>
                 <p style="font-size:14px">Guess the larger share of messages. A perfect tie is 50%.</p>
                 <div id="choices" style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0">
@@ -234,7 +234,7 @@
                     <button class="btn btn-secondary" type="button">75–100%</button>
                 </div>
                 <div aria-live="polite" id="split-result"></div>
-                <button type="button" id="invite" class="btn" style="margin-top:12px;min-height:44px;background:#b8f4d4;color:#103c34">Copy challenge link</button>
+                <button type="button" id="invite" class="btn" style="margin-top:12px;min-height:44px;background:#dacbff;color:#302345">Copy challenge link</button>
                 <small style="display:block;margin-top:8px" id="invite-note" role="status">The link contains no chat data or scores.</small>
             </div>
         </section>
@@ -411,7 +411,7 @@
             choices.forEach((choice,i) => {
                 choice.disabled = true;
                 choice.style.background = i === right ? '#b8f4d4' : '#e4e7e6';
-                choice.style.color = '#103c34';
+                choice.style.color = '#302345';
             });
             const bar = document.createElement('div');
             bar.style.cssText = 'height:12px;border-radius:12px;margin:10px 0';
