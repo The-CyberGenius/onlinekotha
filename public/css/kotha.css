@@ -205,3 +205,9 @@ body .mobile-drawer{background:var(--surface);border-color:var(--line)}
   #nav #theme-toggle,#nav #mobile-menu-btn{width:35px!important}
   #nav .nav-right .mobile-plans{font-size:12px}
 }
+/* Keep the full name, original mark and Plans visible on narrow Android screens. */
+@media(max-width:340px){
+  body #nav .nav-right{gap:2px!important}
+  body #nav #theme-toggle,body #nav #mobile-menu-btn{width:36px!important;height:40px!important}
+  body #nav #nav-cta{padding-inline:7px!important}
+}
