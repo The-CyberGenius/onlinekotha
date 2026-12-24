@@ -92,7 +92,7 @@
         c.restore();
         type(line,540,1518,50);type(sub,540,1594,43,ink,400);
         c.fillStyle=ink;c.globalAlpha=.35;c.fillRect(76,1710,928,3);c.globalAlpha=1;
-        c.textAlign='left';type('onlinekotha.com',76,1810,43);
+        c.textAlign='left';type('Make yours free · onlinekotha.com',76,1810,36,ink,700,760);
         c.textAlign='right';type('0'+(i+1)+' / 07',1004,1810,40);
         canvas.setAttribute('aria-label',[title,value,unit,line,sub].join(' '));
     }
@@ -120,7 +120,9 @@
             show(idx+(Math.abs(dx)>30?dx<0?1:-1:e.clientX<rect.left+rect.width/2?-1:1));
         };
         show(0);
-        return {canvas,show,mask(v){hidden=v;show(idx)},index:()=>idx};
+        return {canvas,show,mask(v){hidden=v;show(idx)},index:()=>idx,
+            renderCard(i,target){paint(target,stories(s,hidden)[i],i,tag)}
+        };
     }
     async function save(player,share=false){
         const filename='OnlineKotha-Wrapped-'+(player.index()+1)+'.png';
@@ -130,7 +132,7 @@
             const files=[new File([blob],filename,{type:'image/png'})];
             try{
                 if(navigator.canShare({files})){
-                    await navigator.share({files,title:'Chat Wrapped',text:'Make your free Chat Wrapped at https://www.onlinekotha.com/whatsapp-wrapped?utm_source=story'});
+                    await navigator.share({files,title:'Chat Wrapped',text:'Who texts first? Make your free Chat Wrapped: https://www.onlinekotha.com/whatsapp-wrapped?utm_source=story&utm_medium=share&utm_campaign=newyear2027'});
                     return;
                 }
             }catch(e){if(e.name==='AbortError')return;}
@@ -139,5 +141,19 @@
         link.href=URL.createObjectURL(blob);link.download=filename;link.click();
         setTimeout(()=>URL.revokeObjectURL(link.href),30000);
     }
-    window.KothaCards={mount,save};
+    async function saveAll(player,Zip){
+        const zip=new Zip(), canvas=document.createElement('canvas');
+        canvas.width=1080; canvas.height=1920;
+        for(let i=0;i<7;i++){
+            player.renderCard(i,canvas);
+            const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+            if(!blob)throw Error('Could not export card');
+            zip.file('OnlineKotha-Wrapped-'+(i+1)+'.png',blob);
+        }
+        const blob=await zip.generateAsync({type:'blob'});
+        const link=document.createElement('a');
+        link.href=URL.createObjectURL(blob);link.download='OnlineKotha-Wrapped.zip';link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    }
+    window.KothaCards={mount,save,saveAll};
 })();

@@ -2256,13 +2256,22 @@
                 const trial = document.getElementById('trial-grid');
                 trial.replaceChildren();
                 if (data.trial) {
-                    for (const [key,label] of Object.entries({seen:'Homepage',tried:'Read sample',demo:'Full demo clicks',intent:'Import clicks',opened:'Import dialog',selected:'File or paste',errors:'Import error',ready:'New chat ready'})) {
+                    for (const [key,label] of Object.entries({seen:'Homepage',tried:'Preview interactions',demo:'Full demo clicks',intent:'Import clicks',opened:'Import dialog',selected:'File or paste',errors:'Import error',ready:'New chat ready'})) {
                         const cell = document.createElement('div');
                         const count = document.createElement('strong');
                         count.style.cssText='display:block;font-size:19px;margin:4px 0';
                         count.textContent = data.trial[key];
                         cell.append(label,count);
                         trial.append(cell);
+                    }
+                }
+                if (data.wrapped) {
+                    for (const [key,label] of Object.entries({wrapped_file_selected:'Wrapped file chosen',wrapped_preview_ready:'Wrapped ready',wrapped_png_saved:'PNG saved',wrapped_share_used:'Share / save used',wrapped_bulk_signup_prompt:'Bulk signup prompt',wrapped_bulk_saved:'Bulk ZIP saved',wrapped_import_confirmed:'Wrapped import confirmed',wrapped_plans_click:'Wrapped plans clicked'})) {
+                        const cell=document.createElement('div');
+                        const count=document.createElement('strong');
+                        count.style.cssText='display:block;font-size:19px;margin:4px 0';
+                        count.textContent=data.wrapped[key]||0;
+                        cell.append(label,count);trial.append(cell);
                     }
                 }
                 grid.replaceChildren();

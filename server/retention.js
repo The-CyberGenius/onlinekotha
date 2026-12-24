@@ -131,6 +131,13 @@ function trialActivity() {
         count(*) FILTER (WHERE errors>=first_seen) AS errors,
         count(*) FILTER (WHERE ready>=first_seen) AS ready FROM trials`).get(Date.now()-30*day);
 }
+function wrappedActivity() {
+    return db.prepare(`SELECT event_type, count(DISTINCT visitor_id || ':' || session_id) AS sessions
+        FROM analytics_events WHERE created_at>=? AND session_id IS NOT NULL
+        AND event_type IN ('wrapped_file_selected','wrapped_preview_ready','wrapped_png_saved','wrapped_share_used',
+        'wrapped_bulk_signup_prompt','wrapped_bulk_saved','wrapped_import_confirmed','wrapped_plans_click')
+        GROUP BY event_type`).all(Date.now()-30*day).reduce((out,row)=>(out[row.event_type]=row.sessions,out),{});
+}
 function mount(app) {
     const self = (req,res,next)=>{
         const u = !req.user.is_impersonating && !req.user.original_admin_id && account.get(req.user.id);
@@ -164,7 +171,7 @@ function mount(app) {
         res.status(ok?200:400).json({ok:!!ok});
     });
     app.get('/api/admin/analytics/conversion',requireAdmin,(req,res)=>{
-        res.set('Cache-Control','private, no-store').json({...conversion(), trial:trialActivity()});
+        res.set('Cache-Control','private, no-store').json({...conversion(), trial:trialActivity(), wrapped:wrappedActivity()});
     });
     setInterval(()=>sendDue().catch(()=>console.error('Weekly memory job failed')),60000).unref();
 }

@@ -1144,6 +1144,9 @@
                                     }
                                 }
                                 resolve();
+                                if (cleanedText && data.remaining === 0 && !window.__IS_GUEST__ && window.__USER__ && typeof window.openUpgradeModal === 'function') {
+                                    window.openUpgradeModal('You’ve used your included AI replies. Keep chatting with Pro, or continue browsing your saved chats for free.');
+                                }
                             };
                             finishStream();
 

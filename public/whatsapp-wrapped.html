@@ -119,6 +119,8 @@
     #firsts small{color:#c6edda;font-size:12px}
     #first-list p{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;border-top:1px solid #ffffff35;padding:8px 0;font-size:14px;margin:0}
     #first-list b{font-weight:600;color:#e4ffac;font-variant-numeric:tabular-nums}
+    #wr-save-all[hidden]{display:none!important}
+    #pick-export{scroll-margin-top:110px}
     #first-action{background:#e4ffac;color:#123d32;width:100%;margin-top:12px}
     #next-step{border-top:1px solid var(--border);margin-top:18px;padding-top:16px;font-size:14px}
     #next-step a{display:block;padding:12px 0;color:var(--accent);font-weight:bold;text-decoration:underline}
@@ -159,7 +161,7 @@
         <section class="tool-box" id="challenge" aria-label="Free Chat Wrapped">
           <div>
             <div class="hero">
-                <span class="pill">FREE · NO SIGNUP</span>
+                <span class="pill">NEW YEAR CHAT WRAPPED · FREE</span>
                 <h1>Your WhatsApp<br><em>Wrapped.</em></h1>
                 <p class="lead">Find your first ❤️, late-night text or “miss you” in an export. Then swipe through seven free story cards.</p>
             </div>
@@ -174,7 +176,7 @@
                 <div style="font-weight:600;font-size:15px;margin-bottom:6px;">Choose a WhatsApp TXT or ZIP · Up to 64 MB</div>
                 <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">The preview stays on this device. Names are hidden by default.</p>
                 <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-primary" onclick="event.stopPropagation();document.getElementById('wr-input').click()">Find my firsts free →</button>
+                    <button type="button" id="pick-export" class="btn btn-primary" onclick="event.stopPropagation();document.getElementById('wr-input').click()">Choose my chat →</button>
                     <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();loadSampleDeck('couple')">Couple</button>
                     <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();loadSampleDeck('friends')">Friends</button>
                     <button type="button" class="btn btn-secondary" onclick="event.stopPropagation();loadSampleDeck('family')">Family</button>
@@ -208,8 +210,10 @@
                     <div style="display:flex;flex-wrap:wrap;gap:10px;">
                         <button type="button" id="wr-download-btn" class="btn btn-primary">Save PNG</button>
                         <button type="button" id="wr-share-btn" class="btn btn-secondary">Share card</button>
+                        <button type="button" id="wr-save-all" class="btn btn-secondary" hidden>Save all 7 cards</button>
                         <button type="button" id="wr-handoff-btn" class="btn btn-secondary">Explore sample in app →</button>
                     </div>
+                    <p id="wr-action-status" role="status" style="font-size:13px;color:var(--muted);overflow-wrap:anywhere"></p>
                     <div id="next-step" hidden>
                         <strong>Want to read what came next?</strong>
                         <p>Import to search by date, revisit the messages and try AI replies. Importing sends your file to Kotha.</p>
@@ -249,7 +253,7 @@
         </div>
     </footer>
 
-    <script src="/js/wrapped-cards.js?v=1"></script>
+    <script src="/js/wrapped-cards.js?v=2"></script>
     <script>
         document.getElementById('yr').textContent = new Date().getFullYear();
         document.getElementById('tool-theme-btn')?.addEventListener('click', () => {
@@ -440,6 +444,8 @@
             }));
             firstAction.textContent = personal ? 'Upload to find these messages →' : 'Try with my chat →';
             document.getElementById('next-step').hidden = !personal;
+            document.getElementById('wr-save-all').hidden = !personal;
+            document.getElementById('wr-action-status').replaceChildren();
             if (personal) window.trackKothaEvent?.('wrapped_preview_ready');
             document.getElementById('wr-handoff-btn').textContent = personal ? 'Upload to OnlineKotha for AI →' : 'Explore sample in app →';
             document.getElementById('wr-hide-names').checked = true;
@@ -458,10 +464,39 @@
         document.getElementById('wr-hide-names').onchange=e=>player.mask(e.target.checked);
         for (const kind of ['download','share']) {
             document.getElementById('wr-'+kind+'-btn').onclick=async()=>{
-                try { await KothaCards.save(player,kind==='share'); }
-                catch { setWrStatus('Could not save this card. Please try again.'); }
+                try { await KothaCards.save(player,kind==='share'); window.trackKothaEvent?.(kind==='share'?'wrapped_share_used':'wrapped_png_saved'); }
+                catch { document.getElementById('wr-action-status').textContent = 'Could not save this card. Please try again.'; }
             };
         }
+
+        document.getElementById('wr-save-all').onclick = async () => {
+            const button = document.getElementById('wr-save-all');
+            const status = document.getElementById('wr-action-status');
+            const selected = player;
+            button.disabled = true;
+            try {
+                const response = await fetch('/api/auth/me?preview=1', {cache:'no-store'});
+                if (!response.ok && response.status !== 401) throw Error('Account check failed');
+                const account = response.status === 401 ? {} : await response.json();
+                if (!account.user || account.user.is_guest) {
+                    window.trackKothaEvent?.('wrapped_bulk_signup_prompt');
+                    const link = document.createElement('a');
+                    link.href = '/login?next=' + encodeURIComponent('/whatsapp-wrapped#pick-export');
+                    link.textContent = 'Create a free account';
+                    link.style.textDecoration = 'underline';
+                    status.replaceChildren('Save single cards free anytime. To download all seven together, ',link,'. Your file stays on your device; choose it again after signing in.');
+                    return;
+                }
+                if (selected !== player) return;
+                status.textContent = 'Preparing all seven cards on your device…';
+                await KothaCards.saveAll(selected,await loadJSZipLazy());
+                setWrStatus('');
+                status.textContent = 'Your seven-card ZIP is ready.';
+                window.trackKothaEvent?.('wrapped_bulk_saved');
+            } catch {
+                status.textContent = 'Could not prepare the ZIP. Try again or save cards individually.';
+            } finally {button.disabled = false;}
+        };
 
         async function loadJSZipLazy() {
             if (window.JSZip) return window.JSZip;
@@ -478,6 +513,7 @@
 
         async function handleFileInput(file) {
             if (!file) return;
+            window.trackKothaEvent?.('wrapped_file_selected');
             worker?.cancel();
             const ticket = ++selection;
             activeFile = null;
@@ -621,6 +657,7 @@
             if (!initial) document.getElementById('studio-wrap').scrollIntoView({block:'start'});
         };
         window.loadSampleDeck('couple', true);
+        if(location.hash==='#pick-export') requestAnimationFrame(()=>document.getElementById('pick-export').scrollIntoView({block:'center'}));
     </script>
     <script src="/js/analytics.js" async></script>
     <script src="/js/translator.js?v=3" defer></script>
