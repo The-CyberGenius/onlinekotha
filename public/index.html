@@ -70,7 +70,7 @@
             }
         })();
     </script>
-    <meta name="theme-color" content="#08604f">
+    <meta name="theme-color" content="#6245c1">
     <!-- Performance: non-blocking font load to maximize LCP/FCP speed -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -457,8 +457,6 @@
 
         .lg-surface::after {
             display: none;
-        }
-            background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 10%), rgba(165, 180, 252, 0.14), transparent 68%);
         }
         @media (pointer: fine) {
             .lg-surface:hover::after {
@@ -3538,17 +3536,17 @@
     </style>
     <script src="/js/analytics.js" async></script>
 
-    <link rel="stylesheet" href="/css/kotha.css?v=1">
+    <link rel="stylesheet" href="/css/kotha.css?v=3">
     <style>
         /* Landing typography. Keep the app previews in their original UI font. */
         :root { --type-display: 'Fraunces', Georgia, 'Times New Roman', serif; }
         #nav .brand, footer .brand {
-            font: 600 28px/1.15 var(--type-display);
+            font: 750 23px/1.2 system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
             color: var(--ink);
             letter-spacing: -.05em;
             gap: 9px;
         }
-        #nav .brand img, footer .brand img { width: 40px; height: 32px; object-fit: contain; flex: none; }
+        #nav .brand img, footer .brand img { width: 36px; height: 32px; object-fit: contain; flex: none; }
         .hero.sec .letter-title {
             font-family: var(--type-display);
             font-size: clamp(56px, 6.55vw, 78px);
@@ -3586,15 +3584,14 @@
             .hero.sec .letter-copy { max-width: 460px; font-size: 16px; }
         }
         @media (max-width: 620px) {
-            #nav .brand { font-size: 22px !important; gap: 5px !important; }
+            #nav .brand { font-size: 20px !important; gap: 5px !important; }
             #nav .nav-right { gap: 5px !important; }
             .hero.sec .letter-title { margin: 15px 0 16px; line-height: 1.08; }
             .hero.sec .letter-copy { line-height: 1.55; text-wrap: balance; }
             .hero.sec .hero-cta-group .btn { padding-inline: 8px; }
         }
         @media (max-width: 380px) {
-            #nav .brand { font-size: 20px !important; }
-            #nav .brand span { display: none; }
+            #nav .brand { font-size: 18px !important; }
             #nav #nav-cta { padding-inline: 8px !important; }
             .hero.sec .hero-cta-group .btn { flex-basis: 100%; }
         }
@@ -3876,12 +3873,12 @@
 
                 <div class="hero-stage-pane active" id="hero-stage-wrapped">
                     <style>
-                    .wk-ad{box-sizing:border-box;display:grid;width:100%;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;padding:clamp(28px,5vw,72px);border-radius:32px;background:radial-gradient(ellipse at 83% 42%,#396959,transparent 50%),#102a26;color:#fff7e3;text-align:left;isolation:isolate}
+                    .wk-ad{box-sizing:border-box;display:grid;width:100%;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;padding:clamp(28px,5vw,72px);border-radius:32px;background:radial-gradient(ellipse at 83% 42%,#57417c,transparent 50%),#252035;color:#f9f6ff;text-align:left;isolation:isolate}
                     .wk-ad h2{font:normal clamp(44px,5.3vw,76px)/1 Georgia,serif;letter-spacing:-.055em;color:inherit;margin:24px 0}
-                    .wk-ad em,.wk-ad small{color:#d7f78c}
+                    .wk-ad em,.wk-ad small{color:#d9c7ff}
                     .wk-ad small{font:700 12px system-ui;letter-spacing:.12em}
-                    .wk-ad p{font:400 17px/1.5 system-ui;max-width:410px;margin-bottom:24px;color:#e0ebe4}
-                    .wk-ad a{display:inline-flex;align-items:center;padding:15px 24px;font:700 16px system-ui;background:#d7f78c;color:#102a26;border-radius:28px;text-decoration:none}
+                    .wk-ad p{font:400 17px/1.5 system-ui;max-width:410px;margin-bottom:24px;color:#e9e1f7}
+                    .wk-ad a{display:inline-flex;align-items:center;padding:15px 24px;font:700 16px system-ui;background:#d9c7ff;color:#252035;border-radius:28px;text-decoration:none}
                     .wk-ad .wk-player{position:relative;width:min(76%,270px)}
                     .wk-ad canvas{outline:1px solid #ffffff55}
                     .wk-ad .wk-player:before,.wk-ad .wk-player:after{position:absolute;content:"";inset:0 0 56px;transform:rotate(-10deg);background:#ffa479;border-radius:22px;z-index:-2}
