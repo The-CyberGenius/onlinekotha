@@ -3602,7 +3602,7 @@
 <link rel="stylesheet" href="/css/access.css?v=1">
     <script src="/js/access.js?v=1" defer></script>
 <link rel="stylesheet" href="/css/wrapped-cards.css?v=1">
-    <script defer src="/js/wrapped-cards.js?v=1"></script>
+    <script defer src="/js/wrapped-cards.js?v=2"></script>
     <link rel="stylesheet" href="/css/chat-journey.css?v=3">
     <script defer src="/js/chat-journey.js?v=1"></script>
 </head>
@@ -3739,12 +3739,12 @@
             <div class="hero-editorial-copy">
                 <div class="letter-label">Free WhatsApp Wrapped</div>
                 <h1 class="letter-title">When was<br><em>your first ❤️?</em></h1>
-                <p class="letter-copy">Find the first heart, late-night text and “miss you” in your WhatsApp export. Turn the rest into seven story cards.</p>
+                <p class="letter-copy">Choose your WhatsApp export. Find the first heart, 2 AM texts and “miss you” in seven beautiful story cards.</p>
                 <div class="hero-cta-group" id="moment-actions">
-                    <a href="/whatsapp-wrapped#challenge" id="guess-own" class="btn cta-primary hero-btn-main">Find my firsts free →</a>
+                    <a href="/whatsapp-wrapped#pick-export" id="guess-own" class="btn cta-primary hero-btn-main">Make my Wrapped free →</a>
                     <a href="/app?action=import" id="hero-cta" data-journey-link class="btn hero-btn-secondary">Import to app</a>
                 </div>
-                <p style="font-size:14px;color:var(--soft-ink);margin:10px 0 16px">Free preview stays on your device. No signup. <a href="/app?action=demo" id="first-demo" style="color:var(--pine);text-decoration:underline">Try a sample chat</a></p>
+                <p style="font-size:14px;color:var(--soft-ink);margin:10px 0 16px">No signup. Preview stays on your device. Seven cards, ready to share. <a href="/app?action=demo" id="first-demo" style="color:var(--pine);text-decoration:underline">Try a sample chat</a></p>
                 <div class="letter-offer">
                     <a href="#trust">Where does my chat go?</a>
                     <a href="/blog/large-whatsapp-chat-export">Large ZIP? Check size &amp; time</a>
@@ -3958,7 +3958,7 @@
                 </div>
             </div>
             <div class="journey-note">
-                <p aria-live="polite">OnlineKotha stores chat text on its server. Large ZIPs or limited server space may trigger encrypted storage in OnlineKotha’s Google Drive. The server can decrypt those archives.</p>
+                <p aria-live="polite">Wrapped previews stay in your browser. Full imports use HTTPS and may use encrypted Google Drive archive storage. OnlineKotha processes imported data on its servers. See the privacy policy for access, AI processing and deletion details.</p>
                 <a href="/app?action=import" data-journey-link>Import a chat →</a>
             </div>
         </div>
@@ -3995,10 +3995,10 @@
                                 <div id="pg-avatar" style="width:34px; height:34px; border-radius:999px; background:var(--text-primary); color:var(--bg); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; shrink:0; flex-shrink:0;">M</div>
                                 <div style="min-width:0;">
                                     <div id="pg-persona-name" style="font-size:13.5px; font-weight:700; color:var(--text-primary);">Maa (Family Memory)</div>
-                                    <div id="pg-persona-sub" style="font-size:11.5px; color:#10b981; font-weight:600;">Trained on shared family messages</div>
+                                    <div id="pg-persona-sub" style="font-size:11.5px; color:#10b981; font-weight:600;">Fictional family chat example</div>
                                 </div>
                             </div>
-                            <span class="pg-badge pg-badge-live" id="pg-remaining">15 free tries</span>
+                            <span class="pg-badge pg-badge-live" id="pg-remaining">15 sample AI replies</span>
                         </div>
 
                         <div class="pg-chat-box" id="pg-live-chat">
@@ -4627,7 +4627,7 @@
                 maa: {
                     initial: 'M',
                     name: 'Maa (Family Memory)',
-                    sub: 'Trained on shared family messages',
+                    sub: 'Fictional family chat example',
                     placeholder: 'Message Maa in your words...',
                     starterUser: 'Maa, aaj bohot thak gaya hoon. Lunch bhi skip ho gaya.',
                     starterAi: 'Arre beta, phir khana skip kiya?! Kaam baad mein hota rahega, pehle kuch garam kha le abhi ke abhi. Tu dhyan nahi rakhta apna bilkul.',
@@ -4636,7 +4636,7 @@
                 ex: {
                     initial: 'A',
                     name: 'Aanya (Ex-Partner Chat)',
-                    sub: 'Grounded in real shared memories',
+                    sub: 'Fictional relationship chat example',
                     placeholder: 'Message Aanya for honest closure...',
                     starterUser: 'Still remember our rainy Goa train delay?',
                     starterAi: 'Omg don\'t remind me 😭 3 hours stuck at Madgaon station with cold chai and you still insisted on clicking blurry selfies lol',
@@ -4676,7 +4676,7 @@
                 if (typeof r !== 'number') return;
                 remaining = r;
                 if (remEl) {
-                    remEl.textContent = r + ' free tries';
+                    remEl.textContent = r + ' sample replies';
                     if (r <= 3) remEl.style.color = '#f59e0b';
                 }
                 if (r <= 0) {

@@ -36,12 +36,16 @@
     // Parse UTM Parameters
     function getUTMParams() {
         const params = new URLSearchParams(window.location.search);
-        return {
-            utm_source: params.get('utm_source') || '',
-            utm_medium: params.get('utm_medium') || '',
-            utm_campaign: params.get('utm_campaign') || '',
-            utm_content: params.get('utm_content') || ''
-        };
+        const keys = ['utm_source','utm_medium','utm_campaign','utm_content'];
+        const fresh = Object.fromEntries(keys.map(k => [k,(params.get(k)||'').slice(0,120)]));
+        try {
+            if (keys.some(k=>fresh[k])) sessionStorage.setItem('kotha_campaign',JSON.stringify(fresh));
+            else {
+                const saved = JSON.parse(sessionStorage.getItem('kotha_campaign')||'{}');
+                return Object.fromEntries(keys.map(k=>[k,typeof saved[k]==='string'?saved[k].slice(0,120):'']));
+            }
+        } catch {}
+        return fresh;
     }
 
     // Collect Device Info
