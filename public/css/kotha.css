@@ -375,3 +375,41 @@ html.dark .app-shell .glass-chat-me .chat-time-me{color:#e0d3f4!important}
 .live-context-hint span:first-child{color:var(--brand-accent);font-weight:750;white-space:nowrap}
 .app-shell.kotha-kb-open .live-context-hint{display:none}
 @media(max-width:380px){.live-context-hint{font-size:10px}}
+/* Interactive discovery preview: every number is clearly a fictional example. */
+.outcome-panel{margin:12px 0 8px;min-height:120px}
+.outcome-panel [data-outcome-pane]:not([hidden]){animation:import-story-enter .34s ease-out both}
+.outcome-panel [hidden]{display:none!important}
+.outcome-wrapped{display:grid;grid-template-columns:1.05fr .95fr;gap:12px;min-height:120px;padding:14px 16px;background:linear-gradient(125deg,#493172,#7054a6);border:1px solid #a68be542;color:white;border-radius:15px;align-items:center}
+.outcome-wrapped small{display:block;font-size:10px;font-weight:650;color:#eddfff;letter-spacing:.04em;line-height:1.35}
+.outcome-wrapped strong{display:block;font-size:clamp(26px,3.2vw,37px);font-weight:750;letter-spacing:-.055em;line-height:1.12;margin:4px 0}
+.outcome-wrapped span{font-size:11px;color:#f6eeff}
+.outcome-time{border-left:1px solid #ffffff3d;padding-left:13px}
+.outcome-time strong{font-size:24px}
+.outcome-bars{display:flex;align-items:flex-end;gap:5px;height:28px;margin-top:6px}
+.outcome-bars i{flex:1;border-radius:3px;background:#e8d8ff;transform-origin:bottom;animation:outcome-bar .55s cubic-bezier(.2,.8,.2,1) both}
+.outcome-bars i:nth-child(2n){animation-delay:.1s}
+@keyframes outcome-bar{from{transform:scaleY(.15);opacity:.5}to{transform:scaleY(1);opacity:1}}
+.outcome-search{display:flex;align-items:center;gap:6px;padding:10px 12px;border-radius:9px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--ink)}
+.outcome-search svg{height:14px;width:14px;fill:none;stroke:var(--brand-accent);stroke-width:2;stroke-linecap:round}
+.outcome-search span{margin-left:auto;font-size:10px;color:var(--soft-ink)}
+.outcome-message{padding:12px 10px;color:var(--ink)}
+.outcome-message small{display:block;color:var(--brand-accent);font-size:10px;font-weight:650;margin-bottom:5px}
+.outcome-message strong{font-size:14px}
+.import-outcomes button.sample-stat{cursor:pointer;text-align:left;font-family:inherit;transition:border-color .18s,background .18s,transform .18s}
+.import-outcomes button.sample-stat[aria-pressed=false]{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.import-outcomes button.sample-stat[aria-pressed=false] :is(svg,small){stroke:var(--brand-accent);color:var(--soft-ink)}
+.import-outcomes button.sample-stat[aria-pressed=true]{background:var(--tint);border-color:var(--brand-accent);color:var(--ink)}
+.import-outcomes button.sample-stat[aria-pressed=true] :is(svg,small){stroke:var(--brand-accent);color:var(--brand-accent)}
+.import-outcomes button.sample-stat:hover{transform:translateY(-2px);border-color:var(--brand-accent)}
+/* Override legacy dark theme rules with precise brand-scoped selectors. */
+html:is(.dark,.light) body.app-shell :is(#sidebar,#sidebar-header,#chat-header-bar,#bottom-ai-bar,#mobile-bottom-nav,#filter-buttons-container,#participant-filters-container){background:var(--surface)!important;border-color:var(--line)!important}
+html:is(.dark,.light) body.app-shell :is(#open-upload-btn,#bottom-ai-send,#dm-send-btn,#profile-upgrade-btn),html:is(.dark,.light) body.app-shell :is(#tab-chats-btn,#tab-dm-btn).bg-zinc-900{background:var(--action)!important;color:var(--action-text)!important;border-color:transparent!important}
+html:is(.dark,.light) body.app-shell :is(.kotha-cute-upload-btn,.kotha-cute-upload-icon){background:var(--action)!important;color:var(--action-text)!important;box-shadow:none!important}
+html:is(.dark,.light) body.app-shell .kotha-cute-upload-card{background:var(--paper)!important;border-color:var(--line)!important;box-shadow:none!important}
+html:is(.dark,.light) body.app-shell #empty-dm-btn{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html:is(.dark,.light) body.app-shell #ai-input-wrap{background:var(--paper)!important;border-color:var(--brand-border)!important;backdrop-filter:none!important}
+html.dark body.app-shell .glass-chat-me{background:#483665!important;border-color:#645181!important;color:#fbf8ff!important}
+html.dark body.app-shell .glass-chat-them{background:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)!important}
+html.dark body.app-shell .main-chat-background{background:var(--paper)!important}
+@media(max-width:620px){.outcome-wrapped{padding:12px;gap:8px}.outcome-wrapped strong{font-size:30px}.outcome-time strong{font-size:22px}.sample-stat small{font-size:10px}.import-outcomes button.sample-stat{min-height:74px}}
+@media(prefers-reduced-motion:reduce){.outcome-bars i,.outcome-panel [data-outcome-pane]{animation:none!important}}
