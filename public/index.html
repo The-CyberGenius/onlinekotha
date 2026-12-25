@@ -3534,9 +3534,9 @@
             }
         }
     </style>
-    <script src="/js/analytics.js" async></script>
+    <script src="/js/analytics.js" defer></script>
 
-    <link rel="stylesheet" href="/css/kotha.css?v=4">
+    <link rel="stylesheet" href="/css/kotha.css?v=5">
     <style>
         /* Landing typography. Keep the app previews in their original UI font. */
         :root { --type-display: 'Fraunces', Georgia, 'Times New Roman', serif; }
@@ -3671,9 +3671,9 @@
                             style="font-size: 11px; color: var(--text-secondary); text-decoration: none;">Logout</a>
                     </div>
                 </div>
-                <a href="/login?next=%2Fapp#signup" id="nav-cta" class="btn cta-primary"
+                <a href="/app?action=import" id="nav-cta" data-journey-link data-import-source="nav" class="btn cta-primary"
                     style="min-height:36px;padding:0 16px;border-radius:8px;font-size:13.5px;">
-                    <span>Sign up</span>
+                    <span>Import</span>
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
                         stroke-linecap="round">
                         <path d="M5 12h14M13 5l7 7-7 7" />
@@ -3696,9 +3696,10 @@
         <a href="/#trust" class="mobile-nav-link" onclick="closeMobileNav()">Privacy</a>
         <a href="/pricing" class="mobile-nav-link">Pricing</a>
         <a href="/blog" class="mobile-nav-link">Guides</a>
+        <a href="/login?next=%2Fapp#signup" class="mobile-nav-link">Sign up / log in</a>
         <div style="padding-top: 12px; margin-top: 8px; border-top: 1px solid var(--border); display: flex; gap: 10px;">
-            <a href="/app?action=import" class="btn cta-primary" style="width: 100%; min-height: 44px; text-decoration: none;">
-                <span>Try Free App</span>
+            <a href="/app?action=import" data-journey-link class="btn cta-primary" style="width: 100%; min-height: 44px; text-decoration: none;">
+                <span>Import my chat</span>
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
             </a>
         </div>
@@ -3717,69 +3718,94 @@
     </script>
     <!-- ═══════════ HERO ═══════════ -->
     <section class="hero sec">
-        <!-- Art-Directed Hero Scene Artwork (Seamlessly blended into warm paper light & obsidian dark) -->
-        <div class="hero-artwork-stage" aria-hidden="true">
-            <div class="hero-artwork-inner">
-                <picture class="hero-artwork-light">
-                    <source srcset="/img/hero-scene-light.webp" type="image/webp">
-                    <img src="/img/hero-scene-light.jpg" alt="" class="hero-artwork-img" width="1376" height="768" loading="lazy" fetchpriority="high" decoding="async">
-                </picture>
-                <picture class="hero-artwork-dark">
-                    <source srcset="/img/hero-scene-dark.webp" type="image/webp">
-                    <img src="/img/hero-scene-dark.jpg" alt="" class="hero-artwork-img" width="1376" height="768" loading="lazy" fetchpriority="high" decoding="async">
-                </picture>
-                <div class="hero-artwork-scrim"></div>
-            </div>
-        </div>
-
         <div class="wrap">
-            <div class="hero-editorial-copy">
-                <div class="letter-label">Free WhatsApp Wrapped</div>
-                <h1 class="letter-title">When was<br><em>your first ❤️?</em></h1>
-                <p class="letter-copy">Choose your WhatsApp export. Find the first heart, 2 AM texts and “miss you” in seven beautiful story cards.</p>
-                <div class="hero-cta-group" id="moment-actions">
-                    <a href="/whatsapp-wrapped#pick-export" id="guess-own" class="btn cta-primary hero-btn-main">Make my Wrapped free →</a>
-                    <a href="/app?action=import" id="hero-cta" data-journey-link class="btn hero-btn-secondary">Import to app</a>
+            <div class="import-first">
+                <div class="import-first-copy">
+                    <div class="letter-label">Your conversations, rediscovered</div>
+                    <h1 class="letter-title">Import your chat.<br><em>Rediscover your story.</em></h1>
+                    <p class="letter-copy">Turn a WhatsApp chat into a searchable memory, a beautiful Wrapped recap, and AI replies shaped by its context. Import your own chat to experience what Kotha can do with your memories.</p>
+                    <div class="hero-cta-group">
+                        <a href="/app?action=import" id="hero-cta" data-journey-link data-import-source="hero" class="btn cta-primary hero-btn-main">Import my chat free →</a>
+                        <a href="/app?action=demo" id="first-demo" data-journey-link class="btn hero-btn-secondary">Try a sample</a>
+                    </div>
+                    <p class="import-first-note">Start without signup or a credit card. Import a WhatsApp TXT or ZIP export, with or without media.</p>
+                    <div class="import-mini-links">
+                        <a href="#how">How to export a chat</a>
+                        <a href="#trust">Privacy &amp; storage</a>
+                        <a href="/whatsapp-wrapped#pick-export" id="guess-own">Free Chat Wrapped</a>
+                    </div>
+                    <div class="import-pro-teaser">
+                        <strong>Discover what years of conversations can reveal.</strong>
+                        <p>With Pro, explore unlimited imports and AI conversations instead of stopping at the free limits. <a href="#pricing" data-pro-link data-import-pro>See Pro · $6/month or $49 lifetime →</a></p>
+                    </div>
                 </div>
-                <p style="font-size:14px;color:var(--soft-ink);margin:10px 0 16px">No signup. Preview stays on your device. Seven cards, ready to share. <a href="/app?action=demo" id="first-demo" style="color:var(--pine);text-decoration:underline">Try a sample chat</a></p>
-                <div class="letter-offer">
-                    <a href="#trust">Where does my chat go?</a>
-                    <a href="/blog/large-whatsapp-chat-export">Large ZIP? Check size &amp; time</a>
-                    <a href="#pricing" data-pro-link>Pro · $6/month or $49 lifetime</a>
-                </div>
-                <div class="letter-preview" aria-label="Example conversation">
-                    <p><small>From your archive · May 2019</small>Remember our first road trip?</p>
-                    <p><small>AI reply · Example</small>how could i forget 😭<br>you packed snacks for a week</p>
+                <div class="import-story" aria-label="Interactive example of the import experience">
+                    <div class="import-story-heading">
+                        <div><strong>From chat to memories</strong><small>Interactive sample · fictional conversation</small></div>
+                        <div class="import-story-mark" aria-hidden="true">✨</div>
+                    </div>
+                    <div class="import-story-steps" role="group" aria-label="Preview steps">
+                        <button type="button" data-import-step="export" aria-pressed="false"><span>1</span> Export</button>
+                        <button type="button" data-import-step="import" aria-pressed="false"><span>2</span> Import</button>
+                        <button type="button" data-import-step="explore" aria-pressed="true"><span>3</span> Explore</button>
+                    </div>
+                    <div class="import-story-stage" aria-live="polite">
+                        <div data-import-pane="export" hidden>
+                            <div class="import-demo-file"><span class="import-demo-icon">TXT</span><div><strong>WhatsApp export</strong><small>Messages or messages with media</small></div></div>
+                            <p>Open a WhatsApp chat. Use Export chat in the chat menu or contact info. Save the TXT or ZIP to your phone.</p>
+                            <button type="button" class="import-demo-next" data-import-step="import">Next: import your file →</button>
+                        </div>
+                        <div data-import-pane="import" hidden>
+                            <div class="import-demo-file"><span class="import-demo-icon">ZIP</span><div><strong>Weekend memories.zip</strong><small>Sample file · not a real upload</small></div><span class="import-demo-check">Ready</span></div>
+                            <div class="import-demo-progress" aria-hidden="true"><i></i></div>
+                            <p>Choose the exported file. Kotha processes messages and supported media so you can search and explore the conversation.</p>
+                            <button type="button" class="import-demo-next" data-import-step="explore">See the result →</button>
+                        </div>
+                        <div data-import-pane="explore">
+                            <div class="import-demo-file"><span class="import-demo-icon">✦</span><div><strong>Weekend memories</strong><small>Example · imported conversation</small></div><span class="import-demo-check">Explore</span></div>
+                            <div class="import-demo-chat">
+                                <p>Remember our first road trip?</p>
+                                <p><small>AI-generated example</small>how could i forget 😭 you packed snacks for a week</p>
+                            </div>
+                            <div class="import-demo-features"><span>Search memories</span><span>Chat Wrapped</span><span>Context-aware AI</span></div>
+                        </div>
+                    </div>
+                    <a href="/app?action=import" data-journey-link data-import-source="visual_demo" class="import-story-action">Create this with my own chat <span aria-hidden="true">→</span></a>
                 </div>
             </div>
-
-            <style>
-                @media(max-width:600px){.hero.sec .letter-title{margin:10px 0}.hero.sec .letter-copy{margin-bottom:14px}}
-                </style>
-                <script>
-                window.addEventListener('load', () => window.trackKothaEvent?.('moment_shown'), {once:true});
-                document.getElementById('first-demo').addEventListener('click', () => window.trackKothaEvent?.('hero_demo'));
-                document.getElementById('guess-own').addEventListener('click', () => {
-                    window.trackKothaEvent?.('moment_opened');
-                    window.trackKothaEvent?.('wrapped_challenge_click');
-                });
-                document.getElementById('hero-cta').addEventListener('click', () => window.trackKothaEvent?.('hero_import'));
-                </script>
+            <script>
+                (() => {
+                    const variant = 'import_first_v1';
+                    document.addEventListener('DOMContentLoaded', () => window.trackKothaEvent?.('moment_shown', { variant }), {once:true});
+                    document.querySelectorAll('[data-import-source]').forEach(link => link.addEventListener('click', () => window.trackKothaEvent?.('hero_import', { variant, source: link.dataset.importSource })));
+                    document.getElementById('first-demo').addEventListener('click', () => window.trackKothaEvent?.('hero_demo', { variant }));
+                    document.getElementById('guess-own').addEventListener('click', () => {
+                        window.trackKothaEvent?.('moment_opened', { variant });
+                        window.trackKothaEvent?.('wrapped_challenge_click', { variant });
+                    });
+                    const story = document.querySelector('.import-story');
+                    story.querySelectorAll('[data-import-step]').forEach(btn => btn.addEventListener('click', () => {
+                        const step = btn.dataset.importStep;
+                        story.querySelectorAll('[data-import-pane]').forEach(pane => pane.hidden = pane.dataset.importPane !== step);
+                        story.querySelectorAll('.import-story-steps button').forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.importStep === step)));
+                    }));
+                })();
+            </script>
             <!-- Real Desktop + Mobile App Showcase & Interactive Wrapped Toggle (Rising below Hero Scene) -->
             <div class="mockup-wrapper" id="demo-story-mockup" style="margin-top:28px;">
                 <div class="hero-stage-tabs" role="tablist" aria-label="Product preview mode">
-                    <button type="button" class="hero-stage-tab" role="tab" aria-selected="false" data-stage="app" onclick="switchHeroShowcase('app')">
+                    <button type="button" class="hero-stage-tab active" role="tab" aria-selected="true" data-stage="app" onclick="switchHeroShowcase('app')">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
                         <span>Inside the app</span>
                     </button>
-                    <button type="button" class="hero-stage-tab active" role="tab" aria-selected="true" data-stage="wrapped" onclick="switchHeroShowcase('wrapped')">
+                    <button type="button" class="hero-stage-tab" role="tab" aria-selected="false" data-stage="wrapped" onclick="switchHeroShowcase('wrapped')">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
                         <span>Free Chat Wrapped</span>
                     </button>
                 </div>
 
                 <!-- Mode 1: Real Desktop + Mobile Interactive Feature Cinema inside Apple Liquid Glass Frames -->
-                <div class="hero-stage-pane" id="hero-stage-app">
+                <div class="hero-stage-pane active" id="hero-stage-app">
                     <div class="hero-device-stage">
                         <a href="/app?action=demo" class="hero-desktop-shell" title="Open live interactive Sarah &amp; Alex sample chat">
                             <div class="hero-desktop-img-wrap" id="hero-desktop-wrap">
@@ -3871,7 +3897,7 @@
                     </div>
                 </div>
 
-                <div class="hero-stage-pane active" id="hero-stage-wrapped">
+                <div class="hero-stage-pane" id="hero-stage-wrapped">
                     <style>
                     .wk-ad{box-sizing:border-box;display:grid;width:100%;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;padding:clamp(28px,5vw,72px);border-radius:32px;background:radial-gradient(ellipse at 83% 42%,#57417c,transparent 50%),#252035;color:#f9f6ff;text-align:left;isolation:isolate}
                     .wk-ad h2{font:normal clamp(44px,5.3vw,76px)/1 Georgia,serif;letter-spacing:-.055em;color:inherit;margin:24px 0}
@@ -4567,7 +4593,7 @@
                     visibility.observe(appStage);
                 }
                 lensAutoTimer = setInterval(() => {
-                    if (!inView || !appStage.classList.contains('active') || document.hidden) return;
+                    if (!inView || !appStage.classList.contains('active') || document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
                     const idx = (LENS_KEYS.indexOf(activeLens) + 1) % LENS_KEYS.length;
                     window.selectHeroFeatureLens(LENS_KEYS[idx], false);
                 }, 4800);
@@ -4870,7 +4896,7 @@
                     const dest = d.user.is_admin ? '/admin.html' : '/app';
                     const label = d.user.is_admin ? 'Admin Panel' : 'Open App';
                     document.querySelectorAll('a[href^="/api/auth/google"], a[href^="/login"], a[href^="/app"]').forEach(a => {
-                        if (a.hasAttribute('data-journey-link')) return;
+                        if (a.hasAttribute('data-journey-link') || a.getAttribute('href')?.startsWith('/app?action=import')) return;
                         if (a.classList.contains('checkout-btn')) {
                             const plan = a.getAttribute('data-plan') || 'pro_lifetime';
                             a.href = `/app?checkout=${plan}`;
