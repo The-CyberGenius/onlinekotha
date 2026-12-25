@@ -227,7 +227,7 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GKQ286KWDG"></script>
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
     <script src="/js/analytics.js" async></script>
-    <link rel="stylesheet" href="/css/kotha.css?v=8">
+    <link rel="stylesheet" href="/css/kotha.css?v=9">
     <link rel="stylesheet" href="/css/memories.css?v=1">
 </head>
 
@@ -454,11 +454,11 @@
 
             <!-- Global Chat (Anonymous Community) -->
             <div class="px-2 mt-1 mb-0.5 shrink-0" id="global-space-section">
-                <div class="flex items-center justify-between px-3 mb-1 cursor-pointer group" onclick="document.getElementById('global-chat-wrapper').classList.toggle('hidden'); document.getElementById('global-toggle-icon').classList.toggle('-rotate-90')">
+                <button type="button" id="global-toggle-btn" aria-expanded="false" aria-controls="global-chat-wrapper" class="global-space-toggle flex items-center justify-between px-3 cursor-pointer group">
                     <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Global Space</span>
                     <svg id="global-toggle-icon" width="12" height="12" class="text-gray-400 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-                </div>
-                <div id="global-chat-wrapper" class="transition-all duration-200">
+                </button>
+                <div id="global-chat-wrapper" class="hidden" hidden>
                     <div id="global-chat-item"
                         class="flex items-center gap-2 px-2 py-0.5 rounded-lg cursor-pointer transition-all duration-150 group border border-transparent hover:bg-gray-100 dark:hover:bg-white/5">
                         <div
@@ -1344,9 +1344,9 @@
     <script src="/socket.io/socket.io.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js" defer></script>
     <script src="/js/sample-chat-data.js?v=4" defer></script>
-    <script src="/js/ai-panel.js?v=69" defer></script>
-    <script src="/js/script.js?v=94" defer></script>
-    <script src="/js/upload.js?v=78" defer></script>
+    <script src="/js/ai-panel.js?v=70" defer></script>
+    <script src="/js/script.js?v=95" defer></script>
+    <script src="/js/upload.js?v=79" defer></script>
     <link rel="stylesheet" href="/css/wrapped-cards.css?v=1">
     <script defer src="/js/wrapped-cards.js?v=2"></script>
     <script src="/js/features.js?v=63" defer></script>

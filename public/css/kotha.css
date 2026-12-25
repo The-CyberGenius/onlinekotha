@@ -511,3 +511,35 @@ html body.app-shell .empty-welcome{gap:11px}
   .welcome-memory-logo img{width:27px;height:27px}
 }
 @media(prefers-reduced-motion:reduce){.memory-hero-photo,.memory-hero-conversation{animation:none!important}}
+
+/* Conversation-first ergonomics: suggestions never take space over a draft. */
+.app-shell #bottom-ai-bar.has-ai-draft #ai-starter-chips{display:none!important}
+.app-shell .global-space-toggle{width:100%;min-height:32px;gap:8px;border-radius:10px;border:0;background:transparent;color:var(--ink);text-align:left}
+.app-shell .global-space-toggle:hover{background:var(--tint)}
+.app-shell .global-space-toggle:focus-visible{outline:2px solid var(--brand-accent);outline-offset:1px}
+.app-shell .global-space-toggle[aria-expanded=false] #global-toggle-icon{transform:rotate(-90deg)}
+.app-shell #global-chat-wrapper[hidden]{display:none!important}
+.app-shell #global-online-users-list{max-height:76px;overscroll-behavior:contain}
+.discovery-result-visual{margin:21px 0 0;max-width:320px;border-radius:16px;overflow:hidden;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 25px var(--dialog-shadow)}
+.discovery-result-visual img{display:block;width:100%;height:auto;aspect-ratio:832/568;object-fit:contain;background:var(--tint)}
+.discovery-result-visual figcaption{padding:9px 12px;font-size:12px;color:var(--soft-ink);line-height:1.4}
+#how .guide-visual{display:block;width:100%;height:112px;object-fit:contain;object-position:center;background:var(--tint);border:1px solid var(--line);border-radius:12px;margin:0 0 12px}
+#how .guide-export{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--ink)}
+#how .guide-export span{background:var(--surface);padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+#how .guide-export span:nth-child(2){border:0;background:none;padding:0;transform:rotate(-90deg);color:var(--brand-accent)}
+#how .guide-file{color:var(--brand-accent)}
+@media(max-width:960px){.discovery-result-visual{margin:15px auto 0;max-width:260px}}
+@media(max-width:620px){
+    .app-shell .global-space-toggle{min-height:40px}
+    .hero.sec .import-first{gap:12px}
+    .hero.sec .import-first-copy{display:contents}
+    .hero.sec .import-first .letter-label{grid-row:1;margin:0}
+    .hero.sec .import-first .letter-title{grid-row:2;margin:0}
+    .hero.sec .import-first .letter-copy{grid-row:3;margin:0}
+    .hero.sec .import-first .hero-cta-group{grid-row:4;margin:0}
+    .hero.sec .memory-hero-visual{grid-row:5}
+    .hero.sec .import-first-note{grid-row:6;margin:0}
+    .hero.sec .import-mini-links{grid-row:7;margin:0}
+    .hero.sec .import-pro-teaser{grid-row:8;margin:0}
+    #how .guide-visual{height:100px}
+}

@@ -381,6 +381,7 @@
 
     let _sendBtnRaf = null;
     function updateSendBtn() {
+        document.getElementById('bottom-ai-bar')?.classList.toggle('has-ai-draft', Boolean(bottomInput.value.trim()));
         if (_sendBtnRaf) return; // debounce via rAF — max once per frame
         _sendBtnRaf = requestAnimationFrame(() => {
             _sendBtnRaf = null;
@@ -405,7 +406,7 @@
     });
 
     bottomInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); handleSend(); }
+        if (e.key === 'Enter' && !e.isComposing && !e.shiftKey) { e.preventDefault(); handleSend(); }
     });
     bottomSend.addEventListener('click', () => {
         if (bottomInput.value.trim()) handleSend();
@@ -426,7 +427,6 @@
 
     function renderStarterButtons(container, prompts, labelText) {
         const bottomInput = document.getElementById('bottom-ai-input');
-        const sendBtn = document.getElementById('bottom-ai-send');
         if (!container || !Array.isArray(prompts) || prompts.length === 0) {
             if (container) {
                 container.innerHTML = '';
@@ -452,11 +452,7 @@
                 if (bottomInput) {
                     bottomInput.value = pText;
                     bottomInput.dispatchEvent(new Event('input', { bubbles: true }));
-                    if (sendBtn) {
-                        sendBtn.disabled = false;
-                        sendBtn.click();
-                    }
-                    container.classList.add('hidden');
+                    bottomInput.focus({ preventScroll: true });
                 }
             };
             container.appendChild(chip);
@@ -475,6 +471,7 @@
     }
 
     window.kothaRenderStarterChips = function (chatFolder) {
+        if (chatFolder && window.currentChat && window.currentChat !== chatFolder) return;
         const container = document.getElementById('ai-starter-chips');
         const seq = ++_starterSeq;
         if (!container || !chatFolder || chatFolder === '__global__') {
@@ -557,13 +554,14 @@
                 return false;
             }
             const data = await resp.json();
+            if (window.currentChat && window.currentChat !== chatFolder) return false;
 
             if (!data.requiresSelection && !forceShow && data.userParticipant) {
                 // Identity already stored and valid — sync it to the rendering engine
                 const savedUser = data.userParticipant;
-                const otherPerson = (data.participants || []).find(p => p !== savedUser) || null;
+                const otherPerson = data.isGroup ? 'Group' : ((data.participants || []).find(p => p !== savedUser) || null);
                 if (savedUser && typeof window.kothaSetMyName === 'function') {
-                    window.kothaSetMyName(savedUser, otherPerson);
+                    window.kothaSetMyName(savedUser, otherPerson, { chatFolder, participants: data.participants, isGroup: data.isGroup });
                 }
                 if (otherPerson) contactNameMap[chatFolder] = otherPerson;
                 window.kothaRenderStarterChips(chatFolder);
@@ -689,16 +687,17 @@
                             ? "Group" 
                             : (participants.find(p => p !== selectedId) || selectedId);
 
-                        await fetch(`/api/ai/chat/${encodeURIComponent(chatFolder)}/identity`, {
+                        const saveIdentity = await fetch(`/api/ai/chat/${encodeURIComponent(chatFolder)}/identity`, {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({ userParticipant: selectedId, aiParticipant })
                         });
+                        if (!saveIdentity.ok) throw new Error('Could not save identity');
 
                         // ── Update contactNameMap & script.js rendering engine ──
                         contactNameMap[chatFolder] = aiParticipant;
                         if (typeof window.kothaSetMyName === 'function') {
-                            window.kothaSetMyName(selectedId, aiParticipant);
+                            window.kothaSetMyName(selectedId, aiParticipant, { chatFolder, participants, isGroup: data.isGroup });
                         }
 
                         // ── Confirmation toast ──

@@ -23,7 +23,7 @@ function getOwnerId(req, res) {
 
 function chatRows(req, ownerId, withMeta) {
     const registered = req.user && (!req.user.is_impersonating || !req.user.guest_id);
-    const fields = withMeta ? ', display_name, message_count, is_group, participants' : '';
+    const fields = withMeta ? ', display_name, message_count, is_group, participants, user_participant' : '';
     const ownerColumn = registered ? 'user_id' : 'guest_id';
     return db.prepare(`SELECT folder_name, created_at, deleted_by_user, user_id${fields}
         FROM chats WHERE ${ownerColumn} = ?`).all(registered ? req.user.id : ownerId);
@@ -108,6 +108,8 @@ function buildMeta(myDir, rows) {
             r.is_group = meta.isGroup ? 1 : 0;
         }
 
+        if (!Array.isArray(parts)) parts = [];
+        parts = [...new Set(parts.filter(p => typeof p === 'string' && p.trim()))];
         let dispName = (r.display_name || '').trim();
         if (!dispName || /^(chat|whatsapp[\s_-]*chat)[\s_-]*\d*$/i.test(dispName) || (dispName.includes('(Group)') && !r.is_group)) {
             if (parts.length >= 2) {
@@ -116,8 +118,19 @@ function buildMeta(myDir, rows) {
                 dispName = parts[0];
             }
         }
+        // Identity is saved separately from the filename. Only a two-person
+        // conversation has one unambiguous counterparty.
+        const counterpart = !r.is_group && parts.length === 2 && parts.includes(r.user_participant)
+            ? parts.find(p => p !== r.user_participant) || null : null;
+        const normal = value => String(value || '').trim().toLowerCase();
+        const automaticNames = new Set([...parts, parts.join(' & '), [...parts].reverse().join(' & ')].map(normal));
+        const customName = dispName && !automaticNames.has(normal(dispName)) && !/^(chat|whatsapp[\s_-]*chat)[\s_-]*\d*$/i.test(dispName)
+            ? dispName : null;
         map[r.folder_name] = {
             display_name: dispName,
+            user_participant: r.user_participant || null,
+            counterparty_name: counterpart,
+            custom_name: customName,
             deleted_by_user: r.deleted_by_user || 0,
             message_count: r.message_count || 0,
             is_group: r.is_group || 0,

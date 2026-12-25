@@ -179,6 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!window._chatMetaCache) window._chatMetaCache = {};
                 if (!window._chatMetaCache[currentChat]) window._chatMetaCache[currentChat] = {};
                 window._chatMetaCache[currentChat].contactName = cleanNewName;
+                window._chatMetaCache[currentChat].customName = cleanNewName;
                 
                 headerName.innerText = cleanNewName;
                 if (subTitle) headerName.appendChild(subTitle);
@@ -239,12 +240,6 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             if (typeof window.openSampleChat === 'function') window.openSampleChat();
         }, 350);
-    } else if (actionParam === 'import' && chatParam !== 'kotha_assistant' && !authParam) {
-        setTimeout(() => {
-            const openUploadBtn = document.getElementById('open-upload-btn');
-            if (openUploadBtn) openUploadBtn.click();
-            else if (typeof window.openUploadModal === 'function') window.openUploadModal();
-        }, 500);
     }
 
     // Chat Interface Logic
@@ -1155,43 +1150,49 @@ document.addEventListener('DOMContentLoaded', () => {
     window.kothaGetCurrentChat = () => currentChat;
 
     // Called by ai-panel.js after identity is verified or chosen
-    window.kothaSetMyName = (name, otherName) => {
-        myName = name || null;
-        if (otherName && otherName !== 'Kotha Assistant') {
-            otherPersonName = otherName;
-        } else if (currentChat === 'kotha_assistant') {
-            otherPersonName = 'Kotha Assistant';
+    window.kothaSetMyName = (name, otherName, details = {}) => {
+        const folder = details.chatFolder || currentChat;
+        if (folder && folder !== 'kotha_assistant' && folder !== '__global__') {
+            const cache = window._chatMetaCache ||= {};
+            const meta = cache[folder] ||= {};
+            if (Array.isArray(details.participants)) meta.participants = details.participants;
+            if (typeof details.isGroup !== 'undefined') meta.isGroup = Boolean(details.isGroup);
+            meta.userParticipant = name || null;
+            const parts = meta.participants || [];
+            const counterpart = !meta.isGroup && parts.length === 2 && parts.includes(name)
+                ? parts.find(p => p !== name) : null;
+            if (counterpart && meta.counterpartyName !== counterpart) {
+                meta.counterpartyName = counterpart;
+                meta.contactName = meta.customName || counterpart;
+                if (folder === currentChat && loadedChats.includes(folder)) renderChatList(loadedChats, currentChat);
+            }
         }
+        // A late identity response for an older chat must not change the new chat.
+        if (folder !== currentChat) return;
+        const identityChanged = myName !== (name || null);
+        myName = name || null;
+        if (otherName && otherName !== 'Kotha Assistant') otherPersonName = otherName;
+        else if (currentChat === 'kotha_assistant') otherPersonName = 'Kotha Assistant';
         updateHeaderIdentityPill();
 
-        // Update header name for 1-on-1 chats
         if (headerName && currentChat && currentChat !== 'kotha_assistant' && currentChat !== '__global__') {
-            const isGroup = window._chatMetaCache?.[currentChat]?.isGroup;
-            if (!isGroup && otherPersonName && otherPersonName !== 'Kotha Assistant' && otherPersonName !== 'Contact') {
-                headerName.innerText = otherPersonName;
-                if (headerAvatar) {
-                    headerAvatar.innerText = firstUnicodeChar(otherPersonName);
-                }
-                if (window._chatMetaCache && window._chatMetaCache[currentChat]) {
-                    window._chatMetaCache[currentChat].contactName = otherPersonName;
-                }
+            const meta = window._chatMetaCache?.[currentChat];
+            if (!meta?.isGroup && otherPersonName && !['Group', 'Kotha Assistant', 'Contact'].includes(otherPersonName)) {
+                headerName.innerText = meta?.customName || otherPersonName;
+                if (headerAvatar) headerAvatar.innerText = firstUnicodeChar(meta?.customName || otherPersonName);
             }
         }
 
-        // Re-render the current visible chat slice with correct green alignment on right
-        if (currentChat && allMessages.length > 0 && chatContainer) {
+        // Do not rebuild the archive on every AI send when the identity is unchanged.
+        if (identityChanged && window.kothaLoadedChat === currentChat && allMessages.length > 0 && chatContainer) {
             lastRenderedDate = '';
             chatContainer.innerHTML = '';
-            if (!displayedMessages || displayedMessages.length === 0) {
-                displayedMessages = [...allMessages];
-            }
+            if (!displayedMessages || displayedMessages.length === 0) displayedMessages = allMessages;
             const end = displayedMessages.length;
-            const start = Math.max(0, end - CHUNK_SIZE);
-            renderChats(start, end, 'reset');
-            // Scroll to bottom to show latest messages in correct alignment
-            setTimeout(() => { 
-                if (scrollArea) scrollArea.scrollTop = scrollArea.scrollHeight; 
-            }, 30);
+            renderChats(Math.max(0, end - CHUNK_SIZE), end, 'reset');
+            requestAnimationFrame(() => {
+                if (scrollArea && currentChat === folder) scrollArea.scrollTop = scrollArea.scrollHeight;
+            });
         }
     };
 
@@ -1401,6 +1402,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (typeof window.ensureIdentity === 'function') {
                 await window.ensureIdentity(chatName);
             }
+            if (currentChat !== chatName) return;
 
             // ── Client-side cache: re-opening a chat is instant (no network/re-fetch) ──
             if (!window._chatMsgCache) window._chatMsgCache = {};
@@ -1475,6 +1477,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else {
                     const resp = await fetch(`/api/messages?chat=${encodeURIComponent(chatName)}`);
                     data = await resp.json();
+                    if (currentChat !== chatName) return;
 
                     if (data.error) {
                         statsInfo.innerText = "Error: " + data.error;
@@ -1495,7 +1498,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Safety: if the user switched to a different chat while this was
             // loading, abort — never render one chat's data under another's name.
-            if (currentChat !== chatName) { window.kothaChatLoading = false; return; }
+            if (currentChat !== chatName) return;
 
             if (data === window.__SAMPLE_CHAT_DATA__?.messages) data.forEach((m,i)=>{m.id ??= i;});
             // Keep recent chats warm, releasing large, inactive arrays first.
@@ -1689,7 +1692,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (!otherPersonName || otherPersonName === 'Contact' || otherPersonName === 'Kotha Assistant') {
                         otherPersonName = (fallbackContact && fallbackContact !== 'Kotha Assistant') ? fallbackContact : cleanDisplayName(chatName);
                     }
-                    headerName.innerText = otherPersonName;
+                    headerName.innerText = window._chatMetaCache?.[chatName]?.customName || otherPersonName;
                     if (otherPersonName) {
                         headerAvatar.innerText = firstUnicodeChar(otherPersonName);
                         headerAvatar.style.background = '';
@@ -1702,7 +1705,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (window._chatMetaCache[chatName] && chatName !== 'kotha_assistant') {
                     const finalContact = isGroupChat ? actualGroupName : otherPersonName;
-                    window._chatMetaCache[chatName].contactName = (finalContact && finalContact !== 'Kotha Assistant') ? finalContact : cleanDisplayName(chatName);
+                    window._chatMetaCache[chatName].contactName = window._chatMetaCache[chatName].customName || ((finalContact && finalContact !== 'Kotha Assistant') ? finalContact : cleanDisplayName(chatName));
                 }
                 renderChatList(loadedChats, currentChat);
 
@@ -2323,7 +2326,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderChatList(chats, activeChat) {
         if (!chatListUI) return;
-        chatListUI.innerHTML = '';
+        const listScroll = chatListUI.scrollTop;
+        const fragment = document.createDocumentFragment();
         const realChats = (chats || []).filter(c => c && c !== 'kotha_assistant' && c !== '__global__');
         if (typeof window.kothaUpdateUpgradeVisibility === 'function') {
             window.kothaUpdateUpgradeVisibility(realChats.length > 0);
@@ -2339,6 +2343,10 @@ document.addEventListener('DOMContentLoaded', () => {
             let displayName;
             if (isAssistant) {
                 displayName = 'Kotha Assistant';
+            } else if (chatMeta?.customName) {
+                displayName = chatMeta.customName;
+            } else if (!chatMeta?.isGroup && chatMeta?.counterpartyName) {
+                displayName = chatMeta.counterpartyName;
             } else if (chatMeta?.contactName && chatMeta.contactName !== 'Kotha Assistant' && !isGenericName(chatMeta.contactName)) {
                 displayName = cleanDisplayName(chatMeta.contactName);
             } else if (Array.isArray(chatMeta?.participants) && chatMeta.participants.length > 0) {
@@ -2430,6 +2438,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (!window._chatMetaCache) window._chatMetaCache = {};
                         if (!window._chatMetaCache[chat]) window._chatMetaCache[chat] = {};
                         window._chatMetaCache[chat].contactName = cleanNewName;
+                        window._chatMetaCache[chat].customName = cleanNewName;
                         
                         if (chat === currentChat) {
                             const headerName = document.getElementById('chat-header-name');
@@ -2516,8 +2525,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }, 350);
             });
-            chatListUI.appendChild(item);
+            fragment.appendChild(item);
         });
+        chatListUI.replaceChildren(fragment);
 
         if (realChats.length === 0 && chats.includes('kotha_assistant')) {
             const promoDiv = document.createElement('div');
@@ -2544,6 +2554,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             chatListUI.appendChild(btnContainer);
         }
+        chatListUI.scrollTop = listScroll;
     }
 
     // Keep reference to loaded chats for re-rendering
@@ -2592,7 +2603,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (Object.prototype.hasOwnProperty.call(Object.prototype, folder)) continue;
                         if (!window._chatMetaCache[folder]) window._chatMetaCache[folder] = {};
                         if (typeof meta === 'object' && meta !== null) {
-                            window._chatMetaCache[folder].contactName = meta.display_name;
+                            window._chatMetaCache[folder].contactName = meta.custom_name || meta.counterparty_name || meta.display_name;
+                            window._chatMetaCache[folder].customName = meta.custom_name || null;
+                            window._chatMetaCache[folder].counterpartyName = meta.counterparty_name || null;
+                            window._chatMetaCache[folder].userParticipant = meta.user_participant || null;
                             window._chatMetaCache[folder].deletedByUser = meta.deleted_by_user;
                             window._chatMetaCache[folder].messageCount = meta.message_count;
                             window._chatMetaCache[folder].isGroup = meta.is_group === 1;
@@ -3083,6 +3097,23 @@ document.addEventListener('DOMContentLoaded', () => {
     // ── Onboarding Flow (first-time users) ──
     // ── Global Chat Room Logic ──
     let globalEventSource = null;
+    const globalToggle = document.getElementById('global-toggle-btn');
+    const globalWrapper = document.getElementById('global-chat-wrapper');
+    if (globalToggle && globalWrapper) {
+        const setGlobalExpanded = expanded => {
+            globalToggle.setAttribute('aria-expanded', String(expanded));
+            globalWrapper.hidden = !expanded;
+            globalWrapper.classList.toggle('hidden', !expanded);
+        };
+        let expanded = false;
+        try { expanded = localStorage.getItem('kotha_global_expanded') === '1'; } catch (_) {}
+        setGlobalExpanded(expanded);
+        globalToggle.addEventListener('click', () => {
+            const next = globalToggle.getAttribute('aria-expanded') !== 'true';
+            setGlobalExpanded(next);
+            try { localStorage.setItem('kotha_global_expanded', next ? '1' : '0'); } catch (_) {}
+        });
+    }
     const globalChatItem = document.getElementById('global-chat-item');
     const globalOnlineUsersList = document.getElementById('global-online-users-list');
     const globalActiveIndicator = document.getElementById('global-active-indicator');
