@@ -3528,7 +3528,7 @@
     </style>
     <script src="/js/analytics.js" defer></script>
 
-    <link rel="stylesheet" href="/css/kotha.css?v=15">
+    <link rel="stylesheet" href="/css/kotha.css?v=16">
     <style>
         /* Landing typography. Keep the app previews in their original UI font. */
         :root { --type-display: 'Fraunces', Georgia, 'Times New Roman', serif; }
@@ -3736,6 +3736,41 @@
                         <source media="(max-width: 620px)" srcset="/img/letter-cats-small.webp" type="image/webp">
                         <img class="memory-hero-photo" src="/img/letter-cats.webp" width="1200" height="900" alt="Two kittens sharing a heart-shaped letter in a glowing envelope." fetchpriority="high" decoding="async">
                     </picture>
+                    <i aria-hidden="true" class="glint" style="--x:17%;--y:33%;--delay:.2s"></i>
+                    <i aria-hidden="true" class="glint" style="--x:73%;--y:16%;--delay:.6s"></i>
+                    <i aria-hidden="true" class="glint" style="--x:85%;--y:58%;--delay:.9s"></i>
+                    <script>(() => {
+    const root = document.querySelector('.import-first');
+    const stories = [
+        null,
+        ['Miles apart.', 'Still close.', 'Import your WhatsApp chat to revisit the goodnight messages, surprise visits and little rituals that kept you close.'],
+        ['One chat.', 'A whole year.', 'Import your WhatsApp chat and open Chat Wrapped. Find your busiest hours, favourite emojis and the words you kept coming back to.'],
+        ['Still laughing', 'about that?', 'Import your WhatsApp chat and search for the one word that started an inside joke. Read what came just before it.'],
+        ['One more', 'goodnight.', 'Import your WhatsApp chat to revisit late-night conversations or imagine a new reply with an AI simulation inspired by your messages.'],
+        ['Who texted', 'first?', 'Import a WhatsApp chat, jump to the earliest message in your export and see where the conversation began.']
+    ];
+    let visit = 0;
+    try {
+        const key = 'kotha_hero_visits_v1';
+        const saved = Number(localStorage.getItem(key));
+        if (Number.isSafeInteger(saved) && saved >= 0) visit = saved % (stories.length * 3);
+        localStorage.setItem(key, String(visit + 1));
+    } catch (_) {}
+    const index = Math.floor(visit / 3);
+    if (!stories[index]) return;
+    const [line, accent, copy] = stories[index];
+    const title = root.querySelector('h1');
+    title.firstChild.textContent = line + ' ';
+    title.querySelector('em').textContent = accent;
+    root.querySelector('.letter-copy').textContent = copy;
+    if (index % 2) {
+        const picture = root.querySelector('picture');
+        const img = picture.querySelector('img');
+        picture.querySelector('source').srcset = '/img/thread-cats.webp';
+        img.src = '/img/thread-cats.webp';
+        img.alt = 'Two kittens talking through a paper cup phone under the moon.';
+    }
+})();</script>
                 </figure>
             </div>
             <div class="discovery-band">
@@ -3743,7 +3778,7 @@
                     <h2>Look closer at<br><em>your story.</em></h2>
                     <p>Every conversation has its own rhythm. Try the sample to see how Kotha turns a chat into memories, insights and new possibilities.</p>
                     <a href="/app?action=import" data-journey-link data-import-source="discovery" class="discovery-cta">Explore my own chat →</a>
-                    <figure class="discovery-result-visual"><img src="/img/thread-cats.webp" width="800" height="600" loading="lazy" decoding="async" alt="Two kittens connected by a paper cup phone across the night sky"></figure>
+                    <figure class="discovery-result-visual"><img src="/img/thread-cats.webp" width="800" height="600" loading="lazy" decoding="async" alt="Two kittens connected by a paper cup phone across the night sky"></figure><script>if (document.querySelector('.memory-hero-photo').getAttribute('src') === '/img/thread-cats.webp') {const art=document.querySelector('.discovery-result-visual img');art.src='/img/letter-cats-small.webp';art.alt='Two kittens reading a letter together.'}</script>
                 </div>
                 <div class="import-story" aria-label="Interactive example of the import experience">
                     <div class="import-story-heading">

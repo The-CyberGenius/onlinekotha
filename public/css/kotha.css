@@ -643,3 +643,50 @@ html:is(.dark,.light) body.app-shell #guest-preview-banner{background:var(--surf
 html:is(.dark,.light) body.app-shell #guest-preview-banner button{background:var(--action)!important;color:var(--action-text)!important}
 html:is(.dark,.light) body.app-shell #mac-titlebar{background:var(--surface)!important;border-color:var(--line)!important}
 @media(min-width:768px){body.app-shell #guest-preview-banner{display:none!important}}
+
+/* Phone navigation and short visual viewports */
+@media(max-width:767px){
+ html body.app-shell #mobile-bottom-nav>div:first-child{display:flex;gap:0;padding:3px 2px;overflow:visible}
+ html body.app-shell #mobile-bottom-nav>div:first-child>button{flex:1 1 0;width:0;min-width:0!important;min-height:48px;padding:3px 0!important;margin:0;touch-action:manipulation}
+ #phone-more{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:600;color:var(--soft-ink)}
+ #phone-more b{font-size:15px;line-height:18px;letter-spacing:1px}
+ #phone-more span{line-height:1}
+ #phone-actions{width:min(95%,420px);max-height:85dvh;overflow:auto;border-radius:22px;padding:12px;margin:auto auto max(10px,env(safe-area-inset-bottom));background:var(--surface);color:var(--ink);border:1px solid var(--brand-border)}
+ #phone-actions::backdrop{background:#100e10b5}
+ #phone-actions>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ #mobile-bottom-nav #phone-actions button{min-height:56px;border-radius:14px;background:var(--tint);color:var(--ink);gap:6px}
+ #mobile-bottom-nav #phone-actions button span{font-size:13px}
+ #mobile-bottom-nav #phone-actions #phone-cancel{background:transparent;width:100%;color:var(--brand-accent);min-height:46px;margin-top:6px}
+ html body.app-shell #chat-header-bar :is(#app-header-lang-btn,#dark-mode-btn){display:none!important}
+ html body.app-shell #chat-header-bar :is(#open-sidebar-btn,#header-search-btn,#close-chat-btn),html body.app-shell :is(#bottom-ai-send,#ai-attach-btn,#close-upload,#sidebar-options-btn,#close-sidebar-btn,#dm-back-btn){min-height:44px!important;min-width:44px!important;touch-action:manipulation}
+ html body.app-shell #chat-header-bar{padding-inline:5px!important;gap:3px!important;min-height:60px}
+ html body.app-shell #header-switch-identity-btn{min-height:30px;font-size:11px!important;max-width:100%;min-width:0}
+ html body.app-shell #chat-header-bar #dynamic-header-date:has(+ #header-switch-identity-btn:not(.hidden)){display:none}
+ html body.app-shell #sidebar :is(.sidebar-tools button,.sidebar-tools a,#memory-launch,#archive-home,#open-upload-btn,#global-toggle-btn,#guest-signin-btn,#tab-chats-btn,#tab-dm-btn,.starter-pref),html body.app-shell #upload-modal :is(#toggle-paste-btn,#modal-sample-chat-btn,#pick-folder-btn,#pick-zip-btn),html body.app-shell #sample-demo-floating-banner button{min-height:44px!important}
+ html body.app-shell #sidebar div:has(>#search-box){height:44px}
+ html body.app-shell #search-box{font-size:16px}
+ html body.app-shell #ai-input-wrap{padding:4px 5px;gap:5px}
+ html body.app-shell #ai-attach-btn{margin:0}
+ html body.app-shell #sample-demo-floating-banner{padding:3px 8px;gap:6px;font-size:11px}
+ html body.app-shell #sample-demo-floating-banner button{flex-shrink:0}
+ html body.app-shell #guest-preview-banner{display:none!important}
+ html body.app-shell.kotha-kb-open :is(#pro-strip,#sample-demo-floating-banner,#mobile-bottom-nav){display:none!important}
+ html body.app-shell #sidebar-chats-tab{overflow-y:auto!important;overscroll-behavior:contain}
+ html body.app-shell #chats-list-section{min-height:130px}
+ html body.app-shell #sidebar{overflow-y:auto!important}
+ html body.app-shell #sidebar-header .sidebar-tools{flex-wrap:wrap}
+}
+@media(max-width:767px) and (max-height:540px){
+ html body.app-shell :is(#pro-strip,#sample-demo-floating-banner){display:none!important}
+ html body.app-shell #sidebar-chats-tab{flex-shrink:0;flex-basis:auto;overflow:visible!important}
+ html body.app-shell #chat-list-ui{max-height:65vh;flex:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .import-first .letter-title em{display:inline-block;animation:hello-in .75s .08s cubic-bezier(.2,.78,.2,1) both}
+ .memory-hero-visual picture{animation:letter-drift 4.6s ease-in-out 1}
+ .memory-hero-visual .glint{position:absolute;pointer-events:none;left:var(--x);top:var(--y);width:clamp(9px,1.4vw,17px);aspect-ratio:1;background:#ffdb9a;clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%);animation:glimmer 1.85s var(--delay) ease-in-out 2 both}
+ @keyframes hello-in{from{opacity:.1;transform:translateY(8px)}to{opacity:1;transform:none}}
+ @keyframes letter-drift{0%,100%{transform:none}50%{transform:translateY(-5px)}}
+ @keyframes glimmer{0%,100%{transform:scale(.2) rotate(-12deg);opacity:0}50%{transform:scale(1.1) rotate(15deg);opacity:.95}}
+}
+@media(max-width:380px){.hero.sec .import-first .letter-title{font-size:clamp(33px,10vw,38px)}}
