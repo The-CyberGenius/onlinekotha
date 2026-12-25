@@ -2830,7 +2830,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 <div class="empty-welcome">
                     <div class="welcome-memory-art" aria-hidden="true">
-                        <img src="/img/memory-hero-v1-mobile.webp" alt="" width="640" height="480" loading="lazy" decoding="async">
+                        <img src="/img/letter-cats-small.webp" alt="" width="640" height="480" loading="lazy" decoding="async">
                         <div class="welcome-memory-logo"><img src="/img/logo.svg" alt="" width="42" height="42"></div>
                     </div>
                     <h2>Every conversation<br><em>holds a little story.</em></h2>
@@ -4168,7 +4168,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (dmIcon) dmIcon.innerHTML = svgContent;
         document.querySelectorAll('.dm-icon-svg').forEach(el => el.innerHTML = svgContent);
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.content = isDark ? '#111b21' : '#f0f2f5';
+        if (meta) meta.content = isDark ? '#171416' : '#fff8ef';
     }
 
     function toggleTheme() {

@@ -11,7 +11,7 @@
         (function(){
             var t = null;
             try { t = localStorage.getItem('kotha_theme') || (localStorage.getItem('kotha_theme') || localStorage.getItem('theme')); } catch (_) {}
-            if (t === 'dark') {
+            if (t !== 'light') {
                 document.documentElement.classList.add('dark');
             } else {
                 document.documentElement.classList.remove('dark');
@@ -449,8 +449,9 @@
     }
     </script>
     <link rel="alternate" type="text/plain" href="https://www.onlinekotha.com/llms.txt" title="LLM Context">
+<link rel="stylesheet" href="/css/kotha.css?v=10">
 </head>
-<body class="antialiased">
+<body data-journal class="antialiased">
 
 <!-- Nav -->
 <nav class="backdrop-blur-xl sticky top-0 z-50">
@@ -489,7 +490,7 @@
         <a href="/whatsapp-chat-analyzer" class="tool-pill">Free Chat Analyzer</a>
     </div>
     <div class="flex flex-wrap items-center gap-2 mb-6" id="blog-filter-bar">
-        <button type="button" class="filter-pill active" data-filter="all">All Guides (26)</button>
+        <button type="button" class="filter-pill active" data-filter="all">All Guides (28)</button>
         <button type="button" class="filter-pill" data-filter="grief">Memorial &amp; Grief</button>
         <button type="button" class="filter-pill" data-filter="ai">AI &amp; Relationships</button>
         <button type="button" class="filter-pill" data-filter="wrapped">Wrapped &amp; Analytics</button>
@@ -498,13 +499,15 @@
     <div class="flex items-center justify-between mb-8 pb-4 border-b border-gray-200 dark:border-white/10">
         <div class="flex items-center gap-2 text-sm font-semibold text-gray-500 dark:text-zinc-400">
             <span class="inline-block w-2 h-2 rounded-md bg-emerald-500 "></span>
-            <span id="blog-count-label">All Guides (26)</span>
+            <span id="blog-count-label">All Guides (28)</span>
         </div>
         <div class="text-xs text-gray-400 dark:text-zinc-500 font-medium">
             Sorted by: <span class="text-gray-900 dark:text-white font-bold">2026 Editions First</span>
         </div>
     </div>
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="blog-cards-grid">
+        <a class="blog-card story-link" data-cat="export" href="/blog/find-first-whatsapp-message"><img src="/img/letter-cats-small.webp" alt="" width="640" height="480"><strong>Finding your first WhatsApp message</strong>What to search for when “hello” brings up 400 results.</a>
+        <a class="blog-card story-link" data-cat="wrapped" href="/blog/long-distance-chat-gift"><img src="/img/thread-cats.webp" alt="" width="800" height="600"><strong>Three messages, one anniversary gift</strong>A little story for someone in another time zone.</a>
         <!-- NEW Dec 2026 Card A -->
         <a href="/blog/whatsapp-couple-chat-stats-compatibility-guide" data-cat="wrapped" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
