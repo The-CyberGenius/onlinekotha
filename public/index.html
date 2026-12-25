@@ -3536,7 +3536,7 @@
     </style>
     <script src="/js/analytics.js" defer></script>
 
-    <link rel="stylesheet" href="/css/kotha.css?v=5">
+    <link rel="stylesheet" href="/css/kotha.css?v=6">
     <style>
         /* Landing typography. Keep the app previews in their original UI font. */
         :root { --type-display: 'Fraunces', Georgia, 'Times New Roman', serif; }
@@ -3722,27 +3722,27 @@
             <div class="import-first">
                 <div class="import-first-copy">
                     <div class="letter-label">Your conversations, rediscovered</div>
-                    <h1 class="letter-title">Import your chat.<br><em>Rediscover your story.</em></h1>
-                    <p class="letter-copy">Turn a WhatsApp chat into a searchable memory, a beautiful Wrapped recap, and AI replies shaped by its context. Import your own chat to experience what Kotha can do with your memories.</p>
+                    <h1 class="letter-title">Import a chat.<br><em>Rediscover it.</em></h1>
+                    <p class="letter-copy">Your WhatsApp conversations hold years of memories. Import a chat to find forgotten messages, create your Wrapped, and explore an AI simulation inspired by that conversation.</p>
                     <div class="hero-cta-group">
                         <a href="/app?action=import" id="hero-cta" data-journey-link data-import-source="hero" class="btn cta-primary hero-btn-main">Import my chat free →</a>
                         <a href="/app?action=demo" id="first-demo" data-journey-link class="btn hero-btn-secondary">Try a sample</a>
                     </div>
-                    <p class="import-first-note">Start without signup or a credit card. Import a WhatsApp TXT or ZIP export, with or without media.</p>
+                    <p class="import-first-note">Free guest preview · No signup or card · TXT or ZIP with optional media</p>
                     <div class="import-mini-links">
                         <a href="#how">How to export a chat</a>
                         <a href="#trust">Privacy &amp; storage</a>
                         <a href="/whatsapp-wrapped#pick-export" id="guess-own">Free Chat Wrapped</a>
                     </div>
                     <div class="import-pro-teaser">
-                        <strong>Discover what years of conversations can reveal.</strong>
-                        <p>With Pro, explore unlimited imports and AI conversations instead of stopping at the free limits. <a href="#pricing" data-pro-link data-import-pro>See Pro · $6/month or $49 lifetime →</a></p>
+                        <strong>Take every conversation further with Pro.</strong>
+                        <p>Unlimited imports and AI replies. <a href="#pricing" data-pro-link data-import-pro>Compare plans · $6/mo or $49 once →</a></p>
                     </div>
                 </div>
                 <div class="import-story" aria-label="Interactive example of the import experience">
                     <div class="import-story-heading">
                         <div><strong>From chat to memories</strong><small>Interactive sample · fictional conversation</small></div>
-                        <div class="import-story-mark" aria-hidden="true">✨</div>
+                        <div class="import-story-mark" aria-hidden="true"><img src="/img/logo.svg" alt="" width="30" height="30"></div>
                     </div>
                     <div class="import-story-steps" role="group" aria-label="Preview steps">
                         <button type="button" data-import-step="export" aria-pressed="false"><span>1</span> Export</button>
@@ -3767,7 +3767,11 @@
                                 <p>Remember our first road trip?</p>
                                 <p><small>AI-generated example</small>how could i forget 😭 you packed snacks for a week</p>
                             </div>
-                            <div class="import-demo-features"><span>Search memories</span><span>Chat Wrapped</span><span>Context-aware AI</span></div>
+                            <div class="import-outcomes" aria-label="Illustrative results">
+                                <div class="sample-stat"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><strong>Find it</strong><small>Search any date</small></div>
+                                <div class="sample-stat sample-wrapped"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9m8 11V4m8 16V12"/></svg><strong>3,248</strong><small>Sample messages</small></div>
+                                <div class="sample-stat sample-ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9Z"/></svg><strong>Imagine</strong><small>AI chat</small></div>
+                            </div>
                         </div>
                     </div>
                     <a href="/app?action=import" data-journey-link data-import-source="visual_demo" class="import-story-action">Create this with my own chat <span aria-hidden="true">→</span></a>
@@ -3775,7 +3779,7 @@
             </div>
             <script>
                 (() => {
-                    const variant = 'import_first_v1';
+                    const variant = 'import_first_v2';
                     document.addEventListener('DOMContentLoaded', () => window.trackKothaEvent?.('moment_shown', { variant }), {once:true});
                     document.querySelectorAll('[data-import-source]').forEach(link => link.addEventListener('click', () => window.trackKothaEvent?.('hero_import', { variant, source: link.dataset.importSource })));
                     document.getElementById('first-demo').addEventListener('click', () => window.trackKothaEvent?.('hero_demo', { variant }));
@@ -3929,8 +3933,8 @@
     <section id="trust" class="wrap journey" aria-labelledby="journey-title">
         <header>
             <div>
-                <small>PRIVACY BY FEATURE</small>
-                <h2 id="journey-title">Where does <em>your chat</em> go?</h2>
+                <h2 id="journey-title">Your chat, <em>your choices.</em></h2>
+                <p class="journey-intro">See exactly what happens when you preview, import or use AI. You choose which files to share.</p>
             </div>
             <a href="/privacy">Read the privacy policy ↗</a>
         </header>
@@ -3977,11 +3981,11 @@
                 </div>
                 <div class="j-node j-b">
                     <svg aria-hidden="true" viewBox="0 0 32 32"><use href="#j-cloud"/></svg>
-                    <div><small>WHEN NEEDED</small><strong>Google Drive</strong><span>Encrypted ZIP archive</span></div>
+                    <div><small>WHEN NEEDED</small><strong>Encrypted archive</strong><span>Stored in our Google Drive when needed</span></div>
                 </div>
             </div>
             <div class="journey-note">
-                <p aria-live="polite">Wrapped previews stay in your browser. Full imports use HTTPS and may use encrypted Google Drive archive storage. OnlineKotha processes imported data on its servers. See the privacy policy for access, AI processing and deletion details.</p>
+                <p aria-live="polite">Imports travel over HTTPS to our servers. Large or media archives may be encrypted and stored in our Google Drive. No Drive account is needed. Authorized OnlineKotha operators can access imported data; see how to manage and delete it in our privacy policy.</p>
                 <a href="/app?action=import" data-journey-link>Import a chat →</a>
             </div>
         </div>
@@ -4367,12 +4371,12 @@
     <!-- ═══════════ STICKY MOBILE CTA (redirects to the app) ═══════════ -->
     <div class="sticky-cta" id="sticky-cta">
         <div>
-            <b id="sticky-cta-title">Keep your chats close</b>
+            <b id="sticky-cta-title">Ready to explore your chat?</b>
             <small>Free to start · No card required</small>
         </div>
         <a href="/app?action=import" class="btn cta-primary"
             style="min-height:42px;padding:0 16px;font-size:13.5px;flex-shrink:0;border-radius:999px;">
-            Start free
+            Import free
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
                 stroke-linecap="round">
                 <path d="M5 12h14M13 5l7 7-7 7" />

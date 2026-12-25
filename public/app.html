@@ -227,7 +227,7 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GKQ286KWDG"></script>
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
     <script src="/js/analytics.js" async></script>
-    <link rel="stylesheet" href="/css/kotha.css?v=5">
+    <link rel="stylesheet" href="/css/kotha.css?v=6">
     <link rel="stylesheet" href="/css/memories.css?v=1">
 </head>
 
@@ -485,16 +485,10 @@
             <div class="px-2 py-0 flex-1 min-h-0 flex flex-col" id="chats-list-section">
                 <div class="flex items-center justify-between px-1.5 py-1.5 mb-1 shrink-0 sticky top-0 bg-[#f0f2f5] dark:bg-[#111b21] z-10 border-b border-black/[0.04] dark:border-white/[0.04] transition-colors">
                     <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest" id="chats-header-label">Chats</p>
-                    <div class="flex items-center gap-1.5 cursor-pointer group" onclick="document.getElementById('open-upload-btn').click()">
-                        <span class="text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-400 transition">Import Chat</span>
-                        <button id="open-upload-btn" title="Import new chat"
-                            class="w-5 h-5 rounded-md bg-emerald-700 text-white group-hover:bg-emerald-600 transition flex items-center justify-center pointer-events-none">
-                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2.5" stroke-linecap="round">
-                                <path d="M12 5v14M5 12h14" />
-                            </svg>
-                        </button>
-                    </div>
+                    <button id="open-upload-btn" type="button" title="Import new chat" class="library-import-action">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                        <span>Import chat</span>
+                    </button>
                 </div>
                 <div id="chat-list-ui" class="flex-1 overflow-y-auto pr-1 pt-1.5 flex flex-col gap-0.5 pb-16 md:pb-2 scroll-smooth" style="scroll-padding-top: 6px;">
                     <!-- Chat items rendered by JS -->
@@ -983,6 +977,7 @@
                             </svg>
                         </button>
                     </div>
+                    <div class="live-context-hint"><span>AI simulation</span><span>Share new context or imagine a scenario.</span></div>
                     <div id="ai-input-wrap"
                         class="flex items-center gap-2.5 bg-white/90 dark:bg-[#202c33]/90 backdrop-blur-xl border border-gray-200 dark:border-gray-700/50 rounded-2xl px-3 py-2 min-h-[56px] shadow-sm hover:shadow-md focus-within:shadow-lg focus-within:ring-2 focus-within:ring-emerald-600/30 transition-all duration-300">
                         <button id="ai-attach-btn"
@@ -995,7 +990,7 @@
                             </svg>
                         </button>
                         <input type="file" id="ai-file-input" accept="image/*" class="hidden" style="display: none;">
-                        <input type="text" id="bottom-ai-input" placeholder="Type a message..."
+                        <input type="text" id="bottom-ai-input" placeholder="Continue with AI…" aria-label="Message the AI simulation"
                             class="flex-1 bg-transparent border-none text-[15px] font-medium text-gray-800 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500 min-w-0 outline-none">
                         <button id="bottom-ai-send"
                             class="w-10 h-10 rounded-full bg-emerald-700 hover:bg-emerald-600 flex items-center justify-center text-white active:scale-95 transition-colors duration-150 shrink-0 disabled:opacity-30 disabled:grayscale disabled:cursor-not-allowed"
@@ -1237,6 +1232,7 @@
                         <p>Save the TXT or ZIP file. Choose Without media for a faster import. Only upload chats you have permission to share.</p>
                     </details>
                 </div>
+                <p class="upload-data-notice">Only import chats you have permission to share. Files are processed on OnlineKotha servers; encrypted archives may be stored in our Google Drive. Authorized operators can access imports. <a href="/privacy" target="_blank" rel="noopener">Privacy &amp; deletion</a></p>
                 <div id="drop-zone"
                     class="group border border-dashed border-gray-300 dark:border-white/20 rounded-xl p-8 text-center hover:border-emerald-600 dark:hover:border-emerald-500 hover:bg-emerald-50/30 dark:hover:bg-white/[0.02] transition-colors duration-200 cursor-pointer">
                     <div class="w-11 h-11 rounded-xl bg-gray-100 dark:bg-white/5 flex items-center justify-center mx-auto mb-3.5 border border-gray-200/80 dark:border-white/10">
@@ -1349,7 +1345,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js" defer></script>
     <script src="/js/sample-chat-data.js?v=4" defer></script>
     <script src="/js/ai-panel.js?v=69" defer></script>
-    <script src="/js/script.js?v=92" defer></script>
+    <script src="/js/script.js?v=93" defer></script>
     <script src="/js/upload.js?v=78" defer></script>
     <link rel="stylesheet" href="/css/wrapped-cards.css?v=1">
     <script defer src="/js/wrapped-cards.js?v=2"></script>
