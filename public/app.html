@@ -226,6 +226,11 @@
     <script src="/js/analytics.js" async></script>
     <link rel="stylesheet" href="/css/kotha.css?v=12">
     <link rel="stylesheet" href="/css/memories.css?v=1">
+    <style>
+    #sidebar-header:has(#guest-signin-btn:not(.hidden)) #compact-plan-badge{display:none!important}
+    #sidebar-header:has(#guest-signin-btn:not(.hidden)) :is(#my-email-display,#sidebar-user-display-name){white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+    #sidebar-header:has(#guest-signin-btn:not(.hidden))>div:first-child{gap:7px}
+    </style>
 </head>
 
 <body class="app-shell flex flex-col items-center justify-center fixed inset-0 w-full h-full overflow-hidden p-2 md:p-5 lg:p-6 bg-[#f0f2f5] dark:bg-[#0c1317]" style="background-color: #f0f2f5;">
