@@ -224,7 +224,7 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GKQ286KWDG"></script>
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
     <script src="/js/analytics.js" async></script>
-    <link rel="stylesheet" href="/css/kotha.css?v=11">
+    <link rel="stylesheet" href="/css/kotha.css?v=12">
     <link rel="stylesheet" href="/css/memories.css?v=1">
 </head>
 
@@ -283,6 +283,11 @@
                         </div>
                         <p class="text-[11px] text-gray-500 dark:text-gray-400 font-medium truncate mt-0.5 leading-snug" id="my-email-display">Free Preview · 5 AI Replies</p>
                     </div>
+                        <button id="guest-signin-btn" onclick="openAuthModal()" class="hidden px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-[11px] font-medium shadow-xs transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                            <svg width="12" height="12" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6.2 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 16 19 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6.2 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.4-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C41.9 35.4 44 30 44 24c0-1.3-.1-2.3-.4-3.5z"/></svg>
+                            <span>Sign In</span>
+                        </button>
+                    <button type="button" id="sidebar-options-btn" title="Chat settings" aria-label="Chat settings" aria-expanded="false" aria-controls="sidebar-options">•••</button>
                     <button id="close-sidebar-btn"
                         class="hidden md:hidden w-8 h-8 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700/60 items-center justify-center text-gray-500 transition shrink-0"
                         title="Back to Chat">
@@ -294,20 +299,13 @@
                     </button>
                 </div>
 
-                <!-- Tier 2: Action Controls Bar (clean spacing with Sign In / EXIT on left, tools on right) -->
-                <div class="flex items-center justify-between gap-2 w-full pt-1 border-t border-black/[0.05] dark:border-white/[0.06]">
-                    <div class="flex items-center gap-1.5 min-w-0">
-                        <button id="guest-signin-btn" onclick="openAuthModal()" class="hidden px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-[11px] font-medium shadow-xs transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
-                            <svg width="12" height="12" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6.2 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 16 19 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6.2 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.4-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C41.9 35.4 44 30 44 24c0-1.3-.1-2.3-.4-3.5z"/></svg>
-                            <span>Sign In</span>
-                        </button>
                         <a id="exit-impersonation-btn" href="/api/admin/impersonate/stop"
                             class="hidden px-2.5 h-7 rounded-lg bg-red-100 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 flex items-center justify-center text-red-600 dark:text-red-400 text-[10.5px] font-bold transition whitespace-nowrap"
                             title="Exit Impersonation">
                             EXIT IMPERSONATION
                         </a>
-                    </div>
-                    <div class="flex items-center gap-1 ml-auto shrink-0">
+                <div id="sidebar-options" hidden>
+                    <div class="sidebar-tools">
                         <a href="/"
                             class="w-7 h-7 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700/60 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition"
                             title="Go to Home">
@@ -346,6 +344,7 @@
                             </svg>
                         </button>
                     </div>
+                    <label class="starter-pref"><input type="checkbox" id="starter-pref"> Chat suggestions</label>
                 </div>
             </div>
 
@@ -372,10 +371,10 @@
                 <option value="">Select a chat...</option>
             </select>
 
-            <button type="button" id="archive-home" aria-haspopup="dialog"><span>My memories</span><small>Dashboard &amp; guide ↗</small></button>
-            <button type="button" data-open-memories id="memory-launch" hidden>
-                <strong>Memories</strong><span>Timeline · Ask · Journal</span><span aria-hidden="true">↗</span>
-            </button>
+            <div class="library-shortcuts">
+                <button type="button" id="archive-home" aria-haspopup="dialog" title="Dashboard and import guide">Dashboard</button>
+                <button type="button" data-open-memories id="memory-launch" aria-haspopup="dialog" title="Timeline, Ask and Journal" hidden>Memories</button>
+            </div>
             <!-- Search Bar -->
             <div class="px-2 pt-1 pb-1 shrink-0 flex gap-1.5 relative border-b border-gray-200 dark:border-gray-800">
                 <div onclick="document.getElementById('search-box').focus()"
@@ -384,7 +383,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
-                    <input type="text" id="search-box" placeholder="Search or start new chat"
+                    <input type="text" id="search-box" placeholder="Search chats"
                         class="bg-transparent border-none outline-none ml-3 w-full text-[14.5px] font-normal text-gray-700 dark:text-gray-200 placeholder-gray-500 dark:placeholder-gray-400">
                     <button class="text-gray-400 hover:text-gray-600 transition hidden p-1 cursor-pointer shrink-0"
                         id="search-clear-btn" title="Clear Search">
@@ -950,7 +949,7 @@
                 class="w-full px-3 md:px-5 pb-3 pt-2 z-20 shrink-0 bg-[#f0f2f5] dark:bg-[#202c33] transition-colors">
                 <div class="max-w-3xl mx-auto">
                     <!-- Quick AI Starter Prompt Chips -->
-                    <div id="ai-starter-chips" class="hidden flex items-center gap-1.5 overflow-x-auto pb-2 no-scrollbar"></div>
+                    <div id="ai-starter-chips" hidden class="hidden flex items-center gap-1.5 overflow-x-auto pb-2 no-scrollbar"></div>
                     <!-- Subtle Low-Quota Conversion Nudge Pill (shown only when <= 5 free replies remain) -->
                     <div id="ai-quota-pill" class="hidden mb-2 flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200/80 dark:border-amber-700/40 text-[11.5px]">
                         <span id="ai-quota-pill-text" class="text-amber-900 dark:text-amber-200 font-medium truncate"></span>
@@ -974,7 +973,6 @@
                             </svg>
                         </button>
                     </div>
-                    <div class="live-context-hint"><span>AI simulation</span><span>Share new context or imagine a scenario.</span></div>
                     <div id="ai-input-wrap"
                         class="flex items-center gap-2.5 bg-white/90 dark:bg-[#202c33]/90 backdrop-blur-xl border border-gray-200 dark:border-gray-700/50 rounded-2xl px-3 py-2 min-h-[56px] shadow-sm hover:shadow-md focus-within:shadow-lg focus-within:ring-2 focus-within:ring-emerald-600/30 transition-all duration-300">
                         <button id="ai-attach-btn"
@@ -1341,7 +1339,7 @@
     <script src="/socket.io/socket.io.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js" defer></script>
     <script src="/js/sample-chat-data.js?v=4" defer></script>
-    <script src="/js/ai-panel.js?v=70" defer></script>
+    <script src="/js/ai-panel.js?v=71" defer></script>
     <script src="/js/script.js?v=96" defer></script>
     <script src="/js/upload.js?v=79" defer></script>
     <link rel="stylesheet" href="/css/wrapped-cards.css?v=1">
