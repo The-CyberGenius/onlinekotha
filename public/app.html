@@ -227,7 +227,7 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GKQ286KWDG"></script>
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
     <script src="/js/analytics.js" async></script>
-    <link rel="stylesheet" href="/css/kotha.css?v=4">
+    <link rel="stylesheet" href="/css/kotha.css?v=5">
     <link rel="stylesheet" href="/css/memories.css?v=1">
 </head>
 
@@ -1133,7 +1133,6 @@
                 </button>
             </div>
 
-            <button type="button" class="pro-inline" hidden>Unlimited imports with Pro · $6/mo or $49 once →</button>
             <!-- ── Active Upload & Processing State ── -->
             <div id="upload-active-section" class="hidden py-2 text-center">
                 <!-- Multi-state Icon -->
@@ -1230,12 +1229,14 @@
 
             <!-- ── File Input Section (Hidden during active upload) ── -->
             <div id="upload-input-section">
-                <details class="mb-3 text-sm text-gray-700 dark:text-gray-200">
-                    <summary class="font-semibold cursor-pointer py-2">Need a file? Export a WhatsApp chat</summary>
-                    <p class="mt-2">Android · Open the chat → ⋮ → More → Export chat.</p>
-                    <p class="mt-2">iPhone · Tap the contact or group name → Export Chat.</p>
-                    <p class="mt-2">Choose Without media for a smaller file. Save it to Files, then select the TXT or ZIP here. Only upload chats you have permission to share.</p>
-                </details>
+                <div class="import-quick-help">
+                    <strong>1. Export a chat from WhatsApp</strong>
+                    <details><summary>Android / iPhone guide</summary>
+                        <p>Android: open the chat → ⋮ → More → Export chat.</p>
+                        <p>iPhone: tap contact or group name → Export Chat.</p>
+                        <p>Save the TXT or ZIP file. Choose Without media for a faster import. Only upload chats you have permission to share.</p>
+                    </details>
+                </div>
                 <div id="drop-zone"
                     class="group border border-dashed border-gray-300 dark:border-white/20 rounded-xl p-8 text-center hover:border-emerald-600 dark:hover:border-emerald-500 hover:bg-emerald-50/30 dark:hover:bg-white/[0.02] transition-colors duration-200 cursor-pointer">
                     <div class="w-11 h-11 rounded-xl bg-gray-100 dark:bg-white/5 flex items-center justify-center mx-auto mb-3.5 border border-gray-200/80 dark:border-white/10">
@@ -1244,15 +1245,15 @@
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
                         </svg>
                     </div>
-                    <p class="font-semibold text-base text-gray-900 dark:text-white mb-1">Select or drop WhatsApp chat</p>
-                    <p class="text-[12px] text-gray-500 dark:text-gray-400 mb-4">Export from WhatsApp as .zip or .txt with or without media</p>
+                    <p class="font-semibold text-base text-gray-900 dark:text-white mb-1">2. Import your WhatsApp export</p>
+                    <p class="text-[12px] text-gray-500 dark:text-gray-400 mb-4">TXT or ZIP, with or without media. Large files may take longer.</p>
                     
                     <!-- Single Unified Action Button -->
                     <div class="flex flex-col items-center gap-2 w-full max-w-sm mx-auto">
                         <button id="pick-zip-btn" type="button"
                             class="w-full bg-gray-900 hover:bg-gray-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 active:scale-[0.98] text-white rounded-xl px-5 py-2.5 text-[13.5px] font-medium transition flex items-center justify-center gap-2 cursor-pointer">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-                            <span>Select WhatsApp Chat (.zip, .txt or Folder)</span>
+                            <span>Choose WhatsApp export</span>
                         </button>
                         <div class="flex items-center gap-2 text-[11px] text-gray-500 dark:text-gray-400">
                             <span>Drop any file or folder directly here</span>
@@ -1264,14 +1265,14 @@
                     <!-- Strong Privacy Reassurance -->
                     <div class="mt-5 flex items-center justify-center gap-1.5 text-[11px] font-medium text-gray-500 dark:text-gray-400">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                        100% Private. Encrypted locally, never sold.
+                        Secure HTTPS upload · <a href="/privacy" target="_blank" rel="noopener" class="underline">Privacy details</a>
                     </div>
 
                     <!-- 1-Click Demo Trigger in Modal -->
                     <div class="mt-2.5 text-center">
                         <button type="button" id="modal-sample-chat-btn" class="text-[11.5px] text-emerald-700 dark:text-emerald-400 font-semibold hover:underline cursor-pointer inline-flex items-center gap-1.5 transition">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                            Don't have an export ready? Try Live Demo (1-Click)
+                            No export ready? Explore a fictional sample
                         </button>
                     </div>
                     
@@ -1298,6 +1299,7 @@
                 </div>
 
 
+            <button type="button" class="pro-inline" hidden>Unlimited imports with Pro · $6/mo or $49 once →</button>
             </div>
 
             <!-- Legacy IDs kept hidden for backward compatibility -->
