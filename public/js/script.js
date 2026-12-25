@@ -1710,7 +1710,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const bottomAiInput = document.getElementById('bottom-ai-input');
                 if (bottomAiInput) {
                     const placeholderTarget = isGroupChat ? 'Group Chat' : otherPersonName;
-                    animatePlaceholder(bottomAiInput, `Continue With virtual ${placeholderTarget}…`);
+                    animatePlaceholder(bottomAiInput, `AI simulation: ${placeholderTarget}…`);
                 }
 
                 statsInfo.innerHTML = `Loaded <span class="font-bold text-blue-600 dark:text-blue-400">${allMessages.length.toLocaleString()}</span> messages dynamically.`;
@@ -2285,11 +2285,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
 
                 <!-- Cute Title -->
-                <div class="kotha-cute-title">Upload WhatsApp Chat</div>
+                <div class="kotha-cute-title">Import your first chat</div>
 
                 <!-- Description -->
                 <p class="kotha-cute-desc">
-                    Import chat (<strong style="color:#6366f1;">.zip</strong> or <strong style="color:#6366f1;">.txt</strong>) for instant AI analytics
+                    Import chat (<strong style="color:#6366f1;">.zip</strong> or <strong style="color:#6366f1;">.txt</strong>) to search, make Wrapped cards and explore AI
                 </p>
 
                 <!-- Cute Pill Badges -->
@@ -2310,7 +2310,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
                     </svg>
-                    <span>Upload Chat (.zip / .txt)</span>
+                    <span>Choose chat export</span>
                 </button>
 
                 <!-- Sub-action / helper -->
@@ -2814,65 +2814,31 @@ document.addEventListener('DOMContentLoaded', () => {
                     `}
                 </button>
 
-                <div class="relative z-10 text-center px-4 my-auto flex flex-col items-center w-full max-w-sm">
-                    
-                    <!-- Logo Emblem Container -->
-                    <div class="relative mb-5 cursor-default">
-                        <div class="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl empty-logo-box shadow-md flex items-center justify-center p-3 border">
-                            <img src="../img/logo.svg" alt="OK Logo" class="w-full h-full object-contain" />
-                        </div>
+                <div class="empty-welcome">
+                    <img class="empty-welcome-logo" src="/img/logo.svg" alt="Kotha" width="52" height="52">
+                    <h2>Your memories.<br><em>A new way to explore.</em></h2>
+                    <p>Import a WhatsApp chat to search messages, create a Wrapped recap or continue with an AI simulation.</p>
+                    <button id="empty-upload-btn" type="button" class="welcome-primary">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                        <span>Import my chat</span><span aria-hidden="true">→</span>
+                    </button>
+                    <div class="welcome-actions">
+                        <button id="empty-demo-btn" type="button">Try a sample</button>
+                        <button id="empty-dm-btn" type="button">Message a friend</button>
                     </div>
-
-                    <!-- Headline -->
-                    <h2 class="text-lg sm:text-xl font-semibold tracking-tight text-gray-900 dark:text-white mb-1">Bring your chats back</h2>
-                    <p class="text-[12.5px] sm:text-[13px] text-gray-500 dark:text-gray-400 max-w-[290px] leading-relaxed mb-4">Find a favorite message, make a Wrapped card, or try an AI conversation based on your chat.</p>
-
-                    <!-- 3-Step Guided Walkthrough Card -->
-                    <div class="w-full empty-guide-card rounded-xl p-4 border text-left mb-4">
-                        <div class="text-[11.5px] font-semibold text-emerald-700 dark:text-emerald-400 mb-2.5">
-                            Import a chat in 3 steps
-                        </div>
-                        <div class="space-y-2 text-[12px] text-gray-700 dark:text-gray-300">
-                            <div class="flex items-start gap-2.5">
-                                <span class="w-5 h-5 rounded-full bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-200 flex items-center justify-center font-semibold text-[10px] shrink-0 mt-0.5 tabular-nums">1</span>
-                                <span>Open any chat in WhatsApp &rarr; tap <strong class="guide-bold font-semibold">⋮ (More) &rarr; Export chat</strong></span>
-                            </div>
-                            <div class="flex items-start gap-2.5">
-                                <span class="w-5 h-5 rounded-full bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-200 flex items-center justify-center font-semibold text-[10px] shrink-0 mt-0.5 tabular-nums">2</span>
-                                <span>Choose <strong class="guide-bold font-semibold">Without Media</strong> (fastest) or include media</span>
-                            </div>
-                            <div class="flex items-start gap-2.5">
-                                <span class="w-5 h-5 rounded-full bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-200 flex items-center justify-center font-semibold text-[10px] shrink-0 mt-0.5 tabular-nums">3</span>
-                                <span>Tap below to upload your <strong class="guide-bold font-semibold">.zip</strong> or <strong class="guide-bold font-semibold">_chat.txt</strong></span>
-                            </div>
-                        </div>
+                    <div class="welcome-outcomes">
+                        <div><strong>Search</strong><small>Find old messages</small></div>
+                        <div><strong>Wrapped</strong><small>See your story</small></div>
+                        <div><strong>AI chat</strong><small>Explore new topics</small></div>
                     </div>
-
-                    <!-- Import & Live Demo CTAs -->
-                    <div class="w-full flex flex-col gap-2 mb-4">
-                        <button id="empty-upload-btn" class="w-full bg-gray-900 hover:bg-gray-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 active:scale-[0.98] text-white font-semibold text-[13.5px] rounded-xl px-4 py-2.5 transition flex items-center justify-center gap-2 cursor-pointer">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-                            <span>Import WhatsApp Chat (.zip / .txt)</span>
-                        </button>
-                        <button id="empty-demo-btn" class="w-full font-medium text-[12.5px] rounded-xl px-3.5 py-2.5 bg-white hover:bg-gray-50 dark:bg-white/5 dark:hover:bg-white/10 text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-white/10 transition flex items-center justify-center gap-1.5 cursor-pointer">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                            <span>Try a sample chat</span>
-                        </button>
-                        <button id="empty-dm-btn" class="w-full font-semibold text-[11.5px] rounded-xl px-3 py-2 transition-all flex items-center justify-center gap-1.5 cursor-pointer">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                            <span>Message a friend</span>
-                        </button>
-                    </div>
-
-                    <!-- Trust badges -->
-                    <div class="flex items-center justify-center gap-3 text-[10.5px] font-medium empty-trust-badges">
-                        <span class="flex items-center gap-1"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> Searchable</span>
-                        <span class="w-1 h-1 rounded-full empty-trust-dot"></span>
-                        <span class="flex items-center gap-1"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> AI-Powered</span>
-                        <span class="w-1 h-1 rounded-full empty-trust-dot"></span>
-                        <span class="flex items-center gap-1"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Chat Wrapped</span>
-                    </div>
-                </div> <!-- End of relative z-10 wrapper -->
+                    <details class="welcome-guide">
+                        <summary>How do I export my WhatsApp chat?</summary>
+                        <p>Android: open a chat → ⋮ → More → Export chat. iPhone: tap the contact or group name → Export Chat. Choose with or without media, save the TXT or ZIP, then select it here.</p>
+                        <a href="/blog/export-whatsapp-chat-android-iphone-2026" target="_blank" rel="noopener">See the illustrated guide</a>
+                    </details>
+                    ${!isPro ? '<button id="empty-pro-btn" type="button" class="welcome-pro">Explore unlimited imports &amp; replies with Pro →</button>' : ''}
+                    <a class="welcome-privacy" href="/privacy" target="_blank" rel="noopener">Privacy &amp; data management</a>
+                </div>
             </div>
         `;
 
@@ -3621,7 +3587,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (askAiBtn) askAiBtn.classList.remove('hidden');
         if (clearGlobalChatBtn) clearGlobalChatBtn.classList.add('hidden');
         if (bottomAiInput) {
-            animatePlaceholder(bottomAiInput, `Continue With virtual ${otherPersonName}…`);
+            animatePlaceholder(bottomAiInput, `AI simulation: ${otherPersonName}…`);
         }
         // Restore header to current chat's contact name
         if (headerName && otherPersonName) headerName.innerText = otherPersonName;

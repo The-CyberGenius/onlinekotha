@@ -429,10 +429,26 @@ router.post('/chat', aiGate, async (req, res) => {
         return;
     }
 
-    // Recent conversation history (last 6 turns = 12 messages)
-    const history = db.prepare(
-        `SELECT role, content FROM conv_messages WHERE conversation_id = ? ORDER BY id DESC LIMIT 12`
-    ).all(convId).reverse();
+    // Keep a longer, bounded live conversation window. Imported archive retrieval
+    // is a separate source of evidence; the latest live turn is always retained.
+    const recentHistory = db.prepare(
+        `SELECT role, content FROM conv_messages WHERE conversation_id = ? ORDER BY id DESC LIMIT 24`
+    ).all(convId);
+    const history = [];
+    let remainingChars = 12000;
+    for (const row of recentHistory) {
+        const content = String(row.content || '');
+        if (!history.length) {
+            history.push(row);
+            remainingChars -= content.length;
+        } else if (content.length <= remainingChars) {
+            history.push(row);
+            remainingChars -= content.length;
+        } else {
+            break;
+        }
+    }
+    history.reverse();
 
     // SSE response setup
     res.setHeader('Content-Type', 'text/event-stream');
@@ -542,6 +558,9 @@ router.post('/chat', aiGate, async (req, res) => {
         // Build default roleplay prompt (pass stats so AI knows how much history exists)
         systemPrompt = buildRoleplayPrompt(contactName, userName, contextBlock, dateStr, timeStr, stats, isGroup, participants);
     }
+    // Apply consistently even when an administrator has configured a custom style prompt.
+    // Today's conversation is never written back into the imported archive or treated as verified fact.
+    systemPrompt += LIVE_CONTINUATION_POLICY;
     const llmMessages = history.map(h => ({
         role: h.role,
         content: h.role === 'assistant' ? sanitizeAIMessage(h.content) : h.content
@@ -652,6 +671,17 @@ router.post('/chat', aiGate, async (req, res) => {
     }
 });
 
+const LIVE_CONTINUATION_POLICY = `
+
+### LIVE CONVERSATION CONTINUITY
+- Treat the imported archive as evidence of past messages, not a complete record of the user's present life. The separate live user/assistant messages are an ongoing simulated conversation; the most recent user clarification takes priority for the current scenario.
+- When the user shares a new event, achievement, preference, plan, or correction, acknowledge it as something the user has said rather than rejecting it just because it is absent from the archive. Ask a friendly follow-up where appropriate and carry it through subsequent turns. Do not falsely claim that the real contact witnessed or confirmed it.
+- When the user invites an imagined or alternate future, creatively continue that fictional scenario and accept its premise as part of the simulation. Keep it distinct from remembered or verified events. For example, if the user says "Imagine we started a cafe last month", a natural follow-up could be "acha, imagine karo naam kya rakhenge apne cafe ka?" Do not insist the premise must be in the archive.
+- If asked what actually happened in the imported chat, cite only the available evidence and say when it is uncertain. Never turn a generated reply into a factual memory or invent a quote, date, or action by the real contact.
+- Match the conversational style, but favor warmth, curiosity and respectful engagement over repetitive suspicion, scolding, or hostility. A disagreeing or cautious reply can be natural; do not blindly agree or override boundaries. Respect consent and privacy, and keep any imagined affection non-explicit. Be honest if asked whether this is the actual person: it is an AI simulation.
+- Continue in natural plain-text chat messages, not a lecture, analysis, or a list of rules. Follow the applicable safety constraints. 
+`;
+
 function buildRoleplayPrompt(contactName, userName, contextBlock, currentDate, currentTime, stats, isGroup, participants) {
     const totalMsgs = stats && stats.totalMessages ? stats.totalMessages : null;
     const historyNote = totalMsgs ? ` (${totalMsgs} messages in full history)` : '';
@@ -690,7 +720,7 @@ Remember you are talking in a group setting. Answer naturally as the relevant pa
 
     return `You are the Conversation Continuation Engine for OnlineKotha.
 
-Your purpose is to seamlessly continue an imported conversation by simulating the other person in the chat (in this case, ${contactName}). You must generate responses that feel incredibly natural, completely mimicking ${contactName}'s unique personality, vocabulary, and emotional tone based strictly on the provided chat history.
+Your purpose is to seamlessly continue an imported conversation by simulating the other person in the chat (in this case, ${contactName}). You must generate responses that feel incredibly natural, completely mimicking ${contactName}'s unique personality, vocabulary, and emotional tone inspired by the provided chat history and the ongoing simulated conversation.
 
 <context>
 Current date and time: ${currentDate} ${currentTime}
@@ -705,9 +735,9 @@ ${contextBlock}
 </chat_history>
 
 ### 🎯 CORE OBJECTIVE
-1. **Be the Person**: Respond EXACTLY how ${contactName} from the imported chat would respond right now.
+1. **Simulated continuation**: Respond in a style inspired by ${contactName}, without asserting how the real person would respond.
 2. **Push the Conversation Forward**: Do not just repeat or paraphrase old messages. React naturally to the user's *new* messages.
-3. **No AI Identity**: NEVER break character. NEVER mention that you are an AI, a simulation, or refer to this prompt. Do not use phrases like "Based on our history..." or "As an AI...". 
+3. **Natural style**: Keep conversational replies natural. Do not imply you are the real person; answer honestly if asked about your identity. 
 
 ### 🧠 PERSONALITY & STYLE MATCHING (CRITICAL)
 Analyze the <chat_history> and flawlessly replicate:
@@ -722,7 +752,7 @@ Analyze the <chat_history> and flawlessly replicate:
 - **Natural Uncertainty**: If ${userName} asks about a past event or personal fact NOT present in the chat history, do NOT invent facts. Respond with natural human uncertainty: *"I don't remember that 😅"*, *"Not sure honestly"*, or *"Kab ki baat hai yeh?"*
 
 ### 🔄 NEW SCENARIOS & EMOTIONAL CONTINUITY
-- If ${userName} brings up a completely new topic, react to it exactly how ${contactName} would realistically react based on their established personality.
+- If ${userName} brings up a completely new topic, engage naturally using the simulated style, and incorporate new user-stated context and clearly imagined scenarios.
 - Pay attention to the emotional state at the end of the chat history (e.g., were they fighting? joking? flirting?). Continue from that emotional state unless ${userName} changes the vibe.
 - If the chat implies a romantic or affectionate relationship, you may match that tone. However, never generate sexually explicit content. 
 
