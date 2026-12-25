@@ -50,7 +50,27 @@
 
     if (!modal || !openBtn) return;
 
+    function clearImportUrlParams() {
+        try {
+            const u = new URL(window.location.href);
+            let changed = false;
+            if (u.searchParams.get('action') === 'import') {
+                u.searchParams.delete('action');
+                changed = true;
+            }
+            if (u.searchParams.has('handoff')) {
+                u.searchParams.delete('handoff');
+                changed = true;
+            }
+            if (changed) {
+                const next = u.pathname + (u.searchParams.toString() ? '?' + u.searchParams.toString() : '') + u.hash;
+                window.history.replaceState(window.history.state || {}, '', next);
+            }
+        } catch (_) {}
+    }
+
     function openModal() {
+        clearImportUrlParams();
         if (window.__IS_GUEST__) {
             const guestStatus = window.__GUEST_STATUS__ || {};
             if (guestStatus.chatsImported >= 1 && (guestStatus.chatsRemaining ?? 1) <= 0) {
@@ -73,6 +93,7 @@
     window.openUploadModal = openModal;
 
     function closeModal() {
+        clearImportUrlParams();
         if (processingTicker) {
             clearInterval(processingTicker);
             processingTicker = null;
@@ -1114,7 +1135,7 @@
                 db.close();
                 openModal();
                 uploadFiles([file]);
-                history.replaceState({}, '', '/app');
+                clearImportUrlParams();
             } else {
                 db.close();
             }
@@ -1123,17 +1144,21 @@
 
     // The upload module owns startup, rather than a timer racing the auth and sidebar scripts.
     const startupParams = new URLSearchParams(location.search);
+    const hasExplicitChat = Boolean(startupParams.get('chat'));
     Promise.resolve(window.__AUTH_READY__).catch(() => {}).then(async () => {
         if (startupParams.has('shared')) return handleSharedFile();
         if (startupParams.get('handoff') === '1') {
             await handlePendingIndexedDBImport();
+            clearImportUrlParams();
             // A missed local handoff should still allow the visitor to pick a file.
-            if (!uploading && modal.classList.contains('hidden')) openModal();
+            if (!hasExplicitChat && !uploading && modal.classList.contains('hidden')) openModal();
             return;
         }
-        if (startupParams.get('action') === 'import' && !startupParams.has('auth') &&
-            !startupParams.has('demo') && startupParams.get('chat') !== 'kotha_assistant') {
-            openModal();
+        if (startupParams.get('action') === 'import') {
+            clearImportUrlParams();
+            if (!hasExplicitChat && !startupParams.has('auth') && !startupParams.has('demo')) {
+                openModal();
+            }
         }
     });
 })();

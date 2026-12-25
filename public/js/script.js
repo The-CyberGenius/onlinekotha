@@ -64,32 +64,35 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     window.renderKothaPlans = function() {
-        const hide = typeof window.__IS_GUEST__ === 'undefined' || hasKothaPro();
-        strip.hidden = hide;
-        document.querySelectorAll('.pro-inline').forEach(b => { b.hidden = hide; });
-        document.getElementById('profile-upgrade-btn')?.classList.toggle('hidden', hide);
+        const guest = Boolean(window.__IS_GUEST__);
+        const isPaidOrUnknown = typeof window.__IS_GUEST__ === 'undefined' || hasKothaPro();
+        const hidePlans = isPaidOrUnknown || guest;
+        strip.hidden = hidePlans;
+        document.querySelectorAll('.pro-inline').forEach(b => { b.hidden = hidePlans; });
+        document.getElementById('profile-upgrade-btn')?.classList.toggle('hidden', isPaidOrUnknown);
         const pill = document.getElementById('ai-quota-pill');
         const remaining = window.__AI_REMAINING__;
-        if (hide) {
+        if (isPaidOrUnknown) {
             pill.classList.add('hidden');
             if (plans.open) plans.close();
             return;
         }
-        const guest = window.__IS_GUEST__;
         const empty = remaining === 0;
         const low = Number.isFinite(remaining) && remaining <= (guest ? 3 : 5);
-        strip.classList.toggle('compact', minimized);
-        summary.textContent = empty ? 'Free replies used · $6/mo or $49 once'
-            : 'Pro · $6/month or $49 lifetime';
-        strip.querySelector('span').textContent = empty ? 'Continue with unlimited AI replies' : 'Unlimited AI replies and chat imports';
+        if (!hidePlans) {
+            strip.classList.toggle('compact', minimized);
+            summary.textContent = empty ? 'Free replies used · $6/mo or $49 once'
+                : 'Pro · $6/month or $49 lifetime';
+            strip.querySelector('span').textContent = empty ? 'Continue with unlimited AI replies' : 'Unlimited AI replies and chat imports';
+        }
         pill.classList.toggle('hidden', !low);
         if (!low) return;
         document.getElementById('ai-quota-pill-text').textContent = empty
-            ? (guest ? 'Preview complete' : 'Free replies used. Your archive is still available.')
+            ? (guest ? 'Preview finished · Sign in free for 12 AI replies' : 'Free replies used. Your archive is still available.')
             : remaining + ' free AI ' + (remaining === 1 ? 'reply' : 'replies') + ' left';
         const cta = document.getElementById('ai-quota-pill-cta');
         cta.textContent = guest ? 'Sign in free' : 'View Pro';
-        cta.onclick = () => guest ? window.openAuthModal('Sign in to save your chat and get free AI replies.') : window.openUpgradeModal();
+        cta.onclick = () => guest ? window.openAuthModal('Sign in free to save your chat and get 12 more AI replies.') : window.openUpgradeModal();
     };
     window.kothaUpdateAiQuota = function(remaining, limit) {
         if (remaining === 0 && lastRemaining > 0) minimized = false;

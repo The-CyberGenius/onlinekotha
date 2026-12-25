@@ -224,7 +224,7 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GKQ286KWDG"></script>
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
     <script src="/js/analytics.js" async></script>
-    <link rel="stylesheet" href="/css/kotha.css?v=12">
+    <link rel="stylesheet" href="/css/kotha.css?v=13">
     <link rel="stylesheet" href="/css/memories.css?v=1">
     <style>
     #sidebar-header:has(#guest-signin-btn:not(.hidden)) #compact-plan-badge{display:none!important}
@@ -1229,44 +1229,37 @@
                     <details><summary>Android / iPhone guide</summary>
                         <p>Android: open the chat → ⋮ → More → Export chat.</p>
                         <p>iPhone: tap contact or group name → Export Chat.</p>
-                        <p>Save the TXT or ZIP file. Choose Without media for a faster import. Only upload chats you have permission to share.</p>
+                        <p>Save the TXT or ZIP file. Choose Without media for a faster import.</p>
                     </details>
                 </div>
-                <p class="upload-data-notice">Only import chats you have permission to share. Files are processed on OnlineKotha servers; encrypted archives may be stored in our Google Drive. Authorized operators can access imports. <a href="/privacy" target="_blank" rel="noopener">Privacy &amp; deletion</a></p>
                 <div id="drop-zone"
-                    class="group border border-dashed border-gray-300 dark:border-white/20 rounded-xl p-8 text-center hover:border-emerald-600 dark:hover:border-emerald-500 hover:bg-emerald-50/30 dark:hover:bg-white/[0.02] transition-colors duration-200 cursor-pointer">
-                    <div class="w-11 h-11 rounded-xl bg-gray-100 dark:bg-white/5 flex items-center justify-center mx-auto mb-3.5 border border-gray-200/80 dark:border-white/10">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="text-gray-700 dark:text-gray-200" stroke-width="1.6"
+                    class="group border border-dashed rounded-xl p-6 text-center transition-colors duration-200 cursor-pointer">
+                    <div class="w-11 h-11 rounded-xl flex items-center justify-center mx-auto mb-3 border">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
                             stroke-linecap="round">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
                         </svg>
                     </div>
-                    <p class="font-semibold text-base text-gray-900 dark:text-white mb-1">2. Import your WhatsApp export</p>
-                    <p class="text-[12px] text-gray-500 dark:text-gray-400 mb-4">TXT or ZIP, with or without media. Large files may take longer.</p>
+                    <p class="font-semibold text-base mb-1">2. Import your WhatsApp export</p>
+                    <p class="text-[12px] mb-4">TXT or ZIP, with or without media (up to 7 GB per ZIP).</p>
                     
                     <!-- Single Unified Action Button -->
-                    <div class="flex flex-col items-center gap-2 w-full max-w-sm mx-auto">
+                    <div class="flex flex-col items-center gap-2.5 w-full max-w-sm mx-auto">
                         <button id="pick-zip-btn" type="button"
-                            class="w-full bg-gray-900 hover:bg-gray-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 active:scale-[0.98] text-white rounded-xl px-5 py-2.5 text-[13.5px] font-medium transition flex items-center justify-center gap-2 cursor-pointer">
+                            class="w-full active:scale-[0.98] rounded-xl px-5 py-2.5 text-[13.5px] font-semibold transition flex items-center justify-center gap-2 cursor-pointer">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
                             <span>Choose WhatsApp export</span>
                         </button>
-                        <div class="flex items-center gap-2 text-[11px] text-gray-500 dark:text-gray-400">
-                            <span>Drop any file or folder directly here</span>
-                            <span class="text-gray-300 dark:text-gray-600">•</span>
-                            <button id="pick-folder-btn" type="button" class="text-emerald-700 dark:text-emerald-400 hover:underline font-semibold cursor-pointer">Choose unzipped folder</button>
+                        <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11.5px]">
+                            <span>Drop a file or folder here</span>
+                            <span>•</span>
+                            <button id="pick-folder-btn" type="button" class="font-semibold cursor-pointer">Choose unzipped folder</button>
                         </div>
-                    </div>
-                    
-                    <!-- Strong Privacy Reassurance -->
-                    <div class="mt-5 flex items-center justify-center gap-1.5 text-[11px] font-medium text-gray-500 dark:text-gray-400">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                        Secure HTTPS upload · <a href="/privacy" target="_blank" rel="noopener" class="underline">Privacy details</a>
                     </div>
 
                     <!-- 1-Click Demo Trigger in Modal -->
-                    <div class="mt-2.5 text-center">
-                        <button type="button" id="modal-sample-chat-btn" class="text-[11.5px] text-emerald-700 dark:text-emerald-400 font-semibold hover:underline cursor-pointer inline-flex items-center gap-1.5 transition">
+                    <div class="mt-3.5 text-center">
+                        <button type="button" id="modal-sample-chat-btn" class="text-[11.5px] font-semibold hover:underline cursor-pointer inline-flex items-center gap-1.5 transition">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
                             No export ready? Explore a fictional sample
                         </button>
@@ -1278,24 +1271,25 @@
 
                 <!-- OR paste text -->
                 <div class="flex items-center gap-3 my-3">
-                    <div class="flex-1 h-px bg-gray-200 dark:bg-gray-800"></div>
-                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">or</span>
-                    <div class="flex-1 h-px bg-gray-200 dark:bg-gray-800"></div>
+                    <div class="flex-1 h-px" style="background:var(--line)"></div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider" style="color:var(--soft-ink)">or</span>
+                    <div class="flex-1 h-px" style="background:var(--line)"></div>
                 </div>
                 <button id="toggle-paste-btn"
-                    class="w-full text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 transition flex items-center justify-center gap-1.5 py-1.5 rounded-lg hover:bg-emerald-50/70 dark:hover:bg-emerald-950/30 cursor-pointer">
+                    class="w-full text-xs font-semibold transition flex items-center justify-center gap-1.5 py-1.5 rounded-lg cursor-pointer">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
                     Paste chat text instead
                 </button>
                 <div id="paste-area" class="hidden mt-2.5">
                     <textarea id="paste-text" rows="5" placeholder="Paste your exported _chat.txt content here…&#10;&#10;3/22/23, 4:51 PM - Rahul: hey&#10;3/22/23, 4:52 PM - You: hi!"
-                        class="w-full text-[11px] bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl px-3 py-2 text-gray-800 dark:text-gray-100 placeholder-gray-400 outline-none focus:ring-2 focus:ring-emerald-600 transition font-mono resize-none"></textarea>
+                        class="w-full text-[11px] border rounded-xl px-3 py-2 outline-none transition font-mono resize-none"></textarea>
                     <button id="paste-import-btn"
-                        class="mt-2 w-full bg-gray-900 hover:bg-gray-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 text-white rounded-xl py-2 text-xs font-semibold transition cursor-pointer">Import Pasted Chat</button>
+                        class="mt-2 w-full rounded-xl py-2 text-xs font-semibold transition cursor-pointer">Import Pasted Chat</button>
                 </div>
 
+                <p class="upload-data-notice">Only import chats you have permission to share. Files stay private in your vault (media archives may use encrypted Drive storage); delete anytime. <a href="/privacy" target="_blank" rel="noopener">Privacy &amp; deletion</a></p>
 
-            <button type="button" class="pro-inline" hidden>Unlimited imports with Pro · $6/mo or $49 once →</button>
+                <button type="button" class="pro-inline" hidden>Unlimited imports with Pro · $6/mo or $49 once →</button>
             </div>
 
             <!-- Legacy IDs kept hidden for backward compatibility -->
@@ -1345,8 +1339,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js" defer></script>
     <script src="/js/sample-chat-data.js?v=4" defer></script>
     <script src="/js/ai-panel.js?v=71" defer></script>
-    <script src="/js/script.js?v=96" defer></script>
-    <script src="/js/upload.js?v=79" defer></script>
+    <script src="/js/script.js?v=97" defer></script>
+    <script src="/js/upload.js?v=80" defer></script>
     <link rel="stylesheet" href="/css/wrapped-cards.css?v=1">
     <script defer src="/js/wrapped-cards.js?v=2"></script>
     <script src="/js/features.js?v=63" defer></script>
@@ -1362,7 +1356,7 @@
     <script>
         if ('serviceWorker' in navigator) {
             // Claim open tabs without interrupting a chat, upload or first visit.
-            navigator.serviceWorker.register('/sw.js?v=111').catch(() => {});
+            navigator.serviceWorker.register('/sw.js?v=112').catch(() => {});
         }
     </script>
 

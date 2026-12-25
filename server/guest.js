@@ -106,9 +106,22 @@ function getGuestStatus(req, res) {
     // Count how many chats this guest currently has active
     const chatsImported = actualChats;
 
-    // Lifetime guest cap across matching guestId / IP / fingerprint so clearing cookies or waiting 24h doesn't reset
-    const aggRow = db.prepare('SELECT MAX(ai_messages_count) AS max_ai FROM guest_sessions WHERE id = ? OR ip = ? OR fingerprint = ?').get(guestId, ip, fp);
+    // Device-level preview cap (id or browser/network fingerprint) + daily shared-IP anti-abuse cap
+    // so CGNAT/hostel/office Wi-Fi users don't block brand-new visitors with another user's IP.
+    const today = new Date().toISOString().slice(0, 10);
+    const aggRow = db.prepare('SELECT MAX(ai_messages_count) AS max_ai FROM guest_sessions WHERE id = ? OR fingerprint = ?').get(guestId, fp);
+    const ipDailyRow = db.prepare(`
+        SELECT COALESCE(SUM(max_fp_ai), 0) AS ip_ai
+        FROM (
+            SELECT MAX(ai_messages_count) AS max_fp_ai
+            FROM guest_sessions
+            WHERE ip = ? AND last_ai_date = ?
+            GROUP BY COALESCE(NULLIF(fingerprint, ''), id)
+        )
+    `).get(ip, today);
+    const GUEST_IP_DAILY_CAP = Number(getSetting('guest_ip_daily_cap', '30'));
     const aiMsgsUsed = Math.max(record ? (record.ai_messages_count || 0) : 0, (aggRow && aggRow.max_ai) ? aggRow.max_ai : 0);
+    const ipBlocked = (ipDailyRow?.ip_ai || 0) >= GUEST_IP_DAILY_CAP;
 
     return {
         guestId,
@@ -117,9 +130,9 @@ function getGuestStatus(req, res) {
         canImportChat: chatsImported < GUEST_MAX_CHATS,
         aiMsgsUsed,
         maxAiMsgs: GUEST_MAX_AI_MSGS,
-        canUseAI: aiMsgsUsed < GUEST_MAX_AI_MSGS,
+        canUseAI: !ipBlocked && aiMsgsUsed < GUEST_MAX_AI_MSGS,
         chatsRemaining: Math.max(0, GUEST_MAX_CHATS - chatsImported),
-        aiMsgsRemaining: Math.max(0, GUEST_MAX_AI_MSGS - aiMsgsUsed),
+        aiMsgsRemaining: ipBlocked ? 0 : Math.max(0, GUEST_MAX_AI_MSGS - aiMsgsUsed),
     };
 }
 
@@ -132,7 +145,7 @@ function recordGuestChatImport(req, res) {
     getGuestRecord(guestId, ip, fp);
 
     const now = Date.now();
-    db.prepare('UPDATE guest_sessions SET chats_imported = chats_imported + 1, updated_at = ? WHERE id = ? OR ip = ? OR fingerprint = ?').run(now, guestId, ip, fp);
+    db.prepare('UPDATE guest_sessions SET chats_imported = chats_imported + 1, updated_at = ? WHERE id = ? OR fingerprint = ?').run(now, guestId, fp);
 }
 
 function recordGuestAIMessage(req, res) {
@@ -145,11 +158,11 @@ function recordGuestAIMessage(req, res) {
 
     const now = Date.now();
     const today = new Date().toISOString().slice(0, 10);
-    const aggRow = db.prepare('SELECT MAX(ai_messages_count) AS max_ai FROM guest_sessions WHERE id = ? OR ip = ? OR fingerprint = ?').get(guestId, ip, fp);
+    const aggRow = db.prepare('SELECT MAX(ai_messages_count) AS max_ai FROM guest_sessions WHERE id = ? OR fingerprint = ?').get(guestId, fp);
     const currentCount = Math.max(record ? (record.ai_messages_count || 0) : 0, (aggRow && aggRow.max_ai) ? aggRow.max_ai : 0);
     const newCount = currentCount + 1;
 
-    db.prepare('UPDATE guest_sessions SET ai_messages_count = ?, last_ai_date = ?, updated_at = ? WHERE id = ? OR ip = ? OR fingerprint = ?').run(newCount, today, now, guestId, ip, fp);
+    db.prepare('UPDATE guest_sessions SET ai_messages_count = ?, last_ai_date = ?, updated_at = ? WHERE id = ? OR fingerprint = ?').run(newCount, today, now, guestId, fp);
 }
 
 function claimGuestData(guestId, userId) {

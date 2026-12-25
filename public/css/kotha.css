@@ -603,3 +603,29 @@ html body.app-shell #sidebar .library-shortcuts :is(#archive-home,#memory-launch
 .app-shell #ai-starter-chips button:last-child{position:sticky;right:0;min-width:36px;height:36px;font-size:18px;background:var(--surface)!important;color:var(--ink)!important}
 .app-shell #sidebar-header #guest-signin-btn{flex-shrink:0;min-height:34px}
 @media(max-width:380px){.app-shell #sidebar-header>div:first-child{gap:5px}.app-shell #sidebar-header #guest-signin-btn{padding-inline:6px}.app-shell #sidebar-header #guest-signin-btn svg{display:none}}
+
+/* Unify upload modal surfaces and controls with the active Kotha theme (override legacy #1f2c34/#2a3942 rules in style.css). */
+html:is(.dark,.light) body.app-shell #upload-modal>div:first-child{background:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)!important}
+html:is(.dark,.light) body.app-shell #upload-modal>div>div,
+html:is(.dark,.light) body.app-shell #upload-modal :is(#upload-input-section,#upload-active-section,#upload-success-section){background:transparent!important;border-color:var(--line)!important;color:var(--ink)!important}
+html:is(.dark,.light) body.app-shell #upload-modal p,
+html:is(.dark,.light) body.app-shell #upload-modal summary,
+html:is(.dark,.light) body.app-shell #upload-modal details{color:var(--soft-ink)!important}
+html:is(.dark,.light) body.app-shell #upload-modal :is(h3,h4,#drop-zone>p:first-of-type,#upload-success-chat-name,#upload-status-title){color:var(--ink)!important}
+html:is(.dark,.light) body.app-shell #upload-modal #drop-zone{background:var(--paper)!important;border-color:var(--brand-border)!important;padding:18px 16px!important}
+html:is(.dark,.light) body.app-shell #upload-modal #drop-zone>div:first-child{background:var(--tint)!important;border-color:var(--line)!important;color:var(--brand-accent)!important}
+html:is(.dark,.light) body.app-shell #upload-modal #drop-zone>div:first-child svg{color:var(--brand-accent)!important}
+html:is(.dark,.light) body.app-shell #upload-modal #pick-folder-btn{background:transparent!important;border:0!important;padding:0!important;color:var(--brand-accent)!important;text-decoration:underline;text-underline-offset:3px}
+html:is(.dark,.light) body.app-shell #upload-modal #toggle-paste-btn:hover{background:var(--tint)!important}
+html:is(.dark,.light) body.app-shell #upload-modal :is(#upload-open-chat-btn,#paste-import-btn){background:var(--action)!important;color:var(--action-text)!important;border-color:transparent!important}
+html:is(.dark,.light) body.app-shell #upload-modal #upload-import-more-btn{background:var(--paper)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html:is(.dark,.light) body.app-shell #upload-modal #upload-success-section>div:first-child,
+html:is(.dark,.light) body.app-shell #upload-modal #upload-active-section .w-12>div:last-child,
+html:is(.dark,.light) body.app-shell #upload-modal #upload-success-avatar{background:var(--action)!important;color:var(--action-text)!important;border-color:transparent!important}
+html:is(.dark,.light) body.app-shell #upload-modal #upload-success-section>div:nth-of-type(2){background:var(--paper)!important;border-color:var(--line)!important}
+html:is(.dark,.light) body.app-shell #upload-modal #upload-progress-bar{background:var(--action)!important}
+html:is(.dark,.light) body.app-shell #upload-modal :is(#upload-percent-counter,#upload-success-msg-count,.upload-data-notice a){color:var(--brand-accent)!important}
+html:is(.dark,.light) body.app-shell #upload-modal .upload-data-notice{background:transparent!important;border:0!important;padding:8px 2px 0!important;margin:6px 0 0!important;text-align:center;font-size:11.5px}
+html:is(.dark,.light) body.app-shell #upload-modal .import-quick-help{border:1px solid var(--line)}
+html:is(.dark,.light) body.app-shell #upload-modal #close-upload{color:var(--soft-ink)!important;background:transparent!important}
+html:is(.dark,.light) body.app-shell #upload-modal #close-upload:hover{background:var(--tint)!important;color:var(--ink)!important}

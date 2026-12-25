@@ -200,7 +200,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             if ('serviceWorker' in navigator) {
                 // Claim open tabs without interrupting a chat, upload or first visit.
-                navigator.serviceWorker.register('/sw.js?v=111').catch(() => {});
+                navigator.serviceWorker.register('/sw.js?v=112').catch(() => {});
             }
         });
     </script>
@@ -3528,7 +3528,7 @@
     </style>
     <script src="/js/analytics.js" defer></script>
 
-    <link rel="stylesheet" href="/css/kotha.css?v=10">
+    <link rel="stylesheet" href="/css/kotha.css?v=13">
     <style>
         /* Landing typography. Keep the app previews in their original UI font. */
         :root { --type-display: 'Fraunces', Georgia, 'Times New Roman', serif; }
@@ -3647,7 +3647,7 @@
                 <div id="nav-user-profile" class="hidden" style="display: none; align-items: center; gap: 8px;">
                     <a href="/app" id="nav-avatar-container" title="Open App"
                         style="width: 32px; height: 32px; border-radius: 50%; background: var(--msg-ai-bg); border: 1px solid rgba(120,120,120,0.2); display: flex; align-items: center; justify-content: center; overflow: hidden; text-decoration: none; cursor: pointer;">
-                        <img id="nav-user-avatar" src="" alt="Avatar"
+                        <img id="nav-user-avatar" alt="Avatar"
                             style="width: 100%; height: 100%; object-fit: cover; display: none;">
                         <svg id="nav-user-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"

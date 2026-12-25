@@ -1,6 +1,33 @@
-# Public pages and tools
+# Robots.txt for OnlineKotha (https://www.onlinekotha.com)
+# Optimized for Google, Bing, OpenAI (ChatGPT / SearchGPT), Perplexity, Claude, Apple & Gemini
+
 User-agent: *
 Allow: /
+Allow: /app
+Allow: /pricing
+Allow: /blog
+Allow: /blog/
+Allow: /whatsapp-chat-viewer
+Allow: /whatsapp-wrapped
+Allow: /whatsapp-chat-analyzer
+Allow: /paper
+Allow: /login
+Allow: /privacy
+Allow: /terms
+Allow: /contact
+Allow: /refund
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
+Allow: /favicon.svg
+Allow: /logo.svg
+Allow: /css/
+Allow: /js/
+Allow: /img/
+Allow: /og-image.png
+Allow: /og-image.jpg
+Allow: /twitter-card.png
+Allow: /twitter-card.jpg
 Disallow: /api/
 Disallow: /admin.html
 Disallow: /billing-success.html
@@ -8,5 +35,64 @@ Disallow: /verify-failed.html
 Disallow: /verify-success.html
 Disallow: /reset.html
 Disallow: /forgot.html
+
+# Social media preview crawlers
+User-agent: Twitterbot
+Allow: /
+
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: WhatsApp
+Allow: /
+
+User-agent: TelegramBot
+Allow: /
+
+# Explicitly enable AI search crawlers
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+Disallow: /admin.html
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+Disallow: /admin.html
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+Disallow: /admin.html
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /admin.html
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+Disallow: /admin.html
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /api/
+Disallow: /admin.html
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+Disallow: /admin.html
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
+Disallow: /admin.html
+
+User-agent: cohere-ai
+Allow: /
+Disallow: /api/
+Disallow: /admin.html
 
 Sitemap: https://www.onlinekotha.com/sitemap.xml
