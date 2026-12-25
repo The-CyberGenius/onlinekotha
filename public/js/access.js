@@ -80,6 +80,7 @@
         render(step);
         box.classList.remove('hidden');
         box.showModal();
+        requestAnimationFrame(() => (step === 'verify' ? code : email).focus({ preventScroll: true }));
     }
     window.openAuthModal = (arg, target) => inApp ? open('login', target || fallback, arg) : open('signup', arg || fallback);
     window.closeAuthModal = () => box.close();

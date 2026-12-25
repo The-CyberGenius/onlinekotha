@@ -151,7 +151,7 @@
                 <a href="/blog">Guides</a>
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
-                <button type="button" id="tool-theme-btn" class="icon-btn" aria-label="Toggle dark mode" title="Toggle Dark Mode">🌓</button>
+                <button type="button" id="tool-theme-btn" class="icon-btn" aria-label="Toggle dark mode" title="Toggle theme"><svg id="tool-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="tool-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
                 <a href="/app" class="btn btn-primary" style="padding:8px 15px;font-size:13px;">Open Full App</a>
             </div>
         </div>
@@ -256,12 +256,21 @@
     <script src="/js/wrapped-cards.js?v=2"></script>
     <script>
         document.getElementById('yr').textContent = new Date().getFullYear();
+        function syncToolIcons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const sun = document.getElementById('tool-sun');
+            const moon = document.getElementById('tool-moon');
+            if (sun) sun.style.display = isDark ? 'block' : 'none';
+            if (moon) moon.style.display = isDark ? 'none' : 'block';
+        }
+        syncToolIcons();
         document.getElementById('tool-theme-btn')?.addEventListener('click', () => {
             const root = document.documentElement;
             const toDark = !root.classList.contains('dark');
             root.classList.toggle('dark', toDark);
             root.classList.toggle('light', !toDark);
             try { localStorage.setItem('kotha_theme', toDark ? 'dark' : 'light'); } catch (_) {}
+            syncToolIcons();
         });
 
         let selection = 0;

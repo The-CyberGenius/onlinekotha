@@ -210,7 +210,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             if ('serviceWorker' in navigator) {
                 // Claim open tabs without interrupting a chat, upload or first visit.
-                navigator.serviceWorker.register('/sw.js?v=112').catch(() => {});
+                navigator.serviceWorker.register('/sw.js?v=113').catch(() => {});
             }
         });
     </script>
@@ -1925,17 +1925,17 @@
         .pricing-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 30px;
+            gap: 24px;
             align-items: stretch;
         }
         .pricing-card {
             background: var(--card-bg);
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 40px 30px;
+            padding: 26px 24px;
             display: flex;
             flex-direction: column;
-            transition: all 0.3s ease;
+            transition: transform 0.2s ease, border-color 0.2s ease;
             box-shadow: 0 10px 30px rgba(0,0,0,0.05);
         }
         .pricing-card:hover {
@@ -1996,9 +1996,9 @@
         .d4 { animation-delay: 0.55s; }
     </style>
     <script src="/js/analytics.js" async></script>
-    <link rel="stylesheet" href="/css/kotha.css?v=13">
-<link rel="stylesheet" href="/css/access.css?v=2">
-    <script src="/js/access.js?v=1" defer></script>
+    <link rel="stylesheet" href="/css/kotha.css?v=14">
+<link rel="stylesheet" href="/css/access.css?v=3">
+    <script src="/js/access.js?v=2" defer></script>
 </head>
 
 <body>
@@ -2015,9 +2015,10 @@
             
             <div class="nav-links" style="display:flex; align-items:center; gap:24px; font-weight:600; font-size:14px; margin-left:24px; margin-right:auto;">
                 <a href="/#how" style="color:var(--text-secondary);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='var(--text-primary)'" onmouseout="this.style.color='var(--text-secondary)'">How it works</a>
-                <a href="/#features" style="color:var(--text-secondary);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='var(--text-primary)'" onmouseout="this.style.color='var(--text-secondary)'">Features</a>
+                <a href="/app?action=demo" style="color:var(--text-secondary);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='var(--text-primary)'" onmouseout="this.style.color='var(--text-secondary)'">AI demo</a>
                 <a href="/#trust" style="color:var(--text-secondary);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='var(--text-primary)'" onmouseout="this.style.color='var(--text-secondary)'">Privacy</a>
-                <a href="/pricing" style="color:var(--text-secondary);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='var(--text-primary)'" onmouseout="this.style.color='var(--text-secondary)'">Pricing</a>
+                <a href="/pricing" style="color:var(--text-primary);text-decoration:none;transition:color 0.2s;">Pricing</a>
+                <a href="/blog" style="color:var(--text-secondary);text-decoration:none;transition:color 0.2s;" onmouseover="this.style.color='var(--text-primary)'" onmouseout="this.style.color='var(--text-secondary)'">Guides</a>
             </div>
 
             <div class="nav-right" style="display:flex;align-items:center;gap:10px;">
@@ -2038,7 +2039,7 @@
                 <div id="nav-user-profile" class="hidden" style="display: none; align-items: center; gap: 8px;">
                     <a href="/app" id="nav-avatar-container" title="Open App"
                         style="width: 32px; height: 32px; border-radius: 50%; background: var(--msg-ai-bg); border: 1px solid rgba(120,120,120,0.2); display: flex; align-items: center; justify-content: center; overflow: hidden; text-decoration: none; cursor: pointer;">
-                        <img id="nav-user-avatar" src="" alt="Avatar"
+                        <img id="nav-user-avatar" alt="Avatar"
                             style="width: 100%; height: 100%; object-fit: cover; display: none;">
                         <svg id="nav-user-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
                             stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
@@ -2071,124 +2072,121 @@
         </div>
     </nav>
     <!-- ═══════════ PRICING ═══════════ -->
-    <section class="sec" id="pricing" style="padding: 120px 0 88px 0; position: relative; overflow: hidden;">
+    <section class="sec" id="pricing" style="padding: 88px 0 64px 0; position: relative; overflow: hidden;">
         <div class="narrow" style="position: relative; z-index: 1; max-width: 1020px;">
-            <div style="text-align:center;margin-bottom:44px;">
-                <p class="eyebrow" style="margin-bottom:12px; color: var(--accent);">Plans in USD</p>
+            <div style="text-align:center;margin-bottom:28px;">
+                <p class="eyebrow" style="margin-bottom:10px; color: var(--accent);">Plans in USD</p>
                 <h1 class="plan-title">One Pro plan. <em>Two ways to pay.</em></h1>
-                <p style="max-width:560px; margin:0 auto; font-size:15.5px; color:var(--text-secondary); line-height:1.6;">
+                <p style="max-width:560px; margin:0 auto; font-size:15px; color:var(--text-secondary); line-height:1.55;">
                     Start free with 5 imports and 12 AI replies when you sign up. Both Pro options unlock unlimited imports and AI replies.
                 </p>
             </div>
             <div class="pricing-grid">
                 <!-- Free Plan -->
                 <div class="pricing-card pricing-card-free">
-                    <h3 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 8px;">Free</h3>
-                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 20px; line-height: 1.5;">
+                    <h3 style="font-size: 1.35rem; font-weight: 700; margin-bottom: 6px;">Free</h3>
+                    <p style="color: var(--text-secondary); font-size: 13.5px; margin-bottom: 16px; line-height: 1.5;">
                         Everything needed to import chats, generate Wrapped, and try AI replies.
                     </p>
                     <div class="price"
-                        style="font-size: 2.8rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 24px; display: flex; align-items: baseline;">
-                        $0<span style="font-size: 0.95rem; font-weight: 500; color: var(--text-muted); letter-spacing: 0; margin-left: 6px;">no card needed</span>
+                        style="font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 18px; display: flex; align-items: baseline;">
+                        $0<span style="font-size: 0.9rem; font-weight: 500; color: var(--text-muted); letter-spacing: 0; margin-left: 6px;">no card needed</span>
                     </div>
-                    <ul style="list-style: none; padding: 0; margin: 0 0 32px 0; flex: 1;">
-                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; color: var(--text-secondary); font-size: 14.5px;">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
+                    <ul style="list-style: none; padding: 0; margin: 0 0 22px 0; flex: 1;">
+                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
                             <span>Up to 5 chat imports</span>
                         </li>
-                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; color: var(--text-secondary); font-size: 14.5px;">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
+                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
                             <span>Searchable chat viewer &amp; date jump</span>
                         </li>
-                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; color: var(--text-secondary); font-size: 14.5px;">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
+                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
                             <span>7-Slide Chat Wrapped + PNG cards</span>
                         </li>
-                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; color: var(--text-secondary); font-size: 14.5px;">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
+                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
                             <span>12 free AI memory replies</span>
                         </li>
                     </ul>
                     <a href="/app?action=import" class="btn"
-                        style="width: 100%; padding: 14px 16px; border-radius: 10px; background: transparent; color: var(--text-primary); border: 1px solid var(--border-strong); font-weight: 600; font-size: 14.5px; transition: all 0.2s; text-align: center;">Start Free Now</a>
+                        style="width: 100%; padding: 13px 16px; border-radius: 10px; background: transparent; color: var(--text-primary); border: 1px solid var(--border-strong); font-weight: 600; font-size: 14px; transition: all 0.2s; text-align: center;">Start Free Now</a>
                 </div>
                 <!-- Pro Plan (Monthly) -->
                 <div class="pricing-card">
-                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 8px;">
-                        <h3 style="font-size: 1.4rem; font-weight: 700;">Pro Monthly</h3>
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 6px;">
+                        <h3 style="font-size: 1.35rem; font-weight: 700;">Pro Monthly</h3>
                         <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">Billed monthly</span>
                     </div>
-                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 20px; line-height: 1.5;">
+                    <p style="color: var(--text-secondary); font-size: 13.5px; margin-bottom: 16px; line-height: 1.5;">
                         Flexible monthly access with unlimited AI conversations and chat imports.
                     </p>
                     <div class="price"
-                        style="font-size: 2.8rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 24px; display: flex; align-items: baseline;">
-                        $6<span style="font-size: 1rem; font-weight: 500; color: var(--text-muted); letter-spacing: 0; margin-left: 4px;">/month</span>
+                        style="font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 18px; display: flex; align-items: baseline;">
+                        $6<span style="font-size: 0.95rem; font-weight: 500; color: var(--text-muted); letter-spacing: 0; margin-left: 4px;">/month</span>
                     </div>
-                    <ul style="list-style: none; padding: 0; margin: 0 0 32px 0; flex: 1;">
-                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; color: var(--text-secondary); font-size: 14.5px;">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
+                    <ul style="list-style: none; padding: 0; margin: 0 0 22px 0; flex: 1;">
+                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
                             <span>Everything in Free</span>
                         </li>
-                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; color: var(--text-primary); font-size: 14.5px; font-weight: 500;">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
+                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; color: var(--text-primary); font-size: 14px; font-weight: 500;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
                             <span>Unlimited AI conversations</span>
                         </li>
-                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; color: var(--text-secondary); font-size: 14.5px;">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
+                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
                             <span>Unlimited WhatsApp chat imports</span>
                         </li>
-                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; color: var(--text-secondary); font-size: 14.5px;">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
+                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
                             <span>Renews monthly until canceled</span>
                         </li>
                     </ul>
                     <a href="/login?next=%2Fpricing%3Fauto_checkout%3Dpro_monthly" class="btn checkout-btn"
                         data-plan="pro_monthly"
-                        style="width: 100%; padding: 14px 16px; border-radius: 10px; background: transparent; color: var(--text-primary); border: 1px solid var(--border-strong); font-weight: 600; font-size: 14.5px; transition: all 0.2s; text-align: center;">
+                        style="width: 100%; padding: 13px 16px; border-radius: 10px; background: transparent; color: var(--text-primary); border: 1px solid var(--border-strong); font-weight: 600; font-size: 14px; transition: all 0.2s; text-align: center;">
                         Choose monthly · $6
                     </a>
                 </div>
                 <!-- Pro Plan (Lifetime Anchor) -->
                 <div class="pricing-card"
-                    style="border: 1.5px solid var(--accent); position: relative; box-shadow: 0 12px 30px -8px rgba(21, 128, 61, 0.14); z-index: 2;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px;">
+                    style="border: 1.5px solid var(--accent); position: relative; z-index: 2;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; gap: 8px;">
                         <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--accent); white-space: nowrap;">Lifetime Pro</h3>
-                        <span style="background: rgba(21, 128, 61, 0.12); border: 1px solid rgba(21, 128, 61, 0.25); color: var(--accent); font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; white-space: nowrap;">Pay once</span>
+                        <span style="background: var(--tint); border: 1px solid var(--brand-border); color: var(--brand-accent); font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; white-space: nowrap;">Pay once · Instant unlock</span>
                     </div>
-                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 20px; line-height: 1.5;">
+                    <p style="color: var(--text-secondary); font-size: 13.5px; margin-bottom: 16px; line-height: 1.5;">
                         Pay once and save $23 compared with 12 monthly payments of $6.
                     </p>
                     <div class="price"
-                        style="font-size: 2.8rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 24px; display: flex; align-items: baseline;">
-                        $49<span style="font-size: 0.95rem; font-weight: 500; color: var(--text-muted); letter-spacing: 0; margin-left: 6px;">one-time forever</span>
+                        style="font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 18px; display: flex; align-items: baseline;">
+                        $49<span style="font-size: 0.9rem; font-weight: 500; color: var(--text-muted); letter-spacing: 0; margin-left: 6px;">one-time forever</span>
                     </div>
-                    <ul style="list-style: none; padding: 0; margin: 0 0 32px 0; flex: 1;">
-                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; color: var(--text-primary); font-size: 14.5px; font-weight: 500;">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
+                    <ul style="list-style: none; padding: 0; margin: 0 0 22px 0; flex: 1;">
+                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; color: var(--text-primary); font-size: 14px; font-weight: 500;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
                             <span>Unlimited AI conversations forever</span>
                         </li>
-                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; color: var(--text-secondary); font-size: 14.5px;">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
+                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
                             <span>Unlimited WhatsApp chat imports &amp; archives</span>
                         </li>
-                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; color: var(--text-secondary); font-size: 14.5px;">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
+                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
                             <span>AI replies based on your chat history</span>
                         </li>
-                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; color: var(--text-secondary); font-size: 14.5px;">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
+                        <li style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; color: var(--text-secondary); font-size: 14px;">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px;"><polyline points="20 6 9 17 4 12" /></svg>
                             <span>Zero recurring fees &middot; Web + Android included</span>
                         </li>
                     </ul>
                     <a href="/login?next=%2Fpricing%3Fauto_checkout%3Dpro_lifetime" id="btn-get-pro"
                         class="btn checkout-btn cta-primary" data-plan="pro_lifetime"
-                        style="width: 100%; padding: 14px 16px; border-radius: 10px; font-weight: 600; font-size: 14.5px; transition: all 0.15s ease; text-align: center; border: none; background: var(--text-primary); color: var(--bg);">
+                        style="width: 100%; padding: 13px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; transition: all 0.15s ease; text-align: center; border: none; background: var(--text-primary); color: var(--bg);">
                         Choose lifetime · $49
                     </a>
-                    <p style="text-align:center; margin-top: 12px;">
-                        <span style="font-size: 12px; color: var(--text-muted);">One-time payment · Instant unlock</span>
-                    </p>
                 </div>
             </div>
 

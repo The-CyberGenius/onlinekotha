@@ -450,7 +450,7 @@
     }
     </script>
     <link rel="alternate" type="text/plain" href="https://www.onlinekotha.com/llms.txt" title="LLM Context">
-<link rel="stylesheet" href="/css/kotha.css?v=13">
+<link rel="stylesheet" href="/css/kotha.css?v=14">
 </head>
 <body data-journal class="antialiased">
 
@@ -461,7 +461,9 @@
             <img src="/logo.svg" alt="Kotha Logo" class="w-7 h-7 sm:w-8 sm:h-8 object-contain transition-transform group-hover:scale-105" />
             <span class="font-bold text-[17px] sm:text-[18px] logo-text tracking-tight whitespace-nowrap">Kotha</span>
         </a>
-        <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+        <div class="flex items-center gap-3 sm:gap-5 shrink-0">
+            <a href="/" class="hidden sm:inline text-[13.5px] nav-link transition font-medium whitespace-nowrap">Home</a>
+            <a href="/pricing" class="hidden sm:inline text-[13.5px] nav-link transition font-medium whitespace-nowrap">Pricing</a>
             <button id="theme-toggle" class="p-2 rounded-lg theme-btn transition-colors shrink-0" aria-label="Toggle theme">
                 <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4.22 3.22a1 1 0 011.415 0l.708.707a1 1 0 01-1.414 1.414l-.707-.707a1 1 0 010-1.414zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM14.95 15.657a1 1 0 010 1.414l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 0zM10 16a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zm-4.22-3.22a1 1 0 010-1.415l-.708-.707a1 1 0 011.414-1.414l.707.707a1 1 0 01-1.414 1.414zM2 10a1 1 0 011-1h1a1 1 0 110 2H3a1 1 0 01-1-1zm1.293-4.95a1 1 0 011.414 0l.707.707a1 1 0 01-1.414 1.414L3.293 6.464a1 1 0 010-1.414zM10 5a5 5 0 100 10 5 5 0 000-10z"></path>
@@ -470,7 +472,7 @@
                     <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
                 </svg>
             </button>
-            <a href="/" class="text-[13px] sm:text-[14px] nav-link transition font-medium whitespace-nowrap"><span class="blog-back-long">← Back to App</span><span class="blog-back-short">← App</span></a>
+            <a href="/app" class="text-[13px] sm:text-[13.5px] font-semibold px-3.5 py-1.5 rounded-lg transition whitespace-nowrap" style="background:var(--action);color:var(--action-text) !important;">Open App →</a>
         </div>
     </div>
 </nav>
@@ -506,9 +508,11 @@
             Sorted by: <span class="text-gray-900 dark:text-white font-bold">2026 Editions First</span>
         </div>
     </div>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="blog-cards-grid">
+    <div class="grid sm:grid-cols-2 gap-6 mb-8" id="blog-featured-grid">
         <a class="blog-card story-link" data-cat="export" href="/blog/find-first-whatsapp-message"><img src="/img/letter-cats-small.webp" alt="" width="640" height="480"><strong>Finding your first WhatsApp message</strong>What to search for when “hello” brings up 400 results.</a>
         <a class="blog-card story-link" data-cat="wrapped" href="/blog/long-distance-chat-gift"><img src="/img/thread-cats.webp" alt="" width="800" height="600"><strong>Three messages, one anniversary gift</strong>A little story for someone in another time zone.</a>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="blog-cards-grid">
         <!-- NEW Dec 2026 Card A -->
         <a href="/blog/whatsapp-couple-chat-stats-compatibility-guide" data-cat="wrapped" class="blog-card group flex flex-col justify-between p-6 sm:p-7 rounded-xl transition-all duration-300">
             <div>
@@ -846,8 +850,7 @@
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors"
                           style="background:#ecfeff; color:#0891b2; border:1px solid #a5f3fc;">
-                        <span>⚡</span>
-                        <span>Technology & AI</span>
+                        <span>Technology &amp; AI</span>
                     </span>
                     <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
@@ -1015,8 +1018,7 @@
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors"
                           style="background:#fdf2f8; color:#db2777; border:1px solid #fbcfe8;">
-                        <span>💜</span>
-                        <span>Heart & Closure</span>
+                        <span>Heart &amp; Closure</span>
                     </span>
                     <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
@@ -1058,8 +1060,7 @@
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors"
                           style="background:#ecfeff; color:#0891b2; border:1px solid #a5f3fc;">
-                        <span>⚡</span>
-                        <span>Technology & AI</span>
+                        <span>Technology &amp; AI</span>
                     </span>
                     <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
@@ -1101,8 +1102,7 @@
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors"
                           style="background:#ecfeff; color:#0891b2; border:1px solid #a5f3fc;">
-                        <span>⚡</span>
-                        <span>Technology & AI</span>
+                        <span>Technology &amp; AI</span>
                     </span>
                     <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
@@ -1312,8 +1312,7 @@
                 <div class="flex items-center justify-between gap-3 mb-4">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold transition-colors"
                           style="background:#ecfeff; color:#0891b2; border:1px solid #a5f3fc;">
-                        <span>⚡</span>
-                        <span>Technology & AI</span>
+                        <span>Technology &amp; AI</span>
                     </span>
                     <span class="view-pill inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full">Guide &middot; 2026</span>
                 </div>
@@ -1439,7 +1438,7 @@
 <section class="py-20 px-5 text-center cta-section">
     <h2 class="text-[28px] font-black tracking-tight mb-4 cta-heading">Ready to try OnlineKotha?</h2>
     <p class="cta-sub text-[14px] mb-8">Import your chat history free and start exploring memories or AI conversations.</p>
-    <a href="/app?action=import" class="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-bold text-[14px] px-7 py-3.5 rounded-full shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition" style="color:#ffffff !important;">
+    <a href="/app?action=import" class="inline-flex items-center gap-2 font-bold text-[14px] px-7 py-3.5 rounded-xl transition" style="background:var(--action);color:var(--action-text) !important;">
         Get Started Free
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
     </a>
@@ -1495,7 +1494,8 @@
     <script>
         (function () {
             var filterBtns = document.querySelectorAll('#blog-filter-bar .filter-pill');
-            var cards = document.querySelectorAll('#blog-cards-grid .blog-card');
+            var featuredWrap = document.getElementById('blog-featured-grid');
+            var cards = document.querySelectorAll('#blog-featured-grid .blog-card, #blog-cards-grid .blog-card');
             var countLabel = document.getElementById('blog-count-label');
             if (!filterBtns.length || !cards.length) return;
             filterBtns.forEach(function (btn) {
@@ -1503,12 +1503,17 @@
                     var target = btn.getAttribute('data-filter') || 'all';
                     filterBtns.forEach(function (b) { b.classList.toggle('active', b === btn); });
                     var shown = 0;
+                    var featuredShown = 0;
                     cards.forEach(function (card) {
                         var cat = card.getAttribute('data-cat') || 'all';
                         var match = (target === 'all' || cat === target);
                         card.style.display = match ? 'flex' : 'none';
-                        if (match) shown++;
+                        if (match) {
+                            shown++;
+                            if (featuredWrap && featuredWrap.contains(card)) featuredShown++;
+                        }
                     });
+                    if (featuredWrap) featuredWrap.style.display = featuredShown ? 'grid' : 'none';
                     if (countLabel) {
                         countLabel.textContent = (target === 'all' ? 'All Guides' : btn.textContent.trim()) + ' (' + shown + ')';
                     }

@@ -593,9 +593,9 @@ html.dark body.app-shell #ai-starter-chips>span,html.dark body.app-shell #sideba
 .app-shell #sidebar-header .sidebar-tools :is(button,a){min-height:40px;min-width:40px}
 .app-shell .starter-pref{font-size:13px;color:var(--ink);min-height:40px;gap:10px;padding:0 10px;cursor:pointer}
 .app-shell .starter-pref input{width:17px;height:17px;accent-color:var(--action)}
-.app-shell .library-shortcuts{padding:3px 10px;flex:none;justify-content:flex-start}
-html body.app-shell #sidebar .library-shortcuts :is(#archive-home,#memory-launch){font:600 12px/1.3 system-ui;min-height:36px;padding:5px 9px;justify-content:center;color:var(--soft-ink)!important;margin:0;border:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer;border-radius:9px}
-html body.app-shell #sidebar .library-shortcuts :is(#archive-home,#memory-launch):hover{color:var(--brand-accent)!important;background:var(--tint)!important}
+html body.app-shell #sidebar .library-shortcuts{padding:6px 10px;gap:6px}
+html body.app-shell #sidebar .library-shortcuts :is(#archive-home,#memory-launch){display:inline-flex;align-items:center;gap:5px;font:600 11.5px/1.25 system-ui;min-height:32px;padding:4px 10px;justify-content:center;color:var(--soft-ink)!important;margin:0;border:1px solid var(--line)!important;background:var(--paper)!important;box-shadow:none!important;cursor:pointer;border-radius:9px;transition:background-color .15s,color .15s,border-color .15s}
+html body.app-shell #sidebar .library-shortcuts :is(#archive-home,#memory-launch):hover{color:var(--brand-accent)!important;background:var(--tint)!important;border-color:var(--brand-border)!important}
 .app-shell #sidebar #chat-list-ui .chat-item{border:0!important;margin-block:1px}
 .app-shell #sidebar #chat-list-ui{padding-top:0}
 .app-shell #sidebar #chats-list-section>div:first-child{margin:0;padding-block:4px;border:0}
@@ -629,3 +629,12 @@ html:is(.dark,.light) body.app-shell #upload-modal .upload-data-notice{backgroun
 html:is(.dark,.light) body.app-shell #upload-modal .import-quick-help{border:1px solid var(--line)}
 html:is(.dark,.light) body.app-shell #upload-modal #close-upload{color:var(--soft-ink)!important;background:transparent!important}
 html:is(.dark,.light) body.app-shell #upload-modal #close-upload:hover{background:var(--tint)!important;color:var(--ink)!important}
+
+/* Refine app workspace spacing, empty-state fold height, and mobile guest strip harmony. */
+.app-shell .empty-welcome{gap:10px;padding-block:8px}
+.app-shell .welcome-memory-art{height:88px}
+.app-shell .welcome-pillars{font-size:12px;font-weight:550;color:var(--soft-ink);letter-spacing:-.01em;margin:2px 0}
+html:is(.dark,.light) body.app-shell #guest-preview-banner{background:var(--surface)!important;color:var(--soft-ink)!important;border-bottom:1px solid var(--line)!important}
+html:is(.dark,.light) body.app-shell #guest-preview-banner button{background:var(--action)!important;color:var(--action-text)!important}
+html:is(.dark,.light) body.app-shell #mac-titlebar{background:var(--surface)!important;border-color:var(--line)!important}
+@media(min-width:768px){body.app-shell #guest-preview-banner{display:none!important}}

@@ -100,7 +100,10 @@ document.addEventListener('DOMContentLoaded', () => {
         window.__AI_REMAINING__ = remaining;
         const label = document.getElementById('my-email-display');
         if (label && window.__IS_GUEST__ && Number.isFinite(remaining)) {
-            label.textContent = Math.max(0, remaining) + '/' + (limit || 5) + ' free preview replies';
+            const leftCount = Math.max(0, remaining);
+            const totalLimit = limit || 5;
+            label.textContent = leftCount + '/' + totalLimit + ' preview left';
+            label.title = leftCount + ' of ' + totalLimit + ' free preview replies left';
         }
         window.renderKothaPlans();
     };
@@ -2846,11 +2849,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <button id="empty-demo-btn" type="button">Try a sample</button>
                         <button id="empty-dm-btn" type="button">Message a friend</button>
                     </div>
-                    <div class="welcome-outcomes">
-                        <div><strong>Search</strong><small>Find old messages</small></div>
-                        <div><strong>Wrapped</strong><small>See your story</small></div>
-                        <div><strong>AI chat</strong><small>Explore new topics</small></div>
-                    </div>
+                    <p class="welcome-pillars">Search history · Chat Wrapped · AI conversations</p>
                     <details class="welcome-guide">
                         <summary>How do I export my WhatsApp chat?</summary>
                         <p>Android: open a chat → ⋮ → More → Export chat. iPhone: tap the contact or group name → Export Chat. Choose with or without media, save the TXT or ZIP, then select it here.</p>

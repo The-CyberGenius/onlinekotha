@@ -216,15 +216,15 @@
         }
     </style>
 
-    <link rel="stylesheet" href="/css/access.css?v=2">
-    <script src="/js/access.js?v=1" defer></script>
+    <link rel="stylesheet" href="/css/access.css?v=3">
+    <script src="/js/access.js?v=2" defer></script>
     <script src="/js/auth-init.js?v=5.8"></script>
 
     <!-- Google Analytics — async, non-blocking -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GKQ286KWDG"></script>
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
     <script src="/js/analytics.js" async></script>
-    <link rel="stylesheet" href="/css/kotha.css?v=13">
+    <link rel="stylesheet" href="/css/kotha.css?v=14">
     <link rel="stylesheet" href="/css/memories.css?v=1">
     <style>
     #sidebar-header:has(#guest-signin-btn:not(.hidden)) #compact-plan-badge{display:none!important}
@@ -233,12 +233,12 @@
     </style>
 </head>
 
-<body class="app-shell flex flex-col items-center justify-center fixed inset-0 w-full h-full overflow-hidden p-2 md:p-5 lg:p-6 bg-[#f0f2f5] dark:bg-[#0c1317]" style="background-color: #f0f2f5;">
+<body class="app-shell flex flex-col items-center justify-center fixed inset-0 w-full h-full overflow-hidden p-2 md:p-3 lg:p-4 bg-[#f0f2f5] dark:bg-[#0c1317]" style="background-color: #f0f2f5;">
 
-    <!-- macOS Window Frame -->
-    <div id="mac-frame" class="flex flex-col w-full h-full md:max-w-5xl md:max-h-[85vh] md:mx-auto relative min-h-0 rounded-2xl overflow-hidden shadow-2xl border border-gray-200 dark:border-[#1a1f29] transition-transform duration-300 ease-out-expo">
-        <!-- Title bar with traffic lights (desktop only - Draggable & Expandable) -->
-        <div id="mac-titlebar" class="hidden md:flex h-10 bg-gray-100 dark:bg-[#1a1f29] items-center px-4 shrink-0 relative z-[200] select-none border-b border-black/10 dark:border-black/20" title="Double click to toggle expand / Drag to move">
+    <!-- Desktop Window Frame -->
+    <div id="mac-frame" class="flex flex-col w-full h-full md:max-w-6xl md:max-h-[calc(100dvh-28px)] md:mx-auto relative min-h-0 rounded-2xl overflow-hidden shadow-2xl border border-gray-200 dark:border-[#1a1f29] transition-transform duration-300 ease-out-expo">
+        <!-- Title bar with window controls (desktop only - Draggable & Expandable) -->
+        <div id="mac-titlebar" class="hidden md:flex h-9 bg-gray-100 dark:bg-[#1a1f29] items-center px-4 shrink-0 relative z-[200] select-none border-b border-black/10 dark:border-black/20" title="Double click to toggle expand / Drag to move">
             <div class="flex items-center gap-2" id="mac-traffic-lights">
                 <button id="mac-close" class="w-3 h-3 rounded-full bg-[#ff5f57] hover:brightness-90 transition border border-black/10 relative group" title="Close" onclick="window.location.href='/'">
                     <svg class="w-2 h-2 absolute inset-0 m-auto opacity-0 group-hover:opacity-100 text-[#4a0002]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -286,7 +286,7 @@
                             <h2 class="text-[13.5px] font-bold text-gray-900 dark:text-gray-100 tracking-tight leading-tight truncate min-w-0" id="sidebar-user-display-name">Guest Preview</h2>
                             <span id="compact-plan-badge" class="hidden px-1.5 py-0.5 rounded text-[8.5px] font-extrabold tracking-wider uppercase shrink-0 cursor-pointer transition hover:scale-105 active:scale-95" onclick="event.stopPropagation(); window.openUpgradeModal ? window.openUpgradeModal() : (window.location.href='/pricing')" title="Click to upgrade to Kotha Pro">GUEST</span>
                         </div>
-                        <p class="text-[11px] text-gray-500 dark:text-gray-400 font-medium truncate mt-0.5 leading-snug" id="my-email-display">Free Preview · 5 AI Replies</p>
+                        <p class="text-[11px] text-gray-500 dark:text-gray-400 font-medium truncate mt-0.5 leading-snug" id="my-email-display">5/5 preview left</p>
                     </div>
                         <button id="guest-signin-btn" onclick="openAuthModal()" class="hidden px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-[11px] font-medium shadow-xs transition flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
                             <svg width="12" height="12" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3c-1.6 4.7-6.1 8-11.3 8-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6.2 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.6 16 19 13 24 13c3.1 0 5.8 1.1 8 3l5.7-5.7C34 6.2 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.4-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C41.9 35.4 44 30 44 24c0-1.3-.1-2.3-.4-3.5z"/></svg>
@@ -377,8 +377,8 @@
             </select>
 
             <div class="library-shortcuts">
-                <button type="button" id="archive-home" aria-haspopup="dialog" title="Dashboard and import guide">Dashboard</button>
-                <button type="button" data-open-memories id="memory-launch" aria-haspopup="dialog" title="Timeline, Ask and Journal" hidden>Memories</button>
+                <button type="button" id="archive-home" aria-haspopup="dialog" title="Dashboard and import guide"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</button>
+                <button type="button" data-open-memories id="memory-launch" aria-haspopup="dialog" title="Timeline, Ask and Journal" hidden><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>Memories</button>
             </div>
             <!-- Search Bar -->
             <div class="px-2 pt-1 pb-1 shrink-0 flex gap-1.5 relative border-b border-gray-200 dark:border-gray-800">
@@ -596,11 +596,11 @@
         <div id="main-panel"
             class="flex-1 flex flex-col relative w-full md:w-auto min-w-0 min-h-0 h-full bg-[#efeae2] dark:bg-[#0b141a]">
 
-            <!-- ── Top Guest Mode Banner (Static Strip) ── -->
-            <div id="guest-preview-banner" class="hidden w-full flex-shrink-0 z-[50] flex items-center justify-center gap-2.5 px-3 py-1.5 text-[11px] font-medium select-none whitespace-nowrap">
+            <!-- ── Top Guest Mode Banner (mobile only; desktop sidebar already shows sign-in) ── -->
+            <div id="guest-preview-banner" class="hidden md:hidden w-full flex-shrink-0 z-[50] flex items-center justify-center gap-2.5 px-3 py-1.5 text-[11px] font-medium select-none whitespace-nowrap">
                 <span class="flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Guest Mode
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    Guest Preview
                 </span>
                 <span class="h-3 w-px bg-gray-300 dark:bg-gray-600"></span>
                 <button onclick="openAuthModal()" class="px-2.5 py-0.5 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 font-medium transition cursor-pointer">
@@ -1057,8 +1057,8 @@
     <!-- end #mac-frame -->
     </div>
 
-    <!-- macOS Dock (visible on desktop by default, minimized window restores here) -->
-    <div id="mac-dock" class="hidden md:flex fixed left-1/2 -translate-x-1/2 z-[9999] items-center justify-center bottom-2 md:bottom-3">
+    <!-- Dock (hidden by default to maximize workspace height; visible when minimized or admin) -->
+    <div id="mac-dock" class="hidden fixed left-1/2 -translate-x-1/2 z-[9999] items-center justify-center bottom-2 md:bottom-3">
         <div id="dock-glass-bar" class="flex items-center gap-1 bg-white/70 dark:bg-[#1c1c1e]/75 backdrop-blur-xl rounded-2xl px-2 py-1.5 border border-black/10 dark:border-white/[0.12] shadow-[0_10px_35px_rgba(0,0,0,0.12)] dark:shadow-[0_10px_40px_rgba(0,0,0,0.4)] transition-all duration-300">
             <div id="dock-kotha-icon" class="w-14 h-14 rounded-2xl bg-white/95 dark:bg-[#1c1c2e] flex items-center justify-center hover:scale-125 active:scale-95 transition-all duration-200 cursor-pointer relative group shadow-md dark:shadow-xl border border-gray-200/80 dark:border-white/10 p-2" title="Kotha">
                 <img src="./img/logo.svg" alt="Kotha" class="w-full h-full object-contain">
@@ -1339,7 +1339,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js" defer></script>
     <script src="/js/sample-chat-data.js?v=4" defer></script>
     <script src="/js/ai-panel.js?v=71" defer></script>
-    <script src="/js/script.js?v=97" defer></script>
+    <script src="/js/script.js?v=98" defer></script>
     <script src="/js/upload.js?v=80" defer></script>
     <link rel="stylesheet" href="/css/wrapped-cards.css?v=1">
     <script defer src="/js/wrapped-cards.js?v=2"></script>
@@ -1356,7 +1356,7 @@
     <script>
         if ('serviceWorker' in navigator) {
             // Claim open tabs without interrupting a chat, upload or first visit.
-            navigator.serviceWorker.register('/sw.js?v=112').catch(() => {});
+            navigator.serviceWorker.register('/sw.js?v=113').catch(() => {});
         }
     </script>
 

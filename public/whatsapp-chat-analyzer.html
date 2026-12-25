@@ -23,7 +23,7 @@
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
     <script src="/js/analytics.js" async></script>
     <script>
-        (function(){var t=null;try{t=localStorage.getItem('kotha_theme');}catch(_){}if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.add('light');document.documentElement.classList.remove('dark');}})();
+        (function(){var t=null;try{t=localStorage.getItem('kotha_theme');}catch(_){}if(t!=='light'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.add('light');document.documentElement.classList.remove('dark');}})();
     </script>
     <script type="application/ld+json">
     {
@@ -42,14 +42,14 @@
     }
     </script>
     <style>
-        :root { --bg:#ffffff; --bg-soft:#f7f8fa; --card:#ffffff; --border:#e5e7eb; --text:#0f172a; --muted:#475569; --accent:#6366f1; }
-        html.dark { --bg:#09090b; --bg-soft:#111116; --card:#14141b; --border:rgba(255,255,255,0.1); --text:#f8fafc; --muted:#94a3b8; --accent:#818cf8; }
+        :root { --bg:#fcf9f7; --bg-soft:#fae9df; --card:#fffdfc; --border:#3b27451b; --text:#2c2532; --muted:#696170; --accent:#a13e27; --action:#a13e27; --action-text:#ffffff; --hour-muted:rgba(161,62,39,0.28); }
+        html.dark { --bg:#161416; --bg-soft:#392926; --card:#231f20; --border:#ffdfc823; --text:#fff7ed; --muted:#d2c3bc; --accent:#ffac80; --action:#ffac80; --action-text:#31170f; --hour-muted:rgba(255,172,128,0.28); }
         * { box-sizing:border-box; margin:0; padding:0; }
         body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; overflow-x:hidden; }
         .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
-        nav { border-bottom:1px solid var(--border); background:var(--bg); position:sticky; top:0; z-index:40; }
+        nav { border-bottom:1px solid var(--border); background:var(--card); position:sticky; top:0; z-index:40; }
         .nav-inner { height:64px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
-        .brand { display:inline-flex; align-items:center; gap:9px; font-weight:700; font-size:17px; color:var(--text); text-decoration:none; }
+        .brand { display:inline-flex; align-items:center; gap:9px; font-weight:750; font-size:18px; letter-spacing:-0.03em; color:var(--text); text-decoration:none; }
         .nav-links { display:flex; align-items:center; gap:18px; font-size:13.5px; color:var(--muted); }
         .nav-links a { color:var(--muted); text-decoration:none; font-weight:500; }
         .nav-links a:hover { color:var(--text); }
@@ -62,30 +62,32 @@
             nav .btn-primary{padding:7px 10px !important; font-size:12px !important; white-space:nowrap;}
             input, select, textarea{font-size:16px !important;}
         }
-        .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 18px; border-radius:10px; font-weight:600; font-size:13.5px; text-decoration:none; cursor:pointer; border:1px solid transparent; transition:all .15s; font-family:inherit; }
-        .btn-primary { background:var(--text); color:var(--bg); }
-        .btn-secondary { background:var(--card); color:var(--text); border-color:var(--border); }
+        .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 18px; border-radius:11px; font-weight:600; font-size:13.5px; text-decoration:none; cursor:pointer; border:1px solid transparent; transition:transform .15s, filter .15s, background-color .15s; font-family:inherit; }
+        .btn:hover { filter:brightness(1.06); }
+        .btn-primary { background:var(--action); color:var(--action-text); }
+        .btn-secondary { background:var(--bg); color:var(--text); border-color:var(--border); }
         .icon-btn { width:36px; height:36px; border-radius:10px; border:1px solid var(--border); background:var(--card); color:var(--text); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }
-        .hero { padding:50px 0 28px; text-align:center; }
-        .pill { display:inline-block; padding:5px 12px; border-radius:8px; background:var(--bg-soft); border:1px solid var(--border); font-size:12px; font-weight:600; color:var(--muted); margin-bottom:14px; }
-        h1 { font-size:clamp(2rem,4.5vw,3rem); font-weight:700; letter-spacing:-0.03em; line-height:1.12; margin-bottom:14px; }
+        .hero { padding:48px 0 28px; text-align:center; }
+        .pill { display:inline-block; padding:5px 12px; border-radius:999px; background:var(--bg-soft); border:1px solid var(--border); font-size:11.5px; font-weight:650; color:var(--accent); letter-spacing:0.02em; margin-bottom:14px; }
+        h1 { font:500 clamp(2.1rem,4.6vw,3.15rem)/1.08 Georgia,'Times New Roman',serif; letter-spacing:-0.04em; margin-bottom:14px; }
+        h1 em { color:var(--accent); font-style:italic; font-weight:400; }
         .lead { max-width:640px; margin:0 auto 24px; color:var(--muted); font-size:15.5px; }
-        .tool-box { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px; max-width:920px; margin:0 auto 48px; }
-        .dropzone { border:1.5px dashed var(--border); border-radius:14px; padding:26px 20px; text-align:center; background:var(--bg-soft); cursor:pointer; transition:border-color .15s; }
-        .dropzone.is-dragover { border-color:var(--accent); background:rgba(99,102,241,0.06); }
+        .tool-box { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:22px; max-width:920px; margin:0 auto 48px; }
+        .dropzone { border:1.5px dashed var(--border); border-radius:14px; padding:26px 20px; text-align:center; background:var(--bg); cursor:pointer; transition:border-color .15s, background .15s; }
+        .dropzone.is-dragover { border-color:var(--accent); background:var(--bg-soft); }
         .dashboard { display:none; margin-top:24px; flex-direction:column; gap:18px; }
         .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
         @media(max-width:740px){ .stats-grid{grid-template-columns:repeat(2,1fr);} }
-        .stat-card { background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; padding:14px; }
-        .stat-num { font-size:1.5rem; font-weight:750; letter-spacing:-0.02em; margin-top:2px; }
+        .stat-card { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px; }
+        .stat-num { font-size:1.5rem; font-weight:750; letter-spacing:-0.02em; margin-top:2px; font-variant-numeric:tabular-nums; }
         .charts-2col { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
         @media(max-width:760px){ .charts-2col{grid-template-columns:1fr;} }
-        .chart-panel { background:var(--bg-soft); border:1px solid var(--border); border-radius:14px; padding:16px; }
+        .chart-panel { background:var(--bg); border:1px solid var(--border); border-radius:14px; padding:16px; }
         .bar-row { margin-bottom:10px; }
         .bar-track { height:8px; background:var(--border); border-radius:999px; overflow:hidden; margin-top:4px; }
         .bar-fill { height:100%; background:var(--accent); border-radius:999px; }
         .hour-chart { display:flex; align-items:flex-end; gap:3px; height:96px; padding-top:8px; }
-        .hour-col { flex:1; background:rgba(99,102,241,0.35); border-radius:3px 3px 0 0; min-height:4px; }
+        .hour-col { flex:1; background:var(--hour-muted); border-radius:3px 3px 0 0; min-height:4px; }
         .hour-col.peak { background:var(--accent); }
         .sec { padding:48px 0; border-top:1px solid var(--border); }
         .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
@@ -98,7 +100,7 @@
 <body>
     <nav>
         <div class="wrap nav-inner">
-            <a href="/" class="brand"><img src="/img/logo.svg" alt="OnlineKotha Logo" width="26" height="26"><span>OnlineKotha</span></a>
+            <a href="/" class="brand"><img src="/img/logo.svg" alt="OnlineKotha Logo" width="26" height="26"><span>Kotha</span></a>
             <div class="nav-links">
                 <a href="/whatsapp-chat-viewer">Chat Viewer</a>
                 <a href="/whatsapp-wrapped">Chat Wrapped</a>
@@ -107,7 +109,7 @@
                 <a href="/blog">Guides</a>
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
-                <button type="button" id="tool-theme-btn" class="icon-btn" aria-label="Toggle dark mode" title="Toggle Dark Mode">🌓</button>
+                <button type="button" id="tool-theme-btn" class="icon-btn" aria-label="Toggle dark mode" title="Toggle theme"><svg id="tool-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg id="tool-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
                 <a href="/app" class="btn btn-primary" style="padding:8px 15px;font-size:13px;">Open Full App</a>
             </div>
         </div>
@@ -116,7 +118,7 @@
     <main class="wrap">
         <section class="hero">
             <span class="pill">Free Online WhatsApp Chat Analyzer</span>
-            <h1>Uncover Effort Balance, Peak Hours &amp; Texting Patterns</h1>
+            <h1>Uncover Effort Balance, Peak Hours &amp; <em>Texting Patterns</em></h1>
             <p class="lead">Drop any WhatsApp <code>.zip</code> or <code>.txt</code> export for instant local charts in your browser, or continue into OnlineKotha to talk with your chat's AI memory.</p>
             <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
                 <a href="/app?action=import" class="btn btn-primary">Import Chat in AI App &rarr;</a>
@@ -215,12 +217,21 @@
 
     <script>
         document.getElementById('yr').textContent = new Date().getFullYear();
+        function syncToolIcons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const sun = document.getElementById('tool-sun');
+            const moon = document.getElementById('tool-moon');
+            if (sun) sun.style.display = isDark ? 'block' : 'none';
+            if (moon) moon.style.display = isDark ? 'none' : 'block';
+        }
+        syncToolIcons();
         document.getElementById('tool-theme-btn')?.addEventListener('click', () => {
             const root = document.documentElement;
             const toDark = !root.classList.contains('dark');
             root.classList.toggle('dark', toDark);
             root.classList.toggle('light', !toDark);
             try { localStorage.setItem('kotha_theme', toDark ? 'dark' : 'light'); } catch (_) {}
+            syncToolIcons();
         });
 
         let activeFile = null;
