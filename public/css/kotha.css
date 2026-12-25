@@ -576,3 +576,9 @@ html.dark body[data-journal]{background:var(--paper)!important;color:var(--ink)!
 html.dark body[data-journal] :is(nav,.blog-card,.tool-pill){background:var(--surface)!important;border-color:var(--line)!important}
 html.dark body[data-journal] .filter-pill.active{background:var(--action)!important;color:var(--action-text)!important}
 @media(max-width:620px){.hero.sec .import-first .letter-copy{line-height:1.5}.hero.sec .import-first .hero-btn-main{font-size:14px;padding-inline:10px}.discovery-result-visual{max-width:245px}}
+html.dark:has(body.app-shell){background:#110f10!important}
+html.dark body.app-shell #sidebar #sidebar-header #guest-signin-btn,
+html.dark body.app-shell #sidebar #sidebar-header #guest-signin-btn span{background:#fff7ed!important;color:#31170f!important}
+html.dark body.app-shell #sample-demo-floating-banner{background:var(--tint)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html.dark body.app-shell #sample-demo-floating-banner button{background:var(--action)!important;color:var(--action-text)!important;min-height:28px}
+html.dark body.app-shell #ai-starter-chips>span,html.dark body.app-shell #sidebar .tabular-nums{color:var(--brand-accent)!important}
