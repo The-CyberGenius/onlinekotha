@@ -411,6 +411,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const compactArchive = window.innerWidth < 768 || window.navigator?.deviceMemory <= 4;
     const CHUNK_SIZE = compactArchive ? 60 : 100;
     const renderLimit = compactArchive ? 300 : 600;
+    let _jumpLockUntil = 0;
+    let _jumpUserUnlockAfter = 0;
+    let _jumpTimer1 = null;
+    let _jumpTimer2 = null;
 
     // Fast HTML escape utility
     function escapeHTML(s) {
@@ -731,9 +735,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const fileUrl = `/media/${encodeURIComponent(chatFolder)}/${encodeURIComponent(filename.trim())}`;
             const t = type.toLowerCase();
             if (t === 'image' || t === 'sticker') {
-                return `<div class="relative overflow-hidden rounded-xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-black/40 flex items-center justify-center w-[200px] h-[200px] my-1"><img src="${fileUrl}" loading="lazy" class="w-full h-full object-contain rounded-lg cursor-zoom-in" onclick="if(window.openImageModal) window.openImageModal('${fileUrl}')" alt="${filename}"></div>`;
+                return `<div class="relative overflow-hidden rounded-xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-black/40 flex items-center justify-center w-[200px] max-w-full h-[200px] my-1"><img src="${fileUrl}" loading="lazy" class="w-full h-full object-contain rounded-lg cursor-zoom-in" onclick="if(window.openImageModal) window.openImageModal('${fileUrl}')" alt="${filename}"></div>`;
             } else if (t === 'video') {
-                return `<div class="my-1 border border-black/10 dark:border-white/10 rounded-xl overflow-hidden max-w-[240px]"><video controls class="w-full h-auto max-h-[300px]"><source src="${fileUrl}"></video><a href="${fileUrl}" target="_blank" download class="block text-[10px] text-center bg-black/5 dark:bg-white/5 py-1 text-indigo-500 font-bold hover:underline">Download</a></div>`;
+                return `<div class="my-1 border border-black/10 dark:border-white/10 rounded-xl overflow-hidden w-[240px] max-w-full"><video controls class="w-full h-auto max-h-[300px]"><source src="${fileUrl}"></video><a href="${fileUrl}" target="_blank" download class="block text-[10px] text-center bg-black/5 dark:bg-white/5 py-1 text-indigo-500 font-bold hover:underline">Download</a></div>`;
             } else if (t === 'audio') {
                 return `<div class="my-1"><audio controls preload="metadata" class="h-10 w-64 max-w-full rounded-xl"><source src="${fileUrl}"></audio></div>`;
             } else {
@@ -762,7 +766,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
             } else if (msg.type === 'image') {
                 mediaHtml = `
-                    <div class="relative group/media overflow-hidden rounded-2xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 p-1.5 shadow-sm backdrop-blur-sm transition-all duration-300 hover:shadow-md hover:border-indigo-400/50 w-[240px] sm:w-[260px] h-[220px] sm:h-[240px] flex flex-col justify-between mb-1" onclick="openImageModal('${fileUrl}')">
+                    <div class="relative group/media overflow-hidden rounded-2xl border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 p-1.5 shadow-sm backdrop-blur-sm transition-all duration-300 hover:shadow-md hover:border-indigo-400/50 w-[240px] sm:w-[260px] max-w-full h-[220px] sm:h-[240px] flex flex-col justify-between mb-1" onclick="openImageModal('${fileUrl}')">
                         <div class="relative overflow-hidden rounded-xl bg-white/80 dark:bg-black/40 flex items-center justify-center flex-1 w-full p-2.5">
                             <img src="${fileUrl}" loading="lazy" class="w-full h-full object-contain rounded-lg cursor-zoom-in transition-transform duration-300 group-hover/media:scale-105" alt="Image" onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\\'flex flex-col items-center justify-center text-center p-3 text-xs text-gray-400\\'><span class=\\'text-2xl mb-1\\'>🖼️</span><span class=\\'font-semibold truncate max-w-[180px]\\'>${escapeHTML(msg.attachment)}</span><span class=\\'text-[10px] opacity-70 mt-1\\'>Media not included in export</span></div>';">
                         </div>
@@ -786,7 +790,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         </video>
                         <a href="${fileUrl}" target="_blank" download style="display:none" class="block text-[11px] font-bold ${isMe ? 'opacity-70' : 'text-indigo-500'} hover:underline mt-1">⬇ Can't play — Download video</a>
                         ` : `
-                        <div class="w-64 h-16 rounded-xl bg-black/30 flex items-center justify-center text-xs text-gray-400">
+                        <div class="w-64 max-w-full h-16 rounded-xl bg-black/30 flex items-center justify-center text-xs text-gray-400">
                             <span>📹 ${escapeHTML(msg.attachment.split('/').pop() || 'video')}</span>
                         </div>
                         `}
@@ -803,7 +807,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     : 'audio/mpeg';
 
                 mediaHtml = `
-                    <div class="mb-1 p-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 max-w-xs">
+                    <div class="mb-1 p-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 max-w-full">
                         <div class="flex items-center gap-2 mb-1.5 text-[11px] font-semibold opacity-75">
                             <span>${isVoiceNote ? '🎙️ Voice Note' : '🎵 Audio'}</span>
                             <span class="truncate max-w-[140px] opacity-60">(${escapeHTML(msg.attachment)})</span>
@@ -877,7 +881,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         return `
             <div class="flex flex-col mb-1 w-full ${topMargin}" id="msg-${msg.id}">
-                <div class="max-w-[80%] md:max-w-[70%] lg:max-w-[65%] relative px-3 py-1.5 md:px-3.5 md:py-2 ${msgClass} flex flex-col gap-0.5">
+                <div class="max-w-[60%] relative px-3 py-1.5 md:px-3.5 md:py-2 ${msgClass} flex flex-col gap-0.5">
                     ${nameHtml}
                     ${mediaHtml}
                     ${contentHtml}
@@ -1056,9 +1060,20 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (mode === 'older') {
             lastRenderedDate = '';
             const frag = generateChatsHtml(snippet);
+            const anchorEl = chatContainer.querySelector('[id^="msg-"]') || chatContainer.firstElementChild;
+            const anchorTopBefore = anchorEl ? anchorEl.getBoundingClientRect().top : null;
             const oldScroll = scrollArea.scrollHeight;
+            // Deduplicate boundary date separator so consecutive identical dates never appear
+            const firstExisting = chatContainer.firstElementChild;
+            if (firstExisting && firstExisting.classList.contains('date-separator') && lastRenderedDate && firstExisting.getAttribute('data-date') === lastRenderedDate) {
+                chatContainer.removeChild(firstExisting);
+            }
             chatContainer.insertBefore(frag, chatContainer.firstChild);
-            scrollArea.scrollTop += (scrollArea.scrollHeight - oldScroll);
+            if (anchorEl && anchorTopBefore !== null && anchorEl.isConnected) {
+                scrollArea.scrollTop += (anchorEl.getBoundingClientRect().top - anchorTopBefore);
+            } else {
+                scrollArea.scrollTop += (scrollArea.scrollHeight - oldScroll);
+            }
             renderStart = startIndex;
         } else if (mode === 'newer') {
             lastRenderedDate = displayedMessages[renderEnd - 1]?.date || '';
@@ -1100,13 +1115,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!myName && currentChat !== 'kotha_assistant' && currentChat !== '__global__') return;
         if (!currentChat || renderEnd >= displayedMessages.length || displayedMessages.length === 0) return;
         const newEnd = Math.min(displayedMessages.length, renderEnd + CHUNK_SIZE);
-        const oldScrollTop = scrollArea.scrollTop;
         renderChats(renderEnd, newEnd, 'newer');
 
-        // Prune from top cleanly and compensate scrollTop by exact removed height
+        // Prune from top cleanly and compensate scrollTop via exact surviving anchor offset
         if (renderEnd - renderStart > renderLimit) {
-            const msgNodes = chatContainer.querySelectorAll('[id^="msg-"]').length;
-            const excess = Math.max(CHUNK_SIZE, msgNodes - (renderLimit - 50));
+            const msgNodes = chatContainer.querySelectorAll('[id^="msg-"]');
+            const excess = Math.max(CHUNK_SIZE, msgNodes.length - (renderLimit - 50));
+            const keepMsg = msgNodes[Math.min(msgNodes.length - 1, excess + 2)] || null;
+            const keepTopBefore = keepMsg ? keepMsg.getBoundingClientRect().top : null;
+            const oldScrollTop = scrollArea.scrollTop;
             const heightBefore = scrollArea.scrollHeight;
             let removedMsgs = 0;
             while (removedMsgs < excess && chatContainer.firstElementChild) {
@@ -1114,13 +1131,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (el.id && el.id.startsWith('msg-')) removedMsgs++;
                 chatContainer.removeChild(el);
             }
-            while (chatContainer.firstElementChild && chatContainer.firstElementChild.classList.contains('date-separator')) {
-                // Keep leading date separator for the first remaining message
-                break;
+            while (chatContainer.firstElementChild && chatContainer.firstElementChild.classList.contains('date-separator')
+                && chatContainer.firstElementChild.nextElementSibling && chatContainer.firstElementChild.nextElementSibling.classList.contains('date-separator')) {
+                chatContainer.removeChild(chatContainer.firstElementChild);
             }
             renderStart = Math.min(renderEnd, renderStart + removedMsgs);
-            const removedHeight = heightBefore - scrollArea.scrollHeight;
-            scrollArea.scrollTop = Math.max(0, oldScrollTop - removedHeight);
+            if (keepMsg && keepTopBefore !== null && keepMsg.isConnected) {
+                scrollArea.scrollTop += (keepMsg.getBoundingClientRect().top - keepTopBefore);
+            } else {
+                const removedHeight = heightBefore - scrollArea.scrollHeight;
+                scrollArea.scrollTop = Math.max(0, oldScrollTop - removedHeight);
+            }
         }
     };
 
@@ -1209,7 +1230,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const floatingDate = document.getElementById('floating-date');
     if (scrollArea && !scrollArea._floatingDateIntentBound) {
         scrollArea._floatingDateIntentBound = true;
-        const markScrollIntent = () => { _floatingDateUserActiveUntil = Date.now() + 2000; };
+        const markScrollIntent = () => {
+            const now = Date.now();
+            _floatingDateUserActiveUntil = now + 2000;
+            if (now >= _jumpUserUnlockAfter) {
+                _jumpLockUntil = 0;
+                clearTimeout(_jumpTimer1);
+                clearTimeout(_jumpTimer2);
+            }
+        };
         scrollArea.addEventListener('wheel', markScrollIntent, { passive: true });
         scrollArea.addEventListener('touchmove', markScrollIntent, { passive: true });
         scrollArea.addEventListener('pointerdown', markScrollIntent, { passive: true });
@@ -1345,17 +1374,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 // ── Infinite scroll: load older/newer chunks ──
-                if (!isScrolling) {
+                if (!isScrolling && Date.now() >= _jumpLockUntil) {
+                    const aiContainerEl = document.getElementById('ai-chat-container');
+                    const hasAiMsgs = Boolean(aiContainerEl && aiContainerEl.children.length > 0);
+                    const distToNewerBottom = hasAiMsgs && chatContainer.offsetHeight > 0
+                        ? (chatContainer.offsetTop + chatContainer.offsetHeight - scrollArea.scrollTop - scrollArea.clientHeight)
+                        : (scrollArea.scrollHeight - scrollArea.scrollTop - scrollArea.clientHeight);
                     if (scrollArea.scrollTop <= 400 && renderStart > 0) {
                         isScrolling = true;
                         window.loadOlder();
-                        setTimeout(() => { isScrolling = false; }, 250);
-                    }
-
-                    if (Math.abs((scrollArea.scrollHeight - scrollArea.scrollTop) - scrollArea.clientHeight) <= 400 && renderEnd < displayedMessages.length) {
+                        setTimeout(() => { isScrolling = false; }, 100);
+                    } else if (distToNewerBottom <= 400 && (!hasAiMsgs || distToNewerBottom >= -400) && renderEnd < displayedMessages.length) {
                         isScrolling = true;
                         window.loadNewer();
-                        setTimeout(() => { isScrolling = false; }, 250);
+                        setTimeout(() => { isScrolling = false; }, 100);
                     }
                 }
             });
@@ -1506,7 +1538,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // loading, abort — never render one chat's data under another's name.
             if (currentChat !== chatName) return;
 
-            if (data === window.__SAMPLE_CHAT_DATA__?.messages) data.forEach((m,i)=>{m.id ??= i;});
+            if (Array.isArray(data)) data.forEach((m, i) => { if (m && (m.id === undefined || m.id === null)) m.id = i; });
             // Keep recent chats warm, releasing large, inactive arrays first.
             const recent = window._chatMsgCache;
             delete recent[chatName];
@@ -1953,7 +1985,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.updateFilterCounts();
 
                 // Unified filter setter
-                window.setChatFilter = function(type = 'all', dateStr = null) {
+                window.setChatFilter = function(type = 'all', dateStr = null, opts = {}) {
                     if (!allMessages || allMessages.length === 0 || currentChat === '__global__') {
                         if (window.kothaToast) window.kothaToast('Open or import a WhatsApp chat first to filter');
                         if (typeof window.closeMobileFilterModal === 'function') window.closeMobileFilterModal();
@@ -2053,16 +2085,20 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     }
 
-                    if (displayedMessages.length > 0) {
-                        const end = displayedMessages.length;
-                        const start = Math.max(0, end - CHUNK_SIZE);
-                        renderChats(start, end, 'reset');
-                        snapChatToBottom();
-                        setTimeout(snapChatToBottom, 80);
+                    if (!opts?.skipRender) {
+                        if (displayedMessages.length > 0) {
+                            const end = displayedMessages.length;
+                            const start = Math.max(0, end - CHUNK_SIZE);
+                            renderChats(start, end, 'reset');
+                            snapChatToBottom();
+                            setTimeout(snapChatToBottom, 80);
+                            statsInfo.innerHTML = `Showing <span class="font-bold text-indigo-600 dark:text-indigo-400">${displayedMessages.length.toLocaleString()}</span> ${currentFilterType === 'all' ? 'messages' : currentFilterType}.`;
+                        } else {
+                            renderChats(-1, -1, 'reset');
+                            statsInfo.innerHTML = `Showing <span class="font-bold text-indigo-600 dark:text-indigo-400">0</span> messages.`;
+                        }
+                    } else if (statsInfo) {
                         statsInfo.innerHTML = `Showing <span class="font-bold text-indigo-600 dark:text-indigo-400">${displayedMessages.length.toLocaleString()}</span> ${currentFilterType === 'all' ? 'messages' : currentFilterType}.`;
-                    } else {
-                        renderChats(-1, -1, 'reset');
-                        statsInfo.innerHTML = `Showing <span class="font-bold text-indigo-600 dark:text-indigo-400">0</span> messages.`;
                     }
 
                     if (typeof window.closeMobileFilterModal === 'function') {
@@ -2070,7 +2106,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 };
 
-                window.clearChatFilters = function() {
+                window.clearChatFilters = function(opts = {}) {
                     currentFilterType = 'all';
                     currentFilterDate = null;
                     activeSenderFilter = null;
@@ -2086,7 +2122,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     });
                     const dateInput = document.getElementById('filter-date-input');
                     if (dateInput) dateInput.value = '';
-                    window.setChatFilter('all', null);
+                    window.setChatFilter('all', null, opts);
                 };
 
                 const resetFiltersBtn = document.getElementById('reset-filters');
@@ -2117,7 +2153,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         const targetD = parseInt(parts[2], 10);
 
                         if (currentFilterType !== 'all' || activeSenderFilter || currentFilterDate) {
-                            window.setChatFilter('all', null);
+                            window.setChatFilter('all', null, { skipRender: true });
                         }
 
                         let targetIdx = -1;
@@ -2142,18 +2178,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
                         const jumpIdx = targetIdx !== -1 ? targetIdx : nearestIdx;
                         if (jumpIdx !== -1) {
-                            const start = Math.max(0, jumpIdx - 25);
-                            const end = Math.min(displayedMessages.length, start + CHUNK_SIZE);
+                            const halfWin = Math.max(80, CHUNK_SIZE);
+                            const start = Math.max(0, jumpIdx - halfWin);
+                            const end = Math.min(displayedMessages.length, jumpIdx + halfWin);
+                            _jumpLockUntil = Date.now() + 550;
+                            _jumpUserUnlockAfter = Date.now() + 120;
+                            clearTimeout(_jumpTimer1);
+                            clearTimeout(_jumpTimer2);
                             renderChats(start, end, 'reset');
                             const targetMsg = displayedMessages[jumpIdx];
-                            setTimeout(() => {
+                            const alignDateJump = () => {
                                 const targetEl = document.getElementById(`msg-${targetMsg.id}`);
-                                if (targetEl) {
-                                    targetEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
-                                    targetEl.classList.add('jump-highlight');
-                                    setTimeout(() => targetEl.classList.remove('jump-highlight'), 2500);
+                                if (targetEl && scrollArea) {
+                                    const elRect = targetEl.getBoundingClientRect();
+                                    const areaRect = scrollArea.getBoundingClientRect();
+                                    scrollArea.scrollTop = Math.max(0, scrollArea.scrollTop + (elRect.top - areaRect.top) - (areaRect.height / 2) + (elRect.height / 2));
+                                    return targetEl;
                                 }
-                            }, 90);
+                                return null;
+                            };
+                            const flashedEl = alignDateJump();
+                            if (flashedEl) {
+                                flashedEl.classList.add('jump-highlight');
+                                setTimeout(() => flashedEl.classList.remove('jump-highlight'), 2500);
+                            }
+                            _jumpTimer1 = setTimeout(alignDateJump, 90);
+                            _jumpTimer2 = setTimeout(alignDateJump, 280);
                             if (targetIdx !== -1) {
                                 statsInfo.innerHTML = `Jumped to <span class="font-bold text-indigo-600 dark:text-indigo-400">${val}</span>.`;
                             } else {
@@ -3592,7 +3642,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         return `
             <div class="flex flex-col mb-3.5 w-full animate-message relative group" id="global-msg-${msg.id}">
-                <div class="max-w-[80%] md:max-w-[70%] lg:max-w-[65%] relative px-3 py-1.5 md:px-3.5 md:py-2 ${msgClass} flex flex-col gap-0.5">
+                <div class="max-w-[60%] relative px-3 py-1.5 md:px-3.5 md:py-2 ${msgClass} flex flex-col gap-0.5">
                     ${replyBlockHtml}
                     ${nameHtml}
                     ${contentHtml}
@@ -4194,19 +4244,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.jumpToMsg = (id) => {
         if ((currentFilterType && currentFilterType !== 'all') || currentFilterDate || activeSenderFilter) {
-            if (typeof window.clearChatFilters === 'function') window.clearChatFilters();
+            if (typeof window.clearChatFilters === 'function') window.clearChatFilters({ skipRender: true });
         }
         displayedMessages = allMessages; // Make sure we are in main view
         const idx = displayedMessages.findIndex(m => String(m.id) === String(id));
         if (idx !== -1) {
-            const start = Math.max(0, idx - 45);
-            const end = Math.min(displayedMessages.length, idx + 65);
+            const halfWin = Math.max(80, CHUNK_SIZE);
+            const start = Math.max(0, idx - halfWin);
+            const end = Math.min(displayedMessages.length, idx + halfWin);
+            _jumpLockUntil = Date.now() + 550;
+            _jumpUserUnlockAfter = Date.now() + 120;
+            clearTimeout(_jumpTimer1);
+            clearTimeout(_jumpTimer2);
             renderChats(start, end, 'reset');
 
             toggleSidebar(false);
             if (typeof closeSearchModal === 'function') closeSearchModal();
             
-            // Close mobile overlays if open
+            // Close mobile/inline overlays if open
             const mobOverlay = document.getElementById('mobile-popup-overlay');
             const searchMod = document.getElementById('mobile-search-modal');
             const filtMod = document.getElementById('mobile-filter-modal');
@@ -4215,61 +4270,69 @@ document.addEventListener('DOMContentLoaded', () => {
             if (filtMod) { filtMod.classList.add('hidden'); filtMod.style.display = 'none'; }
             const inlineSearchOverlay = document.getElementById('chat-inline-search-overlay');
             const inlineResults = document.getElementById('inline-search-results-container');
-            if (inlineSearchOverlay) inlineSearchOverlay.classList.add('hidden');
-            if (inlineResults) inlineResults.classList.add('hidden');
+            if (inlineSearchOverlay) {
+                inlineSearchOverlay.classList.add('hidden');
+                inlineSearchOverlay.style.setProperty('display', 'none', 'important');
+            }
+            if (inlineResults) {
+                inlineResults.classList.add('hidden');
+                inlineResults.style.setProperty('display', 'none', 'important');
+            }
 
             // Dismiss mobile virtual keyboard if open
             const mobInput = document.getElementById('inline-search-input');
             if (mobInput) mobInput.blur();
 
-            const performScrollAndHighlight = () => {
+            const alignToMsg = () => {
                 const el = document.getElementById(`msg-${id}`);
-                if (el && scrollArea) {
-                    try {
-                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    } catch (_) {}
-
-                    const elRect = el.getBoundingClientRect();
-                    const areaRect = scrollArea.getBoundingClientRect();
-                    const targetScrollTop = scrollArea.scrollTop + (elRect.top - areaRect.top) - (areaRect.height / 2) + (elRect.height / 2);
-                    scrollArea.scrollTo({ top: targetScrollTop, behavior: 'smooth' });
-
-                    const bubble = el.firstElementChild;
-                    if (bubble) {
-                        bubble.style.transition = 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
-                        bubble.style.boxShadow = '0 0 0 3.5px #6366f1, 0 10px 28px -4px rgba(99, 102, 241, 0.45)';
-                        bubble.style.transform = 'scale(1.025)';
-                        bubble.classList.add('search-result-flash');
-
-                        // Highlight search query inside the message
-                        const deskQuery = searchBox ? searchBox.value.trim() : '';
-                        const mobQuery = mobInput ? mobInput.value.trim() : '';
-                        const query = deskQuery || mobQuery;
-                        if (query.length >= 1) {
-                            const textEl = bubble.querySelector('p:not(.sender-name)') || bubble.querySelector('p');
-                            if (textEl && normalizeSearchText(textEl.textContent).includes(normalizeSearchText(query))) {
-                                textEl.innerHTML = highlightMatch(textEl.textContent, query);
-                            }
-                        }
-
-                        setTimeout(() => {
-                            bubble.style.boxShadow = '';
-                            bubble.style.transform = '';
-                            bubble.classList.remove('search-result-flash');
-                            setTimeout(() => {
-                                const marks = bubble.querySelectorAll('mark');
-                                marks.forEach(m => {
-                                    m.outerHTML = m.textContent;
-                                });
-                            }, 3000);
-                        }, 2600);
-                    }
-                }
+                if (!el || !scrollArea) return null;
+                const elRect = el.getBoundingClientRect();
+                const areaRect = scrollArea.getBoundingClientRect();
+                const targetScrollTop = Math.max(0, scrollArea.scrollTop + (elRect.top - areaRect.top) - (areaRect.height / 2) + (elRect.height / 2));
+                scrollArea.scrollTop = targetScrollTop;
+                return el;
             };
 
-            // Dual-pass execution for rock-solid centering
-            setTimeout(performScrollAndHighlight, 60);
-            setTimeout(performScrollAndHighlight, 220);
+            // Center synchronously on frame 0 so clamped bottom scrollTop NEVER triggers loadNewer()
+            const targetEl = alignToMsg();
+            if (targetEl) {
+                const bubble = targetEl.firstElementChild;
+                if (bubble) {
+                    bubble.style.transition = 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
+                    bubble.style.boxShadow = '0 0 0 3.5px #6366f1, 0 10px 28px -4px rgba(99, 102, 241, 0.45)';
+                    bubble.style.transform = 'scale(1.025)';
+                    bubble.classList.add('search-result-flash');
+
+                    // Highlight search query inside the message (once)
+                    const deskQuery = searchBox ? searchBox.value.trim() : '';
+                    const mobQuery = mobInput ? mobInput.value.trim() : '';
+                    const query = deskQuery || mobQuery;
+                    if (query.length >= 1) {
+                        const textEl = bubble.querySelector('p:not(.sender-name)') || bubble.querySelector('p');
+                        if (textEl && normalizeSearchText(textEl.textContent).includes(normalizeSearchText(query))) {
+                            const origHtml = textEl.innerHTML;
+                            if (!textEl.querySelector('a')) {
+                                textEl.innerHTML = highlightMatch(textEl.textContent, query);
+                            }
+                            setTimeout(() => {
+                                if (textEl.isConnected && textEl.querySelector('mark')) {
+                                    textEl.innerHTML = origHtml;
+                                }
+                            }, 5200);
+                        }
+                    }
+
+                    setTimeout(() => {
+                        bubble.style.boxShadow = '';
+                        bubble.style.transform = '';
+                        bubble.classList.remove('search-result-flash');
+                    }, 2600);
+                }
+            }
+
+            // Re-align after mobile keyboard dismissal / viewport resize without conflicting smooth scroll
+            _jumpTimer1 = setTimeout(alignToMsg, 90);
+            _jumpTimer2 = setTimeout(alignToMsg, 320);
         }
     };
 

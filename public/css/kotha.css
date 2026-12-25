@@ -322,7 +322,12 @@ body .journey-board::before{background-image:radial-gradient(#e3d8ff23 1px,trans
 html.dark .app-shell .glass-chat-me{background:#65382d!important;color:#fbf8ff!important;border-color:#94533f!important}
 html.dark .app-shell .glass-chat-me .chat-time-me{color:#ffe0cd!important}
 .app-shell .msg-bubble-content{font-size:14.5px;line-height:1.48}
-.app-shell .glass-chat-me,.app-shell .glass-chat-them{max-width:100%;overflow-wrap:anywhere}
+.app-shell :is(.glass-chat-me,.glass-chat-them){width:fit-content;max-width:60%!important;min-width:0;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word}
+.app-shell :is(.glass-chat-me,.glass-chat-them) :is(img,video,audio,div,a,p){max-width:100%;min-width:0;box-sizing:border-box}
+.app-shell #chat-container>[id^="msg-"]>div:not(.glass-panel){max-width:60%!important}
+.app-shell #dm-messages [id^="dm-msg-"]>div:last-child{max-width:60%!important;min-width:0}
+.app-shell #chat-scroll-area{overflow-anchor:none}
+.app-shell #chat-container>div{content-visibility:visible!important;contain:layout style}
 .app-shell :is(#tab-chats-btn,#tab-dm-btn)[class*="bg-zinc-900"],.app-shell :is(#tab-chats-btn,#tab-dm-btn)[class*="dark:bg-emerald-700"]{background:var(--action)!important;color:var(--action-text)!important}
 .app-shell #chats-list-section>div:first-child{background:var(--surface)!important;border-color:var(--line)}
 .app-shell .library-import-action{display:inline-flex;align-items:center;gap:5px;padding:8px 10px;border-radius:9px;min-height:38px;font-size:12px;font-weight:650;cursor:pointer}

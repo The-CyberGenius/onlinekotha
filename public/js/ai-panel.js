@@ -931,7 +931,7 @@
         typingEl.id = 'ai-typing-inline';
         typingEl.className = 'flex justify-start mb-1.5 animate-message';
         typingEl.innerHTML = `
-            <div class="glass-chat-them rounded-2xl rounded-bl-md px-3.5 py-2 max-w-[75%]">
+            <div class="glass-chat-them rounded-2xl rounded-bl-md px-3.5 py-2 max-w-[60%]">
                 <div class="flex items-center gap-2 mb-1">
                     <p class="text-[11px] font-bold tracking-wide" style="color: #6366f1">${escapeHTML(cName)}</p>
                     <span class="text-[10px] text-emerald-500 font-semibold">typing...</span>
@@ -1338,7 +1338,7 @@
         wrap.className = 'flex justify-end mb-1.5 animate-message select-text';
         const formattedText = (typeof window.kothaLinkify === 'function') ? window.kothaLinkify(text) : escapeHTML(text);
         wrap.innerHTML = `
-            <div class="glass-chat-me rounded-2xl rounded-br-md px-3.5 py-2 max-w-[75%] select-text">
+            <div class="glass-chat-me rounded-2xl rounded-br-md px-3.5 py-2 max-w-[60%] select-text">
                 <p style="color:var(--msg-text)" class="text-[14px] leading-normal select-text">${formattedText}</p>
                 <p style="color:var(--msg-time-me)" class="text-[9px] text-right mt-0.5 select-none">${time}</p>
             </div>`;
@@ -1352,7 +1352,7 @@
         const wrap = document.createElement('div');
         wrap.className = 'flex justify-start mb-1.5 animate-message-ai select-text';
         wrap.innerHTML = `
-            <div class="glass-chat-them rounded-2xl rounded-bl-md px-3.5 py-2 max-w-[75%] select-text">
+            <div class="glass-chat-them rounded-2xl rounded-bl-md px-3.5 py-2 max-w-[60%] select-text">
                 <p class="text-[10px] font-bold mb-0.5 tracking-wide select-none" style="color: #6366f1">${escapeHTML(name || 'AI')}</p>
                 <p style="color:var(--msg-text)" class="ai-response-text text-[14px] leading-normal select-text"></p>
                 <p style="color:var(--msg-time-them)" class="ai-bubble-time text-[9px] text-right mt-0.5 select-none">${time}</p>
