@@ -2216,19 +2216,19 @@ HARD RULES
         // Email card
         root.appendChild(integCard({
             title: 'Email (SMTP)',
-            subtitle: 'For verification + password reset emails',
+            subtitle: 'Sends signup OTP codes, password resets & welcome emails (supports Admin Gmail App Password or Resend)',
             section: 'email',
             status: data.status.email,
             data: data.email,
             fields: [
-                { k: 'smtp_host', label: 'SMTP host', placeholder: 'smtp.resend.com', type: 'text' },
+                { k: 'smtp_host', label: 'SMTP host', placeholder: 'smtp.gmail.com', type: 'text' },
                 { k: 'smtp_port', label: 'Port', placeholder: '587', type: 'text', half: true },
                 { k: 'smtp_secure', label: 'Secure (TLS)', placeholder: 'false', type: 'text', half: true },
-                { k: 'smtp_user', label: 'Username', placeholder: 'resend', type: 'text' },
-                { k: 'smtp_pass', label: 'Password / API key', placeholder: 're_xxx', type: 'password', secret: true },
-                { k: 'email_from', label: 'From address', placeholder: 'Kotha <noreply@yourdomain.com>', type: 'text' },
+                { k: 'smtp_user', label: 'Username (e.g. Admin Gmail)', placeholder: me?.user?.email || 'admin@gmail.com', type: 'text' },
+                { k: 'smtp_pass', label: 'App Password / API key', placeholder: '16-char Google App Password (no spaces needed)', type: 'password', secret: true },
+                { k: 'email_from', label: 'From address', placeholder: `OnlineKotha <${me?.user?.email || 'noreply@onlinekotha.com'}>`, type: 'text' },
             ],
-            extraButtons: `<button data-action="test-email" class="btn-subtle">Send test email</button>`,
+            extraButtons: `<button data-action="preset-gmail" class="btn-subtle">Use Admin Gmail Preset</button><button data-action="test-email" class="btn-subtle">Send test email</button>`,
         }));
 
         // Dodo card — global payments
@@ -2301,6 +2301,26 @@ HARD RULES
 
         card.querySelector('[data-action="save"]').addEventListener('click', () => saveIntegration(card, section));
         card.querySelector('[data-action="clear"]').addEventListener('click', () => clearIntegration(card, section, fields));
+        const presetGmailBtn = card.querySelector('[data-action="preset-gmail"]');
+        if (presetGmailBtn) {
+            presetGmailBtn.addEventListener('click', () => {
+                const adminEmail = (me?.user?.email || '').trim();
+                const setVal = (f, v) => {
+                    const el = card.querySelector(`input[data-section="email"][data-field="${f}"]`);
+                    if (el && v) el.value = v;
+                };
+                setVal('smtp_host', 'smtp.gmail.com');
+                setVal('smtp_port', '587');
+                setVal('smtp_secure', 'false');
+                if (adminEmail) {
+                    setVal('smtp_user', adminEmail);
+                    setVal('email_from', `OnlineKotha <${adminEmail}>`);
+                }
+                const passEl = card.querySelector('input[data-section="email"][data-field="smtp_pass"]');
+                if (passEl) passEl.focus();
+                setIntegMsg(card, 'email', 'Paste 16-char Google App Password & click Save', 'ok');
+            });
+        }
         const testBtn = card.querySelector('[data-action="test-email"]');
         if (testBtn) testBtn.addEventListener('click', () => testEmail(card));
         return card;
@@ -2330,7 +2350,8 @@ HARD RULES
                 headers: { 'content-type': 'application/json' },
                 body: JSON.stringify({ [section]: updates }),
             });
-            if (!r.ok) throw new Error('Save failed');
+            const resJson = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(resJson.error || 'Save failed');
             inputs.forEach(i => i.value = '');
             setIntegMsg(card, section, 'Saved', 'ok');
             window.adminToast(`${section.toUpperCase()} settings saved`, 'success');

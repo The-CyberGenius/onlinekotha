@@ -1779,10 +1779,26 @@ router.get('/usage/summary', (req, res) => {
 });
 
 // ---------- Integrations (email / oauth / dodo) ----------
-const INTEG_FIELD_ALLOWLIST = {
-    email: new Set(['host', 'port', 'secure', 'user', 'pass', 'from']),
-    oauth: new Set(['client_id', 'client_secret']),
-    dodo: new Set(['api_key', 'product_id', 'monthly_product_id', 'webhook_secret', 'mode']),
+const INTEG_FIELD_ALIASES = {
+    email: {
+        smtp_host: 'smtp_host', host: 'smtp_host',
+        smtp_port: 'smtp_port', port: 'smtp_port',
+        smtp_secure: 'smtp_secure', secure: 'smtp_secure',
+        smtp_user: 'smtp_user', user: 'smtp_user',
+        smtp_pass: 'smtp_pass', pass: 'smtp_pass',
+        email_from: 'email_from', from: 'email_from',
+    },
+    oauth: {
+        google_client_id: 'google_client_id', client_id: 'google_client_id',
+        google_client_secret: 'google_client_secret', client_secret: 'google_client_secret',
+    },
+    dodo: {
+        api_key: 'api_key',
+        product_id: 'product_id',
+        monthly_product_id: 'monthly_product_id',
+        webhook_secret: 'webhook_secret',
+        mode: 'mode',
+    },
 };
 
 router.get('/integrations', (req, res) => {
@@ -1808,21 +1824,33 @@ router.put('/integrations', (req, res) => {
         const nulls = [];
 
         for (const section of ['email', 'oauth', 'dodo']) {
-            if (!body[section]) continue;
-            const allowed = INTEG_FIELD_ALLOWLIST[section];
+            if (!body[section] || typeof body[section] !== 'object') continue;
+            const aliases = INTEG_FIELD_ALIASES[section];
             for (const [field, val] of Object.entries(body[section])) {
-                if (!allowed.has(field)) continue;
-                const key = `integ.${section}.${field}`;
+                const canonical = aliases[field];
+                if (!canonical) continue;
+                const key = `integ.${section}.${canonical}`;
                 if (val === null || val === '') nulls.push(key);
-                else updates[key] = val;
+                else updates[key] = typeof val === 'string' ? val.trim() : val;
             }
+        }
+
+        if (Object.keys(updates).length === 0 && nulls.length === 0) {
+            return res.status(400).json({ error: 'No valid integration fields provided' });
         }
 
         integ.bulkUpdate(updates, nulls);
         email.resetTransporter();
         oauth.resetStrategy();
 
-        res.json({ ok: true });
+        res.json({
+            ok: true,
+            status: {
+                email: email.configured(),
+                dodo: Boolean(integ.get('integ.dodo.api_key') && integ.get('integ.dodo.webhook_secret') && (integ.get('integ.dodo.product_id') || integ.get('integ.dodo.monthly_product_id'))),
+                google: oauth.configured(),
+            },
+        });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }

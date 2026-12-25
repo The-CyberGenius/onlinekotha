@@ -10,7 +10,10 @@ function getBaseUrl() {
 }
 
 function getFrom() {
-    return integ.get('integ.email.email_from') || 'Kotha <noreply@kotha.app>';
+    const explicit = String(integ.get('integ.email.email_from') || '').trim();
+    if (explicit) return explicit;
+    const smtpUser = String(integ.get('integ.email.smtp_user') || '').trim();
+    return smtpUser ? `OnlineKotha <${smtpUser}>` : 'Kotha <noreply@kotha.app>';
 }
 
 // Build a fresh transporter from current config (DB or env). Cached until reset.
@@ -18,10 +21,15 @@ let cachedTransporter = null;
 let cachedFingerprint = null;
 
 function buildTransporter() {
-    const host = integ.get('integ.email.smtp_host');
-    const user = integ.get('integ.email.smtp_user');
-    const pass = integ.get('integ.email.smtp_pass');
+    const host = String(integ.get('integ.email.smtp_host') || '').trim();
+    const user = String(integ.get('integ.email.smtp_user') || '').trim();
+    let pass = String(integ.get('integ.email.smtp_pass') || '').trim();
     if (!host || !user || !pass) return null;
+
+    // Google displays 16-char App Passwords in space-separated 4-char blocks; normalize safely.
+    if (/gmail\.com$/i.test(host)) {
+        pass = pass.replace(/\s+/g, '');
+    }
 
     const port = Number(integ.get('integ.email.smtp_port') || 587);
     const secure = String(integ.get('integ.email.smtp_secure') || 'false') === 'true';
