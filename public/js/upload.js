@@ -1121,6 +1121,19 @@
         } catch (_) {}
     }
 
-    handleSharedFile();
-    setTimeout(handlePendingIndexedDBImport, 300);
+    // The upload module owns startup, rather than a timer racing the auth and sidebar scripts.
+    const startupParams = new URLSearchParams(location.search);
+    Promise.resolve(window.__AUTH_READY__).catch(() => {}).then(async () => {
+        if (startupParams.has('shared')) return handleSharedFile();
+        if (startupParams.get('handoff') === '1') {
+            await handlePendingIndexedDBImport();
+            // A missed local handoff should still allow the visitor to pick a file.
+            if (!uploading && modal.classList.contains('hidden')) openModal();
+            return;
+        }
+        if (startupParams.get('action') === 'import' && !startupParams.has('auth') &&
+            !startupParams.has('demo') && startupParams.get('chat') !== 'kotha_assistant') {
+            openModal();
+        }
+    });
 })();
