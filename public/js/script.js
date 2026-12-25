@@ -2815,9 +2815,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 </button>
 
                 <div class="empty-welcome">
-                    <img class="empty-welcome-logo" src="/img/logo.svg" alt="Kotha" width="52" height="52">
-                    <h2>Your memories.<br><em>A new way to explore.</em></h2>
-                    <p>Import a WhatsApp chat to search messages, create a Wrapped recap or continue with an AI simulation.</p>
+                    <div class="welcome-memory-art" aria-hidden="true">
+                        <img src="/img/memory-hero-v1-mobile.webp" alt="" width="640" height="480" loading="lazy" decoding="async">
+                        <div class="welcome-memory-logo"><img src="/img/logo.svg" alt="" width="42" height="42"></div>
+                    </div>
+                    <h2>Every conversation<br><em>holds a little story.</em></h2>
+                    <p>Bring your WhatsApp chat into Kotha. Rediscover the messages, create your Wrapped and explore AI replies inspired by your chat.</p>
                     <button id="empty-upload-btn" type="button" class="welcome-primary">
                         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
                         <span>Import my chat</span><span aria-hidden="true">→</span>

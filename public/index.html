@@ -53,14 +53,6 @@
         (function () {
             var saved = null;
             try { saved = localStorage.getItem('kotha_theme'); } catch (_) {}
-            // Start only the active artwork before the large inline stylesheet.
-            const art = document.createElement('link');
-            art.rel = 'preload';
-            art.as = 'image';
-            art.type = 'image/webp';
-            art.href = '/img/hero-scene-' + (saved === 'dark' ? 'dark' : 'light') + '.webp';
-            art.fetchPriority = 'high';
-            document.head.appendChild(art);
             if (saved === 'dark') {
                 document.documentElement.classList.add('dark');
                 document.documentElement.classList.remove('light');
@@ -3536,7 +3528,7 @@
     </style>
     <script src="/js/analytics.js" defer></script>
 
-    <link rel="stylesheet" href="/css/kotha.css?v=7">
+    <link rel="stylesheet" href="/css/kotha.css?v=8">
     <style>
         /* Landing typography. Keep the app previews in their original UI font. */
         :root { --type-display: 'Fraunces', Georgia, 'Times New Roman', serif; }
@@ -3596,7 +3588,7 @@
             .hero.sec .hero-cta-group .btn { flex-basis: 100%; }
         }
     </style>
-<link rel="stylesheet" href="/css/access.css?v=1">
+<link rel="stylesheet" href="/css/access.css?v=2">
     <script src="/js/access.js?v=1" defer></script>
 <link rel="stylesheet" href="/css/wrapped-cards.css?v=1">
     <script defer src="/js/wrapped-cards.js?v=2"></script>
@@ -3722,8 +3714,8 @@
             <div class="import-first">
                 <div class="import-first-copy">
                     <div class="letter-label">Your WhatsApp memories</div>
-                    <h1 class="letter-title">Your chat has a story.<br><em>Discover yours.</em></h1>
-                    <p class="letter-copy">What was the first message? When did you talk the most? Import your WhatsApp chat to uncover its story, make your personal Wrapped and explore context-aware AI conversations.</p>
+                    <h1 class="letter-title">Your chats are<br><em>memories too.</em></h1>
+                    <p class="letter-copy">The first hello. Late-night laughter. Little moments you almost forgot. Import your WhatsApp chat to rediscover its messages, create your Wrapped story and explore AI conversations inspired by it.</p>
                     <div class="hero-cta-group">
                         <a href="/app?action=import" id="hero-cta" data-journey-link data-import-source="hero" class="btn cta-primary hero-btn-main">Import my chat free →</a>
                         <a href="/app?action=demo" id="first-demo" data-journey-link class="btn hero-btn-secondary">Try a sample</a>
@@ -3735,9 +3727,27 @@
                         <a href="/whatsapp-wrapped#pick-export" id="guess-own">Free Chat Wrapped</a>
                     </div>
                     <div class="import-pro-teaser">
-                        <strong>One chat is just the beginning.</strong>
+                        <strong>Keep more of the moments that matter.</strong>
                         <p>Enjoy unlimited imports and AI conversations on Pro. <a href="#pricing" data-pro-link data-import-pro>Compare plans · $6/mo or $49 once →</a></p>
                     </div>
+                </div>
+                <figure class="memory-hero-visual">
+                    <picture>
+                        <source media="(max-width: 620px)" srcset="/img/memory-hero-v1-mobile.webp" type="image/webp">
+                        <img class="memory-hero-photo" src="/img/memory-hero-v1.webp" width="1200" height="900" alt="Illustrative photographs of friends laughing, a sunset, a handwritten letter envelope and a phone." fetchpriority="high" decoding="async">
+                    </picture>
+                    <div class="memory-hero-conversation" aria-label="Fictional sample messages">
+                        <div class="memory-sample-label">A little moment · example</div>
+                        <p>Remember that sunset? <span>♡</span></p>
+                        <p>Like it was yesterday.</p>
+                    </div>
+                </figure>
+            </div>
+            <div class="discovery-band">
+                <div class="discovery-intro">
+                    <h2>Look closer at<br><em>your story.</em></h2>
+                    <p>Every conversation has its own rhythm. Try the sample to see how Kotha turns a chat into memories, insights and new possibilities.</p>
+                    <a href="/app?action=import" data-journey-link data-import-source="discovery" class="discovery-cta">Explore my own chat →</a>
                 </div>
                 <div class="import-story" aria-label="Interactive example of the import experience">
                     <div class="import-story-heading">
@@ -3790,7 +3800,7 @@
             </div>
             <script>
                 (() => {
-                    const variant = 'discovery_first_v3';
+                    const variant = 'memory_hero_v4';
                     document.addEventListener('DOMContentLoaded', () => window.trackKothaEvent?.('moment_shown', { variant }), {once:true});
                     document.querySelectorAll('[data-import-source]').forEach(link => link.addEventListener('click', () => window.trackKothaEvent?.('hero_import', { variant, source: link.dataset.importSource })));
                     document.getElementById('first-demo').addEventListener('click', () => window.trackKothaEvent?.('hero_demo', { variant }));
