@@ -424,6 +424,46 @@
     // ─────────────────────────────────────────────
     let _starterSeq = 0;
     const _starterCache = {};
+    const starterPref = document.getElementById('starter-pref');
+    const prefKey = 'kotha_show_starters_v1';
+    let showStarters = false;
+    try { showStarters = localStorage.getItem(prefKey) === '1'; } catch (_) {}
+    const options = document.getElementById('sidebar-options');
+    const optionsBtn = document.getElementById('sidebar-options-btn');
+    function setOptions(open) {
+        options.hidden = !open;
+        optionsBtn.setAttribute('aria-expanded', String(open));
+    }
+    if (options && optionsBtn) {
+        optionsBtn.addEventListener('click', () => setOptions(options.hidden));
+        document.addEventListener('click', event => {
+            if (!options.hidden && !options.contains(event.target) && !optionsBtn.contains(event.target)) setOptions(false);
+        });
+        options.addEventListener('click', event => {
+            if (event.target.closest('button,a')) setOptions(false);
+        });
+        document.addEventListener('keydown', event => {
+            if (!options.hidden && event.key === 'Escape') {
+                setOptions(false);
+                optionsBtn.focus();
+            }
+        });
+    }
+    function setStarters(enabled, persist = true) {
+        showStarters = enabled;
+        if (starterPref) starterPref.checked = enabled;
+        if (persist) {
+            try { localStorage.setItem(prefKey, enabled ? '1' : '0'); } catch (_) {}
+        }
+        window.kothaRenderStarterChips(enabled ? window.currentChat : null);
+    }
+    if (starterPref) {
+        starterPref.checked = showStarters;
+        starterPref.addEventListener('change', () => setStarters(starterPref.checked));
+    }
+    window.addEventListener('storage', event => {
+        if (event.key === prefKey || event.key === null) setStarters(event.newValue === '1', false);
+    });
 
     function renderStarterButtons(container, prompts, labelText) {
         const bottomInput = document.getElementById('bottom-ai-input');
@@ -464,8 +504,9 @@
         dismiss.setAttribute('aria-label', 'Hide suggestions');
         dismiss.className = 'shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-black/5 dark:hover:bg-white/10 transition cursor-pointer text-xs';
         dismiss.innerHTML = '&times;';
-        dismiss.onclick = () => { container.classList.add('hidden'); };
+        dismiss.onclick = () => { setStarters(false); bottomInput?.focus({ preventScroll: true }); };
         container.appendChild(dismiss);
+        container.hidden = false;
 
         container.classList.remove('hidden');
     }
@@ -474,7 +515,8 @@
         if (chatFolder && window.currentChat && window.currentChat !== chatFolder) return;
         const container = document.getElementById('ai-starter-chips');
         const seq = ++_starterSeq;
-        if (!container || !chatFolder || chatFolder === '__global__') {
+        if (container) container.hidden = true;
+        if (!showStarters || !container || !chatFolder || chatFolder === '__global__') {
             if (container) {
                 container.innerHTML = '';
                 container.classList.add('hidden');
