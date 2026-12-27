@@ -100,8 +100,8 @@ document.addEventListener('DOMContentLoaded', () => {
         window.__AI_REMAINING__ = remaining;
         const label = document.getElementById('my-email-display');
         if (label && window.__IS_GUEST__ && Number.isFinite(remaining)) {
-            const leftCount = Math.max(0, remaining);
-            const totalLimit = limit || 5;
+            const totalLimit = (typeof limit === 'number' && limit > 0) ? limit : 5;
+            const leftCount = Math.max(0, Math.min(remaining, totalLimit));
             label.textContent = leftCount + '/' + totalLimit + ' preview left';
             label.title = leftCount + ' of ' + totalLimit + ' free preview replies left';
         }
@@ -547,13 +547,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const isDark = forceDark !== undefined ? forceDark : document.documentElement.classList.contains('dark');
         let hash = 0;
         for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
-        let color = '#';
-        for (let i = 0; i < 3; i++) {
-            let value = (hash >> (i * 8)) & 0xFF;
-            value = isDark ? (value % 100) + 155 : (value % 200) + 30;
-            color += ('00' + value.toString(16)).substr(-2);
-        }
-        return color;
+        // Curated warm-neutral & readable palette so sender names always pass contrast on both #fffdfc and #282425 bubbles
+        const lightPalette = ['#a13e27', '#8c3b56', '#7a4d2b', '#6d3f5e', '#944a2a', '#5f4b70'];
+        const darkPalette = ['#ffac80', '#f0a6ca', '#ffd098', '#e5b8ff', '#ffb899', '#d7c4ff'];
+        const list = isDark ? darkPalette : lightPalette;
+        return list[Math.abs(hash) % list.length];
     };
     window.getStringColor = getStringColor;
 
@@ -737,11 +735,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (t === 'image' || t === 'sticker') {
                 return `<div class="relative overflow-hidden rounded-xl border border-black/10 dark:border-white/10 bg-white/80 dark:bg-black/40 flex items-center justify-center w-[200px] max-w-full h-[200px] my-1"><img src="${fileUrl}" loading="lazy" class="w-full h-full object-contain rounded-lg cursor-zoom-in" onclick="if(window.openImageModal) window.openImageModal('${fileUrl}')" alt="${filename}"></div>`;
             } else if (t === 'video') {
-                return `<div class="my-1 border border-black/10 dark:border-white/10 rounded-xl overflow-hidden w-[240px] max-w-full"><video controls class="w-full h-auto max-h-[300px]"><source src="${fileUrl}"></video><a href="${fileUrl}" target="_blank" download class="block text-[10px] text-center bg-black/5 dark:bg-white/5 py-1 text-indigo-500 font-bold hover:underline">Download</a></div>`;
+                return `<div class="my-1 border border-black/10 dark:border-white/10 rounded-xl overflow-hidden w-[240px] max-w-full"><video controls class="w-full h-auto max-h-[300px]"><source src="${fileUrl}"></video><a href="${fileUrl}" target="_blank" download class="kotha-media-dl block text-[10px] text-center bg-black/5 dark:bg-white/5 py-1 font-bold hover:underline">Download</a></div>`;
             } else if (t === 'audio') {
                 return `<div class="my-1"><audio controls preload="metadata" class="h-10 w-64 max-w-full rounded-xl"><source src="${fileUrl}"></audio></div>`;
             } else {
-                return `<div class="flex items-center gap-2 p-2 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-lg my-1 max-w-xs"><div class="text-xs font-bold w-8 h-8 flex items-center justify-center bg-white dark:bg-gray-800 rounded">DOC</div><a href="${fileUrl}" target="_blank" download class="text-[11px] font-bold text-indigo-500 hover:underline truncate w-full">${filename}</a></div>`;
+                return `<div class="flex items-center gap-2 p-2 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-lg my-1 max-w-xs"><div class="text-xs font-bold w-8 h-8 flex items-center justify-center bg-white dark:bg-gray-800 rounded">DOC</div><a href="${fileUrl}" target="_blank" download class="kotha-media-dl text-[11px] font-bold hover:underline truncate w-full">${filename}</a></div>`;
             }
         });
         
@@ -788,13 +786,13 @@ document.addEventListener('DOMContentLoaded', () => {
                             <source src="${fileUrl}" type="${vmime}">
                             <source src="${fileUrl}">
                         </video>
-                        <a href="${fileUrl}" target="_blank" download style="display:none" class="block text-[11px] font-bold ${isMe ? 'opacity-70' : 'text-indigo-500'} hover:underline mt-1">⬇ Can't play — Download video</a>
+                        <a href="${fileUrl}" target="_blank" download style="display:none" class="kotha-media-dl block text-[11px] font-bold hover:underline mt-1">⬇ Can't play — Download video</a>
                         ` : `
                         <div class="w-64 max-w-full h-16 rounded-xl bg-black/30 flex items-center justify-center text-xs text-gray-400">
                             <span>📹 ${escapeHTML(msg.attachment.split('/').pop() || 'video')}</span>
                         </div>
                         `}
-                        <a href="${fileUrl}" target="_blank" download class="block text-[11px] font-bold ${isMe ? 'opacity-70' : 'text-indigo-500'} hover:underline mt-1">⬇ Download video</a>
+                        <a href="${fileUrl}" target="_blank" download class="kotha-media-dl block text-[11px] font-bold hover:underline mt-1">⬇ Download video</a>
                     </div>
                 `;
             } else if (msg.type === 'audio') {
@@ -816,7 +814,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <source src="${fileUrl}" type="${amime}">
                             <source src="${fileUrl}">
                         </audio>
-                        <a href="${fileUrl}" target="_blank" download class="block text-[10px] font-medium ${isMe ? 'opacity-70' : 'text-indigo-500'} hover:underline mt-1">⬇ Download audio</a>
+                        <a href="${fileUrl}" target="_blank" download class="kotha-media-dl block text-[10px] font-medium hover:underline mt-1">⬇ Download audio</a>
                     </div>
                 `;
             } else {
@@ -825,7 +823,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div class="w-10 h-10 ${isMe ? 'doc-icon-me' : 'doc-icon-them'} rounded-lg flex items-center justify-center font-bold text-xs">DOC</div>
                         <div class="overflow-hidden">
                             <p class="text-sm font-semibold truncate">${escapeHTML(msg.attachment)}</p>
-                            <a href="${fileUrl}" target="_blank" download class="text-xs font-bold uppercase hover:underline ${isMe ? 'opacity-70' : 'text-indigo-500'}">Download</a>
+                            <a href="${fileUrl}" target="_blank" download class="kotha-media-dl text-xs font-bold uppercase hover:underline">Download</a>
                         </div>
                     </div>
                 `;
@@ -853,7 +851,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const isVideo = /video/i.test(msg.text);
                 contentHtml = `
                     <div class="flex items-center gap-2 py-0.5">
-                        <div class="w-7 h-7 rounded-full ${isMissed ? 'bg-red-500/20 text-red-500' : 'bg-emerald-500/20 text-emerald-500'} flex items-center justify-center shrink-0">
+                        <div class="w-7 h-7 rounded-full ${isMissed ? 'bg-red-500/20 text-red-500' : 'kotha-call-badge'} flex items-center justify-center shrink-0">
                             ${isVideo ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>` : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`}
                         </div>
                         <div class="min-w-0">
@@ -887,7 +885,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     ${contentHtml}
                     <div style="color:var(${timeVar})" class="kotha-time-row text-[10px] flex items-center justify-end font-semibold mt-1 ml-auto select-none pt-0.5 ${isStickerOnly ? 'bg-black/50 text-white px-2 py-0.5 rounded-full backdrop-blur-sm' : ''}">
                         ${msg.time}
-                        ${isMe ? `<svg class="w-3.5 h-3.5 ml-1 text-blue-500" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>` : ''}
+                        ${isMe ? `<svg class="w-3.5 h-3.5 ml-1 opacity-75" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>` : ''}
                     </div>
                 </div>
             </div>
@@ -996,47 +994,55 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!myName && currentChat !== 'kotha_assistant' && currentChat !== '__global__') {
             return;
         }
+        if (mode === 'reset' && currentChat === 'kotha_assistant') {
+            if (Array.isArray(window._chatMsgCache?.['kotha_assistant'])) {
+                allMessages = window._chatMsgCache['kotha_assistant'];
+                displayedMessages = allMessages;
+            }
+            const aiC = document.getElementById('ai-chat-container');
+            if (aiC) aiC.innerHTML = '';
+        }
 
         if (mode === 'reset' && (startIndex === -1 || endIndex === -1 || startIndex >= endIndex || displayedMessages.length === 0)) {
             lastRenderedDate = '';
-            let icon = '🔍';
+            let iconSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
             let title = 'No messages found';
             let subtitle = 'No messages match your selected filter.';
 
             if (currentFilterType === 'links') {
-                icon = '🔗';
+                iconSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
                 title = 'No links found';
                 subtitle = 'None of the messages in this chat contain URLs or web links.';
             } else if (currentFilterType === 'media') {
-                icon = '📷';
+                iconSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
                 title = 'No media found';
                 subtitle = 'There are no photos, videos, or attachments in this chat.';
             } else if (currentFilterType === 'stickers') {
-                icon = '✨';
+                iconSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg>';
                 title = 'No stickers found';
                 subtitle = 'No stickers were shared in this conversation.';
             } else if (currentFilterType === 'bookmarks') {
-                icon = '⭐';
+                iconSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
                 title = 'No saved moments yet';
                 subtitle = 'Tap the star icon on any chat bubble to bookmark and view it here.';
             } else if (currentFilterDate) {
-                icon = '📅';
+                iconSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
                 title = 'No messages on this date';
                 subtitle = `No messages found on ${currentFilterDate}.`;
             }
 
             chatContainer.innerHTML = `
                 <div class="flex flex-col items-center justify-center py-16 px-4 text-center max-w-sm mx-auto animate-fade-in" style="min-height: 350px;">
-                    <div class="w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-500 dark:text-indigo-400 flex items-center justify-center text-3xl mb-3.5 shadow-sm border border-indigo-100 dark:border-indigo-900/50">
-                        ${icon}
+                    <div class="kotha-filter-empty-icon w-14 h-14 rounded-2xl flex items-center justify-center mb-3.5 shadow-sm">
+                        ${iconSvg}
                     </div>
-                    <h3 class="text-base font-bold text-gray-800 dark:text-gray-100 mb-1">
+                    <h3 class="text-base font-bold kotha-ink-text mb-1">
                         ${title}
                     </h3>
-                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-5 leading-relaxed max-w-xs">
+                    <p class="text-xs kotha-soft-text mb-5 leading-relaxed max-w-xs">
                         ${subtitle}
                     </p>
-                    <button type="button" onclick="if(window.clearChatFilters) window.clearChatFilters();" class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all active:scale-95 cursor-pointer">
+                    <button type="button" onclick="if(window.clearChatFilters) window.clearChatFilters();" class="kotha-action-btn inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl shadow-sm transition-all active:scale-95 cursor-pointer">
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
                         <span>Show All Messages</span>
                     </button>
@@ -1417,6 +1423,10 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const loadData = async (chatName) => {
+        // Remove sample floating banner whenever leaving sample chat cleanly
+        if (!chatName || (chatName !== window.__SAMPLE_CHAT_DATA__?.name && chatName !== 'sample_demo' && !String(chatName).includes('Sample Chat'))) {
+            document.getElementById('sample-demo-floating-banner')?.remove();
+        }
         // Mark messages for this chat as still loading and clear previous chat immediately to avoid stale flashes
         window.kothaChatLoading = true;
         document.querySelectorAll('[data-open-memories]').forEach(b=>b.hidden=true);
@@ -1617,7 +1627,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 window._chatMetaCache['kotha_assistant'].isGroup = false;
 
                 if (headerName) {
-                    headerName.innerHTML = `Kotha Assistant <span class="text-[11px] font-normal text-emerald-500 block -mt-0.5">Online · Official Guide</span>`;
+                    headerName.innerHTML = `Kotha Assistant <span class="text-[11px] font-medium block -mt-0.5 kotha-accent-text">Online · Official Guide</span>`;
                 }
                 if (headerAvatar) {
                     headerAvatar.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>`;
@@ -1734,7 +1744,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (otherPersonName) {
                         headerAvatar.innerText = firstUnicodeChar(otherPersonName);
                         headerAvatar.style.background = '';
-                        headerAvatar.className = 'w-10 h-10 rounded-full flex items-center justify-center font-bold text-white shadow-sm bg-gradient-to-br from-emerald-400 to-teal-500 text-sm';
+                        headerAvatar.className = 'w-9 h-9 md:w-10 md:h-10 rounded-full flex items-center justify-center font-bold text-white shadow-sm text-sm';
                         if (sidebarAvatar) sidebarAvatar.innerText = 'C';
                     }
                 }
@@ -1747,18 +1757,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 renderChatList(loadedChats, currentChat);
 
-                // Animate bottom input placeholder typewriter effect
+                // Animate bottom input placeholder concisely so it never truncates on 360px phones
                 const bottomAiInput = document.getElementById('bottom-ai-input');
                 if (bottomAiInput) {
                     const placeholderTarget = isGroupChat ? 'Group Chat' : otherPersonName;
-                    animatePlaceholder(bottomAiInput, `AI simulation: ${placeholderTarget}…`);
+                    animatePlaceholder(bottomAiInput, `Message ${placeholderTarget}…`);
                 }
 
-                statsInfo.innerHTML = `Loaded <span class="font-bold text-blue-600 dark:text-blue-400">${allMessages.length.toLocaleString()}</span> messages dynamically.`;
+                statsInfo.innerHTML = `Loaded <span class="font-bold kotha-accent-text">${allMessages.length.toLocaleString()}</span> messages dynamically.`;
 
                 // Use module-level activeSenderFilter (avoid local variable shadowing!)
                 activeSenderFilter = null;
                 const senderBtns = [];
+                const smartSendersWrap = document.getElementById('smart-filter-senders');
+                if (smartSendersWrap) {
+                    smartSendersWrap.innerHTML = '';
+                    smartSendersWrap.classList.add('hidden');
+                }
                 const effectiveSenders = senders.length > 0
                     ? senders
                     : [[otherPersonName || actualGroupName || chatContactName || 'Messages', totalMessages]];
@@ -1779,7 +1794,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                         </svg>
-                        <span class="text-gray-500 dark:text-gray-400 uppercase tracking-wider font-bold kotha-member-title" style="font-size: 10px; font-weight: 700; letter-spacing: 0.05em;">Members (${effectiveSenders.length})</span>
+                        <span class="uppercase tracking-wider font-bold kotha-member-title" style="font-size: 10px; font-weight: 700; letter-spacing: 0.05em;">Members (${effectiveSenders.length})</span>
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="text-gray-400 transition-transform duration-200" id="participant-chevron">
                             <path d="M6 9l6 6 6-6"></path>
                         </svg>
@@ -1794,7 +1809,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const topSenders = effectiveSenders.slice(0, 3);
                     topSenders.forEach(([sName]) => {
                         const av = document.createElement('div');
-                        av.className = 'w-4 h-4 rounded-full bg-slate-700 dark:bg-emerald-700 text-white flex items-center justify-center font-semibold border border-white dark:border-[#111b21]';
+                        av.className = 'w-4 h-4 rounded-full kotha-mini-avatar flex items-center justify-center font-semibold border border-white dark:border-[#231f20]';
                         av.style.fontSize = '8px';
                         av.innerText = firstUnicodeChar(sName);
                         avatarsWrap.appendChild(av);
@@ -1803,10 +1818,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     rightCol.appendChild(avatarsWrap);
                     
                     const countSpan = document.createElement('span');
-                    countSpan.className = 'font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded leading-none flex items-center gap-1 kotha-member-badge';
+                    countSpan.className = 'font-medium px-1.5 py-0.5 rounded leading-none flex items-center gap-1 kotha-member-badge';
                     countSpan.style.fontSize = '10px';
                     const formatNum = n => n > 9999 ? (n/1000).toFixed(1) + 'k' : n.toLocaleString();
-                    countSpan.innerHTML = `<span class="tabular-nums">${formatNum(totalMessages)} msgs</span><span class="text-gray-400" style="font-size: 8px;">&gt;</span>`;
+                    countSpan.innerHTML = `<span class="tabular-nums">${formatNum(totalMessages)} msgs</span><span class="opacity-70" style="font-size: 8px;">&gt;</span>`;
                     rightCol.appendChild(countSpan);
 
                     headerRow.appendChild(leftCol);
@@ -1836,10 +1851,10 @@ document.addEventListener('DOMContentLoaded', () => {
                             <span class="kotha-member-stat-val text-[11.5px] font-semibold text-slate-800 dark:text-slate-100 mt-0.5 leading-tight tabular-nums">${formatNum(mediaCount)}</span>
                         </div>
                         <div class="flex flex-col items-center justify-center py-1 px-1 rounded-lg bg-black/[0.03] dark:bg-white/[0.04]">
-                            <div class="flex items-center gap-1 text-[9.5px] font-medium text-emerald-700 dark:text-emerald-400">
+                            <div class="flex items-center gap-1 text-[9.5px] font-medium kotha-accent-text">
                                 <span>Total</span>
                             </div>
-                            <span class="kotha-member-stat-val text-[11.5px] font-semibold text-slate-800 dark:text-slate-100 mt-0.5 leading-tight tabular-nums">${formatNum(totalMessages)}</span>
+                            <span class="kotha-member-stat-val text-[11.5px] font-semibold mt-0.5 leading-tight tabular-nums">${formatNum(totalMessages)}</span>
                         </div>
                     `;
                     expandedContent.appendChild(statsStrip);
@@ -1858,65 +1873,66 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (chev) chev.style.transform = isExpanded ? 'rotate(180deg)' : '';
                     };
 
+                    window.kothaSyncSenderFilterUI = () => {
+                        document.querySelectorAll('.kotha-member-chip').forEach(b => {
+                            const bName = b.getAttribute('data-sender-name');
+                            b.classList.toggle('is-active', Boolean(activeSenderFilter && bName === activeSenderFilter));
+                            b.classList.toggle('is-muted', Boolean(activeSenderFilter && bName !== activeSenderFilter));
+                        });
+                        if (smartSendersWrap) {
+                            smartSendersWrap.querySelectorAll('[data-sender-filter]').forEach(btn => {
+                                const targetSender = btn.getAttribute('data-sender-filter');
+                                const isSel = targetSender ? (activeSenderFilter === targetSender) : !activeSenderFilter;
+                                btn.classList.toggle('active', isSel);
+                            });
+                        }
+                    };
+
+                    const applySenderSelection = (sName) => {
+                        activeSenderFilter = (!sName || activeSenderFilter === sName) ? null : sName;
+                        window.kothaSyncSenderFilterUI();
+                        if (typeof window.setChatFilter === 'function') {
+                            window.setChatFilter(currentFilterType, currentFilterDate);
+                        }
+                        toggleSidebar(false);
+                    };
+
                     effectiveSenders.slice(0, 6).forEach(([sName, count]) => {
                         if (!sName) return;
                         const btn = document.createElement('button');
-                        const defaultClass = 'bg-white dark:bg-[#1a252d] border border-gray-200 dark:border-gray-700/80 rounded-full px-2.5 py-1 font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 active:scale-95 kotha-member-chip';
-                        const activeClass = 'bg-gray-900 dark:bg-emerald-700 border border-gray-900 dark:border-emerald-600 rounded-full px-2.5 py-1 font-medium text-white transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 active:scale-95 kotha-member-chip';
-                        
-                        btn.className = defaultClass;
-                        btn.style.fontSize = '10px';
+                        btn.type = 'button';
+                        btn.setAttribute('data-sender-filter', sName);
+                        btn.setAttribute('data-sender-name', sName);
+                        btn.className = 'kotha-member-chip rounded-full px-2.5 py-1 font-medium border transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 active:scale-95';
+                        btn.style.fontSize = '10.5px';
                         const formatCount = count > 9999 ? (count/1000).toFixed(1) + 'k' : count.toLocaleString();
-                        btn.innerHTML = `<div class="w-3.5 h-3.5 rounded-full bg-slate-700 dark:bg-emerald-700 text-white flex items-center justify-center font-semibold text-[7.5px] shrink-0">${escapeHTML(firstUnicodeChar(sName))}</div> <span class="font-medium text-[10.5px] leading-none max-w-[95px] truncate">${escapeHTML(sName)}</span> <span class="opacity-60 text-[8.5px] font-medium ml-0.5 leading-none tabular-nums">${formatCount}</span>`;
-                        
-                        btn.onclick = () => {
-                            if (activeSenderFilter === sName) {
-                                // Toggle OFF
-                                activeSenderFilter = null;
-                                displayedMessages = [...allMessages];
-                                senderBtns.forEach(b => {
-                                    b.className = defaultClass;
-                                    b.style.fontSize = '10.5px';
-                                    const avDiv = b.querySelector('div');
-                                    if (avDiv) {
-                                        avDiv.className = 'w-3.5 h-3.5 rounded-full bg-slate-700 dark:bg-emerald-700 text-white flex items-center justify-center font-semibold';
-                                        avDiv.style.fontSize = '7.5px';
-                                    }
-                                });
-                                statsInfo.innerHTML = `Showing all <span class="font-semibold text-emerald-700 dark:text-emerald-400">${allMessages.length.toLocaleString()}</span> messages.`;
-                            } else {
-                                // Toggle ON
-                                activeSenderFilter = sName;
-                                displayedMessages = allMessages.filter(msg => msg.sender === sName);
-                                senderBtns.forEach(b => {
-                                    b.className = defaultClass + ' opacity-50';
-                                    b.style.fontSize = '10.5px';
-                                    const avDiv = b.querySelector('div');
-                                    if (avDiv) {
-                                        avDiv.className = 'w-3.5 h-3.5 rounded-full bg-slate-700 dark:bg-emerald-700 text-white flex items-center justify-center font-semibold';
-                                        avDiv.style.fontSize = '7.5px';
-                                    }
-                                });
-                                btn.className = activeClass;
-                                btn.style.fontSize = '10.5px';
-                                const avDiv = btn.querySelector('div');
-                                if (avDiv) {
-                                    avDiv.className = 'w-3.5 h-3.5 rounded-full bg-white text-gray-900 flex items-center justify-center font-semibold';
-                                    avDiv.style.fontSize = '7.5px';
-                                }
-                                statsInfo.innerHTML = `Showing <span class="font-bold text-indigo-600 dark:text-indigo-400">${displayedMessages.length.toLocaleString()}</span> msgs by ${escapeHTML(sName)}.`;
-                            }
-                            const end = displayedMessages.length;
-                            const start = Math.max(0, end - CHUNK_SIZE);
-                            renderChats(start, end, 'reset');
-                            snapChatToBottom();
-                            requestAnimationFrame(snapChatToBottom);
-                            setTimeout(snapChatToBottom, 80);
-                            toggleSidebar(false);
-                        };
+                        btn.innerHTML = `<div class="kotha-mini-avatar w-3.5 h-3.5 rounded-full flex items-center justify-center font-semibold text-[7.5px] shrink-0">${escapeHTML(firstUnicodeChar(sName))}</div> <span class="font-medium text-[10.5px] leading-none max-w-[95px] truncate">${escapeHTML(sName)}</span> <span class="opacity-65 text-[8.5px] font-medium ml-0.5 leading-none tabular-nums">${formatCount}</span>`;
+                        btn.onclick = () => applySenderSelection(sName);
                         senderBtns.push(btn);
                         filterWrap.appendChild(btn);
                     });
+
+                    if (smartSendersWrap && effectiveSenders.length > 1) {
+                        smartSendersWrap.classList.remove('hidden');
+                        const allChip = document.createElement('button');
+                        allChip.type = 'button';
+                        allChip.setAttribute('data-sender-filter', '');
+                        allChip.className = 'sidebar-sender-btn active px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer whitespace-nowrap';
+                        allChip.textContent = 'All people';
+                        allChip.onclick = () => applySenderSelection(null);
+                        smartSendersWrap.appendChild(allChip);
+
+                        effectiveSenders.slice(0, 6).forEach(([sName]) => {
+                            if (!sName) return;
+                            const sChip = document.createElement('button');
+                            sChip.type = 'button';
+                            sChip.setAttribute('data-sender-filter', sName);
+                            sChip.className = 'sidebar-sender-btn px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer whitespace-nowrap';
+                            sChip.textContent = sName;
+                            sChip.onclick = () => applySenderSelection(sName);
+                            smartSendersWrap.appendChild(sChip);
+                        });
+                    }
                 }
 
                 // Update and initialize smart filters (cached per chat for 0ms repeat opens on huge chats)
@@ -2013,29 +2029,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     // Update bottom bar Media button
                     const isMedia = (currentFilterType === 'media');
-                    [document.getElementById('btn-media'), document.getElementById('btn-media-2')].forEach(btn => {
+                    [document.getElementById('btn-media'), document.getElementById('btn-media-2'), document.querySelector('.qa-btn[data-target="btn-media"]')].forEach(btn => {
                         if (!btn) return;
-                        if (isMedia) {
-                            btn.classList.add('text-indigo-600', 'dark:text-indigo-400', 'bg-indigo-50', 'dark:bg-indigo-900/30');
-                            btn.classList.remove('text-gray-500', 'dark:text-gray-400');
-                        } else {
-                            btn.classList.remove('text-indigo-600', 'dark:text-indigo-400', 'bg-indigo-50', 'dark:bg-indigo-900/30');
-                            btn.classList.add('text-gray-500', 'dark:text-gray-400');
-                        }
+                        btn.classList.toggle('kotha-qa-active', isMedia);
                     });
 
+                    if (typeof window.kothaSyncSenderFilterUI === 'function') window.kothaSyncSenderFilterUI();
+
                     const hasActiveFilter = (currentFilterType !== 'all' || !!currentFilterDate || !!activeSenderFilter);
-                    const resetBtn = document.getElementById('reset-filters');
-                    if (resetBtn) {
-                        if (hasActiveFilter) resetBtn.classList.remove('hidden');
-                        else resetBtn.classList.add('hidden');
-                    }
+                    [document.getElementById('reset-filters'), document.getElementById('mobile-filter-reset')].forEach(resetBtn => {
+                        if (resetBtn) resetBtn.classList.toggle('hidden', !hasActiveFilter);
+                    });
 
                     // Tint mobile bottom Filter icon when a filter is active
                     const qaFilterBtn = document.querySelector('.qa-btn[data-target="btn-filters-toggle"]');
                     if (qaFilterBtn) {
-                        qaFilterBtn.classList.toggle('text-amber-600', hasActiveFilter);
-                        qaFilterBtn.classList.toggle('dark:text-amber-400', hasActiveFilter);
+                        qaFilterBtn.classList.toggle('kotha-qa-active', hasActiveFilter);
                     }
 
                     const bookmarkedSet = currentFilterType === 'bookmarks' ? getBookmarkedIds(currentChat) : null;
@@ -2092,13 +2101,13 @@ document.addEventListener('DOMContentLoaded', () => {
                             renderChats(start, end, 'reset');
                             snapChatToBottom();
                             setTimeout(snapChatToBottom, 80);
-                            statsInfo.innerHTML = `Showing <span class="font-bold text-indigo-600 dark:text-indigo-400">${displayedMessages.length.toLocaleString()}</span> ${currentFilterType === 'all' ? 'messages' : currentFilterType}.`;
+                            statsInfo.innerHTML = `Showing <span class="font-bold kotha-accent-text">${displayedMessages.length.toLocaleString()}</span> ${displayedMessages.length === 1 && currentFilterType === 'all' ? 'message' : (currentFilterType === 'all' ? 'messages' : currentFilterType)}.`;
                         } else {
                             renderChats(-1, -1, 'reset');
-                            statsInfo.innerHTML = `Showing <span class="font-bold text-indigo-600 dark:text-indigo-400">0</span> messages.`;
+                            statsInfo.innerHTML = `Showing <span class="font-bold kotha-accent-text">0</span> messages.`;
                         }
                     } else if (statsInfo) {
-                        statsInfo.innerHTML = `Showing <span class="font-bold text-indigo-600 dark:text-indigo-400">${displayedMessages.length.toLocaleString()}</span> ${currentFilterType === 'all' ? 'messages' : currentFilterType}.`;
+                        statsInfo.innerHTML = `Showing <span class="font-bold kotha-accent-text">${displayedMessages.length.toLocaleString()}</span> ${displayedMessages.length === 1 && currentFilterType === 'all' ? 'message' : (currentFilterType === 'all' ? 'messages' : currentFilterType)}.`;
                     }
 
                     if (typeof window.closeMobileFilterModal === 'function') {
@@ -2110,16 +2119,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     currentFilterType = 'all';
                     currentFilterDate = null;
                     activeSenderFilter = null;
-                    const defaultChipClass = 'bg-white dark:bg-[#1a252d] border border-gray-200 dark:border-gray-700/80 rounded-full px-2.5 py-1 font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition whitespace-nowrap cursor-pointer flex items-center gap-1.5 shadow-2xs active:scale-95 kotha-member-chip';
-                    document.querySelectorAll('.kotha-member-chip').forEach(b => {
-                        b.className = defaultChipClass;
-                        b.style.fontSize = '10.5px';
-                        const avDiv = b.querySelector('div');
-                        if (avDiv) {
-                            avDiv.className = 'w-3.5 h-3.5 rounded-full bg-slate-700 dark:bg-emerald-700 text-white flex items-center justify-center font-semibold';
-                            avDiv.style.fontSize = '7.5px';
-                        }
-                    });
+                    if (typeof window.kothaSyncSenderFilterUI === 'function') window.kothaSyncSenderFilterUI();
                     const dateInput = document.getElementById('filter-date-input');
                     if (dateInput) dateInput.value = '';
                     window.setChatFilter('all', null, opts);
@@ -2128,6 +2128,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 const resetFiltersBtn = document.getElementById('reset-filters');
                 if (resetFiltersBtn) {
                     resetFiltersBtn.onclick = () => window.clearChatFilters();
+                }
+                const mobileResetBtn = document.getElementById('mobile-filter-reset');
+                if (mobileResetBtn) {
+                    mobileResetBtn.onclick = () => window.clearChatFilters();
                 }
 
                 // Jump to date handler (exact day match + nearest available date fallback)
@@ -2205,10 +2209,10 @@ document.addEventListener('DOMContentLoaded', () => {
                             _jumpTimer1 = setTimeout(alignDateJump, 90);
                             _jumpTimer2 = setTimeout(alignDateJump, 280);
                             if (targetIdx !== -1) {
-                                statsInfo.innerHTML = `Jumped to <span class="font-bold text-indigo-600 dark:text-indigo-400">${val}</span>.`;
+                                statsInfo.innerHTML = `Jumped to <span class="font-bold kotha-accent-text">${val}</span>.`;
                             } else {
                                 const nearestLabel = targetMsg.date || val;
-                                statsInfo.innerHTML = `Closest match on <span class="font-bold text-indigo-600 dark:text-indigo-400">${escapeHTML(nearestLabel)}</span>.`;
+                                statsInfo.innerHTML = `Closest match on <span class="font-bold kotha-accent-text">${escapeHTML(nearestLabel)}</span>.`;
                                 if (window.kothaToast) window.kothaToast(`No msgs on ${val} — jumped to nearest (${nearestLabel})`);
                             }
                             if (typeof window.closeMobileFilterModal === 'function') window.closeMobileFilterModal();
@@ -2346,22 +2350,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 <!-- Cute Title -->
                 <div class="kotha-cute-title">Import your first chat</div>
 
-                <!-- Description -->
+                <!-- Clean Promo Badges -->
                 <p class="kotha-cute-desc">
-                    Import chat (<strong style="color:#6366f1;">.zip</strong> or <strong style="color:#6366f1;">.txt</strong>) to search, make Wrapped cards and explore AI
+                    Import chat (<strong class="kotha-accent-text">.zip</strong> or <strong class="kotha-accent-text">.txt</strong>) to search, make Wrapped cards and explore AI
                 </p>
 
-                <!-- Cute Pill Badges -->
                 <div class="kotha-cute-badges-row">
-                    <span class="kotha-cute-pill kotha-cute-pill-private">
-                        <span>🔒</span> Searchable
-                    </span>
-                    <span class="kotha-cute-pill kotha-cute-pill-ai">
-                        <span>✨</span> Smart AI
-                    </span>
-                    <span class="kotha-cute-pill kotha-cute-pill-free">
-                        <span>💖</span> Free
-                    </span>
+                    <span class="kotha-cute-pill">Searchable</span>
+                    <span class="kotha-cute-pill">Smart AI</span>
+                    <span class="kotha-cute-pill">Free</span>
                 </div>
 
                 <!-- PROMINENT UPLOAD BUTTON (INDUSTRY STANDARD) -->
@@ -2426,13 +2423,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
             let subTextHtml = '';
             if (isActive) {
-                subTextHtml = '<span class="text-indigo-500 dark:text-indigo-400 font-medium">● Active</span>';
+                subTextHtml = '<span class="kotha-accent-text font-semibold">● Active</span>';
             } else if (lastMsg) {
                 subTextHtml = `<span class="truncate">${escapeHTML(lastMsg)}</span>`;
             } else if (msgCount) {
                 const countNum = Number(msgCount);
-                const countStr = countNum > 999 ? (countNum / 1000).toFixed(1) + 'k messages' : countNum + ' messages';
-                subTextHtml = `<span class="text-gray-400 dark:text-gray-500">${countStr}</span>`;
+                const countStr = countNum === 1 ? '1 message' : (countNum > 999 ? (countNum / 1000).toFixed(1) + 'k messages' : countNum + ' messages');
+                subTextHtml = `<span class="kotha-soft-text">${countStr}</span>`;
             } else {
                 subTextHtml = '<span>Tap to open</span>';
             }
@@ -2442,7 +2439,7 @@ document.addEventListener('DOMContentLoaded', () => {
             item.dataset.chat = chat;
             item.innerHTML = `
                 ${isAssistant
-                    ? `<div class="w-9 h-9 rounded-xl bg-emerald-700 flex items-center justify-center text-white shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>`
+                    ? `<div class="w-9 h-9 rounded-xl kotha-assistant-avatar flex items-center justify-center shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>`
                     : `<div class="w-9 h-9 rounded-full bg-gradient-to-br ${colorClass} flex items-center justify-center text-white font-bold text-[14px] shadow-sm shrink-0">${initial}</div>`
                 }
                 <div class="min-w-0 flex-1 pb-0.5">
@@ -2829,6 +2826,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function showEmptyState() {
+        document.getElementById('sample-demo-floating-banner')?.remove();
         document.querySelectorAll('[data-open-memories]').forEach(b=>b.hidden=true);
         // If the user is currently viewing a DM, do not show the WhatsApp empty state
         if (window.location.hash && window.location.hash.startsWith('#chat-')) return;
@@ -2841,12 +2839,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.getElementById('chat-container');
         if (!container) return;
 
-        // Hide header and bottom input robustly
+        // Hide header, bottom input, and mobile bottom toolbar robustly on empty state
         const header = document.getElementById('chat-header-bar');
         const footer = document.getElementById('bottom-ai-bar');
         const filterBar = document.getElementById('filter-buttons-container');
+        const mobileNav = document.getElementById('mobile-bottom-nav');
         if (header) header.style.display = 'none';
         if (footer) footer.style.display = 'none';
+        if (mobileNav) mobileNav.style.display = 'none';
         if (filterBar) filterBar.classList.add('hidden');
         
         // Hide participants
@@ -2952,11 +2952,13 @@ document.addEventListener('DOMContentLoaded', () => {
             closeSidebarBtn.classList.add('flex');
         }
         
-        // Show header and bottom input again
+        // Show header, bottom input, and mobile bottom toolbar again
         const header = document.getElementById('chat-header-bar');
         const footer = document.getElementById('bottom-ai-bar');
+        const mobileNav = document.getElementById('mobile-bottom-nav');
         if (header) header.style.display = 'flex';
         if (footer) footer.style.display = 'block';
+        if (mobileNav) mobileNav.style.display = '';
         
         // Re-enable scroll with inline style (matches how showEmptyState locks it)
         const scrollArea = document.getElementById('chat-scroll-area');
@@ -2999,10 +3001,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!document.getElementById('sample-demo-floating-banner')) {
             const banner = document.createElement('div');
             banner.id = 'sample-demo-floating-banner';
-            banner.className = 'w-full bg-zinc-900 dark:bg-[#182229] text-zinc-100 text-[12px] font-medium py-1.5 px-3 text-center flex items-center justify-center gap-2.5 border-b border-black/10 dark:border-white/10 relative z-40';
+            banner.className = 'w-full text-[12px] font-medium py-1.5 px-3 text-center flex items-center justify-center gap-2.5 border-b relative z-40';
             banner.innerHTML = `
-                <span class="text-zinc-300">Sample conversation: <strong class="font-semibold text-white">Sarah &amp; Alex</strong></span>
-                <button type="button" data-action="open-upload" onclick="if(typeof window.openUploadModal === 'function') { window.openUploadModal(); } else { document.getElementById('open-upload-btn')?.click(); }" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-2.5 py-0.5 rounded-md text-[11px] transition cursor-pointer">
+                <span>Sample conversation: <strong class="font-semibold">Sarah &amp; Alex</strong></span>
+                <button type="button" data-action="open-upload" onclick="if(typeof window.openUploadModal === 'function') { window.openUploadModal(); } else { document.getElementById('open-upload-btn')?.click(); }" class="font-semibold px-3 py-1 rounded-lg text-[11px] transition cursor-pointer">
                     Upload Your Chat
                 </button>
             `;
@@ -3673,7 +3675,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (askAiBtn) askAiBtn.classList.remove('hidden');
         if (clearGlobalChatBtn) clearGlobalChatBtn.classList.add('hidden');
         if (bottomAiInput) {
-            animatePlaceholder(bottomAiInput, `AI simulation: ${otherPersonName}…`);
+            animatePlaceholder(bottomAiInput, `Message ${otherPersonName}…`);
         }
         // Restore header to current chat's contact name
         if (headerName && otherPersonName) headerName.innerText = otherPersonName;
@@ -3866,6 +3868,15 @@ document.addEventListener('DOMContentLoaded', () => {
     analyticsModal.addEventListener('click', (e) => {
         if (e.target === analyticsModal) closeAnModal();
     });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (analyticsModal && !analyticsModal.classList.contains('hidden')) closeAnModal();
+            const fm = document.getElementById('mobile-filter-modal');
+            if (fm && !fm.classList.contains('hidden') && typeof window.closeMobileFilterModal === 'function') {
+                window.closeMobileFilterModal();
+            }
+        }
+    });
 
     const openAnalyticsModal = () => {
         if (!allMessages || allMessages.length === 0) {
@@ -3910,10 +3921,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const maxTotal = Math.max(1, totalMsgs);
         sortedContributors.forEach(([sName, count], idx) => {
             const pct = Math.round((count / maxTotal) * 100);
-            const colors = ['text-indigo-400 bg-indigo-500/10', 'text-pink-400 bg-pink-500/10', 'text-emerald-400 bg-emerald-500/10'];
-            const barColors = ['bg-indigo-500', 'bg-pink-500', 'bg-emerald-500'];
-            const cClass = colors[idx] || 'text-teal-400 bg-teal-500/10';
-            const bColor = barColors[idx] || 'bg-teal-500';
+            const warmColors = [
+                'text-[#ffac80] bg-[#ffac80]/15',
+                'text-[#f0a6ca] bg-[#f0a6ca]/15',
+                'text-[#ffd098] bg-[#ffd098]/15',
+                'text-[#e7b99b] bg-[#e7b99b]/15'
+            ];
+            const barStyles = [
+                'background:#ffac80',
+                'background:#f0a6ca',
+                'background:#ffd098',
+                'background:#e7b99b'
+            ];
+            const cClass = warmColors[idx] || warmColors[3];
+            const bStyle = barStyles[idx] || barStyles[3];
 
             contributorsHtml += `
                 <div>
@@ -3921,8 +3942,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span class="font-bold text-white/90 truncate max-w-[180px]">${escapeHTML(sName)}</span>
                         <span class="font-extrabold ${cClass} px-2 py-0.5 rounded text-[10px]">${count.toLocaleString()} (${pct}%)</span>
                     </div>
-                    <div class="w-full h-1.5 rounded-full bg-white/5 overflow-hidden">
-                        <div class="h-full ${bColor} rounded-full" style="width: ${pct}%"></div>
+                    <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                        <div class="h-full rounded-full" style="width: ${pct}%; ${bStyle}"></div>
                     </div>
                 </div>
             `;
@@ -4127,7 +4148,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderChatList(loadedChats, currentChat);
             }
             if (statsInfo && allMessages && allMessages.length > 0) {
-                statsInfo.innerHTML = `Loaded <span class="font-bold text-blue-600 dark:text-blue-400">${allMessages.length.toLocaleString()}</span> messages dynamically.`;
+                statsInfo.innerHTML = `Loaded <span class="font-bold kotha-accent-text">${allMessages.length.toLocaleString()}</span> messages dynamically.`;
             }
             return;
         }
@@ -4152,7 +4173,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (statsInfo) {
-            statsInfo.innerHTML = `Found <span class="font-bold text-indigo-600 dark:text-indigo-400">${filteredMsgs.length.toLocaleString()}</span> message matches.`;
+            statsInfo.innerHTML = `Found <span class="font-bold kotha-accent-text">${filteredMsgs.length.toLocaleString()}</span> message matches.`;
         }
 
         if (resultsList) {
@@ -4299,7 +4320,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const bubble = targetEl.firstElementChild;
                 if (bubble) {
                     bubble.style.transition = 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
-                    bubble.style.boxShadow = '0 0 0 3.5px #6366f1, 0 10px 28px -4px rgba(99, 102, 241, 0.45)';
+                    bubble.style.boxShadow = '0 0 0 3px var(--brand-accent, #a13e27), 0 10px 24px -4px rgba(161, 62, 39, 0.35)';
                     bubble.style.transform = 'scale(1.025)';
                     bubble.classList.add('search-result-flash');
 
@@ -4975,11 +4996,17 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
         if (typeof window.updateFilterCounts === 'function') window.updateFilterCounts();
-        // Sync active button state inside smartFilters cleanly before showing
+        // Sync active button, sender, and reset pill state inside smartFilters cleanly before showing
         smartFilters.querySelectorAll('.sidebar-filter-btn').forEach(btn => {
             const bType = btn.getAttribute('data-type');
             btn.classList.toggle('active', bType === currentFilterType);
         });
+        if (typeof window.kothaSyncSenderFilterUI === 'function') window.kothaSyncSenderFilterUI();
+        const mobResetBtn = document.getElementById('mobile-filter-reset');
+        if (mobResetBtn) {
+            const hasActiveFilter = (currentFilterType !== 'all' || !!currentFilterDate || !!activeSenderFilter);
+            mobResetBtn.classList.toggle('hidden', !hasActiveFilter);
+        }
         smartFilters.classList.remove('hidden');
         smartFilters.style.display = 'block';
         filterContent.innerHTML = '';
@@ -5137,7 +5164,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const safeSender = safeEscape(msg.sender || 'User');
                     const safeDate = safeEscape(msg.date || '');
                     const safeTime = safeEscape(msg.time || '');
-                    const senderColor = (typeof getStringColor === 'function') ? getStringColor(msg.sender || 'User') : '#6366f1';
+                    const senderColor = (typeof getStringColor === 'function') ? getStringColor(msg.sender || 'User') : 'var(--brand-accent)';
 
                     resultsHtml += `
                         <div class="search-result-card" onclick="window.selectSearchResult('${safeId}')" style="cursor: pointer;">

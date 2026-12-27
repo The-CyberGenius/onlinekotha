@@ -200,7 +200,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             if ('serviceWorker' in navigator) {
                 // Claim open tabs without interrupting a chat, upload or first visit.
-                navigator.serviceWorker.register('/sw.js?v=114').catch(() => {});
+                navigator.serviceWorker.register('/sw.js?v=115').catch(() => {});
             }
         });
     </script>
@@ -303,8 +303,8 @@
             max-width: 100%;
         }
 
-        .theme-transition * {
-            transition: background-color .35s ease, color .35s ease, border-color .35s ease !important;
+        .theme-transition body {
+            transition: background-color .16s ease;
         }
 
         .sr-only {
@@ -3487,21 +3487,24 @@
         /* ── Mobile Drawer ── */
         .mobile-drawer {
             position: fixed;
-            top: 66px;
+            top: 68px;
             left: 10px;
             right: 10px;
-            background: #ffffff;
-            border: 1px solid rgba(15, 23, 42, 0.12);
+            background: var(--surface, #fffdfc);
+            color: var(--ink, #2c2532);
+            border: 1px solid var(--brand-border, rgba(72, 48, 90, 0.2));
             border-radius: 22px;
-            padding: 18px 22px;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
-            z-index: 1002;
-            animation: drawerSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            padding: 16px 20px;
+            box-shadow: 0 24px 60px rgba(24, 15, 22, 0.24);
+            z-index: 10050;
+            isolation: isolate;
+            animation: drawerSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         html.dark .mobile-drawer {
-            background: #0f111c;
-            border-color: rgba(255, 255, 255, 0.15);
-            box-shadow: 0 26px 70px rgba(0, 0, 0, 0.85);
+            background: #231f20;
+            color: #fff7ed;
+            border-color: rgba(255, 214, 187, 0.28);
+            box-shadow: 0 28px 72px rgba(0, 0, 0, 0.88);
         }
         @keyframes drawerSlide {
             from { opacity: 0; transform: translateY(-8px) scale(0.98); }
@@ -3528,7 +3531,7 @@
     </style>
     <script src="/js/analytics.js" defer></script>
 
-    <link rel="stylesheet" href="/css/kotha.css?v=16">
+    <link rel="stylesheet" href="/css/kotha.css?v=17">
     <style>
         /* Landing typography. Keep the app previews in their original UI font. */
         :root { --type-display: 'Fraunces', Georgia, 'Times New Roman', serif; }
@@ -3588,7 +3591,7 @@
             .hero.sec .hero-cta-group .btn { flex-basis: 100%; }
         }
     </style>
-<link rel="stylesheet" href="/css/access.css?v=2">
+<link rel="stylesheet" href="/css/access.css?v=4">
     <script src="/js/access.js?v=1" defer></script>
 <link rel="stylesheet" href="/css/wrapped-cards.css?v=1">
     <script defer src="/js/wrapped-cards.js?v=2"></script>
@@ -5050,7 +5053,7 @@
 
     </script>
     <!-- ═══════════ AUTH / LOGIN MODAL ═══════════ -->
-    <script src="/js/translator.js?v=3" defer></script>
+    <script src="/js/translator.js?v=4" defer></script>
 </body>
 
 

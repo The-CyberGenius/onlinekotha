@@ -103,7 +103,7 @@
             const label = new Date(month+'-01T12:00:00').toLocaleDateString('en',{month:'long',year:'numeric'});
             const line = el('div','','memory-month');
             const open = action(label,()=>go(g.first));
-            open.append(el('small',g.count.toLocaleString()+' messages'));
+            open.append(el('small', g.count === 1 ? '1 message' : g.count.toLocaleString() + ' messages'));
             line.append(open);
             if (g.count>=5) line.append(action('Wrapped ↗',()=>{
                 if (!current(n)) return;

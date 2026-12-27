@@ -208,29 +208,29 @@
             /* Clean Globe Trigger Buttons */
             #kotha-nav-lang-btn {
                 display: inline-flex; align-items: center; gap: 5px;
-                height: 34px; padding: 0 10px; border-radius: 999px;
-                border: 1px solid var(--border, rgba(148,163,184,0.32));
-                background: transparent; color: var(--text-primary, inherit);
+                min-height: 40px; min-width: 40px; padding: 0 10px; border-radius: 999px;
+                border: 1px solid var(--line, var(--border, rgba(148,163,184,0.32)));
+                background: transparent; color: var(--ink, var(--text-primary, inherit));
                 font-size: 12px; font-weight: 600; cursor: pointer;
                 transition: background 0.15s ease, border-color 0.15s ease;
                 white-space: nowrap; flex-shrink: 0;
             }
             html.dark #kotha-nav-lang-btn {
-                color: var(--text-primary, #f1f5f9);
-                border-color: var(--border, rgba(255,255,255,0.18));
+                color: var(--ink, var(--text-primary, #f1f5f9));
+                border-color: var(--line, var(--border, rgba(255,255,255,0.18)));
             }
-            #kotha-nav-lang-btn:hover { background: var(--bg-soft, rgba(148,163,184,0.12)); }
+            #kotha-nav-lang-btn:hover { background: var(--tint, var(--bg-soft, rgba(148,163,184,0.12))); }
             #kotha-nav-lang-btn.kotha-auth-lang {
-                height: 30px !important; width: auto !important; padding: 0 9px !important;
-                border-radius: 10px !important; background: #ffffff;
-                border: 1px solid #cbd5e1; color: #334155; font-size: 11.5px;
+                height: 36px !important; width: auto !important; padding: 0 10px !important;
+                border-radius: 10px !important; background: var(--surface, #ffffff);
+                border: 1px solid var(--line, #cbd5e1); color: var(--ink, #334155); font-size: 11.5px;
             }
-            #kotha-nav-lang-btn.kotha-auth-lang:hover { background: #f8fafc; border-color: #6366f1; }
+            #kotha-nav-lang-btn.kotha-auth-lang:hover { background: var(--tint, #f8fafc); border-color: var(--brand-accent, #a13e27); }
             @media (max-width: 768px) {
-                #kotha-nav-lang-btn { height: 32px; padding: 0 8px; font-size: 11px; gap: 3px; }
+                #kotha-nav-lang-btn { min-height: 40px; padding: 0 9px; font-size: 11px; gap: 3px; }
             }
             @media (max-width: 520px) {
-                #kotha-nav-lang-btn:not(.kotha-auth-lang) { width: 32px; height: 32px; padding: 0; justify-content: center; }
+                #kotha-nav-lang-btn:not(.kotha-auth-lang) { width: 40px; height: 40px; padding: 0; justify-content: center; }
                 #kotha-nav-lang-btn:not(.kotha-auth-lang) #kotha-nav-lang-code { display: none; }
             }
 
@@ -309,8 +309,8 @@
                 flex-direction: column; gap: 1px; font-size: 13px;
                 transition: background 0.12s, border-color 0.12s;
             }
-            .kotha-lang-opt:hover { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.25); }
-            .kotha-lang-opt.active { background: rgba(99,102,241,0.14); border-color: #6366f1; font-weight: 600; }
+            .kotha-lang-opt:hover { background: var(--tint, rgba(161,62,39,0.08)); border-color: var(--brand-border, rgba(161,62,39,0.28)); }
+            .kotha-lang-opt.active { background: var(--tint, rgba(161,62,39,0.14)); border-color: var(--brand-accent, #a13e27); font-weight: 600; }
             .kotha-lang-opt small { font-size: 11px; opacity: 0.65; }
         `;
         document.head.appendChild(style);
@@ -628,13 +628,13 @@
         toast.innerHTML = `
             <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
                 <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;line-height:1.35;">
-                    <span style="display:inline-flex;color:#6366f1;flex-shrink:0;">${globeSvg(16)}</span>
+                    <span style="display:inline-flex;color:var(--brand-accent,#a13e27);flex-shrink:0;">${globeSvg(16)}</span>
                     <span>${regionPrefix}View in <b>${lang.native}</b>?</span>
                 </div>
                 <button type="button" id="kotha-suggest-dismiss" aria-label="Keep English" style="background:none;border:none;color:inherit;opacity:0.6;font-size:16px;line-height:1;cursor:pointer;padding:2px 4px;">&times;</button>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <button type="button" id="kotha-suggest-accept" style="flex:1;min-width:130px;padding:7px 12px;border-radius:9px;border:none;background:#6366f1;color:#ffffff;font-size:12.5px;font-weight:600;cursor:pointer;">Translate to ${lang.native}</button>
+                <button type="button" id="kotha-suggest-accept" style="flex:1;min-width:130px;padding:7px 12px;border-radius:9px;border:none;background:var(--action,#a13e27);color:var(--action-text,#ffffff);font-size:12.5px;font-weight:600;cursor:pointer;">Translate to ${lang.native}</button>
                 <button type="button" id="kotha-suggest-other" style="padding:7px 11px;border-radius:9px;border:1px solid rgba(148,163,184,0.35);background:transparent;color:inherit;font-size:12px;font-weight:600;cursor:pointer;">130+ Languages</button>
             </div>
         `;

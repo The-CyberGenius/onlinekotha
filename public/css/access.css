@@ -40,8 +40,10 @@ body:has(dialog.ok-access[open]) {overflow:hidden}
 @media(max-width:380px),(max-height:640px){dialog.ok-access{padding:16px}.ok-access h2{margin-top:12px}}
 
 /* Shared memory-collection identity, including standalone sign-in. */
-dialog.ok-access{--paper:#fffdfc;--ink:#2c2532;--muted:#696170;--line:#d8cde2;--action:#6745b4;--warn:#ae283a;box-shadow:0 20px 74px #38223f23}
-html.dark dialog.ok-access,[data-theme=dark] dialog.ok-access{--paper:#241f2c;--ink:#f7f2f7;--muted:#c7bbc9;--line:#5a486a;--action:#c8b3ff;--warn:#ffa5ad}
+dialog.ok-access{--paper:#fffdfc;--ink:#2c2532;--muted:#696170;--line:#3b27451b;--action:#a13e27;--warn:#ae283a;box-shadow:0 20px 74px #38223f23}
+html.dark dialog.ok-access,[data-theme=dark] dialog.ok-access{--paper:#231f20;--ink:#fff7ed;--muted:#d2c3bc;--line:#ffdfc823;--action:#ffac80;--warn:#ffa5ad}
+dialog.ok-access .submit{background:var(--action);color:#fff}
+html.dark dialog.ok-access .submit,[data-theme=dark] dialog.ok-access .submit{color:#31170f}
 dialog.ok-access::backdrop{background:rgb(24 17 30 / 65%)}
 body[data-account-page]{background:radial-gradient(ellipse at 20% 15%,#efe1f6,#fcf9f7 65%)}
 html.dark body[data-account-page]{background:radial-gradient(ellipse at 20% 15%,#392c49,#17141d 65%)}

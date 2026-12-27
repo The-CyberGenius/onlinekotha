@@ -247,9 +247,9 @@
                         _dx.moveTo(p1.x, p1.y);
                         _dx.lineTo(p2.x, p2.y);
                         if (dk) {
-                            _dx.strokeStyle = `rgba(129, 140, 248, ${lineAlpha})`;
+                            _dx.strokeStyle = `rgba(255, 172, 128, ${lineAlpha})`;
                         } else {
-                            _dx.strokeStyle = `rgba(99, 102, 241, ${lineAlpha})`;
+                            _dx.strokeStyle = `rgba(161, 62, 39, ${lineAlpha})`;
                         }
                         _dx.stroke();
                     }
@@ -267,27 +267,27 @@
 
             let colorStr;
             if (dk) {
-                const hue = (d.hue + t * 12) % 360;
-                colorStr = `hsla(${hue}, 85%, 78%, ${0.28 + 0.22 * pulse})`;
+                const hue = 16 + ((d.hue + t * 8) % 24);
+                colorStr = `hsla(${hue}, 82%, 74%, ${0.24 + 0.18 * pulse})`;
                 _dx.fillStyle = colorStr;
                 _dx.fill();
 
                 if (_dOn) {
                     _dx.beginPath();
                     _dx.arc(d.x, d.y, r * 2.5, 0, Math.PI * 2);
-                    _dx.fillStyle = `hsla(${hue}, 85%, 78%, ${(0.07 + 0.04 * pulse)})`;
+                    _dx.fillStyle = `hsla(${hue}, 82%, 74%, ${(0.06 + 0.04 * pulse)})`;
                     _dx.fill();
                 }
             } else {
-                const hue = (d.hue + t * 8) % 360;
-                colorStr = `hsla(${hue}, 75%, 52%, ${0.52 + 0.22 * pulse})`;
+                const hue = 12 + ((d.hue + t * 6) % 22);
+                colorStr = `hsla(${hue}, 62%, 44%, ${0.38 + 0.18 * pulse})`;
                 _dx.fillStyle = colorStr;
                 _dx.fill();
 
                 if (_dOn) {
                     _dx.beginPath();
                     _dx.arc(d.x, d.y, r * 2.5, 0, Math.PI * 2);
-                    _dx.fillStyle = `hsla(${hue}, 75%, 52%, ${(0.10 + 0.04 * pulse)})`;
+                    _dx.fillStyle = `hsla(${hue}, 62%, 44%, ${(0.08 + 0.04 * pulse)})`;
                     _dx.fill();
                 }
             }
@@ -426,8 +426,8 @@
     const _starterCache = {};
     const starterPref = document.getElementById('starter-pref');
     const prefKey = 'kotha_show_starters_v1';
-    let showStarters = false;
-    try { showStarters = localStorage.getItem(prefKey) === '1'; } catch (_) {}
+    let showStarters = true;
+    try { showStarters = localStorage.getItem(prefKey) !== '0'; } catch (_) {}
     const options = document.getElementById('sidebar-options');
     const optionsBtn = document.getElementById('sidebar-options-btn');
     function setOptions(open) {
@@ -462,7 +462,7 @@
         starterPref.addEventListener('change', () => setStarters(starterPref.checked));
     }
     window.addEventListener('storage', event => {
-        if (event.key === prefKey || event.key === null) setStarters(event.newValue === '1', false);
+        if (event.key === prefKey || event.key === null) setStarters(event.newValue !== '0', false);
     });
 
     function renderStarterButtons(container, prompts, labelText) {
@@ -478,7 +478,7 @@
 
         if (labelText) {
             const tag = document.createElement('span');
-            tag.className = 'shrink-0 text-[10.5px] font-bold uppercase tracking-wider text-indigo-500/80 dark:text-indigo-400/90 px-1.5 select-none whitespace-nowrap';
+            tag.className = 'shrink-0 text-[10.5px] font-bold uppercase tracking-wider px-1.5 select-none whitespace-nowrap kotha-starter-label';
             tag.textContent = labelText;
             container.appendChild(tag);
         }
@@ -486,7 +486,7 @@
         prompts.forEach(pText => {
             const chip = document.createElement('button');
             chip.type = 'button';
-            chip.className = 'shrink-0 px-3 py-1 rounded-full text-[11.5px] font-semibold bg-white/95 dark:bg-[#2a3942] border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-300 shadow-2xs transition cursor-pointer whitespace-nowrap active:scale-95';
+            chip.className = 'shrink-0 px-3 py-1 rounded-full text-[11.5px] font-semibold border shadow-2xs transition cursor-pointer whitespace-nowrap active:scale-95 kotha-starter-chip';
             chip.textContent = pText;
             chip.onclick = () => {
                 if (bottomInput) {
@@ -573,12 +573,17 @@
             return true;
         }
         if (chatFolder === 'sample_demo' || (window.__SAMPLE_CHAT_DATA__ && chatFolder === window.__SAMPLE_CHAT_DATA__.name)) {
-            contactNameMap[chatFolder] = 'Sarah';
-            if (typeof window.kothaSetMyName === 'function') {
-                window.kothaSetMyName('Alex', 'Sarah');
+            const sample = window.__SAMPLE_CHAT_DATA__ || { myName: 'Alex', contactName: 'Sarah', messages: [] };
+            if (!forceShow) {
+                const chosenMe = sample.myName || 'Alex';
+                const chosenOther = sample.contactName || (chosenMe === 'Sarah' ? 'Alex' : 'Sarah');
+                contactNameMap[chatFolder] = chosenOther;
+                if (typeof window.kothaSetMyName === 'function') {
+                    window.kothaSetMyName(chosenMe, chosenOther, { chatFolder, participants: ['Alex', 'Sarah'], isGroup: false });
+                }
+                window.kothaRenderStarterChips(chatFolder);
+                return true;
             }
-            window.kothaRenderStarterChips(chatFolder);
-            return true;
         }
         if (chatFolder === 'kotha_assistant') {
             contactNameMap['kotha_assistant'] = 'Kotha Assistant';
@@ -590,12 +595,27 @@
             return true;
         }
         try {
-            const resp = await fetch(`/api/ai/chat/${encodeURIComponent(chatFolder)}/identity`);
-            if (!resp.ok) {
-                console.error('[IDENTITY] Identity API failed:', resp.status);
-                return false;
+            const isSampleLocal = chatFolder === 'sample_demo' || (window.__SAMPLE_CHAT_DATA__ && chatFolder === window.__SAMPLE_CHAT_DATA__.name);
+            let data;
+            if (isSampleLocal) {
+                const sample = window.__SAMPLE_CHAT_DATA__ || { myName: 'Alex', contactName: 'Sarah', messages: [] };
+                const counts = { Alex: 0, Sarah: 0 };
+                (sample.messages || []).forEach(m => { if (m && m.sender) counts[m.sender] = (counts[m.sender] || 0) + 1; });
+                data = {
+                    participants: ['Alex', 'Sarah'],
+                    isGroup: false,
+                    userParticipant: sample.myName || 'Alex',
+                    requiresSelection: false,
+                    participantStats: counts
+                };
+            } else {
+                const resp = await fetch(`/api/ai/chat/${encodeURIComponent(chatFolder)}/identity`);
+                if (!resp.ok) {
+                    console.error('[IDENTITY] Identity API failed:', resp.status);
+                    return false;
+                }
+                data = await resp.json();
             }
-            const data = await resp.json();
             if (window.currentChat && window.currentChat !== chatFolder) return false;
 
             if (!data.requiresSelection && !forceShow && data.userParticipant) {
@@ -656,36 +676,36 @@
                     const initial = name.charAt(0).toUpperCase();
 
                     const card = document.createElement('div');
-                    card.className = 'identity-card p-3 rounded-[24px] bg-gray-50 dark:bg-white/5 transition-all cursor-pointer flex items-center justify-between gap-3 hover:border-indigo-400/70 hover:bg-indigo-50/50 dark:hover:bg-indigo-500/20 active:scale-[0.98] border-2 border-transparent dark:border-white/5';
+                    card.className = 'identity-card kotha-identity-card p-3 rounded-[24px] transition-all cursor-pointer flex items-center justify-between gap-3 active:scale-[0.98] border-2 border-transparent';
                     card.setAttribute('data-name', name);
 
                     card.innerHTML = `
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-white font-bold text-[18px] shrink-0 shadow-md">
+                            <div class="w-12 h-12 rounded-full kotha-identity-avatar flex items-center justify-center font-bold text-[18px] shrink-0 shadow-sm">
                                 ${escapeHTML(initial)}
                             </div>
                             <div class="min-w-0 flex flex-col justify-center">
-                                <p class="text-[15px] font-extrabold text-gray-900 dark:text-white truncate leading-tight">${escapeHTML(name)}</p>
-                                <p class="text-[12px] font-semibold text-gray-500 dark:text-gray-400 mt-0.5 leading-tight">${msgCount > 0 ? msgCount.toLocaleString() + ' msgs' : 'Participant'}</p>
+                                <p class="text-[15px] font-extrabold truncate leading-tight kotha-identity-name">${escapeHTML(name)}</p>
+                                <p class="text-[12px] font-semibold mt-0.5 leading-tight kotha-identity-meta">${msgCount > 0 ? msgCount.toLocaleString() + ' msgs' : 'Participant'}</p>
                             </div>
                         </div>
-                        <div class="radio-icon text-gray-300 dark:text-gray-500 transition-colors mr-1">
+                        <div class="radio-icon kotha-identity-radio transition-colors mr-1">
                             <svg class="unselected-svg w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="12" cy="12" r="10"></circle></svg>
-                            <svg class="selected-svg w-6 h-6 hidden text-indigo-500" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15l-5-5 1.41-1.41L11 14.17l7.59-7.59L20 8l-9 9z" clip-rule="evenodd"></path></svg>
+                            <svg class="selected-svg w-6 h-6 hidden kotha-identity-check" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15l-5-5 1.41-1.41L11 14.17l7.59-7.59L20 8l-9 9z" clip-rule="evenodd"></path></svg>
                         </div>
                     `;
 
                     card.addEventListener('click', () => {
                         // Deselect all
                         container.querySelectorAll('.identity-card').forEach(c => {
-                            c.classList.remove('border-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-500/30', 'shadow-sm');
+                            c.classList.remove('is-selected', 'shadow-sm');
                             c.classList.add('border-transparent');
                             c.querySelector('.unselected-svg').classList.remove('hidden');
                             c.querySelector('.selected-svg').classList.add('hidden');
                         });
                         // Select this one
                         card.classList.remove('border-transparent');
-                        card.classList.add('border-indigo-500', 'bg-indigo-50', 'dark:bg-indigo-500/30', 'shadow-sm');
+                        card.classList.add('is-selected', 'shadow-sm');
                         card.querySelector('.unselected-svg').classList.add('hidden');
                         card.querySelector('.selected-svg').classList.remove('hidden');
 
@@ -729,12 +749,21 @@
                             ? "Group" 
                             : (participants.find(p => p !== selectedId) || selectedId);
 
-                        const saveIdentity = await fetch(`/api/ai/chat/${encodeURIComponent(chatFolder)}/identity`, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ userParticipant: selectedId, aiParticipant })
-                        });
-                        if (!saveIdentity.ok) throw new Error('Could not save identity');
+                        const isSampleLocal = chatFolder === 'sample_demo' || (window.__SAMPLE_CHAT_DATA__ && chatFolder === window.__SAMPLE_CHAT_DATA__.name);
+                        if (isSampleLocal) {
+                            if (window.__SAMPLE_CHAT_DATA__) {
+                                window.__SAMPLE_CHAT_DATA__.myName = selectedId;
+                                window.__SAMPLE_CHAT_DATA__.contactName = aiParticipant;
+                            }
+                            try { localStorage.setItem('kotha_identity_' + chatFolder, selectedId); } catch (_) {}
+                        } else {
+                            const saveIdentity = await fetch(`/api/ai/chat/${encodeURIComponent(chatFolder)}/identity`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ userParticipant: selectedId, aiParticipant })
+                            });
+                            if (!saveIdentity.ok) throw new Error('Could not save identity');
+                        }
 
                         // ── Update contactNameMap & script.js rendering engine ──
                         contactNameMap[chatFolder] = aiParticipant;
@@ -918,12 +947,12 @@
         const isSampleDemo = chatFolder === 'sample_demo' || (window.__SAMPLE_CHAT_DATA__ && chatFolder === window.__SAMPLE_CHAT_DATA__.name);
         let cName = chatFolder === 'kotha_assistant'
             ? 'Kotha Assistant'
-            : (isSampleDemo ? 'Sarah' : (contactNameMap[chatFolder] || ''));
+            : (isSampleDemo ? (window.__SAMPLE_CHAT_DATA__?.contactName || 'Sarah') : (contactNameMap[chatFolder] || ''));
         if (!cName || (chatFolder !== 'kotha_assistant' && cName === 'Kotha Assistant')) {
             const hText = document.getElementById('chat-header-name')?.innerText?.trim();
             cName = (hText && !hText.includes('Kotha Assistant')) ? hText : (chatFolder.replace(/^WhatsApp Chat - /i, '') || 'AI');
         }
-        const uName = isSampleDemo ? 'Alex' : ((typeof window.kothaGetMyName === 'function') ? window.kothaGetMyName() : 'User');
+        const uName = isSampleDemo ? (window.__SAMPLE_CHAT_DATA__?.myName || 'Alex') : ((typeof window.kothaGetMyName === 'function') ? window.kothaGetMyName() : 'User');
 
         _dotStart();
 
@@ -933,8 +962,8 @@
         typingEl.innerHTML = `
             <div class="glass-chat-them rounded-2xl rounded-bl-md px-3.5 py-2 max-w-[60%]">
                 <div class="flex items-center gap-2 mb-1">
-                    <p class="text-[11px] font-bold tracking-wide" style="color: #6366f1">${escapeHTML(cName)}</p>
-                    <span class="text-[10px] text-emerald-500 font-semibold">typing...</span>
+                    <p class="text-[11px] font-bold tracking-wide" style="color:var(--brand-accent)">${escapeHTML(cName)}</p>
+                    <span class="text-[10px] font-semibold" style="color:var(--soft-ink)">typing...</span>
                 </div>
                 <div class="ai-typing"><span></span><span></span><span></span></div>
             </div>`;
@@ -962,10 +991,10 @@
                         payload.sendAsAI = true;
                     }
                     
-                    // Save user message to cache and user-scoped storage
-                    let history = (window._chatMsgCache && window._chatMsgCache['kotha_assistant']) ? window._chatMsgCache['kotha_assistant'] : [];
+                    // Save user message to cache and user-scoped storage without mutating active archive array in place
+                    const baseHistory = (window._chatMsgCache && Array.isArray(window._chatMsgCache['kotha_assistant'])) ? window._chatMsgCache['kotha_assistant'] : [];
                     const todayIso = new Date().toLocaleDateString('en-CA');
-                    history.push({ text: text, sender: sendAsAI ? 'Kotha Assistant' : 'You', time: formatNow(), date: todayIso });
+                    const history = baseHistory.concat([{ text: text, sender: sendAsAI ? 'Kotha Assistant' : 'You', time: formatNow(), date: todayIso }]);
                     
                     const uKey = window.__USER__ ? `kotha_assistant_history_${window.__USER__.id}` : 'kotha_assistant_history';
                     try { localStorage.setItem(uKey, JSON.stringify(history)); } catch(e){}
@@ -985,16 +1014,10 @@
                     }
                 } else if (isSampleDemo) {
                     endpoint = '/api/demo-chat';
-                    payload = { message: text, sessionId: 'sample_demo_session', role: 'sarah_demo', contactName: 'Sarah', userName: 'Alex', nonce: nonce };
+                    payload = { message: text, sessionId: 'sample_demo_session', role: 'sarah_demo', contactName: cName, userName: uName, nonce: nonce };
                     if (sendAsAI) {
                         payload.sendAsAI = true;
                     }
-                    
-                    // Save to sample_demo cache
-                    let history = (window._chatMsgCache && window._chatMsgCache[chatFolder]) ? window._chatMsgCache[chatFolder] : [];
-                    const todayIso = new Date().toLocaleDateString('en-CA');
-                    history.push({ text: text, sender: sendAsAI ? 'Sarah' : 'Alex', time: formatNow(), date: todayIso });
-                    if (window._chatMsgCache) window._chatMsgCache[chatFolder] = history;
                 }
 
                 const resp = await fetch(endpoint, {
@@ -1134,7 +1157,7 @@
                             feedTypewriter(data.text);
 
                         } else if (event === 'done') {
-                            if (typeof data.remaining === 'number' && typeof window.kothaUpdateAiQuota === 'function') {
+                            if (chatFolder !== 'kotha_assistant' && typeof data.remaining === 'number' && typeof window.kothaUpdateAiQuota === 'function') {
                                 window.kothaUpdateAiQuota(data.remaining, data.limit);
                             }
                             if (data.finishReason === 'STOP_PAUSED') {
@@ -1163,9 +1186,9 @@
                                 _dotStop();
                                 
                                 if (chatFolder === 'kotha_assistant') {
-                                    let history = (window._chatMsgCache && window._chatMsgCache['kotha_assistant']) ? window._chatMsgCache['kotha_assistant'] : [];
+                                    const baseHistory = (window._chatMsgCache && Array.isArray(window._chatMsgCache['kotha_assistant'])) ? window._chatMsgCache['kotha_assistant'] : [];
                                     const todayIso = new Date().toLocaleDateString('en-CA');
-                                    history.push({ text: cleanedText, sender: 'Kotha Assistant', time: formatNow(), date: todayIso });
+                                    const history = baseHistory.concat([{ text: cleanedText, sender: 'Kotha Assistant', time: formatNow(), date: todayIso }]);
                                     
                                     const uKey = window.__USER__ ? `kotha_assistant_history_${window.__USER__.id}` : 'kotha_assistant_history';
                                     try { localStorage.setItem(uKey, JSON.stringify(history)); } catch(e){}
@@ -1237,8 +1260,13 @@
                 _dotStop();
                 resolve();
             } finally {
-                onTypewriterComplete = null;
-                stopTypewriterInstantly();
+                if (streamFinished) {
+                    // Drain any remaining typewriter buffer cleanly and invoke completion (formats links, saves cache, resolves).
+                    stopTypewriterInstantly();
+                } else {
+                    onTypewriterComplete = null;
+                    stopTypewriterInstantly();
+                }
                 typingEl.remove();
                 if (responseBubble && !responseBubble.querySelector('.ai-response-text')?.textContent.trim()) {
                     responseBubble.remove();
@@ -1265,7 +1293,7 @@
         bar.className = 'flex items-center justify-center gap-3 py-3 animate-message';
         bar.innerHTML = `
             <div class="flex items-center gap-2 bg-white rounded-full px-2 py-1.5 shadow-sm border border-gray-200">
-                <button id="ai-continue-btn" class="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-full transition">
+                <button id="ai-continue-btn" class="flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full transition" style="background:var(--tint);color:var(--brand-accent)">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
                     Continue (${msgCount} msgs)
                 </button>
@@ -1353,7 +1381,7 @@
         wrap.className = 'flex justify-start mb-1.5 animate-message-ai select-text';
         wrap.innerHTML = `
             <div class="glass-chat-them rounded-2xl rounded-bl-md px-3.5 py-2 max-w-[60%] select-text">
-                <p class="text-[10px] font-bold mb-0.5 tracking-wide select-none" style="color: #6366f1">${escapeHTML(name || 'AI')}</p>
+                <p class="text-[10px] font-bold mb-0.5 tracking-wide select-none" style="color:var(--brand-accent)">${escapeHTML(name || 'AI')}</p>
                 <p style="color:var(--msg-text)" class="ai-response-text text-[14px] leading-normal select-text"></p>
                 <p style="color:var(--msg-time-them)" class="ai-bubble-time text-[9px] text-right mt-0.5 select-none">${time}</p>
             </div>`;
@@ -1442,14 +1470,14 @@
         top3.forEach((conv, idx) => {
             const isActive = conversationMap[chatFolder] === conv.id;
             const item = document.createElement('div');
-            item.className = `ai-conv-item flex items-center gap-2 rounded-xl px-3 py-2 cursor-pointer transition ${isActive ? 'bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-500/40' : 'bg-white/60 dark:bg-white/5 border border-gray-100 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/10'}`;
+            item.className = `ai-conv-item flex items-center gap-2 rounded-xl px-3 py-2 cursor-pointer transition border ${isActive ? 'kotha-conv-active' : 'kotha-conv-idle'}`;
             item.dataset.convId = conv.id;
             item.innerHTML = `
                 <div class="flex-1 min-w-0">
-                    <p class="text-[11px] font-bold truncate ${isActive ? 'text-indigo-700 dark:text-indigo-300' : 'text-gray-700 dark:text-gray-300'}">${escapeHTML(conv.title || 'Conversation ' + (idx + 1))}</p>
-                    <p class="text-[10px] opacity-40">${_fmtConvDate(conv.updated_at)} · ${conv.msg_count} msgs</p>
+                    <p class="text-[11px] font-bold truncate ${isActive ? 'kotha-accent-text' : 'kotha-ink-text'}">${escapeHTML(conv.title || 'Conversation ' + (idx + 1))}</p>
+                    <p class="text-[10px] opacity-55 kotha-soft-text">${_fmtConvDate(conv.updated_at)} · ${conv.msg_count} msgs</p>
                 </div>
-                ${isActive ? '<span class="text-[9px] font-bold text-indigo-500 bg-indigo-100 px-1.5 py-0.5 rounded-full shrink-0">active</span>' : `<button class="conv-load-btn text-[11px] font-bold text-indigo-600 hover:text-indigo-800 shrink-0 px-2 py-1 rounded-lg hover:bg-indigo-50 transition" data-cid="${conv.id}">Load</button>`}
+                ${isActive ? '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full shrink-0 kotha-dm-pill">active</span>' : `<button class="conv-load-btn text-[11px] font-bold shrink-0 px-2 py-1 rounded-lg transition cursor-pointer kotha-accent-text" data-cid="${conv.id}">Load</button>`}
                 <button class="conv-del-btn text-[11px] text-gray-400 hover:text-red-500 shrink-0 px-1 transition" data-cid="${conv.id}" title="Delete">✕</button>`;
             list.appendChild(item);
         });

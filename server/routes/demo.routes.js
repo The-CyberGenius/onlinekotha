@@ -449,7 +449,7 @@ RULES:
         
         saveDemoUsage(key, usage);
 
-        send('done', { remaining });
+        send('done', { remaining, limit });
     } catch (err) {
         console.error('Demo chat error:', err.message);
         send('error', { message: 'AI is taking a break. Try again!' });

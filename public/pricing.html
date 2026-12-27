@@ -210,7 +210,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             if ('serviceWorker' in navigator) {
                 // Claim open tabs without interrupting a chat, upload or first visit.
-                navigator.serviceWorker.register('/sw.js?v=114').catch(() => {});
+                navigator.serviceWorker.register('/sw.js?v=115').catch(() => {});
             }
         });
     </script>
@@ -301,8 +301,8 @@
             max-width: 100%;
         }
 
-        .theme-transition * {
-            transition: background-color .35s ease, color .35s ease, border-color .35s ease !important;
+        .theme-transition body {
+            transition: background-color .16s ease;
         }
 
         .sr-only {
@@ -1996,8 +1996,8 @@
         .d4 { animation-delay: 0.55s; }
     </style>
     <script src="/js/analytics.js" async></script>
-    <link rel="stylesheet" href="/css/kotha.css?v=15">
-<link rel="stylesheet" href="/css/access.css?v=3">
+    <link rel="stylesheet" href="/css/kotha.css?v=17">
+<link rel="stylesheet" href="/css/access.css?v=4">
     <script src="/js/access.js?v=2" defer></script>
 </head>
 
@@ -3002,7 +3002,7 @@
         });
     </script>
 
-    <script src="/js/translator.js?v=3" defer></script>
+    <script src="/js/translator.js?v=4" defer></script>
 </body>
 
 

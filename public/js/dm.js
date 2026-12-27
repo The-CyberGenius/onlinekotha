@@ -268,9 +268,9 @@
         const s = `width:${px}px;height:${px}px;border-radius:50%;flex-shrink:0;`;
         if (user.avatar_url) {
             return `<img src="${esc(user.avatar_url)}" style="${s}object-fit:cover" onerror="this.style.display='none';this.nextSibling.style.display='flex'">
-                    <div style="${s}background:#6366f1;color:#fff;font-weight:700;font-size:${Math.floor(px*.36)}px;display:none;align-items:center;justify-content:center">${esc(init)}</div>`;
+                    <div style="${s}background:var(--action,#a13e27);color:var(--action-text,#fff);font-weight:700;font-size:${Math.floor(px*.36)}px;display:none;align-items:center;justify-content:center">${esc(init)}</div>`;
         }
-        return `<div style="${s}background:#6366f1;color:#fff;font-weight:700;font-size:${Math.floor(px*.36)}px;display:flex;align-items:center;justify-content:center">${esc(init)}</div>`;
+        return `<div style="${s}background:var(--action,#a13e27);color:var(--action-text,#fff);font-weight:700;font-size:${Math.floor(px*.36)}px;display:flex;align-items:center;justify-content:center">${esc(init)}</div>`;
     }
 
     // ── State ─────────────────────────────────────────────────
@@ -354,6 +354,11 @@
         tabChatsBtn?.classList.remove('bg-zinc-900','dark:bg-emerald-700','text-white','shadow-xs','bg-indigo-600','shadow-sm');
         tabChatsBtn?.classList.add('text-gray-500','dark:text-gray-400','hover:bg-gray-100','dark:hover:bg-gray-800');
         localStorage.setItem(LS.view, 'messages');
+        if (!me || !me.id || window.__IS_GUEST__) {
+            document.getElementById('dm-empty-state')?.classList.remove('hidden');
+            renderConvs();
+            return;
+        }
         // Only show empty state if no chat is currently open AND no saved conv to restore
         const savedConv = Number(localStorage.getItem(LS.conv));
         if (!activeConvId && !savedConv) {
@@ -399,14 +404,22 @@
             if (me) me.id = Number(me.id);
         } catch (e) { /* ignore — polling still runs below */ }
 
-        connectSocket();
-        startPolling();      // active-conversation real-time (always on)
-        startConvPolling();  // conversation-list real-time
-
         // Listen for theme toggles to dynamically re-render colors & typography
         window.addEventListener('kotha-theme-change', () => {
             renderConvs();
         });
+
+        // Do not open DM WebSocket or hit /api/dm/conversations|presence while browsing as a guest (avoids 401 console errors)
+        if (!me || !me.id || window.__IS_GUEST__) {
+            if (localStorage.getItem(LS.view) === 'messages') {
+                showDmTab();
+            }
+            return;
+        }
+
+        connectSocket();
+        startPolling();      // active-conversation real-time (always on)
+        startConvPolling();  // conversation-list real-time
 
         // ── Restore previous view/conversation after refresh or direct URL hash ──
         const initialHash = window.location.hash;
@@ -627,17 +640,31 @@
     function renderConvs() {
         if (!convList) return;
         const dark = dk();
-        if (!convs.length) {
+        if (!me || !me.id || window.__IS_GUEST__) {
             convList.innerHTML = `
-                <div style="text-align:center;padding:48px 16px">
-                    <div style="font-size:38px;margin-bottom:14px">💬</div>
-                    <div class="dm-row-title" style="font-size:14px;font-weight:700;margin-bottom:6px">No messages yet</div>
-                    <div class="dm-row-msg" style="font-size:12px">Search by email above to start chatting</div>
+                <div style="text-align:center;padding:36px 16px">
+                    <div style="width:48px;height:48px;margin:0 auto 12px;border-radius:14px;background:var(--tint);color:var(--brand-accent);display:flex;align-items:center;justify-content:center">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
+                    </div>
+                    <div class="dm-row-title" style="font-size:14px;font-weight:700;margin-bottom:6px;color:var(--ink)">Direct Messages</div>
+                    <div class="dm-row-msg" style="font-size:12px;color:var(--soft-ink);margin-bottom:14px;line-height:1.45">Sign in free to message friends directly inside OnlineKotha.</div>
+                    <button type="button" onclick="window.openAuthModal && window.openAuthModal('Sign in free to send direct messages inside OnlineKotha.')" style="padding:10px 18px;min-height:40px;border-radius:12px;background:var(--action);color:var(--action-text);font-size:12.5px;font-weight:700;cursor:pointer">Sign in free</button>
                 </div>`;
             return;
         }
-        const hover  = dark ? 'rgba(134,150,160,.12)' : 'rgba(99,102,241,.06)';
-        const active = dark ? 'rgba(99,102,241,.24)' : 'rgba(99,102,241,.09)';
+        if (!convs.length) {
+            convList.innerHTML = `
+                <div style="text-align:center;padding:48px 16px">
+                    <div style="width:48px;height:48px;margin:0 auto 12px;border-radius:14px;background:var(--tint);color:var(--brand-accent);display:flex;align-items:center;justify-content:center">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </div>
+                    <div class="dm-row-title" style="font-size:14px;font-weight:700;margin-bottom:6px;color:var(--ink)">No messages yet</div>
+                    <div class="dm-row-msg" style="font-size:12px;color:var(--soft-ink)">Search by email above to start chatting</div>
+                </div>`;
+            return;
+        }
+        const hover  = 'var(--tint)';
+        const active = 'var(--tint)';
         convList.innerHTML = convs.map(c => {
             const isOnline = onlineUserIds.has(Number(c.other.id));
             const dotBg = isOnline ? '#22c55e' : '#9ca3af';
@@ -655,7 +682,7 @@
                     </div>
                     <div class="dm-row-msg">${esc(c.last_msg||'Tap to open')}</div>
                 </div>
-                ${c.unread?`<span style="background:#6366f1;color:#fff;font-size:9px;font-weight:800;border-radius:99px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px;flex-shrink:0">${c.unread>9?'9+':c.unread}</span>`:''}
+                ${c.unread?`<span style="background:var(--action,#a13e27);color:var(--action-text,#fff);font-size:9px;font-weight:800;border-radius:99px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px;flex-shrink:0">${c.unread>9?'9+':c.unread}</span>`:''}
             </div>`;
         }).join('');
 
