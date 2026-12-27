@@ -192,15 +192,15 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <!-- Performance: defer Tailwind (non-critical) -->
-    <link rel="preload" href="/css/tailwind.min.css?v=1" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <link rel="preload" href="/css/tailwind.min.css?v=8" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript>
-        <link rel="stylesheet" href="/css/tailwind.min.css?v=1">
+        <link rel="stylesheet" href="/css/tailwind.min.css?v=8">
     </noscript>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             if ('serviceWorker' in navigator) {
                 // Claim open tabs without interrupting a chat, upload or first visit.
-                navigator.serviceWorker.register('/sw.js?v=118').catch(() => {});
+                navigator.serviceWorker.register('/sw.js?v=119').catch(() => {});
             }
         });
     </script>
