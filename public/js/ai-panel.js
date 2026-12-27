@@ -52,7 +52,9 @@
                 const cleanMsg = stripHtmlTags(message);
                 if (!cleanMsg.trim()) return;
                 const wrap = appendContactBubble(data.contactName || 'AI', Date.now());
-                wrap.querySelector('.ai-response-text').innerHTML = (typeof window.kothaLinkify === 'function') ? window.kothaLinkify(cleanMsg) : escapeHTML(cleanMsg);
+                wrap.querySelector('.ai-response-text').innerHTML = (typeof window.kothaFormatAiText === 'function')
+                    ? window.kothaFormatAiText(cleanMsg)
+                    : ((typeof window.kothaLinkify === 'function') ? window.kothaLinkify(cleanMsg) : escapeHTML(cleanMsg));
                 if (window.renderMathInElement) {
                     renderMathInElement(wrap, { delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] });
                 }
@@ -1179,7 +1181,9 @@
                                 if (responseBubble) {
                                     const textEl = responseBubble.querySelector('.ai-response-text');
                                     if (textEl) {
-                                        const html = (typeof window.kothaLinkify === 'function') ? window.kothaLinkify(cleanedText) : escapeHTML(cleanedText);
+                                        const html = (typeof window.kothaFormatAiText === 'function')
+                                            ? window.kothaFormatAiText(cleanedText)
+                                            : ((typeof window.kothaLinkify === 'function') ? window.kothaLinkify(cleanedText) : escapeHTML(cleanedText));
                                         textEl.innerHTML = html;
                                     }
                                 }
@@ -1546,7 +1550,9 @@
                     const wrap = appendContactBubble(name, msg.created_at);
                     const textEl = wrap.querySelector('.ai-response-text');
                     if (textEl) {
-                        textEl.innerHTML = (typeof window.kothaLinkify === 'function') ? window.kothaLinkify(cleanContent) : escapeHTML(cleanContent);
+                        textEl.innerHTML = (typeof window.kothaFormatAiText === 'function')
+                            ? window.kothaFormatAiText(cleanContent)
+                            : ((typeof window.kothaLinkify === 'function') ? window.kothaLinkify(cleanContent) : escapeHTML(cleanContent));
                     }
                 }
             });

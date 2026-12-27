@@ -745,7 +745,18 @@ document.addEventListener('DOMContentLoaded', () => {
         
         return processed;
     }
+    function kothaFormatAiText(text) {
+        const html = kothaLinkify(text);
+        return html.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, chunk) => {
+            if (tag) return tag;
+            return chunk
+                .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+                .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1<em>$2</em>')
+                .replace(/`([^`\n]+)`/g, '<code class="px-1 py-0.5 rounded bg-black/5 dark:bg-white/10 text-[12.5px] font-mono">$1</code>');
+        });
+    }
     window.kothaLinkify = kothaLinkify;
+    window.kothaFormatAiText = kothaFormatAiText;
 
     const renderMessage = (msg, index, isConsecutive = false) => {
         const isMe = msg.sender === myName || msg.sender === 'You';
@@ -862,7 +873,8 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 const onlyEmojis = /^[\u{1f300}-\u{1f5ff}\u{1f900}-\u{1f9ff}\u{1f600}-\u{1f64f}\u{1f680}-\u{1f6ff}\u{2600}-\u{26ff}\u{2700}-\u{27bf}\u{1f1e6}-\u{1f1ff}\u{1f191}-\u{1f251}\u{1f004}\u{1f0cf}\u{1f170}-\u{1f171}\u{1f17e}-\u{1f17f}\u{1f18e}\u{3030}\u{2b50}\u{2b55}\u{2934}-\u{2935}\u{2b05}-\u{2b07}\u{2b1b}-\u{2b1c}\u{3297}\u{3299}\u{303d}\u{00a9}\u{00ae}\u{2122}\u{23f3}\u{24c2}\u{23e9}-\u{23ef}\u{25b6}\u{23f8}-\u{23fa}\s]+$/gu;
                 const isBigEmoji = msg.text.trim().length > 0 && msg.text.trim().length <= 6 && onlyEmojis.test(msg.text);
-                contentHtml = `<p style="color:var(--msg-text)" class="${isBigEmoji ? 'text-4xl' : 'text-[14px]'} leading-normal font-medium whitespace-pre-wrap break-words select-text">${isBigEmoji ? msg.text : kothaLinkify(msg.text)}</p>`;
+                const formattedBody = msg.sender === 'Kotha Assistant' ? kothaFormatAiText(msg.text) : kothaLinkify(msg.text);
+                contentHtml = `<p style="color:var(--msg-text)" class="${isBigEmoji ? 'text-4xl' : 'text-[14px]'} leading-normal font-medium whitespace-pre-wrap break-words select-text">${isBigEmoji ? msg.text : formattedBody}</p>`;
             }
         }
         if (msg.type === 'system') {
@@ -1359,7 +1371,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             }
                         }
 
-                        if (Date.now() <= _floatingDateUserActiveUntil) {
+                        const nearBottom = (scrollArea.scrollHeight - scrollArea.scrollTop - scrollArea.clientHeight) < 36;
+                        if (Date.now() <= _floatingDateUserActiveUntil && !nearBottom) {
                             floatingDate.innerText = closestDate;
                             floatingDate.classList.remove('opacity-0', 'translate-y-[-10px]');
                             floatingDate.classList.add('opacity-100', 'translate-y-0');
@@ -1369,6 +1382,9 @@ document.addEventListener('DOMContentLoaded', () => {
                                 floatingDate.classList.add('opacity-0', 'translate-y-[-10px]');
                                 floatingDate.classList.remove('opacity-100', 'translate-y-0');
                             }, 950);
+                        } else if (nearBottom) {
+                            floatingDate.classList.add('opacity-0', 'translate-y-[-10px]');
+                            floatingDate.classList.remove('opacity-100', 'translate-y-0');
                         }
 
                         if (dynamicHeaderDate && closestDate !== _lastHeaderDateStr && currentChat !== 'kotha_assistant') {
@@ -1631,8 +1647,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (headerAvatar) {
                     headerAvatar.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>`;
-                    headerAvatar.style.background = 'linear-gradient(135deg, #8b5cf6, #ec4899)';
-                    headerAvatar.className = 'w-10 h-10 rounded-full flex items-center justify-center text-white shrink-0 shadow-sm';
+                    headerAvatar.style.background = 'linear-gradient(140deg, #b8563c, #8d3724)';
+                    headerAvatar.className = 'w-9 h-9 md:w-10 md:h-10 rounded-full flex items-center justify-center text-white shrink-0 shadow-sm';
                 }
                 if (dynamicHeaderDate) {
                     dynamicHeaderDate.innerText = '';
@@ -2326,12 +2342,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const chatListUI = document.getElementById('chat-list-ui');
 
     const chatColors = [
-        'from-emerald-400 to-teal-500',
-        'from-violet-500 to-indigo-600',
-        'from-pink-500 to-rose-500',
-        'from-amber-400 to-orange-500',
-        'from-cyan-400 to-blue-500',
-        'from-fuchsia-500 to-purple-600',
+        'from-[#c86446] to-[#9a3f28]',
+        'from-[#b05a7a] to-[#823855]',
+        'from-[#b87b45] to-[#8c572b]',
+        'from-[#9e5347] to-[#74342d]',
+        'from-[#b96b54] to-[#894230]',
+        'from-[#9c6157] to-[#6f3d35]',
     ];
 
     function getUploadPromoCardHtml() {

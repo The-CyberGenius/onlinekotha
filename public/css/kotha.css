@@ -183,7 +183,8 @@ body #empty-upload-btn{background:var(--action)!important;color:var(--action-tex
 #nav .nav-links{gap:clamp(13px,1.6vw,24px)!important;margin-left:12px!important}
 #nav .nav-right{flex:none}
 #nav .icon-btn{color:var(--soft-ink)}
-body .mobile-drawer{background:var(--surface);border-color:var(--line)}
+body .mobile-drawer{background:#fffdfc!important;border-color:var(--brand-border)!important;opacity:1!important}
+html.dark body .mobile-drawer{background:#231f20!important;border-color:var(--brand-border)!important;opacity:1!important}
 @media(max-width:960px){
   #nav #mobile-menu-btn{display:inline-flex!important}
 }
@@ -407,12 +408,12 @@ html.dark .app-shell .glass-chat-me .chat-time-me{color:#ffe0cd!important}
 .import-outcomes button.sample-stat[aria-pressed=true] :is(svg,small){stroke:var(--brand-accent);color:var(--brand-accent)}
 .import-outcomes button.sample-stat:hover{transform:translateY(-2px);border-color:var(--brand-accent)}
 /* Override legacy dark theme rules with precise brand-scoped selectors. */
-html:is(.dark,.light) body.app-shell :is(#sidebar,#sidebar-header,#chat-header-bar,#bottom-ai-bar,#mobile-bottom-nav,#filter-buttons-container,#participant-filters-container){background:var(--surface)!important;border-color:var(--line)!important}
-html:is(.dark,.light) body.app-shell :is(#open-upload-btn,#bottom-ai-send,#dm-send-btn,#profile-upgrade-btn),html:is(.dark,.light) body.app-shell :is(#tab-chats-btn,#tab-dm-btn).bg-zinc-900{background:var(--action)!important;color:var(--action-text)!important;border-color:transparent!important}
-html:is(.dark,.light) body.app-shell :is(.kotha-cute-upload-btn,.kotha-cute-upload-icon){background:var(--action)!important;color:var(--action-text)!important;box-shadow:none!important}
-html:is(.dark,.light) body.app-shell .kotha-cute-upload-card{background:var(--paper)!important;border-color:var(--line)!important;box-shadow:none!important}
-html:is(.dark,.light) body.app-shell #empty-dm-btn{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
-html:is(.dark,.light) body.app-shell #ai-input-wrap{background:var(--paper)!important;border-color:var(--brand-border)!important;backdrop-filter:none!important}
+html body.app-shell :is(#sidebar,#sidebar-header,#chat-header-bar,#bottom-ai-bar,#mobile-bottom-nav,#filter-buttons-container,#participant-filters-container){background:var(--surface)!important;border-color:var(--line)!important}
+html body.app-shell :is(#open-upload-btn,#bottom-ai-send,#dm-send-btn,#profile-upgrade-btn),html body.app-shell :is(#tab-chats-btn,#tab-dm-btn).bg-zinc-900{background:var(--action)!important;color:var(--action-text)!important;border-color:transparent!important}
+html body.app-shell :is(.kotha-cute-upload-btn,.kotha-cute-upload-icon){background:var(--action)!important;color:var(--action-text)!important;box-shadow:none!important}
+html body.app-shell .kotha-cute-upload-card{background:var(--paper)!important;border-color:var(--line)!important;box-shadow:none!important}
+html body.app-shell #empty-dm-btn{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html body.app-shell #ai-input-wrap{background:var(--paper)!important;border-color:var(--brand-border)!important;backdrop-filter:none!important}
 html.dark body.app-shell .glass-chat-me{background:#65382d!important;border-color:#94533f!important;color:#fbf8ff!important}
 html.dark body.app-shell .glass-chat-them{background:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)!important}
 html.dark body.app-shell .main-chat-background{background:var(--paper)!important}
@@ -587,10 +588,8 @@ html.dark body[data-journal] .filter-pill.active{background:var(--action)!import
 html.dark:has(body.app-shell){background:#110f10!important}
 html.dark body.app-shell #sidebar #sidebar-header #guest-signin-btn,
 html.dark body.app-shell #sidebar #sidebar-header #guest-signin-btn span{background:#fff7ed!important;color:#31170f!important}
-html.dark body.app-shell #sample-demo-floating-banner,
-html.light body.app-shell #sample-demo-floating-banner{background:var(--tint)!important;color:var(--ink)!important;border-color:var(--line)!important}
-html.dark body.app-shell #sample-demo-floating-banner button,
-html.light body.app-shell #sample-demo-floating-banner button{background:var(--action)!important;color:var(--action-text)!important;min-height:30px}
+html body.app-shell #sample-demo-floating-banner{background:var(--tint)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html body.app-shell #sample-demo-floating-banner button{background:var(--action)!important;color:var(--action-text)!important;min-height:30px}
 html.dark body.app-shell #ai-starter-chips>span,html.dark body.app-shell #sidebar .tabular-nums{color:var(--brand-accent)!important}
 
 /* Keep secondary controls off the conversation surface. */
@@ -615,42 +614,44 @@ html body.app-shell #sidebar .library-shortcuts :is(#archive-home,#memory-launch
 @media(max-width:380px){.app-shell #sidebar-header>div:first-child{gap:5px}.app-shell #sidebar-header #guest-signin-btn{padding-inline:6px}.app-shell #sidebar-header #guest-signin-btn svg{display:none}}
 
 /* Unify upload modal surfaces and controls with the active Kotha theme (override legacy #1f2c34/#2a3942 rules in style.css). */
-html:is(.dark,.light) body.app-shell #upload-modal>div:first-child{background:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)!important}
-html:is(.dark,.light) body.app-shell #upload-modal>div>div,
-html:is(.dark,.light) body.app-shell #upload-modal :is(#upload-input-section,#upload-active-section,#upload-success-section){background:transparent!important;border-color:var(--line)!important;color:var(--ink)!important}
-html:is(.dark,.light) body.app-shell #upload-modal p,
-html:is(.dark,.light) body.app-shell #upload-modal summary,
-html:is(.dark,.light) body.app-shell #upload-modal details{color:var(--soft-ink)!important}
-html:is(.dark,.light) body.app-shell #upload-modal :is(h3,h4,#drop-zone>p:first-of-type,#upload-success-chat-name,#upload-status-title){color:var(--ink)!important}
-html:is(.dark,.light) body.app-shell #upload-modal #drop-zone{background:var(--paper)!important;border-color:var(--brand-border)!important;padding:18px 16px!important}
-html:is(.dark,.light) body.app-shell #upload-modal #drop-zone>div:first-child{background:var(--tint)!important;border-color:var(--line)!important;color:var(--brand-accent)!important}
-html:is(.dark,.light) body.app-shell #upload-modal #drop-zone>div:first-child svg{color:var(--brand-accent)!important}
-html:is(.dark,.light) body.app-shell #upload-modal #pick-folder-btn{background:transparent!important;border:0!important;padding:0!important;color:var(--brand-accent)!important;text-decoration:underline;text-underline-offset:3px}
-html:is(.dark,.light) body.app-shell #upload-modal #toggle-paste-btn:hover{background:var(--tint)!important}
-html:is(.dark,.light) body.app-shell #upload-modal :is(#upload-open-chat-btn,#paste-import-btn){background:var(--action)!important;color:var(--action-text)!important;border-color:transparent!important}
-html:is(.dark,.light) body.app-shell #upload-modal #upload-import-more-btn{background:var(--paper)!important;color:var(--ink)!important;border-color:var(--line)!important}
-html:is(.dark,.light) body.app-shell #upload-modal #upload-success-section>div:first-child,
-html:is(.dark,.light) body.app-shell #upload-modal #upload-active-section .w-12>div:last-child,
-html:is(.dark,.light) body.app-shell #upload-modal #upload-success-avatar{background:var(--action)!important;color:var(--action-text)!important;border-color:transparent!important}
-html:is(.dark,.light) body.app-shell #upload-modal #upload-success-section>div:nth-of-type(2){background:var(--paper)!important;border-color:var(--line)!important}
-html:is(.dark,.light) body.app-shell #upload-modal #upload-progress-bar{background:var(--action)!important}
-html:is(.dark,.light) body.app-shell #upload-modal :is(#upload-percent-counter,#upload-success-msg-count,.upload-data-notice a){color:var(--brand-accent)!important}
-html:is(.dark,.light) body.app-shell #upload-modal .upload-data-notice{background:transparent!important;border:0!important;padding:8px 2px 0!important;margin:6px 0 0!important;text-align:center;font-size:11.5px}
-html:is(.dark,.light) body.app-shell #upload-modal .import-quick-help{border:1px solid var(--line)}
-html:is(.dark,.light) body.app-shell #upload-modal #close-upload{color:var(--soft-ink)!important;background:transparent!important}
-html:is(.dark,.light) body.app-shell #upload-modal #close-upload:hover{background:var(--tint)!important;color:var(--ink)!important}
+html body.app-shell #upload-modal>div:first-child{background:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)!important}
+html body.app-shell #upload-modal>div>div,
+html body.app-shell #upload-modal :is(#upload-input-section,#upload-active-section,#upload-success-section){background:transparent!important;border-color:var(--line)!important;color:var(--ink)!important}
+html body.app-shell #upload-modal p,
+html body.app-shell #upload-modal summary,
+html body.app-shell #upload-modal details{color:var(--soft-ink)!important}
+html body.app-shell #upload-modal :is(h3,h4,#drop-zone>p:first-of-type,#upload-success-chat-name,#upload-status-title){color:var(--ink)!important}
+html body.app-shell #upload-modal #drop-zone{background:var(--paper)!important;border-color:var(--brand-border)!important;padding:18px 16px!important}
+html body.app-shell #upload-modal #drop-zone>div:first-child{background:var(--tint)!important;border-color:var(--line)!important;color:var(--brand-accent)!important}
+html body.app-shell #upload-modal #drop-zone>div:first-child svg{color:var(--brand-accent)!important}
+html body.app-shell #upload-modal #pick-folder-btn{background:transparent!important;border:0!important;padding:0!important;color:var(--brand-accent)!important;text-decoration:underline;text-underline-offset:3px}
+html body.app-shell #upload-modal #toggle-paste-btn:hover{background:var(--tint)!important}
+html body.app-shell #upload-modal :is(#upload-open-chat-btn,#paste-import-btn){background:var(--action)!important;color:var(--action-text)!important;border-color:transparent!important}
+html body.app-shell #upload-modal #upload-import-more-btn{background:var(--paper)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html body.app-shell #upload-modal #upload-success-section>div:first-child,
+html body.app-shell #upload-modal #upload-active-section .w-12>div:last-child,
+html body.app-shell #upload-modal #upload-success-avatar{background:var(--action)!important;color:var(--action-text)!important;border-color:transparent!important}
+html body.app-shell #upload-modal #upload-success-section>div:nth-of-type(2){background:var(--paper)!important;border-color:var(--line)!important}
+html body.app-shell #upload-modal #upload-progress-bar{background:var(--action)!important}
+html body.app-shell #upload-modal :is(#upload-percent-counter,#upload-success-msg-count,.upload-data-notice a){color:var(--brand-accent)!important}
+html body.app-shell #upload-modal .upload-data-notice{background:transparent!important;border:0!important;padding:8px 2px 0!important;margin:6px 0 0!important;text-align:center;font-size:11.5px}
+html body.app-shell #upload-modal .import-quick-help{border:1px solid var(--line)}
+html body.app-shell #upload-modal #close-upload{color:var(--soft-ink)!important;background:transparent!important}
+html body.app-shell #upload-modal #close-upload:hover{background:var(--tint)!important;color:var(--ink)!important}
 
 /* Refine app workspace spacing, empty-state fold height, and mobile guest strip harmony. */
 .app-shell .empty-welcome{gap:10px;padding-block:8px}
 .app-shell .welcome-memory-art{height:88px}
 .app-shell .welcome-pillars{font-size:12px;font-weight:550;color:var(--soft-ink);letter-spacing:-.01em;margin:2px 0}
-html:is(.dark,.light) body.app-shell #guest-preview-banner{background:var(--surface)!important;color:var(--soft-ink)!important;border-bottom:1px solid var(--line)!important}
-html:is(.dark,.light) body.app-shell #guest-preview-banner button{background:var(--action)!important;color:var(--action-text)!important}
-html:is(.dark,.light) body.app-shell #mac-titlebar{background:var(--surface)!important;border-color:var(--line)!important}
+html body.app-shell #guest-preview-banner{background:var(--surface)!important;color:var(--soft-ink)!important;border-bottom:1px solid var(--line)!important}
+html body.app-shell #guest-preview-banner button{background:var(--action)!important;color:var(--action-text)!important}
+html body.app-shell #mac-titlebar{background:var(--surface)!important;border-color:var(--line)!important}
 @media(min-width:768px){body.app-shell #guest-preview-banner{display:none!important}}
 
 /* Phone navigation and short visual viewports */
 @media(max-width:767px){
+ html:has(body.app-shell),body.app-shell{max-width:100vw!important;overflow-x:hidden!important}
+ html body.app-shell #mac-frame{overflow-x:hidden!important}
  html body.app-shell #mobile-bottom-nav>div:first-child{display:flex;gap:0;padding:3px 2px;overflow:visible}
  html body.app-shell #mobile-bottom-nav>div:first-child>button{flex:1 1 0;width:0;min-width:0!important;min-height:48px;padding:3px 0!important;margin:0;touch-action:manipulation}
  #phone-more{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:600;color:var(--soft-ink)}
@@ -700,89 +701,93 @@ html:is(.dark,.light) body.app-shell #mac-titlebar{background:var(--surface)!imp
 @media(max-width:380px){.hero.sec .import-first .letter-title{font-size:clamp(33px,10vw,38px)}}
 
 /* Warm Sanctuary Color Unification + Contrast + Mobile Comfort */
-html:is(.light,.dark) body.app-shell .kotha-ink-text{color:var(--ink)!important}
-html:is(.light,.dark) body.app-shell .kotha-soft-text{color:var(--soft-ink)!important}
-html:is(.light,.dark) body.app-shell .kotha-accent-text{color:var(--brand-accent)!important}
-html:is(.light,.dark) body.app-shell .kotha-line-border{border-color:var(--line)!important}
-html:is(.light,.dark) body.app-shell .kotha-action-btn,
-html:is(.light,.dark) body.app-shell #dm-search-btn,
-html:is(.light,.dark) body.app-shell #dm-new-btn,
-html:is(.light,.dark) body.app-shell #dm-send-btn,
-html:is(.light,.dark) body.app-shell #dm-recording-send{background:var(--action)!important;color:var(--action-text)!important;border-color:transparent!important}
-html:is(.light,.dark) body.app-shell .kotha-assistant-avatar,
-html.light body.app-shell :is(#header-avatar,#my-avatar-initials){background:linear-gradient(140deg,#b8563c,#8d3724)!important;color:#fffdf9!important}
-html:is(.light,.dark) body.app-shell .kotha-mini-avatar{background:var(--action)!important;color:var(--action-text)!important}
-html:is(.light,.dark) body.app-shell .kotha-member-badge,
-html:is(.light,.dark) body.app-shell .kotha-reset-pill,
-html:is(.light,.dark) body.app-shell #mobile-filter-reset,
-html:is(.light,.dark) body.app-shell #header-switch-identity-btn,
-html:is(.light,.dark) body.app-shell .kotha-dm-pill,
-html:is(.light,.dark) body.app-shell .kotha-call-badge{background:var(--tint)!important;color:var(--brand-accent)!important;border:1px solid var(--brand-border)!important}
-html:is(.light,.dark) body.app-shell #mobile-filter-reset{padding:4px 11px;border-radius:999px;font-size:11px;font-weight:700;min-height:32px}
-html:is(.light,.dark) body.app-shell #close-mobile-filter{background:var(--paper)!important;color:var(--soft-ink)!important;border:1px solid var(--line)}
-html:is(.light,.dark) body.app-shell #close-mobile-filter:hover{background:var(--tint)!important;color:var(--ink)!important}
-html:is(.light,.dark) body.app-shell .kotha-accent-dot{background:var(--brand-accent)!important}
-html:is(.light,.dark) body.app-shell #header-search-btn{background:var(--paper)!important;color:var(--soft-ink)!important;border-color:var(--line)!important}
-html:is(.light,.dark) body.app-shell #header-search-btn:hover{background:var(--tint)!important;color:var(--brand-accent)!important;border-color:var(--brand-border)!important}
-html:is(.light,.dark) body.app-shell #close-chat-btn{color:var(--soft-ink)!important}
-html:is(.light,.dark) body.app-shell #close-chat-btn:hover{background:var(--tint)!important;color:var(--brand-accent)!important}
-html:is(.light,.dark) body.app-shell .sidebar-filter-btn,
-html:is(.light,.dark) body.app-shell .sidebar-sender-btn,
-html:is(.light,.dark) body.app-shell .chat-filter-chip,
-html:is(.light,.dark) body.app-shell .kotha-member-chip{background:var(--paper)!important;color:var(--ink)!important;border-color:var(--line)!important}
-html:is(.light,.dark) body.app-shell :is(.sidebar-filter-btn,.sidebar-sender-btn,.chat-filter-chip,.kotha-member-chip):hover{background:var(--tint)!important;border-color:var(--brand-border)!important}
-html:is(.light,.dark) body.app-shell :is(.sidebar-filter-btn.active,.sidebar-sender-btn.active,.chat-filter-chip.active,.kotha-member-chip.is-active){background:var(--action)!important;color:var(--action-text)!important;border-color:transparent!important}
-html:is(.light,.dark) body.app-shell .kotha-member-chip.is-muted{opacity:.55}
-html:is(.light,.dark) body.app-shell .chat-filter-chip.active .chip-count{background:rgba(255,255,255,.22)!important;color:inherit!important}
-html:is(.light,.dark) body.app-shell .chat-filter-chip:not(.active) .chip-count{background:var(--tint)!important;color:var(--brand-accent)!important}
-html:is(.light,.dark) body.app-shell #chat-filter-bar{background:var(--glass)!important;border-color:var(--line)!important}
-html:is(.light,.dark) body.app-shell .kotha-badge-clear{background:var(--tint)!important;color:var(--brand-accent)!important}
-html:is(.light,.dark) body.app-shell .kotha-qa-active{color:var(--brand-accent)!important;background:var(--tint)!important;border-radius:12px}
-html:is(.light,.dark) body.app-shell .kotha-filter-empty-icon{background:var(--tint)!important;color:var(--brand-accent)!important;border:1px solid var(--brand-border)!important}
-html:is(.light,.dark) body.app-shell .kotha-cute-pill{background:var(--tint)!important;color:var(--brand-accent)!important;border:1px solid var(--brand-border)!important}
-html:is(.light,.dark) body.app-shell .kotha-starter-label{color:var(--brand-accent)!important}
-html:is(.light,.dark) body.app-shell .kotha-starter-chip{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--brand-border)!important}
-html:is(.light,.dark) body.app-shell .kotha-starter-chip:hover{background:var(--tint)!important;border-color:var(--brand-accent)!important;color:var(--brand-accent)!important}
-html:is(.light,.dark) body.app-shell .kotha-identity-card{background:var(--paper)!important;border-color:var(--line)!important}
-html:is(.light,.dark) body.app-shell .kotha-identity-card:hover{background:var(--tint)!important;border-color:var(--brand-border)!important}
-html:is(.light,.dark) body.app-shell .kotha-identity-card.is-selected{background:var(--tint)!important;border-color:var(--brand-accent)!important}
-html:is(.light,.dark) body.app-shell .kotha-identity-avatar{background:var(--action)!important;color:var(--action-text)!important}
-html:is(.light,.dark) body.app-shell .kotha-identity-name{color:var(--ink)!important}
-html:is(.light,.dark) body.app-shell .kotha-identity-meta,
-html:is(.light,.dark) body.app-shell .kotha-identity-radio{color:var(--soft-ink)!important}
-html:is(.light,.dark) body.app-shell .kotha-identity-check{color:var(--brand-accent)!important}
-html:is(.light,.dark) body.app-shell .kotha-quota-pill{background:var(--tint)!important;border-color:var(--brand-border)!important;color:var(--ink)!important}
-html:is(.light,.dark) body.app-shell .kotha-an-kicker{color:#ffac80!important}
-html:is(.light,.dark) body.app-shell .kotha-an-rose{color:#f0a6ca!important}
-html:is(.light,.dark) body.app-shell .kotha-an-warm{color:#ffd098!important}
-html:is(.light,.dark) body.app-shell .kotha-an-primary-btn{background:#ffac80!important;color:#31170f!important}
-html:is(.light,.dark) body.app-shell .kotha-an-primary-btn:hover{filter:brightness(1.06)}
+html body.app-shell .kotha-ink-text{color:var(--ink)!important}
+html body.app-shell .kotha-soft-text{color:var(--soft-ink)!important}
+html body.app-shell .kotha-accent-text{color:var(--brand-accent)!important}
+html body.app-shell .kotha-line-border{border-color:var(--line)!important}
+html body.app-shell .kotha-action-btn,
+html body.app-shell #dm-search-btn,
+html body.app-shell #dm-new-btn,
+html body.app-shell #dm-send-btn,
+html body.app-shell #dm-recording-send{background:var(--action)!important;color:var(--action-text)!important;border-color:transparent!important}
+html body.app-shell .kotha-assistant-avatar,
+html:not(.dark) body.app-shell :is(#header-avatar,#my-avatar-initials){background:linear-gradient(140deg,#b8563c,#8d3724)!important;color:#fffdf9!important}
+html body.app-shell .kotha-mini-avatar{background:var(--action)!important;color:var(--action-text)!important}
+html body.app-shell .kotha-member-badge,
+html body.app-shell .kotha-reset-pill,
+html body.app-shell #mobile-filter-reset,
+html body.app-shell #header-switch-identity-btn,
+html body.app-shell .kotha-dm-pill,
+html body.app-shell .kotha-call-badge{background:var(--tint)!important;color:var(--brand-accent)!important;border:1px solid var(--brand-border)!important}
+html body.app-shell #mobile-filter-reset{padding:4px 11px;border-radius:999px;font-size:11px;font-weight:700;min-height:32px}
+html body.app-shell #close-mobile-filter{background:var(--paper)!important;color:var(--soft-ink)!important;border:1px solid var(--line)}
+html body.app-shell #close-mobile-filter:hover{background:var(--tint)!important;color:var(--ink)!important}
+html body.app-shell .kotha-accent-dot{background:var(--brand-accent)!important}
+html body.app-shell #header-search-btn{background:var(--paper)!important;color:var(--soft-ink)!important;border-color:var(--line)!important}
+html body.app-shell #header-search-btn:hover{background:var(--tint)!important;color:var(--brand-accent)!important;border-color:var(--brand-border)!important}
+html body.app-shell #close-chat-btn{color:var(--soft-ink)!important}
+html body.app-shell #close-chat-btn:hover{background:var(--tint)!important;color:var(--brand-accent)!important}
+html body.app-shell .sidebar-filter-btn,
+html body.app-shell .sidebar-sender-btn,
+html body.app-shell .chat-filter-chip,
+html body.app-shell .kotha-member-chip{background:var(--paper)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html body.app-shell :is(.sidebar-filter-btn,.sidebar-sender-btn,.chat-filter-chip,.kotha-member-chip):hover{background:var(--tint)!important;border-color:var(--brand-border)!important}
+html body.app-shell :is(.sidebar-filter-btn.active,.sidebar-sender-btn.active,.chat-filter-chip.active,.kotha-member-chip.is-active){background:var(--action)!important;color:var(--action-text)!important;border-color:transparent!important}
+html body.app-shell .kotha-member-chip.is-muted{opacity:.55}
+html body.app-shell .chat-filter-chip.active .chip-count{background:rgba(255,255,255,.22)!important;color:inherit!important}
+html body.app-shell .chat-filter-chip:not(.active) .chip-count{background:var(--tint)!important;color:var(--brand-accent)!important}
+html body.app-shell #chat-filter-bar{background:var(--glass)!important;border-color:var(--line)!important}
+html body.app-shell .kotha-badge-clear{background:var(--tint)!important;color:var(--brand-accent)!important}
+html body.app-shell .kotha-qa-active{color:var(--brand-accent)!important;background:var(--tint)!important;border-radius:12px}
+html body.app-shell .kotha-filter-empty-icon{background:var(--tint)!important;color:var(--brand-accent)!important;border:1px solid var(--brand-border)!important}
+html body.app-shell .kotha-cute-pill{background:var(--tint)!important;color:var(--brand-accent)!important;border:1px solid var(--brand-border)!important}
+html body.app-shell .kotha-starter-label{color:var(--brand-accent)!important}
+html body.app-shell .kotha-starter-chip{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--brand-border)!important}
+html body.app-shell .kotha-starter-chip:hover{background:var(--tint)!important;border-color:var(--brand-accent)!important;color:var(--brand-accent)!important}
+html body.app-shell .kotha-identity-card{background:var(--paper)!important;border-color:var(--line)!important}
+html body.app-shell .kotha-identity-card:hover{background:var(--tint)!important;border-color:var(--brand-border)!important}
+html body.app-shell .kotha-identity-card.is-selected{background:var(--tint)!important;border-color:var(--brand-accent)!important}
+html body.app-shell .kotha-identity-avatar{background:var(--action)!important;color:var(--action-text)!important}
+html body.app-shell .kotha-identity-name{color:var(--ink)!important}
+html body.app-shell .kotha-identity-meta,
+html body.app-shell .kotha-identity-radio{color:var(--soft-ink)!important}
+html body.app-shell .kotha-identity-check{color:var(--brand-accent)!important}
+html body.app-shell .kotha-quota-pill{background:var(--tint)!important;border-color:var(--brand-border)!important;color:var(--ink)!important}
+html body.app-shell .kotha-an-kicker{color:#ffac80!important}
+html body.app-shell .kotha-an-rose{color:#f0a6ca!important}
+html body.app-shell .kotha-an-warm{color:#ffd098!important}
+html body.app-shell .kotha-an-primary-btn{background:#ffac80!important;color:#31170f!important}
+html body.app-shell .kotha-an-primary-btn:hover{filter:brightness(1.06)}
+
+/* Date separator pills + non-overlapping floating scroll date */
+html body.app-shell :is(.date-separator>span,#floating-date){background:var(--surface)!important;color:var(--soft-ink)!important;border:1px solid var(--line)!important;box-shadow:0 2px 8px var(--dialog-shadow)!important}
+html body.app-shell #floating-date{top:68px!important;z-index:15!important;background:var(--glass)!important}
 
 /* Inline Search & Result Cards — Warm Sanctuary Tokens */
-html:is(.light,.dark) body.app-shell #chat-inline-search-overlay{background:var(--surface)!important;border-bottom:1px solid var(--line);box-shadow:0 4px 16px var(--dialog-shadow)!important}
-html:is(.light,.dark) body.app-shell .inline-search-input-wrap{background:var(--paper)!important;border-color:var(--brand-border)!important;gap:6px}
-html:is(.light,.dark) body.app-shell #inline-search-count{background:var(--tint)!important;color:var(--brand-accent)!important;margin-right:0!important}
-html:is(.light,.dark) body.app-shell #inline-search-results-container{background:var(--paper)!important;border-color:var(--line)!important}
-html:is(.light,.dark) body.app-shell .search-result-card{background:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)!important;box-shadow:0 1px 4px var(--dialog-shadow)!important}
-html:is(.light,.dark) body.app-shell .search-result-card:hover{background:var(--tint)!important;border-color:var(--brand-accent)!important}
-html:is(.light,.dark) body.app-shell .search-result-snippet{color:var(--ink)!important}
-html:is(.light,.dark) body.app-shell .search-result-time{color:var(--soft-ink)!important}
-html:is(.light,.dark) body.app-shell #dm-scroll-unread-badge{background:var(--action)!important;color:var(--action-text)!important}
-html:is(.light,.dark) body.app-shell #dm-reply-preview>div:first-child{background:var(--brand-accent)!important}
-html:is(.light,.dark) body.app-shell #dm-reply-name{color:var(--brand-accent)!important}
-html:is(.light,.dark) body.app-shell :is(#dm-input,#dm-search-email):focus{box-shadow:0 0 0 2px var(--brand-border)!important;border-color:var(--brand-accent)!important}
+html body.app-shell #chat-inline-search-overlay{background:var(--surface)!important;border-bottom:1px solid var(--line);box-shadow:0 4px 16px var(--dialog-shadow)!important}
+html body.app-shell .inline-search-input-wrap{background:var(--paper)!important;border-color:var(--brand-border)!important;gap:6px}
+html body.app-shell #inline-search-count{background:var(--tint)!important;color:var(--brand-accent)!important;margin-right:0!important}
+html body.app-shell #inline-search-results-container{background:var(--paper)!important;border-color:var(--line)!important}
+html body.app-shell .search-result-card{background:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)!important;box-shadow:0 1px 4px var(--dialog-shadow)!important}
+html body.app-shell .search-result-card:hover{background:var(--tint)!important;border-color:var(--brand-accent)!important}
+html body.app-shell .search-result-snippet{color:var(--ink)!important}
+html body.app-shell .search-result-time{color:var(--soft-ink)!important}
+html body.app-shell #dm-scroll-unread-badge{background:var(--action)!important;color:var(--action-text)!important}
+html body.app-shell #dm-reply-preview>div:first-child{background:var(--brand-accent)!important}
+html body.app-shell #dm-reply-name{color:var(--brand-accent)!important}
+html body.app-shell :is(#dm-input,#dm-search-email):focus{box-shadow:0 0 0 2px var(--brand-border)!important;border-color:var(--brand-accent)!important}
 
 /* High-contrast links inside bubbles & touch-friendly star bookmark */
-html.light body.app-shell :is(.glass-chat-me,.glass-chat-them) :is(a.chat-link,.kotha-media-dl){color:#8f311d!important;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+html:not(.dark) body.app-shell :is(.glass-chat-me,.glass-chat-them) :is(a.chat-link,.kotha-media-dl){color:#8f311d!important;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 html.dark body.app-shell .glass-chat-me :is(a.chat-link,.kotha-media-dl){color:#ffd8be!important;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 html.dark body.app-shell .glass-chat-them :is(a.chat-link,.kotha-media-dl){color:#ffac80!important;font-weight:600;text-decoration:underline;text-underline-offset:2px}
-html:is(.light,.dark) body.app-shell .kotha-bookmark-btn{min-width:26px;min-height:24px;display:inline-flex;align-items:center;justify-content:center;color:var(--soft-ink)}
-html:is(.light,.dark) body.app-shell .kotha-bookmark-btn.is-bookmarked{color:var(--brand-accent)!important;opacity:1!important}
-@media(hover:none),(max-width:767px){html:is(.light,.dark) body.app-shell .kotha-bookmark-btn{opacity:.68!important}}
-html:is(.light,.dark) body.app-shell #sidebar-options .sidebar-tools{justify-content:flex-start;gap:8px;padding-bottom:6px}
-html:is(.light,.dark) body.app-shell #sidebar-options .sidebar-tools :is(a,button){border:1px solid var(--line);background:var(--paper);color:var(--ink)!important;border-radius:12px}
-html:is(.light,.dark) body.app-shell #sidebar-options .sidebar-tools :is(a,button):hover{background:var(--tint)!important;border-color:var(--brand-border)}
-html:is(.light,.dark) body.app-shell .kotha-conv-idle{background:var(--paper)!important;border-color:var(--line)!important}
-html:is(.light,.dark) body.app-shell .kotha-conv-active{background:var(--tint)!important;border-color:var(--brand-accent)!important}
-html:is(.light,.dark) body.app-shell #mobile-bottom-nav :is(button,.qa-btn,.qa-btn-mobile){color:var(--soft-ink)}
-html:is(.light,.dark) body.app-shell #mobile-bottom-nav :is(button,.qa-btn,.qa-btn-mobile):is(:hover,:active){color:var(--brand-accent)}
+html body.app-shell .kotha-bookmark-btn{min-width:26px;min-height:24px;display:inline-flex;align-items:center;justify-content:center;color:var(--soft-ink)}
+html body.app-shell .kotha-bookmark-btn.is-bookmarked{color:var(--brand-accent)!important;opacity:1!important}
+@media(hover:none),(max-width:767px){html body.app-shell .kotha-bookmark-btn{opacity:.68!important}}
+html body.app-shell #sidebar-options .sidebar-tools{justify-content:flex-start;gap:8px;padding-bottom:6px}
+html body.app-shell #sidebar-options .sidebar-tools :is(a,button){flex:1 1 0;border:1px solid var(--line);background:var(--paper);color:var(--ink)!important;border-radius:12px}
+html body.app-shell #sidebar-options .sidebar-tools :is(a,button):hover{background:var(--tint)!important;border-color:var(--brand-border)}
+html body.app-shell .kotha-conv-idle{background:var(--paper)!important;border-color:var(--line)!important}
+html body.app-shell .kotha-conv-active{background:var(--tint)!important;border-color:var(--brand-accent)!important}
+html body.app-shell #mobile-bottom-nav :is(button,.qa-btn,.qa-btn-mobile){color:var(--soft-ink)}
+html body.app-shell #mobile-bottom-nav :is(button,.qa-btn,.qa-btn-mobile):is(:hover,:active){color:var(--brand-accent)}

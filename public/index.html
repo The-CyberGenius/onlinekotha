@@ -200,7 +200,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             if ('serviceWorker' in navigator) {
                 // Claim open tabs without interrupting a chat, upload or first visit.
-                navigator.serviceWorker.register('/sw.js?v=115').catch(() => {});
+                navigator.serviceWorker.register('/sw.js?v=116').catch(() => {});
             }
         });
     </script>
@@ -3507,8 +3507,8 @@
             box-shadow: 0 28px 72px rgba(0, 0, 0, 0.88);
         }
         @keyframes drawerSlide {
-            from { opacity: 0; transform: translateY(-8px) scale(0.98); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
+            from { transform: translateY(-6px); }
+            to { transform: translateY(0); }
         }
         .mobile-nav-link {
             display: block;
@@ -3531,7 +3531,7 @@
     </style>
     <script src="/js/analytics.js" defer></script>
 
-    <link rel="stylesheet" href="/css/kotha.css?v=17">
+    <link rel="stylesheet" href="/css/kotha.css?v=18">
     <style>
         /* Landing typography. Keep the app previews in their original UI font. */
         :root { --type-display: 'Fraunces', Georgia, 'Times New Roman', serif; }
