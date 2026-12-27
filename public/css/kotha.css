@@ -711,7 +711,9 @@ html body.app-shell #dm-new-btn,
 html body.app-shell #dm-send-btn,
 html body.app-shell #dm-recording-send{background:var(--action)!important;color:var(--action-text)!important;border-color:transparent!important}
 html body.app-shell .kotha-assistant-avatar,
-html:not(.dark) body.app-shell :is(#header-avatar,#my-avatar-initials){background:linear-gradient(140deg,#b8563c,#8d3724)!important;color:#fffdf9!important}
+html:not(.dark) body.app-shell :is(#header-avatar,#my-avatar-initials,.chat-item>div:first-child){background:linear-gradient(140deg,#b8563c,#8d3724)!important;color:#fffdf9!important}
+html:not(.dark) body.app-shell .chat-item:nth-child(3n+2)>div:first-child{background:linear-gradient(140deg,#ad566c,#7e384b)!important}
+html:not(.dark) body.app-shell .chat-item:nth-child(3n)>div:first-child{background:linear-gradient(140deg,#a6723e,#754d25)!important}
 html body.app-shell .kotha-mini-avatar{background:var(--action)!important;color:var(--action-text)!important}
 html body.app-shell .kotha-member-badge,
 html body.app-shell .kotha-reset-pill,
@@ -766,6 +768,8 @@ html body.app-shell #floating-date{top:68px!important;z-index:15!important;backg
 /* Inline Search & Result Cards — Warm Sanctuary Tokens */
 html body.app-shell #chat-inline-search-overlay{background:var(--surface)!important;border-bottom:1px solid var(--line);box-shadow:0 4px 16px var(--dialog-shadow)!important}
 html body.app-shell .inline-search-input-wrap{background:var(--paper)!important;border-color:var(--brand-border)!important;gap:6px}
+html body.app-shell .inline-search-input-wrap:focus-within{border-color:var(--brand-accent)!important;box-shadow:0 0 0 2px var(--tint)!important}
+html body.app-shell #inline-search-input:focus{outline:none!important;box-shadow:none!important}
 html body.app-shell #inline-search-count{background:var(--tint)!important;color:var(--brand-accent)!important;margin-right:0!important}
 html body.app-shell #inline-search-results-container{background:var(--paper)!important;border-color:var(--line)!important}
 html body.app-shell .search-result-card{background:var(--surface)!important;border-color:var(--line)!important;color:var(--ink)!important;box-shadow:0 1px 4px var(--dialog-shadow)!important}
