@@ -113,12 +113,12 @@
             border: 1px solid #e5e7eb !important;
         }
         html:not(.dark) .tip-box, html:not(.dark) .tip-card {
-            background: #eef2ff !important;
-            border: 1px solid #c7d2fe !important;
+            background: #eef6f2 !important;
+            border: 1px solid #bfe0d2 !important;
         }
         html:not(.dark) .cat-badge {
-            background: #eef2ff !important;
-            color: #4f46e5 !important;
+            background: #f0f1f3 !important;
+            color: #0d6e52 !important;
         }
 
         /* Download App / CTA Card in Light Mode */
@@ -143,8 +143,8 @@
         /* ======================================================== */
         /* DARK / NIGHT MODE                                        */
         /* ======================================================== */
-        html.dark body, .dark body { background-color: #0a0a0f !important; color: #d4d4d8 !important; }
-        html.dark nav, .dark nav { background: rgba(10,10,15,0.85) !important; border-bottom: 1px solid rgba(255,255,255,0.06) !important; }
+        html.dark body, .dark body { background-color: #0a0b0c !important; color: #d4d4d8 !important; }
+        html.dark nav, .dark nav { background: rgba(10,11,12,0.88) !important; border-bottom: 1px solid rgba(255,255,255,0.08) !important; }
         html.dark nav .logo-text, .dark nav .logo-text { color: #ffffff !important; }
         html.dark nav .nav-link, .dark nav .nav-link { color: #a1a1aa !important; }
         html.dark nav .nav-link:hover, .dark nav .nav-link:hover { color: #ffffff !important; }
@@ -187,7 +187,7 @@
         }
         html.dark .card:hover, .dark .card:hover {
             background: rgba(255,255,255,0.05) !important;
-            border-color: rgba(129,140,248,0.2) !important;
+            border-color: rgba(52,211,153,0.28) !important;
             box-shadow: 0 20px 60px -15px rgba(0,0,0,0.5) !important;
         }
         html.dark .feat, html.dark .feature-card, html.dark .idea-card, html.dark .memory-box,
@@ -200,13 +200,27 @@
             border: 1px solid rgba(255,255,255,0.06) !important;
         }
         html.dark .tip-box, html.dark .tip-card, .dark .tip-box, .dark .tip-card {
-            background: rgba(99,102,241,0.08) !important;
-            border: 1px solid rgba(99,102,241,0.15) !important;
+            background: rgba(52,211,153,0.08) !important;
+            border: 1px solid rgba(52,211,153,0.18) !important;
         }
         html.dark .cat-badge, .dark .cat-badge {
-            background: rgba(99,102,241,0.15) !important;
-            color: #818cf8 !important;
+            background: rgba(52,211,153,0.12) !important;
+            color: #34d399 !important;
         }
+        html:not(.dark) .blog-card span[style*="background"] {
+            background: #f0f1f3 !important;
+            color: #0d6e52 !important;
+            border-color: rgba(17,18,20,0.08) !important;
+        }
+        html.dark .blog-card span[style*="background"], .dark .blog-card span[style*="background"] {
+            background: rgba(52,211,153,0.12) !important;
+            color: #34d399 !important;
+            border-color: rgba(52,211,153,0.24) !important;
+        }
+        .blog-card .card-footer { gap: 10px !important; }
+        .blog-card .card-footer > div:first-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .blog-card :is(.card-arrow, .read-cta) { flex-shrink: 0 !important; white-space: nowrap !important; color: #0d6e52 !important; }
+        html.dark .blog-card :is(.card-arrow, .read-cta), .dark .blog-card :is(.card-arrow, .read-cta) { color: #34d399 !important; }
 
         /* Download App / CTA Card in Dark Mode */
         html.dark .app-cta, .dark .app-cta,
@@ -222,8 +236,8 @@
 
         /* Footer in Dark Mode */
         html.dark footer, .dark footer {
-            background: #060608 !important;
-            border-top: 1px solid rgba(255,255,255,0.04) !important;
+            background: #0a0b0c !important;
+            border-top: 1px solid rgba(255,255,255,0.06) !important;
         }
         html.dark footer span, html.dark footer .footer-copy, .dark footer span, .dark footer .footer-copy { color: #52525b !important; }
         html.dark footer a, html.dark footer .footer-link, .dark footer a, .dark footer .footer-link { color: #71717a !important; }
@@ -533,7 +547,7 @@
             </div>
             <div class="card-footer pt-4 border-t flex items-center justify-between text-[11px] font-medium mt-auto">
                 <span>Dec 2026 &middot; 5 min read</span>
-                <span class="card-arrow font-bold text-indigo-600 dark:text-indigo-400">Read &rarr;</span>
+                <span class="card-arrow font-bold text-emerald-700 dark:text-emerald-400">Read &rarr;</span>
             </div>
         </a>
 
@@ -553,7 +567,7 @@
             </div>
             <div class="card-footer pt-4 border-t flex items-center justify-between text-[11px] font-medium mt-auto">
                 <span>Dec 2026 &middot; 4 min read</span>
-                <span class="card-arrow font-bold text-indigo-600 dark:text-indigo-400">Read &rarr;</span>
+                <span class="card-arrow font-bold text-emerald-700 dark:text-emerald-400">Read &rarr;</span>
             </div>
         </a>
 
@@ -573,7 +587,7 @@
             </div>
             <div class="card-footer pt-4 border-t flex items-center justify-between text-[11px] font-medium mt-auto">
                 <span>Dec 2026 &middot; 5 min read</span>
-                <span class="card-arrow font-bold text-indigo-600 dark:text-indigo-400">Read &rarr;</span>
+                <span class="card-arrow font-bold text-emerald-700 dark:text-emerald-400">Read &rarr;</span>
             </div>
         </a>
         <!-- NEW Flagship 2026 Card 1 -->
@@ -592,7 +606,7 @@
             </div>
             <div class="card-footer pt-4 border-t flex items-center justify-between text-[11px] font-medium mt-auto">
                 <span>Dec 2026 &middot; 7 min read</span>
-                <span class="card-arrow font-bold text-indigo-600 dark:text-indigo-400">Read &rarr;</span>
+                <span class="card-arrow font-bold text-emerald-700 dark:text-emerald-400">Read &rarr;</span>
             </div>
         </a>
 
@@ -612,7 +626,7 @@
             </div>
             <div class="card-footer pt-4 border-t flex items-center justify-between text-[11px] font-medium mt-auto">
                 <span>Dec 2026 &middot; 6 min read</span>
-                <span class="card-arrow font-bold text-indigo-600 dark:text-indigo-400">Read &rarr;</span>
+                <span class="card-arrow font-bold text-emerald-700 dark:text-emerald-400">Read &rarr;</span>
             </div>
         </a>
 
@@ -632,7 +646,7 @@
             </div>
             <div class="card-footer pt-4 border-t flex items-center justify-between text-[11px] font-medium mt-auto">
                 <span>Dec 2026 &middot; 5 min read</span>
-                <span class="card-arrow font-bold text-indigo-600 dark:text-indigo-400">Read &rarr;</span>
+                <span class="card-arrow font-bold text-emerald-700 dark:text-emerald-400">Read &rarr;</span>
             </div>
         </a>
         <!-- Article Card: how-to-export-whatsapp-chat-without-media.html -->
@@ -664,7 +678,7 @@
                         4 min read
                     </span>
                 </div>
-                <span class="card-arrow flex items-center gap-1 font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform">
+                <span class="card-arrow flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform">
                     Read <span>→</span>
                 </span>
             </div>
@@ -699,7 +713,7 @@
                         5 min read
                     </span>
                 </div>
-                <span class="card-arrow flex items-center gap-1 font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform">
+                <span class="card-arrow flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform">
                     Read <span>→</span>
                 </span>
             </div>
@@ -735,7 +749,7 @@
                         5 min read
                     </span>
                 </div>
-                <span class="card-arrow flex items-center gap-1 font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform">
+                <span class="card-arrow flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform">
                     Read <span>→</span>
                 </span>
             </div>
@@ -770,7 +784,7 @@
                         4 min read
                     </span>
                 </div>
-                <span class="card-arrow flex items-center gap-1 font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform">
+                <span class="card-arrow flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform">
                     Read <span>→</span>
                 </span>
             </div>
@@ -806,7 +820,7 @@
                         6 min read
                     </span>
                 </div>
-                <span class="card-arrow flex items-center gap-1 font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform">
+                <span class="card-arrow flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform">
                     Read <span>→</span>
                 </span>
             </div>
@@ -841,7 +855,7 @@
                         5 min read
                     </span>
                 </div>
-                <span class="card-arrow flex items-center gap-1 font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform">
+                <span class="card-arrow flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-400 group-hover:translate-x-0.5 transition-transform">
                     Read <span>→</span>
                 </span>
             </div>
