@@ -67,7 +67,7 @@
     <meta name="twitter:image" content="https://www.onlinekotha.com/og-image.jpg?v=5">
     <meta name="twitter:image:src" content="https://www.onlinekotha.com/og-image.jpg?v=5">
     <link rel="canonical" href="https://www.onlinekotha.com/pricing">
-    <meta name="theme-color" content="#0a0a0f">
+    <meta name="theme-color" content="#111214">
     <!-- Performance: preload critical font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -210,7 +210,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             if ('serviceWorker' in navigator) {
                 // Claim open tabs without interrupting a chat, upload or first visit.
-                navigator.serviceWorker.register('/sw.js?v=117').catch(() => {});
+                navigator.serviceWorker.register('/sw.js?v=118').catch(() => {});
             }
         });
     </script>
@@ -218,46 +218,47 @@
     <style>
         
         :root,
+        html:not(.dark),
         html.light {
-            --bg: #f4f1e8;
-            --bg-soft: #eae5d9;
-            --bg-elevated: #fcfaf5;
-            --text-primary: #141714;
-            --text-secondary: #4a4f4a;
-            --text-muted: #767a75;
-            --card-bg: #fcfaf5;
-            --card-hover: #f7f4ec;
-            --border: rgba(20, 23, 20, 0.11);
-            --border-strong: rgba(20, 23, 20, 0.22);
-            --border-glow: rgba(21, 128, 61, 0.22);
-            --accent: #15803d;
-            --accent-strong: #166534;
-            --accent-rose: #ec4899;
-            --accent-emerald: #15803d;
+            --bg: #f7f7f8;
+            --bg-soft: #f0f1f3;
+            --bg-elevated: #ffffff;
+            --text-primary: #111214;
+            --text-secondary: #5b606b;
+            --text-muted: #767b86;
+            --card-bg: #ffffff;
+            --card-hover: #f0f1f3;
+            --border: rgba(17, 18, 20, 0.08);
+            --border-strong: rgba(17, 18, 20, 0.16);
+            --border-glow: rgba(13, 110, 82, 0.24);
+            --accent: #0d6e52;
+            --accent-strong: #094f3b;
+            --accent-rose: #be123c;
+            --accent-emerald: #0d6e52;
             --accent-amber: #d97706;
-            --msg-ai-bg: #eae5d9;
-            --bg-glass: rgba(252, 250, 245, 0.88);
+            --msg-ai-bg: #f0f1f3;
+            --bg-glass: rgba(255, 255, 255, 0.9);
         }
 
         html.dark {
-            --bg: #0f100b;
-            --bg-soft: #171912;
-            --bg-elevated: #1c1e16;
-            --text-primary: #f2f1eb;
-            --text-secondary: #b6b8ae;
-            --text-muted: #84867c;
-            --card-bg: #171912;
-            --card-hover: #21241a;
-            --border: rgba(242, 241, 235, 0.1);
-            --border-strong: rgba(242, 241, 235, 0.2);
-            --border-glow: rgba(34, 197, 94, 0.25);
-            --accent: #22c55e;
-            --accent-strong: #16a34a;
+            --bg: #101113;
+            --bg-soft: #212328;
+            --bg-elevated: #18191c;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca0aa;
+            --text-muted: #787d87;
+            --card-bg: #18191c;
+            --card-hover: #212328;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --border-glow: rgba(52, 211, 153, 0.25);
+            --accent: #34d399;
+            --accent-strong: #10b981;
             --accent-rose: #f472b6;
-            --accent-emerald: #22c55e;
+            --accent-emerald: #34d399;
             --accent-amber: #fbbf24;
-            --msg-ai-bg: rgba(242, 241, 235, 0.06);
-            --bg-glass: rgba(15, 16, 11, 0.86);
+            --msg-ai-bg: #212328;
+            --bg-glass: rgba(16, 17, 19, 0.88);
         }
 
 
@@ -421,7 +422,7 @@
         .card:hover {
             border-color: var(--border-glow);
             transform: translateY(-3px);
-            box-shadow: 0 16px 36px -6px rgba(99, 102, 241, 0.12);
+            box-shadow: 0 16px 36px -6px rgba(15, 18, 22, 0.12);
         }
 
         
@@ -725,7 +726,7 @@
             display: inline-block;
             color: var(--accent);
             cursor: pointer;
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+            background: linear-gradient(135deg, #0d6e52 0%, #10b981 100%);
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
@@ -1083,8 +1084,8 @@
 
         .demo-panel-after {
             background: var(--card-bg);
-            border: 1px solid rgba(99, 102, 241, .4);
-            box-shadow: 0 20px 50px rgba(99, 102, 241, .12);
+            border: 1px solid rgba(13, 110, 82, .35);
+            box-shadow: 0 20px 50px rgba(15, 18, 22, .12);
             
         }
 
@@ -1123,7 +1124,7 @@
         }
 
         .demo-avatar-ai {
-            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            background: linear-gradient(135deg, #0d6e52, #094f3b);
             color: #fff;
         }
 
@@ -1191,8 +1192,8 @@
         .demo-b-out {
             align-self: flex-end;
             border-bottom-right-radius: 4px;
-            background: linear-gradient(135deg, #6366f1, #818cf8);
-            color: #fff;
+            background: var(--action, #111214);
+            color: var(--action-text, #fff);
         }
 
         .demo-bubbles {
@@ -1316,8 +1317,8 @@
             height: 38px;
             border-radius: 999px;
             border: 0;
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            color: #fff;
+            background: var(--action, #111214);
+            color: var(--action-text, #fff);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1996,8 +1997,8 @@
         .d4 { animation-delay: 0.55s; }
     </style>
     <script src="/js/analytics.js" async></script>
-    <link rel="stylesheet" href="/css/kotha.css?v=19">
-<link rel="stylesheet" href="/css/access.css?v=4">
+    <link rel="stylesheet" href="/css/kotha.css?v=20">
+<link rel="stylesheet" href="/css/access.css?v=5">
     <script src="/js/access.js?v=2" defer></script>
 </head>
 
@@ -2864,7 +2865,7 @@
             <div id="demo-limit-cta" class="hidden" style="margin-top:12px;text-align:center;">
                 <p style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">Demo limit reached!</p>
                 <a href="/login?next=%2Fapp#signup"
-                    style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;font-weight:700;font-size:11px;padding:8px 16px;border-radius:999px;">
+                    style="display:inline-flex;align-items:center;gap:6px;background:var(--action,#111214);color:var(--action-text,#fff);font-weight:700;font-size:11px;padding:8px 16px;border-radius:999px;">
                     Sign up free for unlimited
                     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
                         stroke-linecap="round">
@@ -2875,7 +2876,7 @@
         </div>
         <div class="bot-trigger-wrapper" style="display:flex;align-items:center;gap:10px;pointer-events:auto;">
             <button id="toggle-assistant-btn" aria-label="Open AI Assistant"
-                style="width:60px;height:60px;border-radius:999px;background:linear-gradient(135deg, #6366f1, #8b5cf6);border:2px solid rgba(255,255,255,0.1);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 32px rgba(99,102,241,0.4);transition:transform 0.25s cubic-bezier(0.16,1,0.3,1), box-shadow 0.25s;position:relative;pointer-events:auto;">
+                style="width:60px;height:60px;border-radius:999px;background:#111214;border:1.5px solid rgba(52,211,153,0.45);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 12px 32px rgba(15,18,22,0.38);transition:transform 0.25s cubic-bezier(0.16,1,0.3,1), box-shadow 0.25s;position:relative;pointer-events:auto;">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.5"
                     stroke-linecap="round" stroke-linejoin="round">
                     <path d="M12 8V4H8" />
@@ -3002,7 +3003,7 @@
         });
     </script>
 
-    <script src="/js/translator.js?v=4" defer></script>
+    <script src="/js/translator.js?v=5" defer></script>
 </body>
 
 

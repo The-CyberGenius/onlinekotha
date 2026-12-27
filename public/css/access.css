@@ -39,13 +39,13 @@ body:has(dialog.ok-access[open]) {overflow:hidden}
 .ok-access .legal a {padding:6px;color:inherit;text-decoration:underline}
 @media(max-width:380px),(max-height:640px){dialog.ok-access{padding:16px}.ok-access h2{margin-top:12px}}
 
-/* Shared memory-collection identity, including standalone sign-in. */
-dialog.ok-access{--paper:#fffdfc;--ink:#2c2532;--muted:#696170;--line:#3b27451b;--action:#a13e27;--warn:#ae283a;box-shadow:0 20px 74px #38223f23}
-html.dark dialog.ok-access,[data-theme=dark] dialog.ok-access{--paper:#231f20;--ink:#fff7ed;--muted:#d2c3bc;--line:#ffdfc823;--action:#ffac80;--warn:#ffa5ad}
+/* Studio Graphite + Pine Emerald identity, including standalone sign-in. */
+dialog.ok-access{--paper:#ffffff;--ink:#111214;--muted:#5b606b;--line:rgba(17,18,20,0.12);--action:#111214;--warn:#b91c1c;box-shadow:0 24px 72px rgba(15,18,22,0.16)}
+html.dark dialog.ok-access,[data-theme=dark] dialog.ok-access{--paper:#18191c;--ink:#f3f4f6;--muted:#9ca0aa;--line:rgba(255,255,255,0.12);--action:#f3f4f6;--warn:#f87171}
 dialog.ok-access .submit{background:var(--action);color:#fff}
-html.dark dialog.ok-access .submit,[data-theme=dark] dialog.ok-access .submit{color:#31170f}
-dialog.ok-access::backdrop{background:rgb(24 17 30 / 65%)}
-body[data-account-page]{background:radial-gradient(ellipse at 20% 15%,#efe1f6,#fcf9f7 65%)}
-html.dark body[data-account-page]{background:radial-gradient(ellipse at 20% 15%,#392c49,#17141d 65%)}
-.ok-access .google{color:#2c2532;border-color:#d8cde2;background:#fffdfc}
+html.dark dialog.ok-access .submit,[data-theme=dark] dialog.ok-access .submit{color:#0e1012}
+dialog.ok-access::backdrop{background:rgba(10,11,12,0.72)}
+body[data-account-page]{background:radial-gradient(ellipse at 25% 12%,rgba(13,110,82,0.06),#f7f7f8 65%)}
+html.dark body[data-account-page]{background:radial-gradient(ellipse at 25% 12%,rgba(52,211,153,0.06),#0a0b0c 65%)}
+.ok-access .google{color:#111214;border-color:rgba(17,18,20,0.14);background:#ffffff}
 .ok-access h2{font:500 30px/1.15 Georgia,serif!important;letter-spacing:-.045em}

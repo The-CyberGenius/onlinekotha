@@ -170,8 +170,8 @@
             const replyBodyRaw = m.reply_to_type === 'image' ? '📷 Photo' : m.reply_to_type === 'audio' ? '🎤 Voice note' : m.reply_to_type === 'video' ? '🎥 Video' : m.reply_to_type === 'document' ? '📄 Document' : (m.reply_to_body || '').substring(0, 160);
             const replyBody = linkify(replyBodyRaw);
             replyHtml = `
-                <div class="dm-reply-quote w-full max-w-full min-w-0 mb-1.5 px-2.5 py-1.5 rounded-lg cursor-pointer border-l-[3px] border-indigo-400 ${isMe ? 'dm-reply-me' : 'dm-reply-them'}" onclick="window.dmScrollToMsg && window.dmScrollToMsg('${m.reply_to_id}')" title="Jump to original message">
-                    <div class="text-[10px] font-bold text-indigo-500 truncate leading-tight">${esc(replyName)}</div>
+                <div class="dm-reply-quote w-full max-w-full min-w-0 mb-1.5 px-2.5 py-1.5 rounded-lg cursor-pointer border-l-[3px] border-emerald-500 ${isMe ? 'dm-reply-me' : 'dm-reply-them'}" onclick="window.dmScrollToMsg && window.dmScrollToMsg('${m.reply_to_id}')" title="Jump to original message">
+                    <div class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 truncate leading-tight">${esc(replyName)}</div>
                     <div class="dm-quote-text text-[11px] opacity-75 mt-0.5">${replyBody}</div>
                 </div>`;
         }
@@ -268,9 +268,9 @@
         const s = `width:${px}px;height:${px}px;border-radius:50%;flex-shrink:0;`;
         if (user.avatar_url) {
             return `<img src="${esc(user.avatar_url)}" style="${s}object-fit:cover" onerror="this.style.display='none';this.nextSibling.style.display='flex'">
-                    <div style="${s}background:var(--action,#a13e27);color:var(--action-text,#fff);font-weight:700;font-size:${Math.floor(px*.36)}px;display:none;align-items:center;justify-content:center">${esc(init)}</div>`;
+                    <div style="${s}background:var(--action,#111214);color:var(--action-text,#fff);font-weight:700;font-size:${Math.floor(px*.36)}px;display:none;align-items:center;justify-content:center">${esc(init)}</div>`;
         }
-        return `<div style="${s}background:var(--action,#a13e27);color:var(--action-text,#fff);font-weight:700;font-size:${Math.floor(px*.36)}px;display:flex;align-items:center;justify-content:center">${esc(init)}</div>`;
+        return `<div style="${s}background:var(--action,#111214);color:var(--action-text,#fff);font-weight:700;font-size:${Math.floor(px*.36)}px;display:flex;align-items:center;justify-content:center">${esc(init)}</div>`;
     }
 
     // ── State ─────────────────────────────────────────────────
@@ -682,7 +682,7 @@
                     </div>
                     <div class="dm-row-msg">${esc(c.last_msg||'Tap to open')}</div>
                 </div>
-                ${c.unread?`<span style="background:var(--action,#a13e27);color:var(--action-text,#fff);font-size:9px;font-weight:800;border-radius:99px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px;flex-shrink:0">${c.unread>9?'9+':c.unread}</span>`:''}
+                ${c.unread?`<span style="background:var(--action,#111214);color:var(--action-text,#fff);font-size:9px;font-weight:800;border-radius:99px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;padding:0 4px;flex-shrink:0">${c.unread>9?'9+':c.unread}</span>`:''}
             </div>`;
         }).join('');
 

@@ -62,7 +62,7 @@
             }
         })();
     </script>
-    <meta name="theme-color" content="#6245c1">
+    <meta name="theme-color" content="#111214">
     <!-- Performance: non-blocking font load to maximize LCP/FCP speed -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -200,55 +200,56 @@
         document.addEventListener('DOMContentLoaded', () => {
             if ('serviceWorker' in navigator) {
                 // Claim open tabs without interrupting a chat, upload or first visit.
-                navigator.serviceWorker.register('/sw.js?v=117').catch(() => {});
+                navigator.serviceWorker.register('/sw.js?v=118').catch(() => {});
             }
         });
     </script>
     <!-- ═══════════ DESIGN SYSTEM ═══════════ -->
     <style>
         :root,
+        html:not(.dark),
         html.light {
-            --bg: #f4f1e8;
-            --bg-soft: #eae5d7;
-            --bg-elevated: #fcfaf4;
-            --text-primary: #1a1815;
-            --text-secondary: #514b41;
-            --text-muted: #756e62;
-            --card-bg: #fcfaf4;
-            --card-hover: #f7f4ec;
-            --border: rgba(26, 24, 21, 0.09);
-            --border-strong: rgba(26, 24, 21, 0.16);
-            --border-glow: rgba(21, 128, 61, 0.28);
-            --accent: #15803d;
-            --accent-strong: #166534;
+            --bg: #f7f7f8;
+            --bg-soft: #f0f1f3;
+            --bg-elevated: #ffffff;
+            --text-primary: #111214;
+            --text-secondary: #5b606b;
+            --text-muted: #767b86;
+            --card-bg: #ffffff;
+            --card-hover: #f0f1f3;
+            --border: rgba(17, 18, 20, 0.08);
+            --border-strong: rgba(17, 18, 20, 0.16);
+            --border-glow: rgba(13, 110, 82, 0.28);
+            --accent: #0d6e52;
+            --accent-strong: #094f3b;
             --accent-rose: #be123c;
-            --accent-emerald: #15803d;
+            --accent-emerald: #0d6e52;
             --accent-amber: #b45309;
-            --msg-ai-bg: #eae5d7;
-            --bg-glass: rgba(244, 241, 232, 0.88);
-            --hero-scrim: rgba(244, 241, 232, 0.94);
+            --msg-ai-bg: #f0f1f3;
+            --bg-glass: rgba(255, 255, 255, 0.9);
+            --hero-scrim: rgba(247, 247, 248, 0.94);
         }
 
         html.dark {
-            --bg: #0f100b;
-            --bg-soft: #161711;
-            --bg-elevated: #1c1d16;
-            --text-primary: #efede6;
-            --text-secondary: #a8a296;
-            --text-muted: #827c70;
-            --card-bg: #171812;
-            --card-hover: #1e1f17;
-            --border: rgba(239, 237, 230, 0.08);
-            --border-strong: rgba(239, 237, 230, 0.15);
-            --border-glow: rgba(34, 197, 94, 0.28);
-            --accent: #22c55e;
-            --accent-strong: #16a34a;
+            --bg: #101113;
+            --bg-soft: #212328;
+            --bg-elevated: #18191c;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca0aa;
+            --text-muted: #787d87;
+            --card-bg: #18191c;
+            --card-hover: #212328;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --border-glow: rgba(52, 211, 153, 0.28);
+            --accent: #34d399;
+            --accent-strong: #10b981;
             --accent-rose: #fb7185;
-            --accent-emerald: #22c55e;
+            --accent-emerald: #34d399;
             --accent-amber: #f59e0b;
-            --msg-ai-bg: #1c1d16;
-            --bg-glass: rgba(15, 16, 11, 0.86);
-            --hero-scrim: rgba(15, 16, 11, 0.94);
+            --msg-ai-bg: #212328;
+            --bg-glass: rgba(24, 25, 28, 0.88);
+            --hero-scrim: rgba(16, 17, 19, 0.94);
         }
 
 
@@ -456,18 +457,18 @@
             }
             .lg-surface:hover {
                 transform: translateY(-3px);
-                border-color: rgba(99, 102, 241, 0.32);
+                border-color: rgba(13, 110, 82, 0.32);
                 box-shadow:
-                    0 22px 46px -12px rgba(15, 23, 42, 0.14),
-                    0 4px 12px rgba(99, 102, 241, 0.08),
+                    0 22px 46px -12px rgba(15, 18, 22, 0.12),
+                    0 4px 12px rgba(13, 110, 82, 0.06),
                     inset 0 1px 0 rgba(255, 255, 255, 0.96);
             }
             html.dark .lg-surface:hover {
-                border-color: rgba(129, 140, 248, 0.35);
+                border-color: rgba(52, 211, 153, 0.35);
                 box-shadow:
                     0 24px 52px -12px rgba(0, 0, 0, 0.65),
-                    0 0 0 1px rgba(129, 140, 248, 0.14),
-                    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+                    0 0 0 1px rgba(52, 211, 153, 0.14),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.18);
             }
         }
         .lg-surface > * {
@@ -533,8 +534,8 @@
             width: 48px;
             height: 48px;
             border-radius: 16px;
-            background: rgba(99, 102, 241, 0.1);
-            border: 1px solid rgba(99, 102, 241, 0.2);
+            background: rgba(13, 110, 82, 0.08);
+            border: 1px solid rgba(13, 110, 82, 0.18);
             color: var(--accent);
             display: flex;
             align-items: center;
@@ -863,15 +864,15 @@
         }
 
         html:not(.dark) .icon-btn {
-            background: rgba(255, 255, 255, 0.75);
-            border-color: rgba(255, 255, 255, 0.85);
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.1), inset 0 1px 1.5px rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.85);
+            border-color: rgba(17, 18, 20, 0.1);
+            box-shadow: 0 4px 12px rgba(15, 18, 22, 0.06), inset 0 1px 1.5px rgba(255, 255, 255, 0.9);
         }
 
         .icon-btn:hover {
             color: var(--text-primary);
-            border-color: rgba(168, 85, 247, 0.45);
-            transform: scale(1.08);
+            border-color: rgba(13, 110, 82, 0.4);
+            transform: scale(1.06);
         }
 
         .icon-btn:active {
@@ -2249,7 +2250,7 @@
         }
         .compare-table th.col-ok,
         .compare-table td.col-ok {
-            background: rgba(99, 102, 241, 0.06);
+            background: rgba(13, 110, 82, 0.06);
             font-weight: 600;
             color: var(--text-primary);
         }
@@ -2282,14 +2283,14 @@
             font-variant-numeric: tabular-nums;
         }
         html.dark .home-price-card {
-            background: linear-gradient(155deg, rgba(28, 30, 44, 0.62), rgba(14, 15, 23, 0.72));
-            border: 1px solid rgba(255, 255, 255, 0.13);
-            box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+            background: linear-gradient(155deg, rgba(24, 25, 28, 0.88), rgba(16, 17, 19, 0.94));
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.10);
         }
         .home-price-card:hover {
             transform: translateY(-4px);
-            border-color: rgba(99, 102, 241, 0.35);
-            box-shadow: 0 22px 44px -10px rgba(15, 23, 42, 0.14);
+            border-color: rgba(13, 110, 82, 0.35);
+            box-shadow: 0 22px 44px -10px rgba(15, 18, 22, 0.14);
         }
         html.dark .home-price-card:hover {
             box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.65);
@@ -2351,8 +2352,8 @@
 
         .demo-panel-after {
             background: var(--card-bg);
-            border: 1px solid rgba(99, 102, 241, .4);
-            box-shadow: 0 20px 50px rgba(99, 102, 241, .12);
+            border: 1px solid rgba(13, 110, 82, .35);
+            box-shadow: 0 20px 50px rgba(15, 18, 22, .12);
 
         }
 
@@ -3490,20 +3491,20 @@
             top: 68px;
             left: 10px;
             right: 10px;
-            background: var(--surface, #fffdfc);
-            color: var(--ink, #2c2532);
-            border: 1px solid var(--brand-border, rgba(72, 48, 90, 0.2));
+            background: var(--surface, #ffffff);
+            color: var(--ink, #111214);
+            border: 1px solid var(--brand-border, rgba(17, 18, 20, 0.16));
             border-radius: 22px;
             padding: 16px 20px;
-            box-shadow: 0 24px 60px rgba(24, 15, 22, 0.24);
+            box-shadow: 0 24px 60px rgba(15, 18, 22, 0.18);
             z-index: 10050;
             isolation: isolate;
             animation: drawerSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
         html.dark .mobile-drawer {
-            background: #231f20;
-            color: #fff7ed;
-            border-color: rgba(255, 214, 187, 0.28);
+            background: #18191c;
+            color: #f3f4f6;
+            border-color: rgba(255, 255, 255, 0.14);
             box-shadow: 0 28px 72px rgba(0, 0, 0, 0.88);
         }
         @keyframes drawerSlide {
@@ -3531,7 +3532,7 @@
     </style>
     <script src="/js/analytics.js" defer></script>
 
-    <link rel="stylesheet" href="/css/kotha.css?v=19">
+    <link rel="stylesheet" href="/css/kotha.css?v=20">
     <style>
         /* Landing typography. Keep the app previews in their original UI font. */
         :root { --type-display: 'Fraunces', Georgia, 'Times New Roman', serif; }
@@ -3591,11 +3592,11 @@
             .hero.sec .hero-cta-group .btn { flex-basis: 100%; }
         }
     </style>
-<link rel="stylesheet" href="/css/access.css?v=4">
+<link rel="stylesheet" href="/css/access.css?v=5">
     <script src="/js/access.js?v=1" defer></script>
-<link rel="stylesheet" href="/css/wrapped-cards.css?v=1">
+<link rel="stylesheet" href="/css/wrapped-cards.css?v=2">
     <script defer src="/js/wrapped-cards.js?v=2"></script>
-    <link rel="stylesheet" href="/css/chat-journey.css?v=3">
+    <link rel="stylesheet" href="/css/chat-journey.css?v=4">
     <script defer src="/js/chat-journey.js?v=1"></script>
 </head>
 
@@ -5053,7 +5054,7 @@
 
     </script>
     <!-- ═══════════ AUTH / LOGIN MODAL ═══════════ -->
-    <script src="/js/translator.js?v=4" defer></script>
+    <script src="/js/translator.js?v=5" defer></script>
 </body>
 
 

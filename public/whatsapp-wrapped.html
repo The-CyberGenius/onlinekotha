@@ -56,8 +56,8 @@
     }
     </script>
     <style>
-        :root { --bg:#ffffff; --bg-soft:#f7f8fa; --card:#ffffff; --border:#e5e7eb; --text:#0f172a; --muted:#475569; --accent:#6366f1; }
-        html.dark { --bg:#09090b; --bg-soft:#111116; --card:#14141b; --border:rgba(255,255,255,0.1); --text:#f8fafc; --muted:#94a3b8; --accent:#818cf8; }
+        :root, html:not(.dark) { --bg:#f7f7f8; --bg-soft:#f0f1f3; --card:#ffffff; --border:rgba(17,18,20,0.08); --text:#111214; --muted:#5b606b; --accent:#0d6e52; --action:#111214; --action-text:#ffffff; }
+        html.dark { --bg:#101113; --bg-soft:#212328; --card:#18191c; --border:rgba(255,255,255,0.08); --text:#f3f4f6; --muted:#9ca0aa; --accent:#34d399; --action:#f3f4f6; --action-text:#0e1012; }
         * { box-sizing:border-box; margin:0; padding:0; }
         body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; overflow-x:hidden; }
         .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
@@ -86,7 +86,7 @@
         .lead { max-width:640px; margin:0 auto 24px; color:var(--muted); font-size:15.5px; }
         .tool-box { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px; max-width:920px; margin:0 auto 44px; }
         .dropzone { border:1.5px dashed var(--border); border-radius:14px; padding:26px 20px; text-align:center; background:var(--bg-soft); cursor:pointer; transition:border-color .15s; }
-        .dropzone.is-dragover { border-color:var(--accent); background:rgba(99,102,241,0.06); }
+        .dropzone.is-dragover { border-color:var(--accent); background:rgba(13,110,82,0.06); }
         .studio-wrap { margin-top:24px; display:none; grid-template-columns:1fr 340px; gap:24px; align-items:center; }
         @media(max-width:820px){ .studio-wrap{ grid-template-columns:1fr; } }
         .sec { padding:48px 0; border-top:1px solid var(--border); }
@@ -100,28 +100,28 @@
         #choices button {min-height:44px;flex:1;white-space:nowrap}
         @media(max-width:600px){.tool-box{padding:12px}.dropzone{padding:15px 8px}.hero{padding:24px 0 4px}.studio-wrap{grid-template-columns:minmax(0,1fr)}#choices button{padding:10px 6px}}
     </style>
-    <link rel="stylesheet" href="/css/wrapped-cards.css?v=1">
+    <link rel="stylesheet" href="/css/wrapped-cards.css?v=2">
     <style>
-    :root{--bg:#faf9fc;--bg-soft:#f1eef9;--text:#262333;--muted:#615e70;--border:#2c23451c;--accent:#6245c1;--card:#ffffff}
-    html.dark{--bg:#15141c;--bg-soft:#302943;--card:#201f2a;--text:#f5f3fa;--muted:#c1bdce;--accent:#bdaaff;--border:#e0d8ff25}
+    :root,html:not(.dark){--bg:#f7f7f8;--bg-soft:#f0f1f3;--text:#111214;--muted:#5b606b;--border:rgba(17,18,20,0.08);--accent:#0d6e52;--action:#111214;--action-text:#ffffff;--card:#ffffff}
+    html.dark{--bg:#101113;--bg-soft:#212328;--card:#18191c;--text:#f3f4f6;--muted:#9ca0aa;--accent:#34d399;--action:#f3f4f6;--action-text:#0e1012;--border:rgba(255,255,255,0.08)}
     .tool-box{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 42px;padding:clamp(18px,4vw,46px);margin-top:32px;align-items:start;max-width:1050px;border-radius:30px;box-shadow:0 15px 50px #211a370a}
     .hero{text-align:left;padding:0}
     h1{font:normal clamp(46px,5vw,72px)/.99 Georgia,serif;letter-spacing:-.06em}
     h1 em{color:var(--accent)}
-    .pill{border-radius:30px;background:#e4dafa;color:#402866;font-weight:700}
+    .pill{border-radius:30px;background:var(--bg-soft);color:var(--accent);border:1px solid var(--border);font-weight:700}
     .lead{margin:16px 0}
     .dropzone{padding:16px;border:1px dashed var(--accent);margin-top:10px}
     .btn{min-height:44px;border-radius:26px;text-align:center;justify-content:center;padding:11px 16px}
-    .dropzone .btn-primary{width:100%;font-size:16px;background:#6245c1;color:white}
+    .dropzone .btn-primary{width:100%;font-size:16px;background:var(--action);color:var(--action-text)}
     .dropzone .btn-secondary{padding:9px 12px;font-size:13px}
-    #firsts{background:linear-gradient(125deg,#302345,#554079);color:#f9f6ff;padding:18px;border-radius:20px;text-align:left;width:100%}
+    #firsts{background:linear-gradient(125deg,#141619,#0d1014);border:1px solid rgba(52,211,153,0.22);color:#f3f4f6;padding:18px;border-radius:20px;text-align:left;width:100%}
     #firsts h2{font:normal 28px/1.12 Georgia,serif;margin:6px 0 12px}
     #firsts small{color:#e9dfff;font-size:12px}
     #first-list p{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;border-top:1px solid #ffffff35;padding:8px 0;font-size:14px;margin:0}
-    #first-list b{font-weight:600;color:#dacbff;font-variant-numeric:tabular-nums}
+    #first-list b{font-weight:600;color:#34d399;font-variant-numeric:tabular-nums}
     #wr-save-all[hidden]{display:none!important}
     #pick-export{scroll-margin-top:110px}
-    #first-action{background:#dacbff;color:#302345;width:100%;margin-top:12px}
+    #first-action{background:#f3f4f6;color:#0e1012;width:100%;margin-top:12px}
     #next-step{border-top:1px solid var(--border);margin-top:18px;padding-top:16px;font-size:14px}
     #next-step a{display:block;padding:12px 0;color:var(--accent);font-weight:bold;text-decoration:underline}
     .studio-wrap{margin:0;grid-template-columns:minmax(0,1fr);gap:16px;text-align:center}
@@ -224,8 +224,8 @@
                 </div>
 
             </div>
-            <div id="guess" hidden tabindex="-1" style="scroll-margin-top:86px;background:#302345;color:white;border-radius:18px;padding:20px;margin-top:18px">
-                <small id="guess-source" style="color:#dacbff;font-weight:600"></small>
+            <div id="guess" hidden tabindex="-1" style="scroll-margin-top:86px;background:#141619;border:1px solid rgba(255,255,255,0.12);color:#f3f4f6;border-radius:18px;padding:20px;margin-top:18px">
+                <small id="guess-source" style="color:#34d399;font-weight:600"></small>
                 <h2 style="font-size:1.25rem;margin:8px 0">How evenly did you text?</h2>
                 <p style="font-size:14px">Guess the larger share of messages. A perfect tie is 50%.</p>
                 <div id="choices" style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0">
@@ -234,7 +234,7 @@
                     <button class="btn btn-secondary" type="button">75–100%</button>
                 </div>
                 <div aria-live="polite" id="split-result"></div>
-                <button type="button" id="invite" class="btn" style="margin-top:12px;min-height:44px;background:#dacbff;color:#302345">Copy challenge link</button>
+                <button type="button" id="invite" class="btn" style="margin-top:12px;min-height:44px;background:#f3f4f6;color:#0e1012">Copy challenge link</button>
                 <small style="display:block;margin-top:8px" id="invite-note" role="status">The link contains no chat data or scores.</small>
             </div>
         </section>
@@ -420,7 +420,7 @@
             choices.forEach((choice,i) => {
                 choice.disabled = true;
                 choice.style.background = i === right ? '#b8f4d4' : '#e4e7e6';
-                choice.style.color = '#302345';
+                choice.style.color = '#111214';
             });
             const bar = document.createElement('div');
             bar.style.cssText = 'height:12px;border-radius:12px;margin:10px 0';
@@ -669,6 +669,6 @@
         if(location.hash==='#pick-export') requestAnimationFrame(()=>document.getElementById('pick-export').scrollIntoView({block:'center'}));
     </script>
     <script src="/js/analytics.js" async></script>
-    <script src="/js/translator.js?v=3" defer></script>
+    <script src="/js/translator.js?v=5" defer></script>
 </body>
 </html>

@@ -249,9 +249,9 @@
                         _dx.moveTo(p1.x, p1.y);
                         _dx.lineTo(p2.x, p2.y);
                         if (dk) {
-                            _dx.strokeStyle = `rgba(255, 172, 128, ${lineAlpha})`;
+                            _dx.strokeStyle = `rgba(148, 163, 184, ${lineAlpha})`;
                         } else {
-                            _dx.strokeStyle = `rgba(161, 62, 39, ${lineAlpha})`;
+                            _dx.strokeStyle = `rgba(17, 18, 20, ${lineAlpha * 0.7})`;
                         }
                         _dx.stroke();
                     }
@@ -259,7 +259,7 @@
             }
         }
 
-        // 3. Draw Particles with pulse & glow
+        // 3. Draw Particles with pulse & glow (Studio Graphite + faint Pine Emerald)
         for (const d of _dd) {
             const pulse = 0.5 + 0.5 * Math.sin(t * d.pulseSpeed + d.phase);
             const r = d.radius + pulse * 0.5 + (_dOn ? 0.35 : 0);
@@ -267,29 +267,35 @@
             _dx.beginPath();
             _dx.arc(d.x, d.y, r, 0, Math.PI * 2);
 
-            let colorStr;
+            const isEmerald = Math.round(d.hue) % 4 === 0;
             if (dk) {
-                const hue = 16 + ((d.hue + t * 8) % 24);
-                colorStr = `hsla(${hue}, 82%, 74%, ${0.24 + 0.18 * pulse})`;
-                _dx.fillStyle = colorStr;
+                const hsla = isEmerald
+                    ? `hsla(158, 65%, 62%, ${0.28 + 0.2 * pulse})`
+                    : `hsla(215, 14%, 76%, ${0.20 + 0.16 * pulse})`;
+                _dx.fillStyle = hsla;
                 _dx.fill();
 
                 if (_dOn) {
                     _dx.beginPath();
                     _dx.arc(d.x, d.y, r * 2.5, 0, Math.PI * 2);
-                    _dx.fillStyle = `hsla(${hue}, 82%, 74%, ${(0.06 + 0.04 * pulse)})`;
+                    _dx.fillStyle = isEmerald
+                        ? `hsla(158, 65%, 62%, ${0.07 + 0.04 * pulse})`
+                        : `hsla(215, 14%, 76%, ${0.04 + 0.03 * pulse})`;
                     _dx.fill();
                 }
             } else {
-                const hue = 12 + ((d.hue + t * 6) % 22);
-                colorStr = `hsla(${hue}, 62%, 44%, ${0.38 + 0.18 * pulse})`;
-                _dx.fillStyle = colorStr;
+                const hsla = isEmerald
+                    ? `hsla(162, 74%, 26%, ${0.34 + 0.16 * pulse})`
+                    : `hsla(218, 14%, 28%, ${0.26 + 0.14 * pulse})`;
+                _dx.fillStyle = hsla;
                 _dx.fill();
 
                 if (_dOn) {
                     _dx.beginPath();
                     _dx.arc(d.x, d.y, r * 2.5, 0, Math.PI * 2);
-                    _dx.fillStyle = `hsla(${hue}, 62%, 44%, ${(0.08 + 0.04 * pulse)})`;
+                    _dx.fillStyle = isEmerald
+                        ? `hsla(162, 74%, 26%, ${0.08 + 0.04 * pulse})`
+                        : `hsla(218, 14%, 28%, ${0.05 + 0.03 * pulse})`;
                     _dx.fill();
                 }
             }
@@ -1461,7 +1467,7 @@
         picker.innerHTML = `
             <div class="flex items-center justify-between mb-2 px-1">
                 <span class="text-[10px] font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500">Saved conversations</span>
-                <button id="ai-new-conv-btn" class="text-[11px] font-bold text-indigo-500 hover:text-indigo-400 flex items-center gap-1 transition">
+                <button id="ai-new-conv-btn" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:opacity-80 flex items-center gap-1 transition">
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                     New chat
                 </button>
@@ -1494,7 +1500,7 @@
                 const msgs = chatContainer.querySelectorAll('.flex.justify-start,.flex.justify-end,.flex.justify-center');
                 msgs.forEach(m => m.remove());
                 lastRenderedDate = null;
-                list.querySelectorAll('.conv-load-btn').forEach(b => b.classList.toggle('bg-indigo-50', Number(b.dataset.cid) === cid));
+                list.querySelectorAll('.conv-load-btn').forEach(b => b.classList.toggle('bg-zinc-100', Number(b.dataset.cid) === cid));
                 await _loadConvMessages(cid, chatFolder);
             });
         });

@@ -5,8 +5,8 @@
 #memory-launch span:last-child{font-size:16px}
 .memory-mobile{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--soft-ink);font-size:10px;font-weight:650;transition:color .15s}
 .memory-mobile:is(:active,:focus-visible,[aria-pressed="true"]){color:var(--brand-accent)}
-#memory-dialog{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);width:min(94vw,530px);height:min(78vh,680px);height:min(calc(var(--visible-height,100dvh) - 36px),680px);border:1px solid var(--line);border-radius:24px;margin:auto;padding:20px;box-shadow:0 20px 80px #001e1650;overflow:auto;overscroll-behavior:contain;font-size:14px}
-#memory-dialog::backdrop{background:#031b16aa}
+#memory-dialog{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);width:min(94vw,530px);height:min(78vh,680px);height:min(calc(var(--visible-height,100dvh) - 36px),680px);border:1px solid var(--line);border-radius:24px;margin:auto;padding:20px;box-shadow:0 20px 80px var(--dialog-shadow,rgba(0,0,0,0.28));overflow:auto;overscroll-behavior:contain;font-size:14px}
+#memory-dialog::backdrop{background:rgba(10,11,12,0.72)}
 #memory-dialog header,#memory-dialog nav,#memory-ask,.memory-month{display:flex;align-items:center;justify-content:space-between;gap:8px}
 #memory-dialog header>div{min-width:0}
 #memory-dialog header small{font-weight:700;letter-spacing:.15em;font-size:10px;color:var(--pine)}
@@ -17,7 +17,7 @@
 #memory-dialog nav button[aria-pressed=true]{border-color:var(--pine);color:var(--pine)}
 #memory-dialog input,#memory-dialog textarea,#invite-info input{width:100%;min-width:0;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:16px;user-select:text}
 #memory-dialog textarea{margin-top:6px}
-#memory-ask button,.memory-primary{padding:12px 16px;border-radius:12px;background:#08604f;color:white;font-weight:650}
+#memory-ask button,.memory-primary{padding:12px 16px;border-radius:12px;background:var(--action,#111214);color:var(--action-text,#ffffff);font-weight:650}
 .memory-primary{width:100%;margin-bottom:8px}
 #memory-status,#invite-info{font-size:12px;line-height:1.55;color:var(--soft-ink);margin:5px 0 10px}
 #memory-content{flex:1;min-height:100px;overflow:auto;overscroll-behavior:contain;padding:2px}

@@ -10,7 +10,7 @@
     <link rel="canonical" href="https://www.onlinekotha.com/app">
     <link rel="icon" type="image/svg+xml" href="./img/favicon.svg">
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#f0f2f5">
+    <meta name="theme-color" content="#f7f7f8">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <!-- Preconnect to CDN origins for faster loads -->
@@ -91,12 +91,12 @@
             color: #e2e8f0 !important;
         }
         #empty-dm-btn:hover {
-            background-color: var(--tint, #fae9df) !important;
-            color: var(--brand-accent, #a13e27) !important;
+            background-color: var(--tint, #f0f1f3) !important;
+            color: var(--brand-accent, #0d6e52) !important;
         }
         html.dark #empty-dm-btn:hover, .dark #empty-dm-btn:hover {
-            background-color: var(--tint, #392926) !important;
-            color: var(--brand-accent, #ffac80) !important;
+            background-color: var(--tint, #212328) !important;
+            color: var(--brand-accent, #34d399) !important;
         }
         .empty-trust-badges {
             color: #94a3b8 !important;
@@ -133,12 +133,12 @@
             color: #f8fafc !important;
         }
         #profile-upgrade-btn {
-            background: #15803d !important;
-            color: #ffffff !important;
-            box-shadow: 0 2px 8px rgba(21, 128, 61, 0.25) !important;
+            background: var(--action, #111214) !important;
+            color: var(--action-text, #ffffff) !important;
+            box-shadow: 0 2px 8px rgba(15, 18, 22, 0.2) !important;
         }
         #profile-upgrade-btn span {
-            color: #ffffff !important;
+            color: var(--action-text, #ffffff) !important;
         }
         @media (max-width: 767px) {
             body.app-shell {
@@ -216,7 +216,7 @@
         }
     </style>
 
-    <link rel="stylesheet" href="/css/access.css?v=4">
+    <link rel="stylesheet" href="/css/access.css?v=5">
     <script src="/js/access.js?v=2" defer></script>
     <script src="/js/auth-init.js?v=5.8"></script>
 
@@ -224,8 +224,8 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GKQ286KWDG"></script>
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
     <script src="/js/analytics.js" async></script>
-    <link rel="stylesheet" href="/css/kotha.css?v=19">
-    <link rel="stylesheet" href="/css/memories.css?v=3">
+    <link rel="stylesheet" href="/css/kotha.css?v=20">
+    <link rel="stylesheet" href="/css/memories.css?v=4">
     <style>
     #sidebar-header:has(#guest-signin-btn:not(.hidden)) #compact-plan-badge{display:none!important}
     #sidebar-header:has(#guest-signin-btn:not(.hidden)) :is(#my-email-display,#sidebar-user-display-name){white-space:normal;overflow-wrap:anywhere;line-height:1.25}
@@ -514,7 +514,7 @@
             <div class="px-2 py-1.5 flex justify-between w-full shrink-0 border-t border-gray-100 dark:border-gray-800 bg-white dark:bg-[#111b21]"
                 id="filter-buttons-container" ontouchstart="event.stopPropagation()" ontouchend="event.stopPropagation()">
                 <button id="btn-top" title="Jump to top"
-                    class="action-pill text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-xl py-1 flex flex-1 flex-col items-center gap-1 transition">
+                    class="action-pill text-gray-500 hover:text-emerald-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl py-1 flex flex-1 flex-col items-center gap-1 transition">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                         stroke-linecap="round" stroke-linejoin="round">
                         <path d="M18 15l-6-6-6 6" />
@@ -522,7 +522,7 @@
                     <span class="font-medium leading-none tracking-tight" style="font-size: 10px;">Top</span>
                 </button>
                 <button id="btn-bottom" title="Jump to bottom"
-                    class="action-pill text-gray-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 rounded-xl py-1 flex flex-1 flex-col items-center gap-1 transition">
+                    class="action-pill text-gray-500 hover:text-emerald-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl py-1 flex flex-1 flex-col items-center gap-1 transition">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                         stroke-linecap="round" stroke-linejoin="round">
                         <path d="M6 9l6 6 6-6" />
@@ -530,7 +530,7 @@
                     <span class="font-medium leading-none tracking-tight" style="font-size: 10px;">Bottom</span>
                 </button>
                 <button id="btn-media" title="Media gallery"
-                    class="action-pill text-gray-500 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/30 rounded-xl py-1 flex flex-1 flex-col items-center gap-1 transition">
+                    class="action-pill text-gray-500 hover:text-emerald-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-xl py-1 flex flex-1 flex-col items-center gap-1 transition">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round">
                         <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -714,12 +714,12 @@
                 
                 <!-- Scroll to bottom button -->
                 <button id="dm-scroll-bottom-btn" 
-                    class="absolute bottom-[85px] right-4 w-10 h-10 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-lg rounded-full flex items-center justify-center text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-300 translate-y-10 opacity-0 pointer-events-none z-40">
+                    class="absolute bottom-[85px] right-4 w-10 h-10 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-lg rounded-full flex items-center justify-center text-gray-500 hover:text-emerald-700 dark:text-gray-400 dark:hover:text-emerald-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-300 translate-y-10 opacity-0 pointer-events-none z-40">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                         <polyline points="6 9 12 15 18 9"></polyline>
                     </svg>
                     <!-- Unread badge -->
-                    <span id="dm-scroll-unread-badge" class="hidden absolute -top-1 -right-1 bg-indigo-500 text-white text-[10px] font-bold px-1.5 min-w-[18px] h-[18px] rounded-full flex items-center justify-center border-2 border-white dark:border-gray-800"></span>
+                    <span id="dm-scroll-unread-badge" class="hidden absolute -top-1 -right-1 bg-zinc-900 text-white text-[10px] font-bold px-1.5 min-w-[18px] h-[18px] rounded-full flex items-center justify-center border-2 border-white dark:border-gray-800"></span>
                 </button>
 
                 <!-- Attachment Preview Banner -->
@@ -733,9 +733,9 @@
                 
                 <!-- Reply Preview Banner -->
                 <div id="dm-reply-preview" class="hidden w-full px-3 py-2 border-t border-gray-200 dark:border-gray-700 dm-reply-them flex items-center gap-3 shrink-0 animate-in">
-                    <div class="w-1 self-stretch rounded-full bg-indigo-500 shrink-0"></div>
+                    <div class="w-1 self-stretch rounded-full bg-emerald-600 shrink-0"></div>
                     <div class="flex-1 min-w-0">
-                        <div id="dm-reply-name" class="text-[11px] font-bold text-indigo-500 truncate"></div>
+                        <div id="dm-reply-name" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 truncate"></div>
                         <div id="dm-reply-body" class="text-[12px] text-gray-500 dark:text-gray-400 truncate"></div>
                     </div>
                     <button id="dm-reply-close" class="w-7 h-7 rounded-full hover:bg-gray-200 dark:hover:bg-gray-600 flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition shrink-0" title="Cancel reply">
@@ -771,7 +771,7 @@
                             <button id="dm-recording-cancel" class="text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 p-2 rounded-full transition">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                             </button>
-                            <button id="dm-recording-send" class="w-10 h-10 rounded-full bg-indigo-500 hover:bg-indigo-600 flex items-center justify-center text-white transition shadow-sm">
+                            <button id="dm-recording-send" class="w-10 h-10 rounded-full bg-zinc-900 hover:bg-zinc-800 flex items-center justify-center text-white transition shadow-sm">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 2L11 13M22 2L15 22 11 13 2 9l20-7z"/></svg>
                             </button>
                         </div>
@@ -785,14 +785,14 @@
                         </svg>
                     </button>
                     <input id="dm-input" type="text" placeholder="Type a message…"
-                        class="flex-1 text-[16px] md:text-[13px] bg-white dark:bg-gray-800 rounded-full px-4 py-2.5 border border-gray-200 dark:border-gray-700 outline-none focus:ring-2 focus:ring-indigo-400 text-gray-800 dark:text-gray-100 placeholder-gray-400 transition">
+                        class="flex-1 text-[16px] md:text-[13px] bg-white dark:bg-gray-800 rounded-full px-4 py-2.5 border border-gray-200 dark:border-gray-700 outline-none focus:ring-2 focus:ring-emerald-600/40 text-gray-800 dark:text-gray-100 placeholder-gray-400 transition">
                     
                     <button id="dm-mic-btn" class="w-10 h-10 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 flex items-center justify-center text-gray-500 transition shrink-0">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line>
                         </svg>
                     </button>
-                    <button id="dm-send-btn" class="w-10 h-10 rounded-full bg-indigo-500 hover:bg-indigo-600 flex items-center justify-center text-white transition shrink-0 shadow-sm hidden">
+                    <button id="dm-send-btn" class="w-10 h-10 rounded-full bg-zinc-900 hover:bg-zinc-800 flex items-center justify-center text-white transition shrink-0 shadow-sm hidden">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 2L11 13M22 2L15 22 11 13 2 9l20-7z"/></svg>
                     </button>
                 </div>
@@ -878,7 +878,7 @@
                     </button>
                     <!-- Search button (cute small icon) -->
                     <button id="header-search-btn" title="Search in chat" aria-label="Search in chat"
-                        class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/40 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all active:scale-90 shrink-0 shadow-sm border border-gray-200/60 dark:border-gray-700/50 cursor-pointer">
+                        class="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:text-emerald-700 dark:hover:text-emerald-400 transition-all active:scale-90 shrink-0 shadow-sm border border-gray-200/60 dark:border-gray-700/50 cursor-pointer">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                         </svg>
@@ -1352,25 +1352,25 @@
     <script src="/socket.io/socket.io.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js" defer></script>
     <script src="/js/sample-chat-data.js?v=4" defer></script>
-    <script src="/js/ai-panel.js?v=74" defer></script>
-    <script src="/js/script.js?v=101" defer></script>
+    <script src="/js/ai-panel.js?v=75" defer></script>
+    <script src="/js/script.js?v=102" defer></script>
     <script src="/js/upload.js?v=80" defer></script>
-    <link rel="stylesheet" href="/css/wrapped-cards.css?v=1">
+    <link rel="stylesheet" href="/css/wrapped-cards.css?v=2">
     <script defer src="/js/wrapped-cards.js?v=2"></script>
-    <script src="/js/features.js?v=63" defer></script>
+    <script src="/js/features.js?v=64" defer></script>
     <script src="/js/memories.js?v=2" defer></script>
-    <link rel="stylesheet" href="/css/archive-home.css?v=1">
+    <link rel="stylesheet" href="/css/archive-home.css?v=2">
     <script src="/js/archive-home.js?v=1" defer></script>
     <dialog id="archive-panel" aria-labelledby="archive-title">
         <div class="ah-header"><img src="/img/logo.svg" alt="" width="32" height="26"><strong>OnlineKotha</strong>
         <button type="button" aria-label="Close dashboard" class="ah-light" id="archive-close">×</button></div>
         <div id="archive-view"></div>
     </dialog>
-    <script src="/js/dm.js?v=64" defer></script>
+    <script src="/js/dm.js?v=65" defer></script>
     <script>
         if ('serviceWorker' in navigator) {
             // Claim open tabs without interrupting a chat, upload or first visit.
-            navigator.serviceWorker.register('/sw.js?v=117').catch(() => {});
+            navigator.serviceWorker.register('/sw.js?v=118').catch(() => {});
         }
     </script>
 
@@ -1689,7 +1689,7 @@
             update();
         })();
     </script>
-    <script src="/js/translator.js?v=4" defer></script>
+    <script src="/js/translator.js?v=5" defer></script>
     <dialog id="memory-dialog" aria-label="Chat memories">
         <header><div><small>KOTHA / MEMORIES</small><h2 id="memory-title"></h2></div>
             <form method="dialog"><button aria-label="Close memories" autofocus>×</button></form>

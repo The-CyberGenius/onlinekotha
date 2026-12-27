@@ -25,7 +25,7 @@
     <meta name="author" content="Shiva Prajapat">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://www.onlinekotha.com/paper">
-    <meta name="theme-color" content="#09090f">
+    <meta name="theme-color" content="#0a0b0c">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="article">
@@ -117,41 +117,42 @@
         /* ======================================================== */
         :root {
             --bg: #ffffff;
-            --surface: #f8fafc;
-            --border: #e2e8f0;
+            --bg: #f7f7f8;
+            --surface: #ffffff;
+            --border: rgba(17, 18, 20, 0.08);
             --text: #1e293b;
-            --heading: #0f172a;
-            --muted: #64748b;
+            --heading: #111214;
+            --muted: #5b606b;
             --subtext: #475569;
-            --accent: #6366f1;
-            --accent2: #a855f7;
-            --green: #10b981;
-            --yellow: #f59e0b;
-            --red: #ef4444;
-            --nav-bg: rgba(255, 255, 255, 0.85);
-            --code-bg: #f1f5f9;
-            --code-color: #6366f1;
+            --accent: #0d6e52;
+            --accent2: #334155;
+            --green: #0d6e52;
+            --yellow: #d97706;
+            --red: #dc2626;
+            --nav-bg: rgba(255, 255, 255, 0.92);
+            --code-bg: #f0f1f3;
+            --code-color: #0d6e52;
         }
 
         /* ======================================================== */
         /* DARK / NIGHT MODE                                        */
         /* ======================================================== */
         html.dark, .dark {
-            --bg: #09090f;
-            --surface: #111118;
+            --bg: #0a0b0c;
+            --surface: #18191c;
             --border: rgba(255,255,255,0.08);
             --text: #e2e8f0;
             --heading: #ffffff;
-            --muted: #94a3b8;
+            --muted: #9ca0aa;
             --subtext: #cbd5e1;
-            --accent: #818cf8;
-            --accent2: #c084fc;
+            --accent: #34d399;
+            --accent2: #94a3b8;
             --green: #34d399;
             --yellow: #fbbf24;
             --red: #f87171;
-            --nav-bg: rgba(9, 9, 15, 0.85);
+            --nav-bg: rgba(10, 11, 12, 0.88);
             --code-bg: rgba(255,255,255,0.07);
-            --code-color: #c4b5fd;
+            --code-color: #6ee7b7;
         }
 
         html, body {
@@ -259,8 +260,8 @@
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: rgba(99,102,241,0.12);
-            border: 1px solid rgba(99,102,241,0.25);
+            background: rgba(13,110,82,0.10);
+            border: 1px solid rgba(13,110,82,0.22);
             color: var(--accent);
             font-size: 11px;
             font-weight: 700;
@@ -428,8 +429,8 @@
             color: var(--green);
         }
         .callout.indigo {
-            background: rgba(99,102,241,0.08);
-            border: 1px solid rgba(99,102,241,0.25);
+            background: rgba(13,110,82,0.08);
+            border: 1px solid rgba(13,110,82,0.22);
             color: var(--accent);
         }
         .callout.amber {
@@ -507,7 +508,7 @@
             min-width: 28px;
             height: 28px;
             border-radius: 8px;
-            background: rgba(99,102,241,0.15);
+            background: rgba(13,110,82,0.12);
             color: var(--accent);
             font-size: 12px;
             font-weight: 800;
@@ -602,7 +603,7 @@
         }
         .badge-live { background: rgba(16,185,129,0.15); color: var(--green); }
         .badge-soon { background: rgba(245,158,11,0.15); color: var(--yellow); }
-        .badge-plan { background: rgba(99,102,241,0.15); color: var(--accent); }
+        .badge-plan { background: rgba(13,110,82,0.12); color: var(--accent); }
         .roadmap-item p {
             font-size: 13px;
             color: var(--muted);
@@ -690,8 +691,8 @@
             .meta-row { gap: 12px; }
         }
 
-        ::selection { background: #6366f1 !important; color: #ffffff !important; }
-        ::-moz-selection { background: #6366f1 !important; color: #ffffff !important; }
+        ::selection { background: #0d6e52 !important; color: #ffffff !important; }
+        ::-moz-selection { background: #0d6e52 !important; color: #ffffff !important; }
     </style>
     <script src="/js/analytics.js" async></script>
 </head>
@@ -986,6 +987,6 @@
     });
 })();
 </script>
-    <script src="/js/translator.js?v=3" defer></script>
+    <script src="/js/translator.js?v=5" defer></script>
 </body>
 </html>

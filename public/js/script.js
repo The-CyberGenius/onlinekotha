@@ -547,9 +547,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const isDark = forceDark !== undefined ? forceDark : document.documentElement.classList.contains('dark');
         let hash = 0;
         for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
-        // Curated warm-neutral & readable palette so sender names always pass contrast on both #fffdfc and #282425 bubbles
-        const lightPalette = ['#a13e27', '#8c3b56', '#7a4d2b', '#6d3f5e', '#944a2a', '#5f4b70'];
-        const darkPalette = ['#ffac80', '#f0a6ca', '#ffd098', '#e5b8ff', '#ffb899', '#d7c4ff'];
+        // Quiet Studio Graphite + Pine Emerald palette passing AAA/AA contrast on both #ffffff and #18191c bubbles
+        const lightPalette = ['#0d6e52', '#334155', '#0f766e', '#1e293b', '#047857', '#475569'];
+        const darkPalette = ['#34d399', '#94a3b8', '#5eead4', '#cbd5e1', '#6ee7b7', '#a1a1aa'];
         const list = isDark ? darkPalette : lightPalette;
         return list[Math.abs(hash) % list.length];
     };
@@ -1647,7 +1647,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 if (headerAvatar) {
                     headerAvatar.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>`;
-                    headerAvatar.style.background = 'linear-gradient(140deg, #b8563c, #8d3724)';
+                    headerAvatar.style.background = 'linear-gradient(140deg, #0d6e52, #094f3b)';
                     headerAvatar.className = 'w-9 h-9 md:w-10 md:h-10 rounded-full flex items-center justify-center text-white shrink-0 shadow-sm';
                 }
                 if (dynamicHeaderDate) {
@@ -3472,7 +3472,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     headerName.innerHTML = `
                         <div class="flex items-center gap-2">
                             <span>Global Chat Room</span>
-                            <button id="change-global-alias-btn" title="Set your custom anonymous handle" class="text-xs px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition flex items-center gap-1 font-medium">
+                            <button id="change-global-alias-btn" title="Set your custom anonymous handle" class="text-xs px-2 py-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-emerald-700 dark:text-emerald-400 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-200 transition flex items-center gap-1 font-medium">
                                 <span>Alias: ${escapeHTML(data.name)}</span>
                                 <span class="text-[10px]">✏️</span>
                             </button>
@@ -3616,8 +3616,8 @@ document.addEventListener('DOMContentLoaded', () => {
         let replyBlockHtml = '';
         if (msg.replyTo) {
             replyBlockHtml = `
-                <div class="reply-block border-l-4 border-indigo-500 bg-black/5 dark:bg-white/5 px-2 py-1 rounded-md mb-1.5 text-xs select-none">
-                    <p class="font-bold text-indigo-600 dark:text-indigo-400">${escapeHTML(msg.replyTo.sender)}</p>
+                <div class="reply-block border-l-4 border-emerald-600 bg-black/5 dark:bg-white/5 px-2 py-1 rounded-md mb-1.5 text-xs select-none">
+                    <p class="font-bold text-emerald-700 dark:text-emerald-400">${escapeHTML(msg.replyTo.sender)}</p>
                     <p class="text-gray-500 dark:text-gray-300 truncate">${escapeHTML(msg.replyTo.text)}</p>
                 </div>
             `;
@@ -3629,7 +3629,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Actions: reply, react & delete (for own messages)
         const actionsHtml = `
             <div class="msg-actions absolute top-1/2 -translate-y-1/2 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-opacity duration-150 flex items-center gap-1 z-30 ${isMe ? 'right-full mr-2 flex-row-reverse' : 'left-full ml-2'}">
-                <button class="msg-action-btn reply-btn w-6 h-6 rounded-full bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-center text-gray-500 hover:text-indigo-600 transition" title="Reply" data-msg-id="${msg.id}" data-sender="${escapeHTML(msg.sender)}" data-text="${escapeHTML(msg.text)}">
+                <button class="msg-action-btn reply-btn w-6 h-6 rounded-full bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-center text-gray-500 hover:text-emerald-600 transition" title="Reply" data-msg-id="${msg.id}" data-sender="${escapeHTML(msg.sender)}" data-text="${escapeHTML(msg.text)}">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
                 </button>
                 <button class="msg-action-btn react-trigger-btn w-6 h-6 rounded-full bg-white dark:bg-gray-800 shadow-sm border border-gray-100 dark:border-gray-700 flex items-center justify-center text-gray-500 hover:text-amber-500 transition" title="React" data-msg-id="${msg.id}">
@@ -3684,7 +3684,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function deactivateGlobalUI() {
         disconnectGlobalChat();
         if (globalChatItem) {
-            globalChatItem.classList.remove('bg-indigo-50', 'border-indigo-200', 'shadow-sm');
+            globalChatItem.classList.remove('bg-zinc-100', 'dark:bg-zinc-800', 'border-zinc-200', 'shadow-sm');
             globalChatItem.classList.add('hover:bg-gray-100', 'border-transparent');
         }
         if (globalOnlineUsersList) globalOnlineUsersList.classList.add('hidden');
@@ -3733,7 +3733,7 @@ document.addEventListener('DOMContentLoaded', () => {
             currentChat = '__global__';
             window.currentChat = '__global__'; localStorage.setItem("kotha_active_chat", '__global__');
 
-            globalChatItem.classList.add('bg-indigo-50', 'border-indigo-200', 'shadow-sm');
+            globalChatItem.classList.add('bg-zinc-100', 'dark:bg-zinc-800', 'border-zinc-200', 'shadow-sm');
             globalChatItem.classList.remove('hover:bg-gray-100', 'border-transparent');
             if (globalOnlineUsersList) globalOnlineUsersList.classList.remove('hidden');
 
@@ -3748,7 +3748,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 headerName.innerHTML = `
                     <div class="flex items-center gap-2">
                         <span>Global Chat Room</span>
-                        <button id="change-global-alias-btn" title="Set your custom anonymous handle" class="text-xs px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition flex items-center gap-1 font-medium">
+                        <button id="change-global-alias-btn" title="Set your custom anonymous handle" class="text-xs px-2 py-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-emerald-700 dark:text-emerald-400 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-200 transition flex items-center gap-1 font-medium">
                             <span>Alias: ${escapeHTML(myAlias || 'Set Alias')}</span>
                             <span class="text-[10px]">✏️</span>
                         </button>
@@ -3938,16 +3938,16 @@ document.addEventListener('DOMContentLoaded', () => {
         sortedContributors.forEach(([sName, count], idx) => {
             const pct = Math.round((count / maxTotal) * 100);
             const warmColors = [
-                'text-[#ffac80] bg-[#ffac80]/15',
-                'text-[#f0a6ca] bg-[#f0a6ca]/15',
-                'text-[#ffd098] bg-[#ffd098]/15',
-                'text-[#e7b99b] bg-[#e7b99b]/15'
+                'text-[#34d399] bg-[#34d399]/15',
+                'text-[#94a3b8] bg-[#94a3b8]/15',
+                'text-[#e2e8f0] bg-[#e2e8f0]/15',
+                'text-[#6ee7b7] bg-[#6ee7b7]/15'
             ];
             const barStyles = [
-                'background:#ffac80',
-                'background:#f0a6ca',
-                'background:#ffd098',
-                'background:#e7b99b'
+                'background:#34d399',
+                'background:#94a3b8',
+                'background:#e2e8f0',
+                'background:#6ee7b7'
             ];
             const cClass = warmColors[idx] || warmColors[3];
             const bStyle = barStyles[idx] || barStyles[3];
@@ -4205,7 +4205,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const safeDate = escapeHTML(msg.date || '');
                     const safeTime = escapeHTML(msg.time || '');
                     resultsHtml += `
-                        <div class="p-2 bg-white dark:bg-gray-800 hover:bg-indigo-50/70 dark:hover:bg-gray-700/60 shadow-xs cursor-pointer border border-gray-100 dark:border-gray-700 transition-all rounded-xl mb-1.5 active:scale-[0.99]" onclick="jumpToMsg('${msg.id}')">
+                        <div class="p-2 bg-white dark:bg-gray-800 hover:bg-zinc-100 dark:hover:bg-zinc-700/60 shadow-xs cursor-pointer border border-gray-100 dark:border-gray-700 transition-all rounded-xl mb-1.5 active:scale-[0.99]" onclick="jumpToMsg('${msg.id}')">
                             <div class="flex justify-between items-center mb-1">
                                 <span class="text-[11px] font-bold uppercase tracking-wide truncate max-w-[65%]" style="color:${getStringColor(msg.sender || 'System')}">${safeSender}</span> 
                                 <span class="text-[9.5px] text-gray-400 font-semibold shrink-0">${safeDate} ${safeTime}</span>
@@ -4336,7 +4336,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const bubble = targetEl.firstElementChild;
                 if (bubble) {
                     bubble.style.transition = 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
-                    bubble.style.boxShadow = '0 0 0 3px var(--brand-accent, #a13e27), 0 10px 24px -4px rgba(161, 62, 39, 0.35)';
+                    bubble.style.boxShadow = '0 0 0 3px var(--brand-accent, #0d6e52), 0 10px 24px -4px rgba(13, 110, 82, 0.28)';
                     bubble.style.transform = 'scale(1.025)';
                     bubble.classList.add('search-result-flash');
 

@@ -57,8 +57,8 @@
     }
     </script>
     <style>
-        :root { --bg:#fcf9f7; --bg-soft:#fae9df; --card:#fffdfc; --border:#3b27451b; --text:#2c2532; --muted:#696170; --accent:#a13e27; --action:#a13e27; --action-text:#ffffff; --bubble-in:#fffdfc; --bubble-out:#ffe0ce; --bubble-out-text:#2c2532; }
-        html.dark { --bg:#161416; --bg-soft:#392926; --card:#231f20; --border:#ffdfc823; --text:#fff7ed; --muted:#d2c3bc; --accent:#ffac80; --action:#ffac80; --action-text:#31170f; --bubble-in:#282425; --bubble-out:#65382d; --bubble-out-text:#fff7ed; }
+        :root, html:not(.dark) { --bg:#f7f7f8; --bg-soft:#f0f1f3; --card:#ffffff; --border:rgba(17,18,20,0.08); --text:#111214; --muted:#5b606b; --accent:#0d6e52; --action:#111214; --action-text:#ffffff; --bubble-in:#ffffff; --bubble-out:#e9f3ee; --bubble-out-text:#111214; }
+        html.dark { --bg:#101113; --bg-soft:#212328; --card:#18191c; --border:rgba(255,255,255,0.08); --text:#f3f4f6; --muted:#9ca0aa; --accent:#34d399; --action:#f3f4f6; --action-text:#0e1012; --bubble-in:#18191c; --bubble-out:#162b24; --bubble-out-text:#f3f4f6; }
         * { box-sizing:border-box; margin:0; padding:0; }
         body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; overflow-x:hidden; }
         .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
@@ -500,6 +500,6 @@
             showMessages(parseWhatsAppTxt(sample), 'Sample Family Memory');
         };
     </script>
-    <script src="/js/translator.js?v=3" defer></script>
+    <script src="/js/translator.js?v=5" defer></script>
 </body>
 </html>

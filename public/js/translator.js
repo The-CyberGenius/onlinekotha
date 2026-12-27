@@ -225,7 +225,7 @@
                 border-radius: 10px !important; background: var(--surface, #ffffff);
                 border: 1px solid var(--line, #cbd5e1); color: var(--ink, #334155); font-size: 11.5px;
             }
-            #kotha-nav-lang-btn.kotha-auth-lang:hover { background: var(--tint, #f8fafc); border-color: var(--brand-accent, #a13e27); }
+            #kotha-nav-lang-btn.kotha-auth-lang:hover { background: var(--tint, #f0f1f3); border-color: var(--brand-accent, #0d6e52); }
             @media (max-width: 768px) {
                 #kotha-nav-lang-btn { min-height: 40px; padding: 0 9px; font-size: 11px; gap: 3px; }
             }
@@ -309,8 +309,8 @@
                 flex-direction: column; gap: 1px; font-size: 13px;
                 transition: background 0.12s, border-color 0.12s;
             }
-            .kotha-lang-opt:hover { background: var(--tint, rgba(161,62,39,0.08)); border-color: var(--brand-border, rgba(161,62,39,0.28)); }
-            .kotha-lang-opt.active { background: var(--tint, rgba(161,62,39,0.14)); border-color: var(--brand-accent, #a13e27); font-weight: 600; }
+            .kotha-lang-opt:hover { background: var(--tint, rgba(13,110,82,0.08)); border-color: var(--brand-border, rgba(17,18,20,0.16)); }
+            .kotha-lang-opt.active { background: var(--tint, rgba(13,110,82,0.12)); border-color: var(--brand-accent, #0d6e52); font-weight: 600; }
             .kotha-lang-opt small { font-size: 11px; opacity: 0.65; }
         `;
         document.head.appendChild(style);
@@ -628,13 +628,13 @@
         toast.innerHTML = `
             <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
                 <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;line-height:1.35;">
-                    <span style="display:inline-flex;color:var(--brand-accent,#a13e27);flex-shrink:0;">${globeSvg(16)}</span>
+                    <span style="display:inline-flex;color:var(--brand-accent,#0d6e52);flex-shrink:0;">${globeSvg(16)}</span>
                     <span>${regionPrefix}View in <b>${lang.native}</b>?</span>
                 </div>
                 <button type="button" id="kotha-suggest-dismiss" aria-label="Keep English" style="background:none;border:none;color:inherit;opacity:0.6;font-size:16px;line-height:1;cursor:pointer;padding:2px 4px;">&times;</button>
             </div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                <button type="button" id="kotha-suggest-accept" style="flex:1;min-width:130px;padding:7px 12px;border-radius:9px;border:none;background:var(--action,#a13e27);color:var(--action-text,#ffffff);font-size:12.5px;font-weight:600;cursor:pointer;">Translate to ${lang.native}</button>
+                <button type="button" id="kotha-suggest-accept" style="flex:1;min-width:130px;padding:7px 12px;border-radius:9px;border:none;background:var(--action,#111214);color:var(--action-text,#ffffff);font-size:12.5px;font-weight:600;cursor:pointer;">Translate to ${lang.native}</button>
                 <button type="button" id="kotha-suggest-other" style="padding:7px 11px;border-radius:9px;border:1px solid rgba(148,163,184,0.35);background:transparent;color:inherit;font-size:12px;font-weight:600;cursor:pointer;">130+ Languages</button>
             </div>
         `;

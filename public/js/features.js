@@ -108,7 +108,7 @@
         banner.id = 'pwa-install-banner';
         banner.className = 'bg-gray-950/95 dark:bg-[#161f26]/95 backdrop-blur-xl text-white rounded-2xl p-2.5 sm:p-3 shadow-[0_16px_40px_rgba(0,0,0,0.5)] flex items-center gap-2.5 border border-white/15 animate-apple-spring';
         banner.innerHTML = `
-            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 p-1 flex items-center justify-center shrink-0 shadow-sm">
+            <div class="w-8 h-8 rounded-xl bg-zinc-900 border border-white/15 p-1 flex items-center justify-center shrink-0 shadow-sm">
                 <img src="/img/logo.svg" alt="Logo" class="w-full h-full object-contain drop-shadow">
             </div>
             <div class="flex-1 min-w-0 pr-1">
@@ -174,7 +174,7 @@
         banner.className = 'bg-zinc-950/95 dark:bg-[#161f26]/95 backdrop-blur-xl text-white rounded-2xl p-2.5 sm:p-3 shadow-[0_16px_40px_rgba(0,0,0,0.5)] flex flex-col gap-2 border border-white/15 animate-apple-spring';
         banner.innerHTML = `
             <div class="flex items-center gap-2.5 w-full">
-                <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 p-1 flex items-center justify-center shrink-0 shadow-sm">
+                <div class="w-7 h-7 rounded-lg bg-zinc-900 border border-white/15 p-1 flex items-center justify-center shrink-0 shadow-sm">
                     <img src="/img/logo.svg" alt="Logo" class="w-full h-full object-contain drop-shadow">
                 </div>
                 <div class="flex-1 min-w-0 pr-1">
@@ -996,7 +996,7 @@
         if (!storyLoad) {
             storyLoad = new Promise(resolve => {
                 const script = document.createElement('script');
-                script.src = '/js/story.js?v=59';
+                script.src = '/js/story.js?v=60';
                 script.onload = () => resolve(Boolean(window.StoryEngine));
                 script.onerror = () => resolve(false);
                 document.head.appendChild(script);
@@ -1109,13 +1109,13 @@
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, W, H);
 
-            // Glow orbs
+            // Glow orbs (Quiet Graphite + Pine Emerald)
             const orbs = [
-                [180, 240, '#6366f1', 420, 0.25],
-                [900, 400, '#a855f7', 350, 0.18],
-                [540, 960, '#ec4899', 500, 0.12],
-                [200, 1500, '#f59e0b', 380, 0.15],
-                [850, 1650, '#6366f1', 300, 0.2],
+                [180, 240, '#0d6e52', 420, 0.22],
+                [900, 400, '#34d399', 350, 0.14],
+                [540, 960, '#94a3b8', 500, 0.10],
+                [200, 1500, '#0d6e52', 380, 0.14],
+                [850, 1650, '#34d399', 300, 0.16],
             ];
             orbs.forEach(([x, y, hex, r, alpha]) => {
                 const hr = parseInt(hex.slice(1, 3), 16), hg = parseInt(hex.slice(3, 5), 16), hb = parseInt(hex.slice(5, 7), 16);
@@ -1139,7 +1139,7 @@
             // ── Top branding bar ──
             ctx.textAlign = 'left';
             ctx.font = '800 28px -apple-system, "Segoe UI", sans-serif';
-            ctx.fillStyle = '#818cf8';
+            ctx.fillStyle = '#34d399';
             ctx.fillText('✦ KOTHA STATS', 80, 100);
             ctx.textAlign = 'right';
             ctx.font = '800 24px -apple-system, sans-serif';
@@ -1148,9 +1148,9 @@
 
             // Thin accent line
             const lineGrad = ctx.createLinearGradient(80, 0, W - 80, 0);
-            lineGrad.addColorStop(0, '#6366f1');
-            lineGrad.addColorStop(0.5, '#ec4899');
-            lineGrad.addColorStop(1, '#f59e0b');
+            lineGrad.addColorStop(0, '#34d399');
+            lineGrad.addColorStop(0.5, '#94a3b8');
+            lineGrad.addColorStop(1, '#34d399');
             ctx.fillStyle = lineGrad;
             ctx.fillRect(80, 148, W - 160, 3);
 
@@ -1168,9 +1168,9 @@
                 ctx.font = `900 ${nameFont}px -apple-system, sans-serif`;
             }
             const nameGrad = ctx.createLinearGradient(80, 290, 600, 290);
-            nameGrad.addColorStop(0, '#a5b4fc');
-            nameGrad.addColorStop(0.5, '#c084fc');
-            nameGrad.addColorStop(1, '#f472b6');
+            nameGrad.addColorStop(0, '#f3f4f6');
+            nameGrad.addColorStop(0.6, '#34d399');
+            nameGrad.addColorStop(1, '#6ee7b7');
             ctx.fillStyle = nameGrad;
             ctx.fillText(nameVal, 80, 290);
 
@@ -1193,7 +1193,7 @@
             ctx.font = '900 110px -apple-system, sans-serif';
             const numGrad = ctx.createLinearGradient(120, cardY + 70, 120, cardY + 200);
             numGrad.addColorStop(0, '#ffffff');
-            numGrad.addColorStop(1, '#a5b4fc');
+            numGrad.addColorStop(1, '#34d399');
             ctx.fillStyle = numGrad;
             ctx.fillText(stats.totalMsgs.toLocaleString(), 120, cardY + 80);
 
@@ -1245,7 +1245,7 @@
             stats.contributors.forEach((c, idx) => {
                 const [sName, count, pct] = c;
                 ctx.font = 'bold 28px -apple-system, sans-serif';
-                const color = idx === 0 ? '#818cf8' : idx === 1 ? '#f472b6' : '#34d399';
+                const color = idx === 0 ? '#34d399' : idx === 1 ? '#e2e8f0' : '#94a3b8';
                 ctx.fillStyle = color;
                 ctx.fillText(sName, 80, currentItemY);
                 ctx.textAlign = 'right';
@@ -1272,7 +1272,7 @@
                 ctx.fillStyle = 'rgba(255,255,255,0.03)'; ctx.fill();
                 ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.stroke();
                 ctx.font = '800 16px -apple-system, sans-serif';
-                ctx.fillStyle = '#a5b4fc';
+                ctx.fillStyle = '#94a3b8';
                 ctx.fillText('PEAK DAY', 105, hlY + 25);
                 ctx.font = '900 30px -apple-system, sans-serif';
                 ctx.fillStyle = '#ffffff';
@@ -1314,14 +1314,13 @@
             ctx.beginPath();
             roundedRect(ctx, W / 2 - 220, H - 135, 440, 70, 35);
             const badgeGrad = ctx.createLinearGradient(W / 2 - 220, 0, W / 2 + 220, 0);
-            badgeGrad.addColorStop(0, '#6366f1');
-            badgeGrad.addColorStop(0.5, '#c084fc');
-            badgeGrad.addColorStop(1, '#f472b6');
+            badgeGrad.addColorStop(0, '#0d6e52');
+            badgeGrad.addColorStop(1, '#047857');
             ctx.fillStyle = badgeGrad;
             ctx.fill();
 
             // Shadow / glow for badge
-            ctx.shadowColor = 'rgba(192, 132, 252, 0.4)';
+            ctx.shadowColor = 'rgba(52, 211, 153, 0.35)';
             ctx.shadowBlur = 20;
             ctx.fill();
             ctx.shadowBlur = 0; // reset

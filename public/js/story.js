@@ -26,9 +26,9 @@
         .ok-vp {
             position: relative; overflow: hidden;
             border-radius: 28px;
-            box-shadow: 0 25px 70px -15px rgba(0, 0, 0, 0.95), 0 0 35px rgba(99, 102, 241, 0.22);
-            border: 1.5px solid rgba(255, 255, 255, 0.18);
-            flex-shrink: 0; background: #080812;
+            box-shadow: 0 25px 70px -15px rgba(0, 0, 0, 0.95), 0 0 35px rgba(52, 211, 153, 0.16);
+            border: 1.5px solid rgba(255, 255, 255, 0.16);
+            flex-shrink: 0; background: #0a0b0c;
             margin: auto auto;
             transition: width 0.15s ease, height 0.15s ease;
         }
@@ -225,14 +225,14 @@
             transition: background 0.15s, color 0.15s;
         }
         .ok-share-tab.active {
-            background: #6366f1;
-            color: #ffffff;
+            background: #f3f4f6;
+            color: #0e1012;
         }
         .ok-share-preview-box {
             width: 100%;
             aspect-ratio: 9 / 16;
             max-height: 44dvh;
-            background: #080812;
+            background: #0a0b0c;
             border-radius: 16px;
             overflow: hidden;
             border: 1px solid rgba(255, 255, 255, 0.12);
@@ -266,8 +266,8 @@
             border: none;
             border-radius: 12px;
             padding: 12px 14px;
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            color: #fff;
+            background: #f3f4f6;
+            color: #0e1012;
             font-size: 13.5px;
             font-weight: 700;
             cursor: pointer;
@@ -502,8 +502,8 @@
                         <path d="M11 16h10" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
                         <defs>
                             <linearGradient id="okBrandGrad" x1="0" y1="0" x2="32" y2="32">
-                                <stop offset="0%" stop-color="#8b5cf6"/>
-                                <stop offset="100%" stop-color="#ec4899"/>
+                                <stop offset="0%" stop-color="#0d6e52"/>
+                                <stop offset="100%" stop-color="#10b981"/>
                             </linearGradient>
                         </defs>
                     </svg>
@@ -790,12 +790,12 @@
 
             // Palette based on active slide or rich deep slate/indigo for summary
             const palettes = [
-                ['#1e1b4b', '#312e81', '#a855f7', '#ec4899'],
+                ['#0f1215', '#171b20', '#34d399', '#94a3b8'],
                 ['#022c22', '#064e3b', '#10b981', '#3b82f6'],
                 ['#1c1004', '#451a03', '#f59e0b', '#ef4444'],
                 ['#042f2e', '#115e59', '#14b8a6', '#38bdf8'],
-                ['#091a3c', '#172554', '#3b82f6', '#6366f1'],
-                ['#4c0519', '#3b0764', '#f43f5e', '#9333ea'],
+                ['#111827', '#1f2937', '#34d399', '#94a3b8'],
+                ['#18181b', '#27272a', '#e2e8f0', '#34d399'],
             ];
             const pal = mode === 'summary' ? palettes[0] : palettes[this.idx % palettes.length];
 
@@ -901,8 +901,8 @@
                 const barW = Math.max(40, Math.round((824 * p1Pct) / 100));
                 this._roundRectPath(ctx, 128, 1000, barW, 34, 17);
                 const barGrad = ctx.createLinearGradient(128, 0, 952, 0);
-                barGrad.addColorStop(0, '#8b5cf6');
-                barGrad.addColorStop(1, '#ec4899');
+                barGrad.addColorStop(0, '#34d399');
+                barGrad.addColorStop(1, '#10b981');
                 ctx.fillStyle = barGrad;
                 ctx.fill();
 
@@ -1040,7 +1040,7 @@
                     </div>
                     <label class="ok-share-toggle">
                         <span>Hide Contact Names (Anonymous)</span>
-                        <input type="checkbox" id="ok-share-anon" style="width:18px;height:18px;accent-color:#6366f1;cursor:pointer;" />
+                        <input type="checkbox" id="ok-share-anon" style="width:18px;height:18px;accent-color:#10b981;cursor:pointer;" />
                     </label>
                     <div class="ok-share-actions">
                         <button type="button" class="ok-btn-share-primary" id="ok-share-native">
@@ -1245,7 +1245,7 @@
 
         _cardMedia(s) {
             return {
-                bgStyle: 'background: radial-gradient(circle at 80% 10%, #3b82f6 0%, transparent 60%), radial-gradient(circle at 20% 90%, #6366f1 0%, transparent 60%), linear-gradient(135deg, #091a3c, #172554);',
+                bgStyle: 'background: radial-gradient(circle at 80% 10%, #10b981 0%, transparent 60%), radial-gradient(circle at 20% 90%, #64748b 0%, transparent 60%), linear-gradient(135deg, #0f1215, #181c22);',
                 bgExtra: `<div class="ok-orb" style="bottom:-10%;left:-10%;width:800px;height:800px;background:rgba(59,130,246,0.25);"></div>`,
                 html: `
                     <div><span class="ok-badge-pill ok-anim">📸 GALLERY OF MEMORIES</span></div>
@@ -1302,7 +1302,7 @@
             const curious = (s.s1Questions || 0) >= (s.s2Questions || 0) ? s.sender1Name : s.sender2Name;
             const totalQ = (s.s1Questions || 0) + (s.s2Questions || 0);
             return {
-                bgStyle: 'background: radial-gradient(circle at 90% 10%, #8b5cf6 0%, transparent 60%), radial-gradient(circle at 10% 90%, #6366f1 0%, transparent 60%), linear-gradient(135deg, #1e1145, #311068);',
+                bgStyle: 'background: radial-gradient(circle at 90% 10%, #34d399 0%, transparent 60%), radial-gradient(circle at 10% 90%, #475569 0%, transparent 60%), linear-gradient(135deg, #101216, #181c22);',
                 bgExtra: `<div style="position:absolute;font-size:500px;font-weight:900;opacity:0.06;top:10%;right:5%;z-index:0;color:#fff;">?</div>`,
                 html: `
                     <div><span class="ok-badge-pill ok-anim">❓ THE CURIOUS ONE</span></div>
