@@ -200,7 +200,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             if ('serviceWorker' in navigator) {
                 // Claim open tabs without interrupting a chat, upload or first visit.
-                navigator.serviceWorker.register('/sw.js?v=120').catch(() => {});
+                navigator.serviceWorker.register('/sw.js?v=121').catch(() => {});
             }
         });
     </script>
@@ -3532,7 +3532,7 @@
     </style>
     <script src="/js/analytics.js" defer></script>
 
-    <link rel="stylesheet" href="/css/kotha.css?v=24">
+    <link rel="stylesheet" href="/css/kotha.css?v=25">
     <style>
         /* Landing typography. Keep the app previews in their original UI font. */
         :root { --type-display: 'Fraunces', Georgia, 'Times New Roman', serif; }
@@ -3598,7 +3598,7 @@
     <script defer src="/js/wrapped-cards.js?v=2"></script>
     <link rel="stylesheet" href="/css/chat-journey.css?v=4">
     <script defer src="/js/chat-journey.js?v=1"></script>
-    <script defer src="/js/hero-stage.js?v=1"></script>
+    <script defer src="/js/hero-stage.js?v=2"></script>
 </head>
 
 <body class="home-page">
@@ -3729,12 +3729,12 @@
             <div class="home-copy">
                 <span class="home-kicker" id="hero-scene-kicker">AI memory · Context-aware replies</span>
                 <div class="home-headline-box">
-                    <h1 id="home-title">Continue any chat <span>with real AI context.</span></h1>
+                    <h1 id="home-title">Continue any chat <span>with AI context.</span></h1>
                 </div>
-                <p id="hero-scene-desc" class="home-lead">Ask questions or continue old conversations in the same voice — grounded in the messages you choose to share.</p>
+                <p id="hero-scene-desc" class="home-lead">Ask questions or continue old conversations in the same voice — grounded in the messages you choose.</p>
                 <a href="#include-media" id="hero-media-hint" class="home-media-link">
                     <span class="home-media-badge">Available now</span>
-                    <span>Chat with media &amp; voice notes — see <strong>Include media</strong> step →</span>
+                    <span>Media &amp; voice · <strong>Include media</strong> guide →</span>
                 </a>
                 <div class="home-actions">
                     <a id="hero-cta" href="/app?action=import" data-journey-link data-import-source="hero">Import WhatsApp chat <span aria-hidden="true">→</span></a>
