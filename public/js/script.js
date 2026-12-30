@@ -242,8 +242,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const authParam = urlParams.get('auth');
     const demoParam = urlParams.get('demo') || (actionParam === 'demo') || (chatParam === 'sample_demo');
 
+    let queuedMoment = null;
+    window.kothaQueueMoment = (chat, key) => {
+        if (chat && ['first','busy','wrapped'].includes(key)) queuedMoment = {chat,key};
+    };
     if (demoParam) {
         setTimeout(() => {
+            if (actionParam === 'demo') window.kothaQueueMoment(window.__SAMPLE_CHAT_DATA__?.name || 'Sample Chat (Sarah & Alex)', urlParams.get('moment'));
             if (typeof window.openSampleChat === 'function') window.openSampleChat();
         }, 350);
     }
@@ -1782,7 +1787,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 statsInfo.innerHTML = `Loaded <span class="font-bold kotha-accent-text">${allMessages.length.toLocaleString()}</span> messages dynamically.`;
 
-                // Use module-level activeSenderFilter (avoid local variable shadowing!)
+                // New archive, new filter state. Never inherit a previous date or person.
+            currentFilterType = 'all';
+            currentFilterDate = null;
+            document.getElementById('filter-date-input').value = '';
+            document.querySelectorAll('.chat-filter-chip,.sidebar-filter-btn').forEach(b=>{
+                const selected = (b.dataset.type || b.dataset.filterType) === 'all';
+                b.classList.toggle('active', selected);
+                b.setAttribute('aria-pressed', String(selected));
+            });
+            document.querySelectorAll('#reset-filters,#mobile-filter-reset,#chat-filter-badge').forEach(b=>b.classList.add('hidden'));
+            document.querySelectorAll('#btn-media,.qa-btn[data-target="btn-media"],.qa-btn[data-target="btn-filters-toggle"]').forEach(b=>b.classList.remove('kotha-qa-active'));
                 activeSenderFilter = null;
                 const senderBtns = [];
                 const smartSendersWrap = document.getElementById('smart-filter-senders');
@@ -1900,6 +1915,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                 const targetSender = btn.getAttribute('data-sender-filter');
                                 const isSel = targetSender ? (activeSenderFilter === targetSender) : !activeSenderFilter;
                                 btn.classList.toggle('active', isSel);
+                        btn.setAttribute('aria-pressed', String(isSel));
                             });
                         }
                     };
@@ -1978,13 +1994,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
 
                     const cacheKey = `${currentChat || ''}:${total}`;
-                    let cached = window._kothaFilterCache && window._kothaFilterCache.key === cacheKey
+                    let cached = window._kothaFilterCache?.key === cacheKey && window._kothaFilterCache.source === allMessages
                         ? window._kothaFilterCache
                         : null;
 
                     if (!cached) {
                         let linkCount = 0, mediaCount = 0, stickerCount = 0;
-                        let minIso = '', maxIso = '';
+                        let minIso = '', maxIso = '', busy = '';
+                    const days = new Map();
                         for (let i = 0; i < total; i++) {
                             const m = allMessages[i];
                             if (isLinkMessage(m)) linkCount++;
@@ -1994,12 +2011,16 @@ document.addEventListener('DOMContentLoaded', () => {
                                 const pd = parseMsgDate(m.date);
                                 if (pd) {
                                     const iso = formatIsoYmd(pd);
-                                    if (!minIso || iso < minIso) minIso = iso;
+                                    if (m.type !== 'system') days.set(iso,(days.get(iso)||0)+1);
+                            if (!minIso || iso < minIso) minIso = iso;
                                     if (!maxIso || iso > maxIso) maxIso = iso;
                                 }
                             }
                         }
-                        cached = { key: cacheKey, total, linkCount, mediaCount, stickerCount, minIso, maxIso };
+                        for (const [day,count] of days) {
+                        if (!busy || count > days.get(busy) || (count === days.get(busy) && day < busy)) busy = day;
+                    }
+                    cached = { key: cacheKey, source:allMessages, days, busy, total, linkCount, mediaCount, stickerCount, minIso, maxIso };
                         window._kothaFilterCache = cached;
                     }
 
@@ -2010,14 +2031,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (elStickers) elStickers.textContent = cached.stickerCount.toLocaleString();
                     if (elBookmarks) elBookmarks.textContent = bookmarkedSet.size.toLocaleString();
                     if (dateInput) {
-                        if (cached.minIso) dateInput.min = cached.minIso;
+                        dateInput.removeAttribute('min');
+                    dateInput.removeAttribute('max');
+                    if (cached.minIso) dateInput.min = cached.minIso;
                         if (cached.maxIso) dateInput.max = cached.maxIso;
                     }
                 };
                 window.updateFilterCounts();
 
                 // Unified filter setter
-                window.setChatFilter = function(type = 'all', dateStr = null, opts = {}) {
+                window.setChatFilter = function(type = 'all', dateStr = currentFilterDate, opts = {}) {
                     if (!allMessages || allMessages.length === 0 || currentChat === '__global__') {
                         if (window.kothaToast) window.kothaToast('Open or import a WhatsApp chat first to filter');
                         if (typeof window.closeMobileFilterModal === 'function') window.closeMobileFilterModal();
@@ -2027,19 +2050,22 @@ document.addEventListener('DOMContentLoaded', () => {
                     currentFilterType = type || 'all';
                     if (dateStr !== undefined) {
                         currentFilterDate = dateStr;
+                    document.getElementById('filter-date-input').value = dateStr || '';
                     }
 
                     // Update in-chat pill buttons
                     document.querySelectorAll('.chat-filter-chip').forEach(chip => {
                         const cType = chip.getAttribute('data-filter-type');
-                        if (cType === currentFilterType) chip.classList.add('active');
+                        chip.setAttribute('aria-pressed',String(cType === currentFilterType));
+                    if (cType === currentFilterType) chip.classList.add('active');
                         else chip.classList.remove('active');
                     });
 
                     // Update sidebar & mobile modal filter buttons
                     document.querySelectorAll('.sidebar-filter-btn').forEach(btn => {
                         const bType = btn.getAttribute('data-type');
-                        if (bType === currentFilterType) btn.classList.add('active');
+                        btn.setAttribute('aria-pressed',String(bType === currentFilterType));
+                    if (bType === currentFilterType) btn.classList.add('active');
                         else btn.classList.remove('active');
                     });
 
@@ -2066,7 +2092,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     const bookmarkedSet = currentFilterType === 'bookmarks' ? getBookmarkedIds(currentChat) : null;
 
                     // Filter allMessages into displayedMessages
-                    displayedMessages = allMessages.filter(msg => {
+                    const targetParts = currentFilterDate?.split('-').map(Number);
+                displayedMessages = !hasActiveFilter ? allMessages : allMessages.filter(msg => {
                         if (activeSenderFilter && msg.sender !== activeSenderFilter) return false;
                         if (currentFilterType === 'links' && !isLinkMessage(msg)) return false;
                         if (currentFilterType === 'media' && !isMediaMessage(msg)) return false;
@@ -2075,10 +2102,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (currentFilterDate) {
                             const parsed = parseMsgDate(msg.date);
                             if (!parsed) return false;
-                            const targetParts = currentFilterDate.split('-');
-                            if (targetParts.length === 3) {
-                                if (parsed.y !== parseInt(targetParts[0]) || parsed.mon !== parseInt(targetParts[1]) || parsed.day !== parseInt(targetParts[2])) return false;
-                            }
+                            if (parsed.y !== targetParts[0] || parsed.mon !== targetParts[1] || parsed.day !== targetParts[2]) return false;
                         }
                         return true;
                     });
@@ -2102,9 +2126,11 @@ document.addEventListener('DOMContentLoaded', () => {
                             else if (currentFilterType === 'media') label = `${displayedMessages.length.toLocaleString()} media`;
                             else if (currentFilterType === 'stickers') label = `${displayedMessages.length.toLocaleString()} stickers`;
                             else if (currentFilterType === 'bookmarks') label = `${displayedMessages.length.toLocaleString()} saved`;
-                            else if (activeSenderFilter) label = `${displayedMessages.length.toLocaleString()} by ${activeSenderFilter}`;
-                            if (currentFilterDate) label += (label ? ' · ' : '') + currentFilterDate;
-                            badgeText.textContent = label;
+                            else label = displayedMessages.length.toLocaleString() + (displayedMessages.length === 1 ? ' message' : ' messages');
+                    if (activeSenderFilter) label += ' · ' + activeSenderFilter;
+                    if (currentFilterDate) label += ' · ' + new Date(currentFilterDate+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+                    badgeText.textContent = label;
+                    badgeText.title = label;
                         } else {
                             badgeWrap.classList.add('hidden');
                         }
@@ -2112,11 +2138,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     if (!opts?.skipRender) {
                         if (displayedMessages.length > 0) {
-                            const end = displayedMessages.length;
-                            const start = Math.max(0, end - CHUNK_SIZE);
-                            renderChats(start, end, 'reset');
-                            snapChatToBottom();
-                            setTimeout(snapChatToBottom, 80);
+                            const end = opts.fromStart ? Math.min(CHUNK_SIZE,displayedMessages.length) : displayedMessages.length;
+                        const start = Math.max(0, end - CHUNK_SIZE);
+                        renderChats(start, end, 'reset');
+                        if (opts.fromStart) scrollArea.scrollTop = 0;
+                        else snapChatToBottom();
                             statsInfo.innerHTML = `Showing <span class="font-bold kotha-accent-text">${displayedMessages.length.toLocaleString()}</span> ${displayedMessages.length === 1 && currentFilterType === 'all' ? 'message' : (currentFilterType === 'all' ? 'messages' : currentFilterType)}.`;
                         } else {
                             renderChats(-1, -1, 'reset');
@@ -2150,7 +2176,27 @@ document.addEventListener('DOMContentLoaded', () => {
                     mobileResetBtn.onclick = () => window.clearChatFilters();
                 }
 
-                // Jump to date handler (exact day match + nearest available date fallback)
+                // Reuse the existing counts pass, including on very large exports.
+            function exploreDay(key) {
+                const {days,busy} = window._kothaFilterCache || {};
+                if (!days?.size) return window.kothaToast?.('No dated messages in this chat');
+                let day = busy;
+                if (key === 'first') {
+                    for (const date of days.keys()) if (date < day) day = date;
+                } else if (key === 'random') {
+                    const dates = [...days.keys()].filter(d=>d!==currentFilterDate);
+                    day = dates[Math.floor(Math.random()*dates.length)] || busy;
+                }
+                activeSenderFilter = null;
+                window.setChatFilter('all',day,{fromStart:true});
+                window.kothaToast?.(({first:'First day',busy:'Busiest day',random:'A day to revisit'})[key]+' · '+day);
+            }
+            document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>exploreDay(b.dataset.day));
+            document.getElementById('only-date-btn').onclick=()=>{
+                const value = document.getElementById('filter-date-input').value;
+                if (!value) return window.kothaToast?.('Select a date first');
+                window.setChatFilter(currentFilterType,value,{fromStart:true});
+            };
                 const jumpDateBtn = document.getElementById('jump-to-date-btn');
                 const filterDateInput = document.getElementById('filter-date-input');
                 if (jumpDateBtn && filterDateInput) {
@@ -2173,7 +2219,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         const targetD = parseInt(parts[2], 10);
 
                         if (currentFilterType !== 'all' || activeSenderFilter || currentFilterDate) {
-                            window.setChatFilter('all', null, { skipRender: true });
+                            window.clearChatFilters({ skipRender: true });
                         }
 
                         let targetIdx = -1;
@@ -2240,7 +2286,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     };
                 }
 
-                // Global delegator for filter chips & buttons
+                document.getElementById('chat-filter-badge-text').onclick = () => {
+                if (isMobile()) window.openMobileFilterModal?.();
+                else if (document.getElementById('smart-filters-container').classList.contains('hidden')) document.getElementById('btn-filters-toggle')?.click();
+            };
+            // Global delegator for filter chips & buttons
                 if (!window._kothaFilterClicksBound) {
                     window._kothaFilterClicksBound = true;
                     document.addEventListener('click', (e) => {
@@ -2282,7 +2332,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             </div>
                             <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2 tracking-tight">Who are you in this chat?</h3>
                             <p class="text-sm text-gray-500 dark:text-gray-400 mb-6 leading-relaxed max-w-xs">
-                                Select your name so your messages align on the right in green, and the contact's replies align on the left.
+                                Select your name so your messages appear on the right, and the contact's replies align on the left.
                             </p>
                             <button id="chat-select-identity-btn" class="px-5 py-3 bg-gray-900 hover:bg-gray-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 text-white font-semibold text-sm rounded-xl active:scale-[0.98] transition cursor-pointer flex items-center gap-2">
                                 <span>Select Who You Are</span>
@@ -2320,10 +2370,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     filterBar.classList.remove('hidden');
                 }
 
+                const plan = queuedMoment?.chat === chatName ? queuedMoment.key : null;
+            if (plan) queuedMoment = null;
+            if (plan === 'first' || plan === 'busy') exploreDay(plan);
+            else {
+                const initialView = displayedMessages;
+                const settle = () => {
+                    if (currentChat === chatName && displayedMessages === initialView && renderStart === start) snapChatToBottom();
+                };
                 snapChatToBottom();
-                requestAnimationFrame(snapChatToBottom);
-                setTimeout(snapChatToBottom, 100);
-                setTimeout(snapChatToBottom, 220);
+                requestAnimationFrame(settle);
+                setTimeout(settle, 100);
+                setTimeout(settle, 220);
+                if (plan === 'wrapped') document.getElementById('btn-wrapped')?.click();
+            }
 
                 if (window.kothaLoadAiHistory && chatName !== 'kotha_assistant') {
                     window.kothaLoadAiHistory(chatName);
