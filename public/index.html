@@ -3532,7 +3532,7 @@
     </style>
     <script src="/js/analytics.js" defer></script>
 
-    <link rel="stylesheet" href="/css/kotha.css?v=21">
+    <link rel="stylesheet" href="/css/kotha.css?v=22">
     <style>
         /* Landing typography. Keep the app previews in their original UI font. */
         :root { --type-display: 'Fraunces', Georgia, 'Times New Roman', serif; }
@@ -3752,7 +3752,7 @@
     const root = document.querySelector('.import-first');
     const stories = [
                     ['Remember your','first hello?', 'Import your favourite WhatsApp chat and read the first day together. Or pick another memory to explore.'],
-        ['Miles apart. ', 'Still close.', 'Open the first day of your WhatsApp chat. Was it a goodnight message or a plan to meet again?'],
+        ['Miles apart.', 'Still close.', 'Open the first day of your WhatsApp chat. Was it a goodnight message or a plan to meet again?'],
         ['One chat.', 'A whole year.', 'Import your WhatsApp chat and open Chat Wrapped. Find your busiest hours, favourite emojis and the words you kept coming back to.'],
         ['Still laughing', 'about that?', 'Was the inside joke there from day one? Import your WhatsApp chat to find out.'],
         ['One more', 'goodnight.', 'Import a WhatsApp chat. Revisit your first day, or choose the day you shared the most messages.'],
@@ -3801,7 +3801,26 @@
                     picker.hidden = false;
                     choose(index === 2 ? 'wrapped' : 'first', true);
                     intro.setAttribute('aria-live','polite');
-                    buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.moment)));
+                    let start, suppressTap = false;
+                    picker.addEventListener('pointerdown', e=>{
+                        suppressTap = false;
+                        start = e.pointerType === 'touch' && e.isPrimary ? [e.clientX,e.clientY] : null;
+                    });
+                    picker.addEventListener('pointercancel',()=>{start=null;});
+                    picker.addEventListener('pointerup',e=>{
+                        if (!start) return;
+                        const dx = e.clientX-start[0], dy = e.clientY-start[1];
+                        start = null;
+                        if (Math.abs(dx)<36 || Math.abs(dx)<Math.abs(dy)*1.5) return;
+                        suppressTap = true;
+                        const current = buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+                        const next = buttons[current + (dx<0 ? 1 : -1)];
+                        if (next) choose(next.dataset.moment);
+                    });
+                    buttons.forEach(b=>b.addEventListener('click',e=>{
+                        if (!suppressTap || !e.detail) choose(b.dataset.moment);
+                        suppressTap = false;
+                    }));
     if (index % 2) {
         const picture = root.querySelector('picture');
         const img = picture.querySelector('img');
