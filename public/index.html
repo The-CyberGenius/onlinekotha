@@ -3532,7 +3532,7 @@
     </style>
     <script src="/js/analytics.js" defer></script>
 
-    <link rel="stylesheet" href="/css/kotha.css?v=20">
+    <link rel="stylesheet" href="/css/kotha.css?v=21">
     <style>
         /* Landing typography. Keep the app previews in their original UI font. */
         :root { --type-display: 'Fraunces', Georgia, 'Times New Roman', serif; }
@@ -3721,6 +3721,11 @@
                     <h1 class="letter-title">Remember your<br><em>first hello?</em></h1>
                     <p class="letter-copy">Import a WhatsApp chat to find the message that started it all. Revisit your inside jokes, make a free Chat Wrapped, or imagine a new reply with AI.</p>
                     <div class="hero-cta-group">
+                        <div id="memory-pick" role="group" aria-label="Where would you like to start?" hidden>
+                            <button type="button" data-moment="first">First day</button>
+                            <button type="button" data-moment="busy">Busiest day</button>
+                            <button type="button" data-moment="wrapped">Wrapped</button>
+                        </div>
                         <a href="/app?action=import" id="hero-cta" data-journey-link data-import-source="hero" class="btn cta-primary hero-btn-main">Import my WhatsApp chat →</a>
                         <a href="/app?action=demo" id="first-demo" data-journey-link class="btn hero-btn-secondary">Try a sample chat</a>
                     </div>
@@ -3746,11 +3751,11 @@
                     <script>(() => {
     const root = document.querySelector('.import-first');
     const stories = [
-        null,
-        ['Miles apart.', 'Still close.', 'Import your WhatsApp chat to revisit the goodnight messages, surprise visits and little rituals that kept you close.'],
+                    ['Remember your','first hello?', 'Import your favourite WhatsApp chat and read the first day together. Or pick another memory to explore.'],
+        ['Miles apart. ', 'Still close.', 'Open the first day of your WhatsApp chat. Was it a goodnight message or a plan to meet again?'],
         ['One chat.', 'A whole year.', 'Import your WhatsApp chat and open Chat Wrapped. Find your busiest hours, favourite emojis and the words you kept coming back to.'],
-        ['Still laughing', 'about that?', 'Import your WhatsApp chat and search for the one word that started an inside joke. Read what came just before it.'],
-        ['One more', 'goodnight.', 'Import your WhatsApp chat to revisit late-night conversations or imagine a new reply with an AI simulation inspired by your messages.'],
+        ['Still laughing', 'about that?', 'Was the inside joke there from day one? Import your WhatsApp chat to find out.'],
+        ['One more', 'goodnight.', 'Import a WhatsApp chat. Revisit your first day, or choose the day you shared the most messages.'],
         ['Who texted', 'first?', 'Import a WhatsApp chat, jump to the earliest message in your export and see where the conversation began.']
     ];
     let visit = 0;
@@ -3766,7 +3771,37 @@
     const title = root.querySelector('h1');
     title.firstChild.textContent = line + ' ';
     title.querySelector('em').textContent = accent;
-    root.querySelector('.letter-copy').textContent = copy;
+    const intro = root.querySelector('.letter-copy');
+                    const picker = root.querySelector('#memory-pick');
+                    const primary = root.querySelector('#hero-cta');
+                    const demo = root.querySelector('#first-demo');
+                    const options = {
+                        first: ['How did it', 'all begin?', 'Import your favourite WhatsApp chat to read the first day in your export, from the opening line to the last reply.', 'Try a sample chat'],
+                        busy: ['The day you', 'couldn’t stop.', 'Which day had the most messages? Import a WhatsApp chat to go straight to that conversation and find out why.', 'Try the busiest day'],
+                        wrapped: ['One chat.', 'Seven stories.', 'Import a WhatsApp chat to turn your favourite words, emojis and late nights into free Wrapped cards.', 'Preview Chat Wrapped']
+                    };
+                    const buttons = [...picker.querySelectorAll('button')];
+                    function choose(key, automatic = false) {
+                        const [top, highlight, body, label] = options[key];
+                        picker.style.setProperty('--pick', buttons.findIndex(b=>b.dataset.moment===key));
+                        buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.moment===key)));
+                        title.firstChild.textContent = (automatic ? line : top) + ' ';
+                        title.querySelector('em').textContent = automatic ? accent : highlight;
+                        intro.textContent = automatic ? copy : body;
+                        primary.href = '/app?action=import&moment=' + key;
+                        demo.href = '/app?action=demo&moment=' + key;
+                        demo.textContent = label;
+                        if (!automatic) {
+                            window.trackKothaEvent?.('moment_pick',{moment:key});
+                            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                                for (const el of [title, intro]) el.animate?.([{opacity:.45,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
+                            }
+                        }
+                    }
+                    picker.hidden = false;
+                    choose(index === 2 ? 'wrapped' : 'first', true);
+                    intro.setAttribute('aria-live','polite');
+                    buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.moment)));
     if (index % 2) {
         const picture = root.querySelector('picture');
         const img = picture.querySelector('img');
