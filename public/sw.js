@@ -1,6 +1,6 @@
 // Service Worker for Kotha PWA
-const CACHE_NAME = 'kotha-v145';
-const DYNAMIC_CACHE = 'kotha-dynamic-v145';
+const CACHE_NAME = 'kotha-v146';
+const DYNAMIC_CACHE = 'kotha-dynamic-v146';
 // Pages request versioned scripts and styles. Cache them on use instead of
 // downloading the entire app a second time under unversioned URLs.
 const STATIC_ASSETS = ['/img/favicon.svg', '/manifest.json'];
