@@ -10,9 +10,18 @@
     let conversationMap = {};   // { chatFolder: conversationId }
     let contactNameMap = {};   // { chatFolder: contactName }
     let activeChat = null;
-    
+    let _historyLoadSeq = 0;
+    const activeStreams = new Map(); // chatFolder -> stream state while SSE is in-flight
+
+    function isViewingChat(folder) {
+        return Boolean(folder) && (window.currentChat ? window.currentChat === folder : activeChat === folder);
+    }
+
     // Expose active conv ID for auth-init.js
-    window.kothaGetActiveConvId = () => conversationMap[activeChat] || null;
+    window.kothaGetActiveConvId = () => {
+        const cur = window.currentChat || activeChat;
+        return cur ? (conversationMap[cur] || null) : null;
+    };
 
     // A socket echo can arrive after the next queued request starts.
     const localRequests = new Set();
@@ -45,7 +54,7 @@
         if (data.nonce && localRequests.has(data.nonce)) return;
         const message = data.message ?? data.content;
         if (typeof message !== 'string' || !message.trim()) return;
-        if (activeChat === data.chatFolder || window.currentChat === data.chatFolder) {
+        if (data.chatFolder && isViewingChat(data.chatFolder)) {
             if (data.role === 'user') {
                 appendUserBubble(message);
             } else {
@@ -70,10 +79,11 @@
     let msgQueue = [];     // { text, chat }[]
     let processing = false;  // true while one AI request is in-flight
 
-    // Typewriter state
+    // Typewriter state (scoped strictly to the active visible chat)
     let typeQueue = '';
     let typeTimer = null;
     let typeTarget = null;
+    let typeChatFolder = null;
     let typeCursor = null;
     let typeScrollArea = null;
     let streamFinished = false;
@@ -316,9 +326,36 @@
     // ─────────────────────────────────────────────
     //  Typewriter engine
     // ─────────────────────────────────────────────
-    function startTypewriter(targetEl, scrollEl) {
+    function resetTypewriterForSwitch(nextChatFolder) {
+        if (typeChatFolder && typeChatFolder === nextChatFolder) return;
+        if (typeTimer) { clearTimeout(typeTimer); typeTimer = null; }
+        if (typeCursor) { typeCursor.remove(); typeCursor = null; }
+        const stream = typeChatFolder ? activeStreams.get(typeChatFolder) : null;
+        if (stream) {
+            stream.typingEl = null;
+            stream.responseBubble = null;
+            stream.backgroundDetached = true;
+        }
+        typeQueue = '';
+        typeTarget = null;
+        typeChatFolder = null;
+        typeScrollArea = null;
+        streamFinished = false;
+        onTypewriterComplete = null;
+    }
+
+    window.kothaOnChatSwitch = function (nextChatFolder) {
+        activeChat = nextChatFolder || null;
+        resetTypewriterForSwitch(nextChatFolder || null);
+        chatContainer.querySelectorAll('[data-ai-chat]').forEach((el) => {
+            if (el.dataset.aiChat !== nextChatFolder) el.remove();
+        });
+    };
+
+    function startTypewriter(targetEl, scrollEl, chatFolder) {
         typeQueue = '';
         typeTarget = targetEl;
+        typeChatFolder = chatFolder || getActiveChat();
         typeScrollArea = scrollEl;
         streamFinished = false;
         typeCursor = document.createElement('span');
@@ -327,13 +364,19 @@
         targetEl.after(typeCursor);
     }
 
-    function feedTypewriter(text) {
+    function feedTypewriter(text, chatFolder) {
+        if (chatFolder && typeChatFolder !== chatFolder) return;
         typeQueue += text;
         if (!typeTimer) drainQueue();
     }
 
     function drainQueue() {
-        if (!typeTarget || typeQueue.length === 0) {
+        if (!typeTarget || !typeTarget.isConnected || (typeChatFolder && !isViewingChat(typeChatFolder))) {
+            if (typeTimer) { clearTimeout(typeTimer); typeTimer = null; }
+            resetTypewriterForSwitch('__detached__');
+            return;
+        }
+        if (typeQueue.length === 0) {
             typeTimer = null;
             if (streamFinished) cleanupTypewriter();
             return;
@@ -341,7 +384,7 @@
         const chunk = typeQueue.slice(0, Math.random() > 0.7 ? 3 : 1);
         typeQueue = typeQueue.slice(chunk.length);
         typeTarget.textContent += chunk;
-        if (typeScrollArea) {
+        if (typeScrollArea && isViewingChat(typeChatFolder)) {
             const isNearBottom = typeScrollArea.scrollHeight - typeScrollArea.scrollTop - typeScrollArea.clientHeight < 150;
             if (isNearBottom) {
                 typeScrollArea.scrollTop = typeScrollArea.scrollHeight;
@@ -350,18 +393,20 @@
         typeTimer = setTimeout(drainQueue, 15 + Math.random() * 15);
     }
 
-    function finishStream() {
+    function finishStream(chatFolder) {
+        if (chatFolder && typeChatFolder !== chatFolder) return;
         streamFinished = true;
         if (!typeTimer && typeQueue.length === 0) cleanupTypewriter();
     }
 
     function cleanupTypewriter() {
         if (typeCursor) { typeCursor.remove(); typeCursor = null; }
-        if (typeScrollArea) {
+        if (typeScrollArea && typeChatFolder && isViewingChat(typeChatFolder)) {
             const isNearBottom = typeScrollArea.scrollHeight - typeScrollArea.scrollTop - typeScrollArea.clientHeight < 150;
             if (isNearBottom) typeScrollArea.scrollTop = typeScrollArea.scrollHeight;
         }
         typeTarget = null;
+        typeChatFolder = null;
         typeScrollArea = null;
         updateSendBtn();
         if (onTypewriterComplete) {
@@ -373,10 +418,10 @@
 
     function stopTypewriterInstantly() {
         if (typeTimer) { clearTimeout(typeTimer); typeTimer = null; }
-        if (typeTarget && typeQueue.length > 0) {
+        if (typeTarget && typeTarget.isConnected && typeChatFolder && isViewingChat(typeChatFolder) && typeQueue.length > 0) {
             typeTarget.textContent += typeQueue;
-            typeQueue = '';
         }
+        typeQueue = '';
         cleanupTypewriter();
     }
 
@@ -864,12 +909,14 @@
     async function handleSend() {
         const text = bottomInput.value.trim();
         if (!text) return;
-        if (!window.currentChat) { toast('Open a chat first'); return; }
+        const targetChat = window.currentChat;
+        if (!targetChat) { toast('Open a chat first'); return; }
         
-        const hasIdentity = await window.ensureIdentity(window.currentChat);
+        const hasIdentity = await window.ensureIdentity(targetChat);
         if (!hasIdentity) return;
+        if (window.currentChat !== targetChat) return;
 
-        if (window.currentChat === '__global__') {
+        if (targetChat === '__global__') {
             const payload = { text };
             if (window.replyingTo) {
                 payload.replyTo = {
@@ -903,7 +950,9 @@
         }
 
         removeAiActionBar();
-        activeChat = getActiveChat();
+        const sendChat = window.currentChat || getActiveChat();
+        if (!sendChat) return;
+        activeChat = sendChat;
 
         let sendAsAI = false;
         if (window.__USER__ && window.__USER__.is_impersonating) {
@@ -912,7 +961,7 @@
         }
 
         if (!sendAsAI) {
-            appendUserBubble(text);
+            appendUserBubble(text, undefined, sendChat);
         }
         
         bottomInput.value = '';
@@ -922,7 +971,7 @@
             _triggerTextBlast(text);
         }
 
-        msgQueue.push({ text, chat: activeChat, sendAsAI });
+        msgQueue.push({ text, chat: sendChat, sendAsAI });
         if (!processing) processQueue();
     }
 
@@ -933,7 +982,6 @@
         if (processing || msgQueue.length === 0) return;
         processing = true;
         const item = msgQueue.shift();
-        activeChat = item.chat;
         try {
             await sendToAI(item.text, item.chat, item.sendAsAI);
         } catch (e) {
@@ -941,6 +989,22 @@
         }
         processing = false;
         if (msgQueue.length > 0) setTimeout(processQueue, 250);
+    }
+
+    function createTypingIndicator(cName, chatFolder) {
+        const typingEl = document.createElement('div');
+        typingEl.id = 'ai-typing-inline';
+        typingEl.dataset.aiChat = chatFolder || '';
+        typingEl.className = 'flex justify-start mb-1.5 animate-message';
+        typingEl.innerHTML = `
+            <div class="glass-chat-them rounded-2xl rounded-bl-md px-3.5 py-2 max-w-[60%]">
+                <div class="flex items-center gap-2 mb-1">
+                    <p class="text-[11px] font-bold tracking-wide" style="color:var(--brand-accent)">${escapeHTML(cName)}</p>
+                    <span class="text-[10px] font-semibold" style="color:var(--soft-ink)">typing...</span>
+                </div>
+                <div class="ai-typing"><span></span><span></span><span></span></div>
+            </div>`;
+        return typingEl;
     }
 
     // ─────────────────────────────────────────────
@@ -953,29 +1017,33 @@
             ? 'Kotha Assistant'
             : (isSampleDemo ? (window.__SAMPLE_CHAT_DATA__?.contactName || 'Sarah') : (contactNameMap[chatFolder] || ''));
         if (!cName || (chatFolder !== 'kotha_assistant' && cName === 'Kotha Assistant')) {
-            const hText = document.getElementById('chat-header-name')?.innerText?.trim();
+            const hText = isViewingChat(chatFolder) ? document.getElementById('chat-header-name')?.innerText?.trim() : '';
             cName = (hText && !hText.includes('Kotha Assistant')) ? hText : (chatFolder.replace(/^WhatsApp Chat - /i, '') || 'AI');
         }
         const uName = isSampleDemo ? (window.__SAMPLE_CHAT_DATA__?.myName || 'Alex') : ((typeof window.kothaGetMyName === 'function') ? window.kothaGetMyName() : 'User');
 
-        _dotStart();
+        if (isViewingChat(chatFolder)) _dotStart();
 
-        const typingEl = document.createElement('div');
-        typingEl.id = 'ai-typing-inline';
-        typingEl.className = 'flex justify-start mb-1.5 animate-message';
-        typingEl.innerHTML = `
-            <div class="glass-chat-them rounded-2xl rounded-bl-md px-3.5 py-2 max-w-[60%]">
-                <div class="flex items-center gap-2 mb-1">
-                    <p class="text-[11px] font-bold tracking-wide" style="color:var(--brand-accent)">${escapeHTML(cName)}</p>
-                    <span class="text-[10px] font-semibold" style="color:var(--soft-ink)">typing...</span>
-                </div>
-                <div class="ai-typing"><span></span><span></span><span></span></div>
-            </div>`;
-        chatContainer.appendChild(typingEl);
-        scrollArea.scrollTop = scrollArea.scrollHeight;
+        const typingEl = createTypingIndicator(cName, chatFolder);
+        const streamEntry = {
+            chatFolder,
+            contactName: cName,
+            fullText: '',
+            typingEl,
+            responseBubble: null,
+            backgroundDetached: !isViewingChat(chatFolder),
+            status: 'streaming',
+        };
+        activeStreams.set(chatFolder, streamEntry);
+
+        if (isViewingChat(chatFolder)) {
+            chatContainer.appendChild(typingEl);
+            scrollArea.scrollTop = scrollArea.scrollHeight;
+        }
 
         let fullText = '';
         let responseBubble = null;
+        let doneHandled = false;
 
         return new Promise(async (resolve) => {
             try {
@@ -1050,59 +1118,65 @@
                     typingEl.remove();
 
                     if (isSampleDemo && isLimit) {
-                        msgQueue = [];
-                        const demoWrap = document.createElement('div');
-                        demoWrap.className = 'flex justify-center my-3 animate-message';
-                        demoWrap.innerHTML = `
-                            <div class="glass-chat-them rounded-2xl p-4 max-w-[85%] border border-emerald-600/30 bg-emerald-600/10 text-center shadow-lg">
-                                <div class="text-sm font-bold text-emerald-700 dark:text-emerald-400 mb-1">Sarah &amp; Alex Demo Limit Reached (5/5)</div>
-                                <p class="text-xs text-gray-700 dark:text-gray-300 mb-3 leading-relaxed">Loved the preview? Upload your own WhatsApp chat or sign up free to save your archive &amp; unlock 12 AI replies.</p>
-                                <div class="flex flex-wrap gap-2 justify-center">
-                                    <button type="button" data-action="open-upload" onclick="if(typeof window.openUploadModal === 'function'){ window.openUploadModal(); } else { document.getElementById('open-upload-btn')?.click(); }" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold shadow-sm transition cursor-pointer">
-                                        Upload Your Chat
-                                    </button>
-                                    <button type="button" onclick="window.openAuthModal && window.openAuthModal('Create a free account to unlock 12 AI replies & save chats permanently.')" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-emerald-600/30 text-emerald-700 dark:text-emerald-300 rounded-xl text-xs font-semibold transition cursor-pointer">
-                                        Sign Up Free
-                                    </button>
-                                </div>
-                            </div>`;
-                        chatContainer.appendChild(demoWrap);
-                        _scrollToBottom();
+                        msgQueue = msgQueue.filter(q => q.chat !== chatFolder);
+                        if (isViewingChat(chatFolder)) {
+                            const demoWrap = document.createElement('div');
+                            demoWrap.className = 'flex justify-center my-3 animate-message';
+                            demoWrap.innerHTML = `
+                                <div class="glass-chat-them rounded-2xl p-4 max-w-[85%] border border-emerald-600/30 bg-emerald-600/10 text-center shadow-lg">
+                                    <div class="text-sm font-bold text-emerald-700 dark:text-emerald-400 mb-1">Sarah &amp; Alex Demo Limit Reached (5/5)</div>
+                                    <p class="text-xs text-gray-700 dark:text-gray-300 mb-3 leading-relaxed">Loved the preview? Upload your own WhatsApp chat or sign up free to save your archive &amp; unlock 12 AI replies.</p>
+                                    <div class="flex flex-wrap gap-2 justify-center">
+                                        <button type="button" data-action="open-upload" onclick="if(typeof window.openUploadModal === 'function'){ window.openUploadModal(); } else { document.getElementById('open-upload-btn')?.click(); }" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold shadow-sm transition cursor-pointer">
+                                            Upload Your Chat
+                                        </button>
+                                        <button type="button" onclick="window.openAuthModal && window.openAuthModal('Create a free account to unlock 12 AI replies & save chats permanently.')" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 border border-emerald-600/30 text-emerald-700 dark:text-emerald-300 rounded-xl text-xs font-semibold transition cursor-pointer">
+                                            Sign Up Free
+                                        </button>
+                                    </div>
+                                </div>`;
+                            chatContainer.appendChild(demoWrap);
+                            _scrollToBottom();
+                        }
                         return resolve();
                     }
 
                     const isGuestCap = window.__IS_GUEST__ && (requireAuth || isDemoLimit || errMsg.toLowerCase().includes('guest') || errMsg.toLowerCase().includes('sign up'));
                     if (isGuestCap) {
-                        msgQueue = [];
-                        if (typeof window.openAuthModal === 'function') {
-                            window.openAuthModal(errMsg);
-                        } else {
-                            appendErrorBubble(errMsg);
+                        msgQueue = msgQueue.filter(q => q.chat !== chatFolder);
+                        if (isViewingChat(chatFolder)) {
+                            if (typeof window.openAuthModal === 'function') {
+                                window.openAuthModal(errMsg);
+                            } else {
+                                appendErrorBubble(errMsg, chatFolder);
+                            }
                         }
                     } else if (errMsg.includes('Google 503') || errMsg.includes('high demand') || errMsg.includes('503')) {
-                        appendErrorBubble('AI model is momentarily busy. Please resend your message.');
+                        if (isViewingChat(chatFolder)) appendErrorBubble('AI model is momentarily busy. Please resend your message.', chatFolder);
                     } else if (chatFolder === 'kotha_assistant' && isLimit) {
-                        msgQueue = [];
-                        appendErrorBubble(errMsg || 'Daily Kotha Assistant limit reached. Upload any WhatsApp chat or check back shortly!');
+                        msgQueue = msgQueue.filter(q => q.chat !== chatFolder);
+                        if (isViewingChat(chatFolder)) appendErrorBubble(errMsg || 'Daily Kotha Assistant limit reached. Upload any WhatsApp chat or check back shortly!', chatFolder);
                     } else if (needsUpgrade) {
-                        msgQueue = [];
-                        const upgradeCard = document.createElement('div');
-                        upgradeCard.className = 'flex justify-center my-3 animate-message';
-                        upgradeCard.innerHTML = `
-                            <div class="rounded-2xl p-4 max-w-[85%] border border-amber-500/30 bg-amber-500/10 text-center shadow-sm">
-                                <div class="text-sm font-bold text-amber-700 dark:text-amber-400 mb-1">Continue This Conversation</div>
-                                <p class="text-xs text-gray-700 dark:text-gray-300 mb-3 leading-relaxed">${escapeHTML(errMsg)} Your imported messages stay saved.</p>
-                                <button type="button" onclick="window.openUpgradeModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold shadow-sm transition cursor-pointer">
-                                    See Pro · $6/month or $49 once
-                                </button>
-                            </div>`;
-                        chatContainer.appendChild(upgradeCard);
-                        _scrollToBottom();
-                        if (typeof window.openUpgradeModal === 'function') {
-                            window.openUpgradeModal(errMsg, cName || '');
+                        msgQueue = msgQueue.filter(q => q.chat !== chatFolder);
+                        if (isViewingChat(chatFolder)) {
+                            const upgradeCard = document.createElement('div');
+                            upgradeCard.className = 'flex justify-center my-3 animate-message';
+                            upgradeCard.innerHTML = `
+                                <div class="rounded-2xl p-4 max-w-[85%] border border-amber-500/30 bg-amber-500/10 text-center shadow-sm">
+                                    <div class="text-sm font-bold text-amber-700 dark:text-amber-400 mb-1">Continue This Conversation</div>
+                                    <p class="text-xs text-gray-700 dark:text-gray-300 mb-3 leading-relaxed">${escapeHTML(errMsg)} Your imported messages stay saved.</p>
+                                    <button type="button" onclick="window.openUpgradeModal()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-xl text-xs font-semibold shadow-sm transition cursor-pointer">
+                                        See Pro · $6/month or $49 once
+                                    </button>
+                                </div>`;
+                            chatContainer.appendChild(upgradeCard);
+                            _scrollToBottom();
+                            if (typeof window.openUpgradeModal === 'function') {
+                                window.openUpgradeModal(errMsg, cName || '');
+                            }
                         }
-                    } else {
-                        appendErrorBubble(errMsg);
+                    } else if (isViewingChat(chatFolder)) {
+                        appendErrorBubble(errMsg, chatFolder);
                     }
                     return resolve();
                 }
@@ -1118,6 +1192,62 @@
                 const reader = resp.body.getReader();
                 const decoder = new TextDecoder();
                 let buf = '';
+
+                const finalizeDone = (doneData) => {
+                    if (doneHandled) return;
+                    doneHandled = true;
+                    streamEntry.status = 'done';
+                    activeStreams.delete(chatFolder);
+                    const cleanedText = stripHtmlTags(fullText)
+                        .replace(/\[#\d+[^\]\n]*\]/g, '')
+                        .replace(/[ \t]{2,}/g, ' ')
+                        .replace(/\n{3,}/g, '\n\n')
+                        .trim();
+                    const activeBubble = streamEntry.responseBubble || responseBubble;
+                    if (isViewingChat(chatFolder) && activeBubble && activeBubble.isConnected) {
+                        const timeEl = activeBubble.querySelector('.ai-bubble-time');
+                        if (timeEl) timeEl.textContent = formatNow();
+                        const textEl = activeBubble.querySelector('.ai-response-text');
+                        if (textEl) {
+                            const html = (typeof window.kothaFormatAiText === 'function')
+                                ? window.kothaFormatAiText(cleanedText)
+                                : ((typeof window.kothaLinkify === 'function') ? window.kothaLinkify(cleanedText) : escapeHTML(cleanedText));
+                            textEl.innerHTML = html;
+                        }
+                    }
+                    _dotStop();
+
+                    if (chatFolder === 'kotha_assistant' && cleanedText) {
+                        const baseHistory = (window._chatMsgCache && Array.isArray(window._chatMsgCache['kotha_assistant'])) ? window._chatMsgCache['kotha_assistant'] : [];
+                        const todayIso = new Date().toLocaleDateString('en-CA');
+                        const history = baseHistory.concat([{ text: cleanedText, sender: 'Kotha Assistant', time: formatNow(), date: todayIso }]);
+
+                        const uKey = window.__USER__ ? `kotha_assistant_history_${window.__USER__.id}` : 'kotha_assistant_history';
+                        try { localStorage.setItem(uKey, JSON.stringify(history)); } catch (e) {}
+
+                        if (window._chatMsgCache) {
+                            window._chatMsgCache['kotha_assistant'] = history;
+                        }
+                        if (!window._chatMetaCache) window._chatMetaCache = {};
+                        window._chatMetaCache['kotha_assistant'] = {
+                            ...(window._chatMetaCache['kotha_assistant'] || {}),
+                            contactName: 'Kotha Assistant',
+                            lastMessage: cleanedText.length > 40 ? cleanedText.slice(0, 40) + '…' : cleanedText,
+                            lastTime: formatNow(),
+                        };
+                        if (typeof window.renderChatList === 'function' && window.loadedChats) {
+                            window.renderChatList(window.loadedChats, window.currentChat);
+                        }
+                    }
+
+                    if (!isViewingChat(chatFolder) && cleanedText) {
+                        toast(`Reply saved in ${cName}`);
+                    }
+                    resolve();
+                    if (isViewingChat(chatFolder) && cleanedText && doneData && doneData.remaining === 0 && !window.__IS_GUEST__ && window.__USER__ && typeof window.openUpgradeModal === 'function') {
+                        window.openUpgradeModal('You’ve used your included AI replies. Keep chatting with Pro, or continue browsing your saved chats for free.');
+                    }
+                };
 
                 while (true) {
                     const { done, value } = await reader.read();
@@ -1142,144 +1272,129 @@
                         if (event === 'start') {
                             if (chatFolder) {
                                 conversationMap[chatFolder] = data.conversationId;
-                                if (data.contactName) contactNameMap[chatFolder] = data.contactName;
+                                if (data.contactName) {
+                                    contactNameMap[chatFolder] = data.contactName;
+                                    streamEntry.contactName = data.contactName;
+                                }
                             }
                         } else if (event === 'token') {
-                            if (typeof data.text !== 'string' || (!responseBubble && !data.text.trim())) continue;
-                            if (!responseBubble) {
-                                typingEl.remove();
-                                const bubbleName = chatFolder === 'kotha_assistant'
-                                    ? 'Kotha Assistant'
-                                    : ((chatFolder && contactNameMap[chatFolder]) || data.contactName || 'AI');
-                                responseBubble = appendContactBubble(bubbleName);
-                                startTypewriter(
-                                    responseBubble.querySelector('.ai-response-text'),
-                                    scrollArea
-                                );
-                            }
+                            if (typeof data.text !== 'string' || (!fullText && !data.text.trim())) continue;
                             fullText += data.text;
-                            feedTypewriter(data.text);
+                            streamEntry.fullText = fullText;
+
+                            if (isViewingChat(chatFolder)) {
+                                if (!streamEntry.responseBubble || !streamEntry.responseBubble.isConnected) {
+                                    typingEl.remove();
+                                    const bubbleName = chatFolder === 'kotha_assistant'
+                                        ? 'Kotha Assistant'
+                                        : ((chatFolder && contactNameMap[chatFolder]) || data.contactName || 'AI');
+                                    responseBubble = appendContactBubble(bubbleName, undefined, chatFolder);
+                                    streamEntry.responseBubble = responseBubble;
+                                    streamEntry.backgroundDetached = false;
+                                    startTypewriter(
+                                        responseBubble.querySelector('.ai-response-text'),
+                                        scrollArea,
+                                        chatFolder
+                                    );
+                                    // If user left earlier and came back mid-stream, catch up accumulated text smoothly
+                                    feedTypewriter(fullText, chatFolder);
+                                } else {
+                                    feedTypewriter(data.text, chatFolder);
+                                }
+                            } else if (typeChatFolder === chatFolder) {
+                                // User switched away mid-stream: detach typewriter immediately without flushing into another chat
+                                resetTypewriterForSwitch('__detached__');
+                            }
 
                         } else if (event === 'done') {
-                            if (chatFolder !== 'kotha_assistant' && typeof data.remaining === 'number' && typeof window.kothaUpdateAiQuota === 'function') {
+                            if (chatFolder !== 'kotha_assistant' && typeof data.remaining === 'number' && typeof window.kothaUpdateAiQuota === 'function' && isViewingChat(chatFolder)) {
                                 window.kothaUpdateAiQuota(data.remaining, data.limit);
                             }
                             if (data.finishReason === 'STOP_PAUSED') {
                                 typingEl.remove();
-                                feedTypewriter('');
-                                finishStream();
+                                activeStreams.delete(chatFolder);
+                                finishStream(chatFolder);
                                 return resolve();
                             }
-                            if (responseBubble) {
-                                const timeEl = responseBubble.querySelector('.ai-bubble-time');
+                            const curBubble = streamEntry.responseBubble || responseBubble;
+                            if (isViewingChat(chatFolder) && curBubble && curBubble.isConnected && !streamEntry.backgroundDetached) {
+                                const timeEl = curBubble.querySelector('.ai-bubble-time');
                                 if (timeEl) timeEl.textContent = formatNow();
+                                onTypewriterComplete = () => finalizeDone(data);
+                                finishStream(chatFolder);
+                            } else {
+                                if (typeChatFolder === chatFolder) resetTypewriterForSwitch('__detached__');
+                                finalizeDone(data);
                             }
-                            onTypewriterComplete = () => {
-                                const cleanedText = stripHtmlTags(fullText)
-                                    .replace(/\[#\d+[^\]\n]*\]/g, '')
-                                    .replace(/[ \t]{2,}/g, ' ')
-                                    .replace(/\n{3,}/g, '\n\n')
-                                    .trim();
-                                if (responseBubble) {
-                                    const textEl = responseBubble.querySelector('.ai-response-text');
-                                    if (textEl) {
-                                        const html = (typeof window.kothaFormatAiText === 'function')
-                                            ? window.kothaFormatAiText(cleanedText)
-                                            : ((typeof window.kothaLinkify === 'function') ? window.kothaLinkify(cleanedText) : escapeHTML(cleanedText));
-                                        textEl.innerHTML = html;
-                                    }
-                                }
-                                _dotStop();
-                                
-                                if (chatFolder === 'kotha_assistant') {
-                                    const baseHistory = (window._chatMsgCache && Array.isArray(window._chatMsgCache['kotha_assistant'])) ? window._chatMsgCache['kotha_assistant'] : [];
-                                    const todayIso = new Date().toLocaleDateString('en-CA');
-                                    const history = baseHistory.concat([{ text: cleanedText, sender: 'Kotha Assistant', time: formatNow(), date: todayIso }]);
-                                    
-                                    const uKey = window.__USER__ ? `kotha_assistant_history_${window.__USER__.id}` : 'kotha_assistant_history';
-                                    try { localStorage.setItem(uKey, JSON.stringify(history)); } catch(e){}
-
-                                    if (window._chatMsgCache) {
-                                        window._chatMsgCache['kotha_assistant'] = history;
-                                    }
-                                    if (!window._chatMetaCache) window._chatMetaCache = {};
-                                    window._chatMetaCache['kotha_assistant'] = {
-                                        ...(window._chatMetaCache['kotha_assistant'] || {}),
-                                        contactName: 'Kotha Assistant',
-                                        lastMessage: cleanedText.length > 40 ? cleanedText.slice(0, 40) + '…' : cleanedText,
-                                        lastTime: formatNow(),
-                                    };
-                                    if (typeof window.renderChatList === 'function' && window.loadedChats) {
-                                        window.renderChatList(window.loadedChats, window.currentChat);
-                                    }
-                                }
-                                resolve();
-                                if (cleanedText && data.remaining === 0 && !window.__IS_GUEST__ && window.__USER__ && typeof window.openUpgradeModal === 'function') {
-                                    window.openUpgradeModal('You’ve used your included AI replies. Keep chatting with Pro, or continue browsing your saved chats for free.');
-                                }
-                            };
-                            finishStream();
 
                         } else if (event === 'error') {
                             typingEl.remove();
+                            activeStreams.delete(chatFolder);
                             const errMsg = data.message || 'Something went wrong';
                             const errCode = data.code || '';
 
+                            if (typeChatFolder === chatFolder) {
+                                onTypewriterComplete = null;
+                                stopTypewriterInstantly();
+                            }
+                            _dotStop();
+
                             if (errCode === 'IDENTITY_REQUIRED' || errMsg === 'identity_required') {
-                                // User hasn't selected their identity yet — show the modal
-                                onTypewriterComplete = null;
-                                stopTypewriterInstantly();
-                                _dotStop();
                                 resolve();
-                                // Trigger modal after stream closes
-                                setTimeout(async () => {
-                                    if (typeof window.ensureIdentity === 'function') {
-                                        await window.ensureIdentity(chatFolder);
-                                    }
-                                }, 100);
-                            } else if (errMsg.includes('Google 503') || errMsg.includes('high demand') || errMsg.includes('503')) {
-                                appendErrorBubble('AI model is momentarily busy due to high traffic. Please resend your message.');
-                                onTypewriterComplete = null;
-                                stopTypewriterInstantly();
-                                _dotStop();
+                                if (isViewingChat(chatFolder)) {
+                                    setTimeout(async () => {
+                                        if (typeof window.ensureIdentity === 'function' && isViewingChat(chatFolder)) {
+                                            await window.ensureIdentity(chatFolder);
+                                        }
+                                    }, 100);
+                                }
+                            } else if (isViewingChat(chatFolder)) {
+                                if (errMsg.includes('Google 503') || errMsg.includes('high demand') || errMsg.includes('503')) {
+                                    appendErrorBubble('AI model is momentarily busy due to high traffic. Please resend your message.', chatFolder);
+                                } else {
+                                    appendErrorBubble(errMsg, chatFolder);
+                                }
                                 resolve();
                             } else {
-                                appendErrorBubble(errMsg);
-                                onTypewriterComplete = null;
-                                stopTypewriterInstantly();
-                                _dotStop();
                                 resolve();
                             }
-
                         }
                     }
                 }
             } catch (err) {
                 typingEl.remove();
-                if (err.message && (err.message.includes('503') || err.message.includes('Google'))) {
-                    appendErrorBubble('AI model is momentarily busy. Please try sending again in a few seconds.');
-                } else {
-                    appendErrorBubble('Network error. Try again?');
-                }
-                onTypewriterComplete = null;
-                stopTypewriterInstantly();
-                _dotStop();
-                resolve();
-            } finally {
-                if (streamFinished) {
-                    // Drain any remaining typewriter buffer cleanly and invoke completion (formats links, saves cache, resolves).
-                    stopTypewriterInstantly();
-                } else {
+                activeStreams.delete(chatFolder);
+                if (typeChatFolder === chatFolder) {
                     onTypewriterComplete = null;
                     stopTypewriterInstantly();
                 }
+                _dotStop();
+                if (isViewingChat(chatFolder)) {
+                    if (err.message && (err.message.includes('503') || err.message.includes('Google'))) {
+                        appendErrorBubble('AI model is momentarily busy. Please try sending again in a few seconds.', chatFolder);
+                    } else {
+                        appendErrorBubble('Network error. Try again?', chatFolder);
+                    }
+                }
+                resolve();
+            } finally {
+                activeStreams.delete(chatFolder);
+                if (typeChatFolder === chatFolder) {
+                    if (streamFinished) {
+                        stopTypewriterInstantly();
+                    } else {
+                        onTypewriterComplete = null;
+                        stopTypewriterInstantly();
+                    }
+                }
                 typingEl.remove();
-                if (responseBubble && !responseBubble.querySelector('.ai-response-text')?.textContent.trim()) {
-                    responseBubble.remove();
+                const curBubble = streamEntry.responseBubble || responseBubble;
+                if (curBubble && curBubble.isConnected && !curBubble.querySelector('.ai-response-text')?.textContent.trim()) {
+                    curBubble.remove();
                 }
                 _dotStop();
                 const modalOpen = document.querySelector('#auth-modal[style*="flex"], #upgrade-modal:not(.hidden), #upload-modal:not(.hidden)');
-                if (!modalOpen && window.innerWidth >= 768) {
+                if (isViewingChat(chatFolder) && !modalOpen && window.innerWidth >= 768) {
                     bottomInput.focus();
                 }
                 resolve();
@@ -1346,7 +1461,8 @@
 
     let lastRenderedDate = null;
 
-    function appendDateSeparator(timestamp) {
+    function appendDateSeparator(timestamp, targetChatFolder) {
+        if (targetChatFolder && !isViewingChat(targetChatFolder)) return;
         const ts = timestamp || Date.now();
         const d = new Date(typeof ts === 'number' ? ts : parseInt(ts));
         if (isNaN(d.getTime())) return;
@@ -1356,6 +1472,7 @@
             const wrap = document.createElement('div');
             wrap.className = 'flex justify-center mb-6 w-full date-separator ai-date-separator';
             wrap.setAttribute('data-date', dateStr);
+            if (targetChatFolder) wrap.dataset.aiChat = targetChatFolder;
             wrap.innerHTML = `<span class="bg-[#E1F2FB] dark:bg-[#182229] text-[#54656f] dark:text-[#8696a0] text-[12.5px] px-3 py-1 rounded-lg shadow-sm font-medium">${dateStr}</span>`;
             chatContainer.appendChild(wrap);
             lastRenderedDate = dateStr;
@@ -1365,11 +1482,14 @@
     // ─────────────────────────────────────────────
     //  Bubble helpers
     // ─────────────────────────────────────────────
-    function appendUserBubble(text, timestamp) {
-        appendDateSeparator(timestamp);
+    function appendUserBubble(text, timestamp, targetChatFolder) {
+        const ownerChat = targetChatFolder || getActiveChat();
+        if (ownerChat && !isViewingChat(ownerChat)) return null;
+        appendDateSeparator(timestamp, ownerChat);
         const time = formatTime(timestamp);
         const wrap = document.createElement('div');
         wrap.className = 'flex justify-end mb-1.5 animate-message select-text';
+        if (ownerChat) wrap.dataset.aiChat = ownerChat;
         const formattedText = (typeof window.kothaLinkify === 'function') ? window.kothaLinkify(text) : escapeHTML(text);
         wrap.innerHTML = `
             <div class="glass-chat-me rounded-2xl rounded-br-md px-3.5 py-2 max-w-[60%] select-text">
@@ -1378,13 +1498,17 @@
             </div>`;
         chatContainer.appendChild(wrap);
         scrollArea.scrollTop = scrollArea.scrollHeight;
+        return wrap;
     }
 
-    function appendContactBubble(name, timestamp) {
-        appendDateSeparator(timestamp);
+    function appendContactBubble(name, timestamp, targetChatFolder) {
+        const ownerChat = targetChatFolder || getActiveChat();
+        if (ownerChat && !isViewingChat(ownerChat)) return null;
+        appendDateSeparator(timestamp, ownerChat);
         const time = formatTime(timestamp);
         const wrap = document.createElement('div');
         wrap.className = 'flex justify-start mb-1.5 animate-message-ai select-text';
+        if (ownerChat) wrap.dataset.aiChat = ownerChat;
         wrap.innerHTML = `
             <div class="glass-chat-them rounded-2xl rounded-bl-md px-3.5 py-2 max-w-[60%] select-text">
                 <p class="text-[10px] font-bold mb-0.5 tracking-wide select-none" style="color:var(--brand-accent)">${escapeHTML(name || 'AI')}</p>
@@ -1396,9 +1520,12 @@
         return wrap;
     }
 
-    function appendErrorBubble(msg) {
+    function appendErrorBubble(msg, targetChatFolder) {
+        const ownerChat = targetChatFolder || getActiveChat();
+        if (ownerChat && !isViewingChat(ownerChat)) return;
         const wrap = document.createElement('div');
         wrap.className = 'flex justify-center mb-1.5 animate-message';
+        if (ownerChat) wrap.dataset.aiChat = ownerChat;
         wrap.innerHTML = `
             <div class="bg-red-50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/40 rounded-xl px-4 py-2 text-sm font-semibold text-red-800 dark:text-red-300 max-w-[85%] text-center">
                 ${escapeHTML(msg)}
@@ -1450,7 +1577,9 @@
         return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: '2-digit' });
     }
 
-    async function _renderConvPicker(convs, chatFolder) {
+    async function _renderConvPicker(convs, chatFolder, seq) {
+        if (!isViewingChat(chatFolder)) return;
+        if (typeof seq === 'number' && seq !== _historyLoadSeq) return;
         const existing = document.getElementById('ai-conv-picker');
         if (existing) existing.remove();
         if (!convs || convs.length === 0) return;
@@ -1520,6 +1649,7 @@
         });
 
         picker.querySelector('#ai-new-conv-btn').addEventListener('click', () => {
+            if (!isViewingChat(chatFolder)) return;
             conversationMap[chatFolder] = '__new__';
             const msgs = chatContainer.querySelectorAll('.flex.justify-start,.flex.justify-end,.flex.justify-center');
             msgs.forEach(m => m.remove());
@@ -1529,11 +1659,13 @@
         });
     }
 
-    async function _loadConvMessages(convId, chatFolder) {
+    async function _loadConvMessages(convId, chatFolder, seq) {
         try {
             const resp = await fetch(`/api/ai/conversations/${convId}`);
             if (!resp.ok) return;
             const data = await resp.json();
+            if (!isViewingChat(chatFolder)) return;
+            if (typeof seq === 'number' && seq !== _historyLoadSeq) return;
             if (!data.messages || data.messages.length === 0) return;
 
             const headerEl = document.getElementById('chat-header-name');
@@ -1544,13 +1676,14 @@
             }
 
             data.messages.forEach(msg => {
+                if (!isViewingChat(chatFolder)) return;
                 const cleanContent = stripHtmlTags(msg.content);
                 if (!cleanContent.trim()) return;
                 if (msg.role === 'user') {
-                    appendUserBubble(cleanContent, msg.created_at);
+                    appendUserBubble(cleanContent, msg.created_at, chatFolder);
                 } else if (msg.role === 'assistant') {
-                    const wrap = appendContactBubble(name, msg.created_at);
-                    const textEl = wrap.querySelector('.ai-response-text');
+                    const wrap = appendContactBubble(name, msg.created_at, chatFolder);
+                    const textEl = wrap?.querySelector('.ai-response-text');
                     if (textEl) {
                         textEl.innerHTML = (typeof window.kothaFormatAiText === 'function')
                             ? window.kothaFormatAiText(cleanContent)
@@ -1558,7 +1691,7 @@
                     }
                 }
             });
-            setTimeout(() => { scrollArea.scrollTop = scrollArea.scrollHeight; }, 50);
+            setTimeout(() => { if (isViewingChat(chatFolder)) scrollArea.scrollTop = scrollArea.scrollHeight; }, 50);
         } catch (e) {
             console.error('Load conv messages failed', e);
         }
@@ -1566,7 +1699,9 @@
 
     window.kothaLoadAiHistory = async (chatFolder) => {
         if (!chatFolder) return;
+        const seq = ++_historyLoadSeq;
         activeChat = chatFolder;
+        resetTypewriterForSwitch(chatFolder);
         chatContainer.innerHTML = '';
         lastRenderedDate = null;
         if (chatFolder === 'kotha_assistant') {
@@ -1576,13 +1711,35 @@
             const resp = await fetch(`/api/ai/conversations?chat=${encodeURIComponent(chatFolder)}`);
             if (!resp.ok) return;
             const convs = await resp.json();
-            await _renderConvPicker(convs, chatFolder);
-            if (convs && convs.length > 0) {
-                if (conversationMap[chatFolder] === '__new__') return;
+            if (seq !== _historyLoadSeq || !isViewingChat(chatFolder)) return;
+            await _renderConvPicker(convs, chatFolder, seq);
+            if (convs && convs.length > 0 && conversationMap[chatFolder] !== '__new__') {
                 if (!conversationMap[chatFolder]) {
                     conversationMap[chatFolder] = convs[0].id;
                 }
-                await _loadConvMessages(conversationMap[chatFolder], chatFolder);
+                await _loadConvMessages(conversationMap[chatFolder], chatFolder, seq);
+            }
+            if (seq !== _historyLoadSeq || !isViewingChat(chatFolder)) return;
+            const pendingStream = activeStreams.get(chatFolder);
+            if (pendingStream && pendingStream.status === 'streaming') {
+                if (pendingStream.fullText) {
+                    const bubble = appendContactBubble(pendingStream.contactName || 'AI', undefined, chatFolder);
+                    if (bubble) {
+                        pendingStream.responseBubble = bubble;
+                        pendingStream.backgroundDetached = false;
+                        const textEl = bubble.querySelector('.ai-response-text');
+                        if (textEl) {
+                            startTypewriter(textEl, scrollArea, chatFolder);
+                            feedTypewriter(pendingStream.fullText, chatFolder);
+                        }
+                    }
+                } else {
+                    const tEl = createTypingIndicator(pendingStream.contactName || 'AI', chatFolder);
+                    pendingStream.typingEl = tEl;
+                    pendingStream.backgroundDetached = false;
+                    chatContainer.appendChild(tEl);
+                    scrollArea.scrollTop = scrollArea.scrollHeight;
+                }
             }
         } catch (e) {
             console.error('Failed to load AI history', e);

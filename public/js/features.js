@@ -3,11 +3,13 @@
 (function () {
     // ===== "On This Day" Memories =====
     async function loadMemories() {
-        if (!window.currentChat || window.currentChat === 'Sample Chat (Sarah & Alex)' || window.currentChat === 'kotha_assistant') return;
+        const targetChat = window.currentChat;
+        if (!targetChat || targetChat === 'Sample Chat (Sarah & Alex)' || targetChat === 'kotha_assistant') return;
         try {
-            const resp = await fetch(`/api/ai/memories?chat=${encodeURIComponent(window.currentChat)}`);
+            const resp = await fetch(`/api/ai/memories?chat=${encodeURIComponent(targetChat)}`);
             if (!resp.ok) return;
             const data = await resp.json();
+            if (window.currentChat !== targetChat) return;
             showMemoriesBanner(data);
         } catch { }
     }

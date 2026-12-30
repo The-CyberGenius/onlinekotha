@@ -612,6 +612,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (chatContainer) chatContainer.innerHTML = '';
             const aiC = document.getElementById('ai-chat-container');
             if (aiC) aiC.innerHTML = '';
+            if (typeof window.kothaOnChatSwitch === 'function') window.kothaOnChatSwitch('');
             
             // Update URL to remove ?chat=
             const urlParams = new URLSearchParams(window.location.search);
@@ -1752,6 +1753,7 @@ document.addEventListener('DOMContentLoaded', () => {
         displayedMessages = [];
         const aiContainer = document.getElementById('ai-chat-container');
         if (aiContainer) aiContainer.innerHTML = '';
+        if (typeof window.kothaOnChatSwitch === 'function') window.kothaOnChatSwitch(chatName);
         try {
             // Clean state for the new chat — NEVER leak previous chat's identity or Kotha Assistant
             if (chatName !== 'kotha_assistant') {
