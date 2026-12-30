@@ -200,7 +200,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             if ('serviceWorker' in navigator) {
                 // Claim open tabs without interrupting a chat, upload or first visit.
-                navigator.serviceWorker.register('/sw.js?v=121').catch(() => {});
+                navigator.serviceWorker.register('/sw.js?v=122').catch(() => {});
             }
         });
     </script>
@@ -3598,7 +3598,7 @@
     <script defer src="/js/wrapped-cards.js?v=2"></script>
     <link rel="stylesheet" href="/css/chat-journey.css?v=4">
     <script defer src="/js/chat-journey.js?v=1"></script>
-    <script defer src="/js/hero-stage.js?v=2"></script>
+    <script defer src="/js/hero-stage.js?v=3"></script>
 </head>
 
 <body class="home-page">
@@ -3764,7 +3764,7 @@
                             <i class="hero-dot-orb" aria-hidden="true"></i><span>Wrapped</span>
                         </button>
                     </div>
-                    <a id="hero-stage-action" href="#live-playground">Try live AI demo below ↓</a>
+                    <a id="hero-stage-action" href="#live-playground">Try AI demo below ↓</a>
                 </div>
             </div>
         </div>

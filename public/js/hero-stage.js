@@ -27,7 +27,7 @@
             desc: 'Ask questions or continue old conversations in the same voice — grounded in the messages you choose.',
             tag: 'AI replies · Built from chat context',
             caption: 'Past messages spark context-aware AI replies',
-            actionText: 'Try live AI demo below',
+            actionText: 'Try AI demo below',
             actionHref: '#live-playground',
             mediaEmphasized: false
         },
@@ -39,7 +39,7 @@
             desc: 'Import a WhatsApp ZIP archive to view shared photos, play voice notes inline, and search every message.',
             tag: 'Chat with media · Supported now',
             caption: 'Photos, voice waveforms & messages together',
-            actionText: 'Go to WhatsApp "Include media" step',
+            actionText: 'Include media steps',
             actionHref: '#include-media',
             mediaEmphasized: true
         },
@@ -51,7 +51,7 @@
             desc: 'See who texts first, busiest days, inside jokes, and yearly activity streaks — then save 9:16 Wrapped cards.',
             tag: 'Chat Wrapped · Interactive stats',
             caption: 'Every message mapped into shareable stats',
-            actionText: 'Open free Chat Wrapped',
+            actionText: 'Open Chat Wrapped',
             actionHref: '/whatsapp-wrapped',
             mediaEmphasized: false
         }
