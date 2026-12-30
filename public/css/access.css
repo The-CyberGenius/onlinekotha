@@ -49,3 +49,12 @@ body[data-account-page]{background:radial-gradient(ellipse at 25% 12%,rgba(13,11
 html.dark body[data-account-page]{background:radial-gradient(ellipse at 25% 12%,rgba(52,211,153,0.06),#0a0b0c 65%)}
 .ok-access .google{color:#111214;border-color:rgba(17,18,20,0.14);background:#ffffff}
 .ok-access h2{font:500 30px/1.15 Georgia,serif!important;letter-spacing:-.045em}
+
+dialog.ok-access .account-modes{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:14px;background:var(--tint,#f3f4f7);margin:14px 0}
+dialog.ok-access .account-modes button{min-height:40px;border:0;color:var(--muted);background:transparent;font-size:13px;padding:6px;border-radius:11px}
+dialog.ok-access .account-modes button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 5px #0001;color:var(--ink)}
+dialog.ok-access #ok-title{font:670 24px/1.2 Inter,system-ui,sans-serif!important;letter-spacing:-.04em}
+dialog.ok-access input{font-size:16px}
+dialog.ok-access .google,dialog.ok-access .submit{min-height:48px}
+#logout-notice{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);max-width:92vw;width:max-content;padding:12px 18px;background:var(--ink);color:var(--paper);border-radius:12px;z-index:100001}
+@media(prefers-reduced-motion:no-preference){dialog.ok-access[open]{animation:access-open .18s ease-out} @keyframes access-open{from{opacity:.65;translate:0 6px}to{opacity:1;translate:0 0}}}
