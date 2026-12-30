@@ -67,6 +67,9 @@
         messages: SAMPLE_MESSAGES
     };
 
+    // Public preview reads the demo transcript without installing it in the visitor's archive.
+    if (document.currentScript?.hasAttribute('data-preview-only')) return;
+
     // Helper to install sample chat into in-memory caches
     window.installSampleChat = function() {
         if (!window._chatMsgCache) window._chatMsgCache = {};
@@ -79,7 +82,7 @@
             lastMessage: SAMPLE_MESSAGES[SAMPLE_MESSAGES.length - 1].text,
             lastTime: SAMPLE_MESSAGES[SAMPLE_MESSAGES.length - 1].time
         };
-        localStorage.setItem('kotha_identity_' + SAMPLE_NAME, MY_NAME);
+        try { localStorage.setItem('kotha_identity_' + SAMPLE_NAME, MY_NAME); } catch {}
     };
 
     // Auto-install on script execution
