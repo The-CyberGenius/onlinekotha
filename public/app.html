@@ -216,15 +216,15 @@
         }
     </style>
 
-    <link rel="stylesheet" href="/css/access.css?v=5">
-    <script src="/js/access.js?v=2" defer></script>
-    <script src="/js/auth-init.js?v=5.8"></script>
+    <link rel="stylesheet" href="/css/access.css?v=6">
+    <script src="/js/access.js?v=4" defer></script>
+    <script src="/js/auth-init.js?v=5.9"></script>
 
     <!-- Google Analytics — async, non-blocking -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GKQ286KWDG"></script>
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
     <script src="/js/analytics.js" async></script>
-    <link rel="stylesheet" href="/css/kotha.css?v=22">
+    <link rel="stylesheet" href="/css/kotha.css?v=23">
     <link rel="stylesheet" href="/css/memories.css?v=4">
     <style>
     #sidebar-header:has(#guest-signin-btn:not(.hidden)) #compact-plan-badge{display:none!important}
@@ -339,8 +339,8 @@
                             </svg>
                         </a>
                         <button id="logout-btn"
-                            class="w-7 h-7 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center justify-center text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition"
-                            title="Logout">
+                            class="hidden w-7 h-7 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center justify-center text-gray-400 hover:text-red-500 dark:hover:text-red-400 transition"
+                            aria-label="Sign out" title="Sign out">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
@@ -349,7 +349,7 @@
                             </svg>
                         </button>
                     </div>
-                    <label class="starter-pref"><input type="checkbox" id="starter-pref" role="switch"> Chat suggestions</label>
+                    <div class="prefs-row"><label class="starter-pref"><input type="checkbox" id="starter-pref" role="switch"> Chat suggestions</label></div>
                 </div>
             </div>
 
@@ -1134,12 +1134,12 @@
     </div>
 
         <!-- Upload Modal -->
-    <div id="upload-modal"
+    <div id="upload-modal" role="dialog" aria-modal="true" aria-labelledby="import-heading"
         class="fixed inset-0 z-[10000] bg-black/60 backdrop-blur-sm flex items-center justify-center hidden opacity-0 transition-opacity duration-300 px-4 py-4 overflow-y-auto">
         <div class="bg-white dark:bg-[#111b21] w-full max-w-md max-h-[88dvh] overflow-y-auto custom-scrollbar rounded-2xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.5)] p-6 border border-gray-200/50 dark:border-white/10 transition-colors relative">
             <div class="flex justify-between items-center mb-4">
-                <h3 class="text-base font-bold text-gray-900 dark:text-gray-100">Import WhatsApp Chat</h3>
-                <button id="close-upload"
+                <h3 class="text-base font-bold text-gray-900 dark:text-gray-100" id="import-heading">Import WhatsApp chat</h3>
+                <button id="close-upload" type="button" aria-label="Close import"
                     class="w-7 h-7 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 flex items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                         stroke-linecap="round">
@@ -1173,7 +1173,7 @@
                 </div>
 
                 <!-- Main Status Title -->
-                <h4 id="upload-status-title" class="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">
+                <h4 id="upload-status-title" role="status" class="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">
                     Uploading chat file...
                 </h4>
 
@@ -1184,7 +1184,7 @@
 
                 <!-- Progress Bar -->
                 <div class="w-full bg-gray-100 dark:bg-gray-800 rounded-full h-2 overflow-hidden border border-gray-200/80 dark:border-gray-700/60 mb-1.5 relative">
-                    <div id="upload-progress-bar" class="h-full bg-emerald-600 rounded-full transition-all duration-300 relative" style="width: 0%">
+                    <div id="upload-progress-bar" role="progressbar" aria-label="Chat import" aria-valuemin="0" aria-valuemax="100" class="h-full bg-emerald-600 rounded-full transition-all duration-300 relative" style="width: 0%">
                     </div>
                 </div>
 
@@ -1199,7 +1199,7 @@
                     <svg class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                     <div class="text-[11px] leading-relaxed text-amber-900 dark:text-amber-200">
                         <strong class="font-semibold block">Keep this tab open</strong>
-                        Wait while we unpack and index your chat history. Large archives with media can take 30 to 60 seconds.
+                        Larger chats and media can take several minutes. Keep your device connected.
                     </div>
                 </div>
             </div>
@@ -1212,10 +1212,10 @@
                     </svg>
                 </div>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/40 mb-2">
-                    Saved to your vault
+                    In your library
                 </span>
                 <h4 class="text-lg font-semibold text-gray-900 dark:text-white tracking-tight mb-1">
-                    Chat imported successfully
+                    Your chat is ready
                 </h4>
                 <p id="upload-success-summary" class="text-xs text-gray-500 dark:text-gray-400 mb-4 leading-relaxed">
                     Your conversation has been indexed and added to the sidebar.
@@ -1245,9 +1245,10 @@
             <!-- ── File Input Section (Hidden during active upload) ── -->
             <div id="upload-input-section">
                     <p id="moment-plan" hidden></p>
+                    <p id="upload-error" role="alert" class="hidden"></p>
                 <div class="import-quick-help">
-                    <strong>1. Export a chat from WhatsApp</strong>
-                    <details><summary>Android / iPhone guide</summary>
+                    
+                    <details><summary>How to export from WhatsApp</summary>
                         <p>Android: open the chat → ⋮ → More → Export chat.</p>
                         <p>iPhone: tap contact or group name → Export Chat.</p>
                         <p>Save the TXT or ZIP file. Choose Without media for a faster import.</p>
@@ -1261,18 +1262,18 @@
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
                         </svg>
                     </div>
-                    <p class="font-semibold text-base mb-1">2. Import your WhatsApp export</p>
-                    <p class="text-[12px] mb-4">TXT or ZIP, with or without media (up to 7 GB per ZIP).</p>
+                    <p class="font-semibold text-base mb-1">Choose one conversation</p>
+                    <p class="text-[12px]">TXT up to 2 GB · ZIP with media up to 7 GB</p>
                     
-                    <!-- Single Unified Action Button -->
+                    <p class="upload-data-notice">Selecting a file uploads it to Kotha. Only share chats you have permission to import. <a href="/privacy" target="_blank" rel="noopener">Storage &amp; deletion</a></p>
                     <div class="flex flex-col items-center gap-2.5 w-full max-w-sm mx-auto">
                         <button id="pick-zip-btn" type="button"
                             class="w-full active:scale-[0.98] rounded-xl px-5 py-2.5 text-[13.5px] font-semibold transition flex items-center justify-center gap-2 cursor-pointer">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
-                            <span>Choose WhatsApp export</span>
+                            <span>Choose TXT or ZIP</span>
                         </button>
                         <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11.5px]">
-                            <span>Drop a file or folder here</span>
+                            <span>Drop here</span>
                             <span>•</span>
                             <button id="pick-folder-btn" type="button" class="font-semibold cursor-pointer">Choose unzipped folder</button>
                         </div>
@@ -1282,7 +1283,7 @@
                     <div class="mt-3.5 text-center">
                         <button type="button" id="modal-sample-chat-btn" class="text-[11.5px] font-semibold hover:underline cursor-pointer inline-flex items-center gap-1.5 transition">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                            No export ready? Explore a fictional sample
+                            Try a sample instead
                         </button>
                     </div>
                     
@@ -1296,19 +1297,17 @@
                     <span class="text-[10px] font-bold uppercase tracking-wider" style="color:var(--soft-ink)">or</span>
                     <div class="flex-1 h-px" style="background:var(--line)"></div>
                 </div>
-                <button id="toggle-paste-btn"
+                <button id="toggle-paste-btn" aria-controls="paste-area" aria-expanded="false"
                     class="w-full text-xs font-semibold transition flex items-center justify-center gap-1.5 py-1.5 rounded-lg cursor-pointer">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
                     Paste chat text instead
                 </button>
                 <div id="paste-area" class="hidden mt-2.5">
-                    <textarea id="paste-text" rows="5" placeholder="Paste your exported _chat.txt content here…&#10;&#10;3/22/23, 4:51 PM - Rahul: hey&#10;3/22/23, 4:52 PM - You: hi!"
+                    <textarea id="paste-text" aria-label="Exported WhatsApp messages" rows="5" placeholder="Paste your exported _chat.txt content here…&#10;&#10;3/22/23, 4:51 PM - Rahul: hey&#10;3/22/23, 4:52 PM - You: hi!"
                         class="w-full text-[11px] border rounded-xl px-3 py-2 outline-none transition font-mono resize-none"></textarea>
                     <button id="paste-import-btn"
                         class="mt-2 w-full rounded-xl py-2 text-xs font-semibold transition cursor-pointer">Import Pasted Chat</button>
                 </div>
-
-                <p class="upload-data-notice">Only import chats you have permission to share. Files stay private in your vault (media archives may use encrypted Drive storage); delete anytime. <a href="/privacy" target="_blank" rel="noopener">Privacy &amp; deletion</a></p>
 
                 <button type="button" class="pro-inline" hidden>Unlimited imports with Pro · $6/mo or $49 once →</button>
             </div>
@@ -1319,8 +1318,6 @@
                 <span id="upload-percent"></span>
                 <div id="upload-bar"></div>
             </div>
-
-            <p id="upload-error" class="mt-3 text-xs text-red-500 font-semibold hidden text-center"></p>
         </div>
     </div>
 
@@ -1358,10 +1355,10 @@
     </div>
     <script src="/socket.io/socket.io.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js" defer></script>
-    <script src="/js/sample-chat-data.js?v=4" defer></script>
-    <script src="/js/ai-panel.js?v=75" defer></script>
+    <script src="/js/sample-chat-data.js?v=5" defer></script>
+    <script src="/js/ai-panel.js?v=76" defer></script>
     <script src="/js/script.js?v=103" defer></script>
-    <script src="/js/upload.js?v=81" defer></script>
+    <script src="/js/upload.js?v=82" defer></script>
     <link rel="stylesheet" href="/css/wrapped-cards.css?v=2">
     <script defer src="/js/wrapped-cards.js?v=2"></script>
     <script src="/js/features.js?v=64" defer></script>
