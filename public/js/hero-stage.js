@@ -8,11 +8,8 @@
     const kickerEl = document.getElementById('hero-scene-kicker');
     const titleEl = document.getElementById('home-title');
     const descEl = document.getElementById('hero-scene-desc');
-    const tagEl = document.getElementById('hero-stage-tag');
     const captionEl = document.getElementById('hero-canvas-caption');
-    const actionEl = document.getElementById('hero-stage-action');
     const mediaLineEl = document.getElementById('hero-media-hint');
-    const motionBtn = document.getElementById('hero-motion-toggle');
     const dotButtons = [...stage.querySelectorAll('.hero-dot-btn')];
 
     const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -25,10 +22,8 @@
             titleTop: 'Every chat memory',
             titleAccent: 'alive in one place.',
             desc: 'Import WhatsApp chats once — talk with AI in their voice, play media inline, search years back, and keep Wrapped.',
-            tag: 'OnlineKotha · Interactive dot preview',
             caption: 'Every message, voice note, and memory connected',
-            actionText: 'Open sample chat',
-            actionHref: '/app?action=demo',
+            auraKey: 'indigo',
             mediaEmphasized: false
         },
         {
@@ -37,10 +32,8 @@
             titleTop: 'Continue any chat',
             titleAccent: 'with AI context.',
             desc: 'Ask questions or continue old conversations in the same voice — grounded in the messages you choose.',
-            tag: 'AI replies · Built from chat context',
-            caption: 'Past messages spark context-aware AI replies',
-            actionText: 'Try AI demo below',
-            actionHref: '#live-playground',
+            caption: 'Past context flows straight into natural AI replies',
+            auraKey: 'emerald',
             mediaEmphasized: false
         },
         {
@@ -49,10 +42,8 @@
             titleTop: 'Chat with media,',
             titleAccent: 'photos & voice.',
             desc: 'Import a WhatsApp ZIP archive to view shared photos, scrub voice notes smoothly, and search every message.',
-            tag: 'Chat with media · Supported now',
-            caption: 'Photos, voice waveforms & seekable playback',
-            actionText: 'Include media steps',
-            actionHref: '#include-media',
+            caption: 'Photos and live voice waveforms side by side',
+            auraKey: 'sky',
             mediaEmphasized: true
         },
         {
@@ -61,10 +52,8 @@
             titleTop: 'Turn chat history',
             titleAccent: 'into 7 story cards.',
             desc: 'See who texts first, busiest days, inside jokes, and yearly activity streaks — then save 9:16 Wrapped cards.',
-            tag: 'Chat Wrapped · Interactive stats',
-            caption: 'Every message mapped into shareable stats',
-            actionText: 'Open Chat Wrapped',
-            actionHref: '/whatsapp-wrapped',
+            caption: 'Years of conversations distilled into visual stories',
+            auraKey: 'coral',
             mediaEmphasized: false
         },
         {
@@ -73,10 +62,8 @@
             titleTop: 'Jump to any date',
             titleAccent: 'or first message.',
             desc: 'Pinpoint exact moments from years ago in milliseconds — filter by speaker, keyword, or calendar day.',
-            tag: 'Smart search · Calendar & first chat',
-            caption: 'Scan months or jump to day one in one tap',
-            actionText: 'Open Chat Viewer',
-            actionHref: '/whatsapp-chat-viewer',
+            caption: 'Lock onto any date across thousands of messages',
+            auraKey: 'amber',
             mediaEmphasized: false
         },
         {
@@ -85,17 +72,15 @@
             titleTop: 'Private archives,',
             titleAccent: 'kept on your terms.',
             desc: 'Keep temporary local previews in your browser or store encrypted media ZIP archives inside your account.',
-            tag: 'Privacy vault · User-controlled storage',
-            caption: 'Locked down until you decide to import or delete',
-            actionText: 'Where files go',
-            actionHref: '#trust',
+            caption: 'Encrypted storage, completely under your control',
+            auraKey: 'violet',
             mediaEmphasized: false
         }
     ];
 
-    const ROTATE_MS = 5200;
+    const ROTATE_MS = 5400;
 
-    // Dual Day/Night particle palettes kept semantic by token key so live theme toggles crossfade smoothly
+    // Saturated museum-grade pigments for Day mode vs luminous glowing tones for Night mode
     const PALETTES = {
         dark: {
             emerald: [52, 211, 153],
@@ -110,8 +95,8 @@
         light: {
             emerald: [5, 132, 92],
             mint: [13, 148, 136],
-            sky: [2, 122, 196],
-            slate: [51, 65, 85],
+            sky: [2, 116, 192],
+            slate: [30, 41, 59],
             indigo: [79, 70, 229],
             violet: [147, 51, 234],
             coral: [225, 29, 72],
@@ -129,7 +114,7 @@
 
     function resolveRGB(colKey) {
         const pal = activePalette();
-        return pal[colKey] || pal.emerald;
+        return pal[colKey] || pal.indigo;
     }
 
     function mixTargets(targetCount, builders) {
@@ -153,7 +138,8 @@
                 role: src.role || 'idle',
                 barIdx: src.barIdx || 0,
                 barAmp: src.barAmp || 0,
-                orbitPhase: src.orbitPhase || 0
+                orbitPhase: src.orbitPhase || 0,
+                hero: Boolean(src.hero)
             });
         }
         return out;
@@ -169,21 +155,15 @@
             role: opts.role || 'idle',
             barIdx: opts.barIdx || 0,
             barAmp: opts.barAmp || 0,
-            orbitPhase: opts.orbitPhase || 0
+            orbitPhase: opts.orbitPhase || 0,
+            hero: Boolean(opts.hero)
         });
     }
 
     function addLine(arr, x1, y1, z1, x2, y2, z2, n, colKey, opts = {}) {
         for (let i = 0; i < n; i++) {
             const t = n <= 1 ? 0.5 : i / (n - 1);
-            pushPoint(
-                arr,
-                x1 + (x2 - x1) * t,
-                y1 + (y2 - y1) * t,
-                z1 + (z2 - z1) * t,
-                colKey,
-                opts
-            );
+            pushPoint(arr, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, z1 + (z2 - z1) * t, colKey, opts);
         }
     }
 
@@ -216,7 +196,7 @@
             }
         }
         pts.forEach((p, idx) => {
-            const zShift = Math.sin(idx * 0.45) * 0.035;
+            const zShift = Math.sin(idx * 0.45) * 0.04;
             pushPoint(arr, p[0], p[1], z + zShift, colKey, opts);
         });
     }
@@ -231,14 +211,25 @@
     }
 
     function addSpark(arr, cx, cy, rad, z, colKey, opts = {}) {
-        addLine(arr, cx - rad, cy, z, cx + rad, cy, z, 7, colKey, { size: 1.25, role: 'spark', ...opts });
-        addLine(arr, cx, cy - rad, z, cx, cy + rad, z, 7, colKey, { size: 1.25, role: 'spark', ...opts });
-        addLine(arr, cx - rad * 0.48, cy - rad * 0.48, z, cx + rad * 0.48, cy + rad * 0.48, z, 5, colKey, { size: 0.95, role: 'spark', ...opts });
-        addLine(arr, cx + rad * 0.48, cy - rad * 0.48, z, cx - rad * 0.48, cy + rad * 0.48, z, 5, colKey, { size: 0.95, role: 'spark', ...opts });
+        addLine(arr, cx - rad, cy, z, cx + rad, cy, z, 7, colKey, { size: 1.25, role: 'spark', hero: true, ...opts });
+        addLine(arr, cx, cy - rad, z, cx, cy + rad, z, 7, colKey, { size: 1.25, role: 'spark', hero: true, ...opts });
+        addLine(arr, cx - rad * 0.5, cy - rad * 0.5, z, cx + rad * 0.5, cy + rad * 0.5, z, 5, colKey, { size: 0.95, role: 'spark', ...opts });
+        addLine(arr, cx + rad * 0.5, cy - rad * 0.5, z, cx - rad * 0.5, cy + rad * 0.5, z, 5, colKey, { size: 0.95, role: 'spark', ...opts });
     }
 
-    // Evaluate OnlineKotha SVG infinity loop path normalized around (0,0)
-    // Source SVG path (viewBox centered at 50,50):
+    // Add gentle floating spatial bokeh particles around any 3D sculpture so it feels genuinely boundless on the page
+    function addSpatialDust(arr, seedOffset, cols) {
+        for (let i = 0; i < 24; i++) {
+            const a = i * 2.399963 + seedOffset;
+            const rad = 0.78 + (i % 5) * 0.085;
+            const x = Math.cos(a) * rad;
+            const y = Math.sin(a * 1.15) * rad * 0.62;
+            const z = ((i % 7) - 3) * 0.14;
+            pushPoint(arr, x, y, z, cols[i % cols.length], { size: 0.65, role: 'spark' });
+        }
+    }
+
+    // Exact OnlineKotha SVG infinity spline in 3D space:
     // M35 30 C 15 30 15 70 35 70 C 50 70 50 30 65 30 C 85 30 85 70 65 70 C 50 70 50 30 35 30 Z
     function evalKothaLogoPoint(u) {
         const segs = [
@@ -257,287 +248,284 @@
         const y = mt * mt * mt * p0[1] + 3 * mt * mt * t * p1[1] + 3 * mt * t * t * p2[1] + t * t * t * p3[1];
         const dx = 3 * mt * mt * (p1[0] - p0[0]) + 6 * mt * t * (p2[0] - p1[0]) + 3 * t * t * (p3[0] - p2[0]);
         const dy = 3 * mt * mt * (p1[1] - p0[1]) + 6 * mt * t * (p2[1] - p1[1]) + 3 * t * t * (p3[1] - p2[1]);
-        const normLen = Math.hypot(dx, dy) || 1;
-        // Map (15..85, 30..70) into sleek hero scale
+        const len = Math.hypot(dx, dy) || 1;
         return {
-            x: (x - 50) / 36,
-            y: (y - 50) / 33,
-            z: Math.sin(wrapped * Math.PI * 2) * 0.19,
-            nx: -dy / normLen,
-            ny: dx / normLen
+            x: (x - 50) / 31.5,
+            y: (y - 50) / 29,
+            z: Math.sin(wrapped * Math.PI * 2) * 0.24,
+            nx: -dy / len,
+            ny: dx / len
         };
     }
 
-    // Scene 0: OnlineKotha Logo Infinity Art
+    // Scene 0: OnlineKotha Volumetric 3D Twisted Infinity Ribbon + Twin Comet Streams
     function buildLogoScene(count) {
         return mixTargets(count, [
             (arr) => {
-                // Multi-strand 3D ribbon matching the Indigo -> Violet -> Coral -> Sky logo aesthetic
-                const totalSteps = 120;
-                const strands = [-0.085, 0, 0.085];
-                strands.forEach((offset, sIdx) => {
-                    for (let i = 0; i < totalSteps; i++) {
-                        const u = i / totalSteps;
+                const steps = 135;
+                // 5-strand cylindrical torus twist around exact OnlineKotha spline
+                const tubeRadius = 0.105;
+                for (let s = 0; s < 5; s++) {
+                    const ringPhase = (s / 5) * Math.PI * 2;
+                    for (let i = 0; i < steps; i++) {
+                        const u = i / steps;
                         const pt = evalKothaLogoPoint(u);
+                        const twist = ringPhase + u * Math.PI * 6;
+                        const radial = Math.cos(twist) * tubeRadius;
+                        const zBump = Math.sin(twist) * tubeRadius * 1.15;
                         const colKey = u < 0.25 ? 'indigo'
                             : u < 0.50 ? 'coral'
                             : u < 0.75 ? 'violet'
                             : 'sky';
-                        const zOff = pt.z + (sIdx - 1) * 0.055;
                         pushPoint(
                             arr,
-                            pt.x + pt.nx * offset,
-                            pt.y + pt.ny * offset,
-                            zOff,
+                            pt.x + pt.nx * radial,
+                            pt.y + pt.ny * radial,
+                            pt.z + zBump,
                             colKey,
-                            { size: sIdx === 1 ? 1.24 : 0.94 }
+                            { size: s === 0 ? 1.24 : 0.92, hero: s === 0 }
                         );
                     }
-                });
+                }
 
-                // Orbiting luminous beacon dots riding the exact infinity curve (logo.svg motion orb!)
-                for (let k = 0; k < 18; k++) {
-                    const u = k / 18;
+                // Glowing inner spine accent + 26 fast twin comet particles streaming along the loop
+                for (let k = 0; k < 28; k++) {
+                    const u = k / 28;
                     const pt = evalKothaLogoPoint(u);
-                    pushPoint(arr, pt.x, pt.y, pt.z + 0.08, k % 2 === 0 ? 'amber' : 'emerald', {
-                        size: k < 6 ? 1.48 : 1.15,
+                    const head = k % 7 === 0;
+                    pushPoint(arr, pt.x, pt.y, pt.z + 0.09, k % 2 === 0 ? 'amber' : 'emerald', {
+                        size: head ? 1.55 : 1.14,
                         role: 'orbit',
-                        orbitPhase: u
+                        orbitPhase: u,
+                        hero: true
                     });
                 }
 
-                // Ambient constellation stars around mark
-                addSpark(arr, -0.78, -0.52, 0.12, 0.14, 'emerald');
-                addSpark(arr, 0.78, 0.52, 0.12, -0.14, 'amber');
-                addCircle(arr, 0.0, -0.68, 0.04, 0.1, 8, 'coral', true, { role: 'spark' });
-                addCircle(arr, 0.0, 0.68, 0.04, -0.1, 8, 'indigo', true, { role: 'spark' });
+                addSpark(arr, -0.82, -0.50, 0.12, 0.18, 'emerald');
+                addSpark(arr, 0.82, 0.50, 0.12, -0.16, 'amber');
+                addSpatialDust(arr, 0.4, ['indigo', 'violet', 'coral', 'sky']);
             }
         ]);
     }
 
-    // Scene 1: AI Reply (Past chat bubble + Context Synapse Arc + Live AI reply bubble)
+    // Scene 1: Layered Archive Memory -> Live AI Neural Reply Sculpture
     function buildAiScene(count) {
         return mixTargets(count, [
             (arr) => {
-                addRoundedBox(arr, -0.34, 0.25, 0.96, 0.54, 0.12, -0.14, 72, 'sky', { size: 1.02 });
-                addLine(arr, -0.66, 0.15, -0.1, -0.02, 0.15, -0.1, 14, 'slate', { size: 0.95 });
-                addLine(arr, -0.66, 0.30, -0.1, -0.18, 0.30, -0.1, 11, 'slate', { size: 0.9 });
-                addLine(arr, -0.68, 0.52, -0.14, -0.78, 0.62, -0.14, 5, 'sky', { size: 1.0 });
+                // Deep archive card echo in furthest Z plane
+                addRoundedBox(arr, -0.44, 0.36, 0.90, 0.46, 0.11, -0.34, 52, 'indigo', { size: 0.84 });
+                // Foregrounded past WhatsApp message card
+                addRoundedBox(arr, -0.34, 0.24, 0.98, 0.54, 0.12, -0.12, 76, 'sky', { size: 1.04 });
+                addLine(arr, -0.66, 0.14, -0.09, -0.02, 0.14, -0.09, 14, 'slate', { size: 0.95 });
+                addLine(arr, -0.66, 0.29, -0.09, -0.16, 0.29, -0.09, 12, 'slate', { size: 0.9 });
 
-                addRoundedBox(arr, 0.26, -0.24, 1.02, 0.62, 0.13, 0.16, 86, 'emerald', { size: 1.15 });
-                addLine(arr, -0.08, -0.38, 0.2, 0.60, -0.38, 0.2, 16, 'mint', { size: 1.02 });
-                addLine(arr, -0.08, -0.22, 0.2, 0.54, -0.22, 0.2, 14, 'slate', { size: 0.96 });
-                addLine(arr, -0.08, -0.06, 0.2, 0.30, -0.06, 0.2, 9, 'mint', { size: 0.96 });
-                addLine(arr, 0.66, 0.07, 0.16, 0.78, 0.18, 0.16, 5, 'emerald', { size: 1.05 });
+                // Elevated foreground live AI reply bubble
+                addRoundedBox(arr, 0.28, -0.22, 1.06, 0.64, 0.14, 0.20, 92, 'emerald', { size: 1.2, hero: true });
+                addLine(arr, -0.08, -0.36, 0.24, 0.62, -0.36, 0.24, 16, 'mint', { size: 1.05 });
+                addLine(arr, -0.08, -0.21, 0.24, 0.56, -0.21, 0.24, 14, 'slate', { size: 0.98 });
+                addLine(arr, -0.08, -0.06, 0.24, 0.34, -0.06, 0.24, 10, 'mint', { size: 0.96 });
+                // Double check mark
+                addLine(arr, 0.46, -0.01, 0.26, 0.51, 0.04, 0.26, 3, 'sky', { size: 1.15, hero: true });
+                addLine(arr, 0.51, 0.04, 0.26, 0.60, -0.05, 0.26, 4, 'sky', { size: 1.15, hero: true });
 
-                // WhatsApp double check ticks on AI reply
-                addLine(arr, 0.44, -0.02, 0.22, 0.49, 0.03, 0.22, 3, 'sky', { size: 1.05 });
-                addLine(arr, 0.49, 0.03, 0.22, 0.57, -0.05, 0.22, 4, 'sky', { size: 1.05 });
-
-                // Context arc linking past chat -> AI reply
-                for (let i = 0; i < 24; i++) {
-                    const t = i / 23;
-                    const x = -0.32 + t * 0.56;
-                    const y = 0.02 - Math.sin(t * Math.PI) * 0.24;
-                    const z = -0.1 + t * 0.28;
-                    pushPoint(arr, x, y, z, i % 2 === 0 ? 'violet' : 'emerald', {
-                        size: 1.08,
-                        role: 'spark',
-                        barIdx: i
+                // Flowing synapse stream transporting context upward continuously
+                for (let i = 0; i < 32; i++) {
+                    const f = i / 32;
+                    pushPoint(arr, -0.34 + f * 0.62, 0.16 - Math.sin(f * Math.PI) * 0.30, -0.12 + f * 0.34, i % 3 === 0 ? 'amber' : (i % 2 === 0 ? 'violet' : 'emerald'), {
+                        size: 1.16,
+                        role: 'flow',
+                        orbitPhase: f,
+                        hero: i % 4 === 0
                     });
                 }
 
-                addSpark(arr, 0.70, -0.66, 0.17, 0.22, 'amber');
-                addCircle(arr, -0.78, -0.45, 0.045, 0.06, 8, 'violet', true, { role: 'spark' });
-                addCircle(arr, 0.80, 0.45, 0.04, -0.08, 8, 'sky', true, { role: 'spark' });
+                addSpark(arr, 0.72, -0.64, 0.16, 0.26, 'amber');
+                addSpatialDust(arr, 1.3, ['emerald', 'sky', 'violet', 'amber']);
             }
         ]);
     }
 
-    // Scene 2: Media & Seekable Voice Notes
+    // Scene 2: 3D Tilted Photo Card + Live Equalizer Voice Note + Playhead
     function buildMediaScene(count) {
         return mixTargets(count, [
             (arr) => {
-                addRoundedBox(arr, -0.38, 0.0, 0.88, 1.12, 0.12, 0.12, 84, 'sky', { size: 1.08 });
-                addCircle(arr, -0.16, -0.26, 0.10, 0.16, 18, 'amber', true, { size: 1.1, role: 'spark' });
-                addLine(arr, -0.72, 0.34, 0.14, -0.46, -0.08, 0.14, 15, 'emerald', { size: 1.05 });
-                addLine(arr, -0.46, -0.08, 0.14, -0.22, 0.34, 0.14, 14, 'emerald', { size: 1.05 });
-                addLine(arr, -0.32, 0.34, 0.14, -0.08, 0.02, 0.14, 12, 'mint', { size: 1.0 });
-                addLine(arr, -0.08, 0.02, 0.14, 0.02, 0.34, 0.14, 9, 'mint', { size: 1.0 });
-                addLine(arr, -0.72, 0.35, 0.14, 0.02, 0.35, 0.14, 18, 'slate', { size: 0.9 });
+                // Tilted 3D landscape Polaroid card on left
+                addRoundedBox(arr, -0.40, -0.02, 0.90, 1.14, 0.12, 0.12, 86, 'sky', { size: 1.1, hero: true });
+                addCircle(arr, -0.17, -0.28, 0.105, 0.20, 20, 'amber', true, { size: 1.18, role: 'spark', hero: true });
+                // Dual layered mountain peaks with genuine Z relief
+                addLine(arr, -0.74, 0.34, 0.16, -0.46, -0.10, 0.24, 16, 'emerald', { size: 1.08 });
+                addLine(arr, -0.46, -0.10, 0.24, -0.20, 0.34, 0.16, 15, 'emerald', { size: 1.08 });
+                addLine(arr, -0.32, 0.34, 0.12, -0.07, 0.01, 0.18, 12, 'mint', { size: 1.02 });
+                addLine(arr, -0.07, 0.01, 0.18, 0.04, 0.34, 0.12, 10, 'mint', { size: 1.02 });
+                addLine(arr, -0.74, 0.36, 0.16, 0.04, 0.36, 0.16, 18, 'slate', { size: 0.92 });
 
-                // Voice note pill frame & play button
-                addRoundedBox(arr, 0.48, 0.02, 0.88, 0.66, 0.14, -0.06, 62, 'violet', { size: 1.0 });
-                addCircle(arr, 0.21, 0.02, 0.12, 0.08, 18, 'emerald', false, { size: 1.08 });
-                addLine(arr, 0.17, -0.04, 0.1, 0.26, 0.02, 0.1, 4, 'mint', { size: 1.1 });
-                addLine(arr, 0.26, 0.02, 0.1, 0.17, 0.08, 0.1, 4, 'mint', { size: 1.1 });
-                addLine(arr, 0.17, 0.08, 0.1, 0.17, -0.04, 0.1, 4, 'mint', { size: 1.1 });
+                // Sculpted voice note player card on right
+                addRoundedBox(arr, 0.48, 0.02, 0.92, 0.68, 0.15, -0.04, 68, 'violet', { size: 1.04 });
+                addCircle(arr, 0.18, 0.02, 0.12, 0.12, 20, 'emerald', false, { size: 1.12, hero: true });
+                addLine(arr, 0.14, -0.04, 0.14, 0.23, 0.02, 0.14, 4, 'mint', { size: 1.15 });
+                addLine(arr, 0.23, 0.02, 0.14, 0.14, 0.08, 0.14, 4, 'mint', { size: 1.15 });
+                addLine(arr, 0.14, 0.08, 0.14, 0.14, -0.04, 0.14, 4, 'mint', { size: 1.15 });
 
-                // Animated WhatsApp voice note waveform + scrubber knob
-                const waveHeights = [0.16, 0.34, 0.22, 0.44, 0.30, 0.48, 0.24, 0.38, 0.20];
+                // 11 symmetric live oscillating waveform columns + scrubbing amber beacon
+                const waveHeights = [0.16, 0.32, 0.24, 0.46, 0.34, 0.52, 0.28, 0.42, 0.24, 0.34, 0.18];
                 waveHeights.forEach((h, idx) => {
-                    const bx = 0.39 + idx * 0.056;
+                    const bx = 0.36 + idx * 0.050;
                     const steps = Math.max(4, Math.round(h * 18));
-                    const colKey = idx <= 4 ? 'emerald' : 'sky';
+                    const colKey = idx <= 5 ? 'emerald' : 'sky';
                     for (let s = 0; s < steps; s++) {
                         const f = steps <= 1 ? 0.5 : s / (steps - 1);
                         const y = 0.02 + (f - 0.5) * h;
-                        pushPoint(arr, bx, y, 0.08 + (idx % 3) * 0.03, colKey, {
+                        pushPoint(arr, bx, y, 0.10 + (idx % 3) * 0.04, colKey, {
                             size: 1.15,
                             role: 'wave',
                             barIdx: idx,
-                            barAmp: h
+                            barAmp: h,
+                            hero: idx === 5
                         });
                     }
                 });
-                addCircle(arr, 0.62, 0.02, 0.042, 0.14, 10, 'amber', true, { size: 1.25, role: 'spark' });
+                // Animated moving scrubber dot riding along the waveform axis
+                addCircle(arr, 0.56, 0.02, 0.042, 0.22, 10, 'amber', true, { size: 1.32, role: 'scrubber', hero: true });
 
-                addSpark(arr, 0.66, -0.52, 0.12, 0.18, 'amber');
-                addCircle(arr, 0.74, 0.50, 0.04, -0.1, 7, 'coral', true, { role: 'spark' });
+                addSpark(arr, 0.68, -0.52, 0.12, 0.20, 'amber');
+                addSpatialDust(arr, 2.2, ['sky', 'emerald', 'violet', 'amber']);
             }
         ]);
     }
 
-    // Scene 3: Chat Wrapped (3D Heart + Rising Activity Bars)
+    // Scene 3: 3D Volumetric Heart Lattice + Equalizer Stats
     function buildWrappedScene(count) {
         return mixTargets(count, [
             (arr) => {
-                const heartN = 128;
-                for (let i = 0; i < heartN; i++) {
-                    const t = (i / heartN) * Math.PI * 2;
-                    const hx = (16 * Math.pow(Math.sin(t), 3)) / 18.5;
-                    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17.5;
-                    const hz = Math.sin(t * 2) * 0.14;
-                    const colKey = i % 5 === 0 ? 'amber' : 'coral';
-                    pushPoint(arr, hx, hy - 0.04, hz, colKey, { size: 1.18 });
-                }
-                const innerN = 64;
-                for (let i = 0; i < innerN; i++) {
-                    const t = (i / innerN) * Math.PI * 2;
-                    const hx = (16 * Math.pow(Math.sin(t), 3)) / 22.5;
-                    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 21.5;
-                    pushPoint(arr, hx, hy - 0.04, -0.12, 'violet', { size: 0.9 });
-                }
+                // 3 Z-depth shell contours creating true 3D volume
+                const shells = [
+                    { zAmp: 0.22, scale: 17.5, zBias: 0.08, col: 'coral', size: 1.24, hero: true, n: 120 },
+                    { zAmp: 0.14, scale: 20.0, zBias: -0.10, col: 'violet', size: 0.98, hero: false, n: 78 },
+                    { zAmp: 0.10, scale: 15.6, zBias: -0.22, col: 'indigo', size: 0.86, hero: false, n: 64 }
+                ];
+                shells.forEach((sh) => {
+                    for (let i = 0; i < sh.n; i++) {
+                        const t = (i / sh.n) * Math.PI * 2;
+                        const hx = (16 * Math.pow(Math.sin(t), 3)) / sh.scale;
+                        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / (sh.scale - 0.8);
+                        const hz = Math.sin(t * 2) * sh.zAmp + sh.zBias;
+                        pushPoint(arr, hx, hy - 0.05, hz, i % 9 === 0 ? 'amber' : sh.col, { size: sh.size, hero: sh.hero });
+                    }
+                });
 
                 const bars = [
                     { x: -0.28, h: 0.24, col: 'sky' },
                     { x: -0.14, h: 0.38, col: 'mint' },
                     { x: 0.00, h: 0.50, col: 'emerald' },
-                    { x: 0.14, h: 0.34, col: 'amber' },
-                    { x: 0.28, h: 0.42, col: 'indigo' }
+                    { x: 0.14, h: 0.36, col: 'amber' },
+                    { x: 0.28, h: 0.44, col: 'indigo' }
                 ];
                 bars.forEach((b, bIdx) => {
                     const steps = Math.round(b.h * 26);
                     for (let s = 0; s < steps; s++) {
                         const f = steps <= 1 ? 0 : s / (steps - 1);
                         const y = 0.24 - f * b.h;
-                        pushPoint(arr, b.x - 0.022, y, 0.16, b.col, { size: 1.12, role: 'bar', barIdx: bIdx, barAmp: b.h });
-                        pushPoint(arr, b.x + 0.022, y, 0.16, b.col, { size: 1.12, role: 'bar', barIdx: bIdx, barAmp: b.h });
+                        pushPoint(arr, b.x - 0.022, y, 0.20, b.col, { size: 1.14, role: 'bar', barIdx: bIdx, barAmp: b.h, hero: bIdx === 2 });
+                        pushPoint(arr, b.x + 0.022, y, 0.20, b.col, { size: 1.14, role: 'bar', barIdx: bIdx, barAmp: b.h });
                     }
                 });
 
-                addSpark(arr, -0.76, -0.52, 0.11, 0.18, 'emerald');
-                addSpark(arr, 0.76, -0.50, 0.11, -0.12, 'amber');
-                addCircle(arr, 0.0, 0.80, 0.036, 0.12, 6, 'emerald', true, { role: 'spark' });
+                addSpark(arr, -0.78, -0.50, 0.11, 0.18, 'emerald');
+                addSpark(arr, 0.78, -0.48, 0.11, -0.14, 'amber');
+                addSpatialDust(arr, 3.1, ['coral', 'amber', 'emerald', 'violet']);
             }
         ]);
     }
 
-    // Scene 4: Smart Search & Calendar Date Jump
+    // Scene 4: Perspective Search Matrix + Angled 3D Magnifying Glass
     function buildSearchScene(count) {
         return mixTargets(count, [
             (arr) => {
-                // Calendar slab in background
-                addRoundedBox(arr, -0.22, 0.06, 1.06, 0.96, 0.12, -0.12, 86, 'slate', { size: 1.0 });
-                // Calendar top bar divider
-                addLine(arr, -0.72, -0.22, -0.1, 0.28, -0.22, -0.1, 18, 'indigo', { size: 1.04 });
-                // Calendar binder tabs
-                addLine(arr, -0.48, -0.48, -0.1, -0.48, -0.36, -0.1, 5, 'indigo', { size: 1.1 });
-                addLine(arr, 0.02, -0.48, -0.1, 0.02, -0.36, -0.1, 5, 'indigo', { size: 1.1 });
+                addRoundedBox(arr, -0.24, 0.05, 1.10, 0.98, 0.12, -0.16, 88, 'slate', { size: 1.0 });
+                addLine(arr, -0.76, -0.24, -0.14, 0.28, -0.24, -0.14, 20, 'indigo', { size: 1.06 });
+                addLine(arr, -0.50, -0.50, -0.14, -0.50, -0.37, -0.14, 5, 'indigo', { size: 1.12 });
+                addLine(arr, 0.04, -0.50, -0.14, 0.04, -0.37, -0.14, 5, 'indigo', { size: 1.12 });
 
-                // Calendar matrix dots (with highlighted target memory cell!)
                 for (let row = 0; row < 3; row++) {
                     for (let col = 0; col < 5; col++) {
-                        const gx = -0.56 + col * 0.17;
-                        const gy = -0.05 + row * 0.19;
+                        const gx = -0.58 + col * 0.175;
+                        const gy = -0.06 + row * 0.195;
                         const isTarget = row === 1 && col === 3;
                         addCircle(
-                            arr,
-                            gx,
-                            gy,
-                            isTarget ? 0.055 : 0.028,
-                            isTarget ? 0.05 : -0.06,
-                            isTarget ? 12 : 5,
+                            arr, gx, gy,
+                            isTarget ? 0.062 : 0.030,
+                            isTarget ? 0.06 : -0.08,
+                            isTarget ? 14 : 6,
                             isTarget ? 'amber' : (col % 2 === 0 ? 'sky' : 'slate'),
                             true,
-                            { size: isTarget ? 1.25 : 0.95, role: isTarget ? 'spark' : 'idle' }
+                            { size: isTarget ? 1.32 : 0.94, role: isTarget ? 'spark' : 'idle', hero: isTarget }
                         );
                     }
                 }
 
-                // Foreground 3D magnifying glass hovering over highlighted date
-                const lx = 0.26, ly = -0.04;
-                addCircle(arr, lx, ly, 0.40, 0.22, 64, 'emerald', false, { size: 1.22 });
-                addCircle(arr, lx, ly, 0.34, 0.20, 42, 'mint', false, { size: 0.96 });
-                // Glass glare arc inside lens
-                for (let i = 0; i < 12; i++) {
-                    const a = -2.4 + (i / 11) * 1.1;
-                    pushPoint(arr, lx + Math.cos(a) * 0.22, ly + Math.sin(a) * 0.22, 0.25, 'sky', { size: 1.0, role: 'spark' });
+                // Foreground 3D loupe rim + bevel + lens glare + handle
+                const lx = 0.24, ly = -0.04;
+                addCircle(arr, lx, ly, 0.42, 0.24, 68, 'emerald', false, { size: 1.26, hero: true });
+                addCircle(arr, lx, ly, 0.35, 0.20, 44, 'mint', false, { size: 0.98 });
+                for (let i = 0; i < 14; i++) {
+                    const a = -2.45 + (i / 13) * 1.15;
+                    pushPoint(arr, lx + Math.cos(a) * 0.23, ly + Math.sin(a) * 0.23, 0.28, 'sky', { size: 1.06, role: 'spark', hero: true });
                 }
-                // Angled handle extending bottom-right
-                addLine(arr, lx + 0.29, ly + 0.29, 0.22, lx + 0.62, ly + 0.62, 0.26, 22, 'amber', { size: 1.32 });
-                addLine(arr, lx + 0.31, ly + 0.26, 0.20, lx + 0.64, ly + 0.59, 0.24, 18, 'coral', { size: 1.1 });
+                addLine(arr, lx + 0.30, ly + 0.30, 0.24, lx + 0.65, ly + 0.65, 0.30, 24, 'amber', { size: 1.35, hero: true });
+                addLine(arr, lx + 0.32, ly + 0.27, 0.21, lx + 0.67, ly + 0.62, 0.27, 18, 'coral', { size: 1.1 });
 
-                addSpark(arr, 0.72, -0.54, 0.11, 0.18, 'amber');
-                addSpark(arr, -0.78, 0.56, 0.09, 0.08, 'emerald');
+                addSpark(arr, 0.74, -0.54, 0.12, 0.20, 'amber');
+                addSpatialDust(arr, 4.0, ['emerald', 'sky', 'amber', 'indigo']);
             }
         ]);
     }
 
-    // Scene 5: Privacy Vault / Shield & Padlock
+    // Scene 5: Sculpted 3D Shield + Padlock + Dual Counter-Rotating Gyroscope Rings
     function buildPrivacyScene(count) {
         return mixTargets(count, [
             (arr) => {
-                // Shield silhouette (top shoulders -> curved sides -> pointed apex)
-                addLine(arr, -0.56, -0.44, 0.05, 0.0, -0.62, 0.08, 16, 'violet', { size: 1.12 });
-                addLine(arr, 0.0, -0.62, 0.08, 0.56, -0.44, 0.05, 16, 'violet', { size: 1.12 });
-                for (let i = 0; i < 28; i++) {
-                    const t = i / 27;
+                addLine(arr, -0.56, -0.44, 0.05, 0.0, -0.64, 0.09, 18, 'violet', { size: 1.16, hero: true });
+                addLine(arr, 0.0, -0.64, 0.09, 0.56, -0.44, 0.05, 18, 'violet', { size: 1.16, hero: true });
+                for (let i = 0; i < 30; i++) {
+                    const t = i / 29;
                     const xL = -0.56 * (1 - t * t);
                     const xR = 0.56 * (1 - t * t);
-                    const y = -0.44 + t * 1.12;
-                    const z = 0.05 - Math.abs(t - 0.35) * 0.14;
+                    const y = -0.44 + t * 1.14;
+                    const z = 0.05 - Math.abs(t - 0.35) * 0.15;
                     const colKey = t < 0.5 ? 'indigo' : 'emerald';
-                    pushPoint(arr, xL, y, z, colKey, { size: 1.16 });
-                    pushPoint(arr, xR, y, z, colKey, { size: 1.16 });
+                    pushPoint(arr, xL, y, z, colKey, { size: 1.18, hero: true });
+                    pushPoint(arr, xR, y, z, colKey, { size: 1.18, hero: true });
                 }
 
-                // Centered padlock body & arched shackle in z-foreground
-                addRoundedBox(arr, 0.0, 0.14, 0.44, 0.36, 0.07, 0.20, 48, 'emerald', { size: 1.14 });
+                // Foreground padlock & shackle
+                addRoundedBox(arr, 0.0, 0.14, 0.44, 0.36, 0.07, 0.22, 52, 'emerald', { size: 1.18, hero: true });
                 for (let i = 0; i < 24; i++) {
                     const a = Math.PI + (i / 23) * Math.PI;
-                    pushPoint(arr, Math.cos(a) * 0.14, -0.04 + Math.sin(a) * 0.18, 0.20, 'mint', { size: 1.12 });
+                    pushPoint(arr, Math.cos(a) * 0.14, -0.04 + Math.sin(a) * 0.18, 0.22, 'mint', { size: 1.14, hero: true });
                 }
-                // Keyhole dot cluster
-                addCircle(arr, 0.0, 0.12, 0.048, 0.24, 9, 'amber', true, { size: 1.24, role: 'spark' });
-                addLine(arr, 0.0, 0.14, 0.24, 0.0, 0.23, 0.24, 4, 'amber', { size: 1.14, role: 'spark' });
+                addCircle(arr, 0.0, 0.12, 0.05, 0.26, 10, 'amber', true, { size: 1.28, role: 'spark', hero: true });
+                addLine(arr, 0.0, 0.14, 0.26, 0.0, 0.24, 0.26, 4, 'amber', { size: 1.16, role: 'spark' });
 
-                // Protective tilted orbital telemetry ring rotating around the shield
+                // Dual counter-rotating 3D gyroscope orbital rings
                 for (let i = 0; i < 42; i++) {
                     const a = (i / 42) * Math.PI * 2;
-                    const rx = Math.cos(a) * 0.86;
-                    const ry = Math.sin(a) * 0.28 + Math.cos(a) * 0.14;
-                    const rz = Math.sin(a) * 0.56;
-                    const colKey = i % 7 === 0 ? 'amber' : (i % 2 === 0 ? 'sky' : 'violet');
-                    pushPoint(arr, rx, ry, rz, colKey, {
-                        size: i % 7 === 0 ? 1.3 : 0.92,
-                        role: 'ring',
+                    pushPoint(arr, Math.cos(a) * 0.88, Math.sin(a) * 0.28 + Math.cos(a) * 0.16, Math.sin(a) * 0.58, i % 7 === 0 ? 'amber' : 'sky', {
+                        size: i % 7 === 0 ? 1.32 : 0.94,
+                        role: 'ringA',
+                        orbitPhase: a,
+                        hero: i % 7 === 0
+                    });
+                }
+                for (let i = 0; i < 36; i++) {
+                    const a = (i / 36) * Math.PI * 2;
+                    pushPoint(arr, Math.cos(a) * 0.78, Math.sin(a) * 0.26 - Math.cos(a) * 0.20, Math.sin(a) * 0.52, i % 6 === 0 ? 'emerald' : 'violet', {
+                        size: i % 6 === 0 ? 1.26 : 0.88,
+                        role: 'ringB',
                         orbitPhase: a
                     });
                 }
 
-                addSpark(arr, -0.74, -0.52, 0.10, 0.12, 'sky');
-                addSpark(arr, 0.74, 0.44, 0.10, -0.10, 'emerald');
+                addSpatialDust(arr, 5.1, ['violet', 'sky', 'emerald', 'amber']);
             }
         ]);
     }
@@ -551,15 +539,15 @@
         buildPrivacyScene
     ];
 
-    let dotCount = mobileQuery.matches ? 230 : 410;
+    let dotCount = mobileQuery.matches ? 280 : 540;
     let sceneTargets = BUILDERS.map((fn) => fn(dotCount));
 
     const dots = Array.from({ length: dotCount }, (_, idx) => {
         const tgt = sceneTargets[0][idx] || { tx: 0, ty: 0, tz: 0, colKey: 'indigo', r: 129, g: 140, b: 248, size: 1 };
         return {
-            x: tgt.tx + (Math.random() - 0.5) * 0.35,
-            y: tgt.ty + (Math.random() - 0.5) * 0.35,
-            z: tgt.tz + (Math.random() - 0.5) * 0.35,
+            x: tgt.tx + (Math.random() - 0.5) * 0.45,
+            y: tgt.ty + (Math.random() - 0.5) * 0.45,
+            z: tgt.tz + (Math.random() - 0.5) * 0.45,
             vx: 0,
             vy: 0,
             vz: 0,
@@ -578,8 +566,9 @@
             barIdx: tgt.barIdx || 0,
             barAmp: tgt.barAmp || 0,
             orbitPhase: tgt.orbitPhase || 0,
+            hero: Boolean(tgt.hero),
             phase: (idx * 0.37) % (Math.PI * 2),
-            stagger: (idx % 19) * 0.012
+            stagger: (idx % 23) * 0.011
         };
     });
 
@@ -613,7 +602,7 @@
     }
 
     function rebuildPoolForViewport() {
-        const nextCount = mobileQuery.matches ? 230 : 410;
+        const nextCount = mobileQuery.matches ? 280 : 540;
         if (nextCount === dotCount) return;
         dotCount = nextCount;
         sceneTargets = BUILDERS.map((fn) => fn(dotCount));
@@ -626,30 +615,35 @@
                     tx: t.tx, ty: t.ty, tz: t.tz, colKey: t.colKey, r: t.r, g: t.g, b: t.b,
                     tr: t.r, tg: t.g, tb: t.b, size: t.size,
                     role: t.role, barIdx: t.barIdx, barAmp: t.barAmp, orbitPhase: t.orbitPhase || 0,
-                    phase: (i * 0.37) % (Math.PI * 2), stagger: (i % 19) * 0.012
+                    hero: Boolean(t.hero),
+                    phase: (i * 0.37) % (Math.PI * 2), stagger: (i % 23) * 0.011
                 };
             } else {
                 Object.assign(dots[i], {
                     tx: t.tx, ty: t.ty, tz: t.tz, colKey: t.colKey,
                     tr: t.r, tg: t.g, tb: t.b,
-                    size: t.size, role: t.role, barIdx: t.barIdx, barAmp: t.barAmp, orbitPhase: t.orbitPhase || 0
+                    size: t.size, role: t.role, barIdx: t.barIdx, barAmp: t.barAmp,
+                    orbitPhase: t.orbitPhase || 0, hero: Boolean(t.hero)
                 });
             }
         }
     }
 
     let activeIdx = 0;
-    let paused = false;
     let inView = true;
+    let hoverStage = false;
     let morphBurst = 0;
+    let shockStrength = 0;
+    let shockX = 0;
+    let shockY = 0;
     let sceneStartMs = performance.now();
     let pointerX = 0;
     let pointerY = 0;
     let pointerActive = false;
     let rotX = 0;
     let rotY = 0;
-    let width = 480;
-    let height = 380;
+    let width = 540;
+    let height = 396;
     let rafId = 0;
 
     function syncCopy(idx, animate) {
@@ -662,12 +656,7 @@
             if (span) span.textContent = s.titleAccent;
         }
         if (descEl) descEl.textContent = s.desc;
-        if (tagEl) tagEl.textContent = s.tag;
         if (captionEl) captionEl.textContent = s.caption;
-        if (actionEl) {
-            actionEl.textContent = s.actionText + (s.actionHref.startsWith('#') ? ' ↓' : ' →');
-            actionEl.href = s.actionHref;
-        }
         if (mediaLineEl) {
             mediaLineEl.classList.toggle('is-emphasized', Boolean(s.mediaEmphasized));
         }
@@ -704,10 +693,11 @@
             d.barIdx = t.barIdx;
             d.barAmp = t.barAmp;
             d.orbitPhase = t.orbitPhase || 0;
+            d.hero = Boolean(t.hero);
             if (animate && !reducedQuery.matches) {
-                d.vx += (Math.random() - 0.5) * 0.032;
-                d.vy += (Math.random() - 0.5) * 0.032;
-                d.vz += (Math.random() - 0.5) * 0.035;
+                d.vx += (Math.random() - 0.5) * 0.042;
+                d.vy += (Math.random() - 0.5) * 0.042;
+                d.vz += (Math.random() - 0.5) * 0.048;
             } else {
                 d.x = t.tx; d.y = t.ty; d.z = t.tz;
                 d.r = t.r; d.g = t.g; d.b = t.b;
@@ -744,7 +734,7 @@
                 btn.style.removeProperty('--dot-progress');
                 return;
             }
-            const pct = reducedQuery.matches || paused ? 100 : Math.min(100, ((now - sceneStartMs) / ROTATE_MS) * 100);
+            const pct = reducedQuery.matches || hoverStage ? 100 : Math.min(100, ((now - sceneStartMs) / ROTATE_MS) * 100);
             btn.style.setProperty('--dot-progress', pct.toFixed(1) + '%');
         });
     }
@@ -754,20 +744,34 @@
 
         const t = now * 0.001;
         const dark = isDarkTheme();
-        const scale = Math.min(width, height) * (mobileQuery.matches ? 0.39 : 0.41);
+        const scale = Math.min(width, height) * (mobileQuery.matches ? 0.42 : 0.43);
         const cx = width * 0.5;
         const cy = height * 0.5;
 
-        if (!staticMode && !paused && now - sceneStartMs >= ROTATE_MS) {
+        // Ambient edgeless glow floating softly behind sculpture (hits alpha 0 well inside bounds -> zero visible frame)
+        const auraCol = resolveRGB(SCENES[activeIdx]?.auraKey || 'indigo');
+        const auraRadius = Math.min(width, height) * 0.49;
+        const grad = ctx.createRadialGradient(cx, cy, auraRadius * 0.08, cx, cy, auraRadius);
+        grad.addColorStop(0, `rgba(${auraCol[0]},${auraCol[1]},${auraCol[2]},${dark ? 0.14 : 0.095})`);
+        grad.addColorStop(0.55, `rgba(${auraCol[0]},${auraCol[1]},${auraCol[2]},${dark ? 0.045 : 0.03})`);
+        grad.addColorStop(1, `rgba(${auraCol[0]},${auraCol[1]},${auraCol[2]},0)`);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, auraRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (!staticMode && !hoverStage && now - sceneStartMs >= ROTATE_MS) {
             selectScene(activeIdx + 1, { animate: true });
         }
         updateProgressUI(now);
 
-        const targetRotY = staticMode ? 0 : (pointerActive ? pointerX * 0.28 : Math.sin(t * 0.55) * 0.17);
-        const targetRotX = staticMode ? 0 : (pointerActive ? -pointerY * 0.2 : Math.cos(t * 0.45) * 0.09);
-        rotY += (targetRotY - rotY) * 0.07;
-        rotX += (targetRotX - rotX) * 0.07;
+        // Dramatic smooth 3D camera sway + responsive cursor parallax tilt
+        const targetRotY = staticMode ? 0 : (pointerActive ? pointerX * 0.36 : Math.sin(t * 0.62) * 0.22);
+        const targetRotX = staticMode ? 0 : (pointerActive ? -pointerY * 0.26 : Math.cos(t * 0.48) * 0.11);
+        rotY += (targetRotY - rotY) * 0.075;
+        rotX += (targetRotX - rotX) * 0.075;
         morphBurst *= 0.92;
+        shockStrength *= 0.91;
 
         const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
         const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
@@ -781,43 +785,73 @@
 
             if (!staticMode) {
                 if (d.role === 'orbit') {
-                    const orb = evalKothaLogoPoint(d.orbitPhase + t * 0.22);
+                    const orb = evalKothaLogoPoint(d.orbitPhase + t * 0.26);
                     goalX = orb.x;
                     goalY = orb.y;
-                    goalZ = orb.z + 0.09;
-                } else if (d.role === 'ring') {
-                    const a = d.orbitPhase + t * 0.65;
-                    goalX = Math.cos(a) * 0.86;
-                    goalY = Math.sin(a) * 0.28 + Math.cos(a) * 0.14;
-                    goalZ = Math.sin(a) * 0.56;
+                    goalZ = orb.z + 0.10;
+                } else if (d.role === 'flow') {
+                    const fp = (d.orbitPhase + t * 0.42) % 1;
+                    goalX = -0.34 + fp * 0.62;
+                    goalY = 0.16 - Math.sin(fp * Math.PI) * 0.30;
+                    goalZ = -0.12 + fp * 0.34;
+                } else if (d.role === 'scrubber') {
+                    const sweep = (Math.sin(t * 1.45) + 1) * 0.5;
+                    goalX = 0.36 + sweep * 0.50;
+                    goalZ = 0.22;
+                } else if (d.role === 'ringA') {
+                    const a = d.orbitPhase + t * 0.72;
+                    goalX = Math.cos(a) * 0.88;
+                    goalY = Math.sin(a) * 0.28 + Math.cos(a) * 0.16;
+                    goalZ = Math.sin(a) * 0.58;
+                } else if (d.role === 'ringB') {
+                    const a = d.orbitPhase - t * 0.58;
+                    goalX = Math.cos(a) * 0.78;
+                    goalY = Math.sin(a) * 0.26 - Math.cos(a) * 0.20;
+                    goalZ = Math.sin(a) * 0.52;
                 } else if (d.role === 'wave') {
-                    const waveScale = 0.72 + 0.42 * Math.sin(t * 4.4 + d.barIdx * 0.75);
+                    const waveScale = 0.68 + 0.48 * Math.sin(t * 4.8 + d.barIdx * 0.72);
                     goalY = 0.02 + (d.ty - 0.02) * waveScale;
                 } else if (d.role === 'bar') {
-                    const pulse = 0.9 + 0.16 * Math.sin(t * 2.8 + d.barIdx * 0.9);
+                    const pulse = 0.88 + 0.18 * Math.sin(t * 2.9 + d.barIdx * 0.85);
                     goalY = 0.24 + (d.ty - 0.24) * pulse;
                 } else if (d.role === 'spark') {
-                    goalY += Math.sin(t * 2.4 + d.phase) * 0.025;
-                    goalX += Math.cos(t * 2.0 + d.phase) * 0.018;
+                    goalY += Math.sin(t * 2.5 + d.phase) * 0.028;
+                    goalX += Math.cos(t * 2.1 + d.phase) * 0.020;
                 } else {
-                    goalZ += Math.sin(t * 1.4 + d.phase) * 0.015;
+                    goalZ += Math.sin(t * 1.5 + d.phase) * 0.018;
                 }
 
-                const stiffness = d.role === 'orbit' || d.role === 'ring' ? 0.18 : (0.095 - d.stagger * 0.35);
+                const isFastRole = d.role === 'orbit' || d.role === 'flow' || d.role === 'ringA' || d.role === 'ringB' || d.role === 'scrubber';
+                const stiffness = isFastRole ? 0.20 : (0.095 - d.stagger * 0.34);
                 d.vx = (d.vx + (goalX - d.x) * stiffness) * 0.79;
                 d.vy = (d.vy + (goalY - d.y) * stiffness) * 0.79;
                 d.vz = (d.vz + (goalZ - d.z) * stiffness) * 0.79;
 
+                // Fluid magnetic displacement around pointer
                 if (pointerActive) {
                     const dx = d.x - pointerX;
                     const dy = d.y - pointerY;
                     const distSq = dx * dx + dy * dy;
-                    if (distSq < 0.22 && distSq > 0.0001) {
+                    if (distSq < 0.26 && distSq > 0.0001) {
                         const dist = Math.sqrt(distSq);
-                        const force = (0.47 - dist) * 0.044;
-                        d.vx += (dx / dist) * force;
-                        d.vy += (dy / dist) * force;
-                        d.vz += force * 0.65;
+                        const falloff = 1 - dist / 0.51;
+                        const force = falloff * 0.036;
+                        d.vx += (dx / dist) * force - (dy / dist) * force * 0.28;
+                        d.vy += (dy / dist) * force + (dx / dist) * force * 0.28;
+                        d.vz += falloff * 0.028;
+                    }
+                }
+
+                // Radial shockwave on canvas click/tap
+                if (shockStrength > 0.03) {
+                    const dx = d.x - shockX;
+                    const dy = d.y - shockY;
+                    const dist = Math.hypot(dx, dy) || 0.01;
+                    if (dist < 0.95) {
+                        const push = (1 - dist / 0.95) * shockStrength * 0.055;
+                        d.vx += (dx / dist) * push;
+                        d.vy += (dy / dist) * push;
+                        d.vz += push * 0.9;
                     }
                 }
 
@@ -837,7 +871,7 @@
             const y2 = d.y * cosX - z1 * sinX;
             const z2 = d.y * sinX + z1 * cosX;
 
-            const perspective = 2.8 / (2.8 - Math.max(-1.2, Math.min(1.2, z2)));
+            const perspective = 2.9 / (2.9 - Math.max(-1.25, Math.min(1.25, z2)));
             projected[i] = {
                 x: cx + x1 * scale * perspective,
                 y: cy + y2 * scale * perspective,
@@ -848,41 +882,51 @@
                 b: Math.round(d.b),
                 size: d.size,
                 role: d.role,
+                hero: d.hero,
                 phase: d.phase
             };
         }
 
         projected.sort((a, b) => a.z - b.z);
 
-        ctx.lineWidth = dark ? 0.7 : 0.85;
-        for (let i = 0; i < projected.length - 1; i += 4) {
+        // Living constellation links near active streams, morphs, or cursor pointer
+        ctx.lineWidth = dark ? 0.75 : 0.9;
+        const maxLinkDist = mobileQuery.matches ? 24 : 30;
+        const cursorCanvasX = cx + pointerX * scale;
+        const cursorCanvasY = cy + pointerY * scale;
+        for (let i = 0; i < projected.length - 1; i += 3) {
             const a = projected[i];
             const b = projected[i + 1];
             const dist = Math.hypot(a.x - b.x, a.y - b.y);
-            if (dist < (mobileQuery.matches ? 22 : 28) && (a.role === 'spark' || a.role === 'orbit' || morphBurst > 0.08)) {
-                const baseLineAlpha = dark ? 0.14 : 0.18;
-                const lineAlpha = Math.max(0.05, (1 - dist / 28) * (baseLineAlpha + morphBurst * 0.24));
-                ctx.strokeStyle = `rgba(${a.r},${a.g},${a.b},${lineAlpha.toFixed(3)})`;
-                ctx.beginPath();
-                ctx.moveTo(a.x, a.y);
-                ctx.lineTo(b.x, b.y);
-                ctx.stroke();
+            if (dist < maxLinkDist) {
+                const nearCursor = pointerActive && Math.hypot(a.x - cursorCanvasX, a.y - cursorCanvasY) < 76;
+                if (a.role === 'orbit' || a.role === 'flow' || a.role === 'spark' || nearCursor || morphBurst > 0.08) {
+                    const baseAlpha = dark ? 0.16 : 0.21;
+                    const boost = nearCursor ? 0.22 : (morphBurst * 0.24);
+                    const lineAlpha = Math.max(0.05, (1 - dist / maxLinkDist) * (baseAlpha + boost));
+                    ctx.strokeStyle = `rgba(${a.r},${a.g},${a.b},${lineAlpha.toFixed(3)})`;
+                    ctx.beginPath();
+                    ctx.moveTo(a.x, a.y);
+                    ctx.lineTo(b.x, b.y);
+                    ctx.stroke();
+                }
             }
         }
 
+        // Depth-layered 3D spheres with soft volumetric bloom & specular glint
         for (let i = 0; i < projected.length; i++) {
             const pt = projected[i];
-            const pulse = staticMode ? 0.5 : 0.5 + 0.5 * Math.sin(t * 2.6 + pt.phase);
-            const baseRadius = (mobileQuery.matches ? 1.85 : 2.18) * pt.size * pt.p;
-            const radius = Math.max(1.15, baseRadius + pulse * 0.26);
-            const alphaFloor = dark ? 0.34 : 0.58;
-            const alpha = Math.min(0.98, Math.max(alphaFloor, (dark ? 0.56 : 0.74) + pt.z * 0.30 + pulse * 0.12));
+            const pulse = staticMode ? 0.5 : 0.5 + 0.5 * Math.sin(t * 2.8 + pt.phase);
+            const baseRadius = (mobileQuery.matches ? 1.95 : 2.25) * pt.size * pt.p;
+            const radius = Math.max(1.15, baseRadius + pulse * 0.28);
+            const alphaFloor = dark ? 0.36 : 0.62;
+            const alpha = Math.min(0.99, Math.max(alphaFloor, (dark ? 0.58 : 0.78) + pt.z * 0.30 + pulse * 0.12));
 
-            if (pt.role === 'spark' || pt.role === 'orbit' || pt.z > 0.14) {
-                const haloAlpha = dark ? alpha * 0.22 : alpha * 0.15;
+            if (pt.hero || pt.role === 'orbit' || pt.role === 'flow' || pt.role === 'scrubber' || pt.z > 0.16) {
+                const haloAlpha = dark ? alpha * 0.25 : alpha * 0.16;
                 ctx.fillStyle = `rgba(${pt.r},${pt.g},${pt.b},${haloAlpha.toFixed(3)})`;
                 ctx.beginPath();
-                ctx.arc(pt.x, pt.y, radius * 2.35, 0, Math.PI * 2);
+                ctx.arc(pt.x, pt.y, radius * 2.5, 0, Math.PI * 2);
                 ctx.fill();
             }
 
@@ -890,6 +934,13 @@
             ctx.beginPath();
             ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
             ctx.fill();
+
+            if (pt.hero && pt.z > 0.05 && dark) {
+                ctx.fillStyle = `rgba(255,255,255,${(alpha * 0.35).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(pt.x - radius * 0.25, pt.y - radius * 0.25, radius * 0.36, 0, Math.PI * 2);
+                ctx.fill();
+            }
         }
     }
 
@@ -902,13 +953,6 @@
 
     function syncAnimationLoop() {
         const shouldRun = inView && !document.hidden && !reducedQuery.matches;
-        if (motionBtn) {
-            motionBtn.hidden = reducedQuery.matches;
-            motionBtn.setAttribute('aria-pressed', String(paused));
-            motionBtn.title = paused ? 'Resume rotation' : 'Pause rotation';
-            motionBtn.setAttribute('aria-label', motionBtn.title);
-            motionBtn.textContent = paused ? '▶' : 'Ⅱ';
-        }
         if (shouldRun && !rafId) {
             sceneStartMs = performance.now();
             rafId = requestAnimationFrame(loop);
@@ -921,7 +965,7 @@
         }
     }
 
-    stage.addEventListener('pointermove', (e) => {
+    canvas.addEventListener('pointermove', (e) => {
         if (e.pointerType === 'touch') return;
         const rect = canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
@@ -929,8 +973,21 @@
         pointerY = ((e.clientY - rect.top) / rect.height - 0.5) * 2.1;
         pointerActive = true;
     });
-    stage.addEventListener('pointerleave', () => {
+    canvas.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'touch') hoverStage = true;
+    });
+    canvas.addEventListener('pointerleave', () => {
         pointerActive = false;
+        hoverStage = false;
+        sceneStartMs = performance.now();
+    });
+
+    canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        shockX = ((e.clientX - rect.left) / rect.width - 0.5) * 2.0;
+        shockY = ((e.clientY - rect.top) / rect.height - 0.5) * 2.0;
+        shockStrength = 1;
     });
 
     let swipeStart = null;
@@ -960,14 +1017,6 @@
         });
     });
 
-    motionBtn?.addEventListener('click', () => {
-        paused = !paused;
-        if (!paused) sceneStartMs = performance.now();
-        updateProgressUI(performance.now());
-        syncAnimationLoop();
-    });
-
-    // Live Day <-> Night theme synchronization when html.dark toggles
     if (window.MutationObserver) {
         new MutationObserver(() => {
             applyThemePalette(false);
@@ -994,7 +1043,7 @@
     document.querySelectorAll('[data-import-source]').forEach((link) => {
         link.addEventListener('click', () => {
             if (link.dataset.importSource) {
-                window.trackKothaEvent?.('hero_import', { variant: 'particle_stage_v2', source: link.dataset.importSource });
+                window.trackKothaEvent?.('hero_import', { variant: 'particle_stage_frameless_v3', source: link.dataset.importSource });
             }
         });
     });

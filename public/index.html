@@ -200,7 +200,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             if ('serviceWorker' in navigator) {
                 // Claim open tabs without interrupting a chat, upload or first visit.
-                navigator.serviceWorker.register('/sw.js?v=124').catch(() => {});
+                navigator.serviceWorker.register('/sw.js?v=125').catch(() => {});
             }
         });
     </script>
@@ -3532,7 +3532,7 @@
     </style>
     <script src="/js/analytics.js" defer></script>
 
-    <link rel="stylesheet" href="/css/kotha.css?v=27">
+    <link rel="stylesheet" href="/css/kotha.css?v=28">
     <style>
         /* Landing typography. Keep the app previews in their original UI font. */
         :root { --type-display: 'Fraunces', Georgia, 'Times New Roman', serif; }
@@ -3598,7 +3598,7 @@
     <script defer src="/js/wrapped-cards.js?v=2"></script>
     <link rel="stylesheet" href="/css/chat-journey.css?v=4">
     <script defer src="/js/chat-journey.js?v=1"></script>
-    <script defer src="/js/hero-stage.js?v=4"></script>
+    <script defer src="/js/hero-stage.js?v=5"></script>
 </head>
 
 <body class="home-page">
@@ -3743,17 +3743,13 @@
                 <p class="home-note">One free import · No sign-up · TXT or Media ZIP</p>
                 <div class="home-help"><a href="#include-media">Include media guide</a><a href="#trust">Where files go</a><a href="/app?action=demo">Open sample chat</a></div>
             </div>
-            <div class="home-stage-card notranslate" translate="no" id="hero-stage" aria-label="Interactive feature preview">
-                <div class="hero-stage-top">
-                    <span class="hero-stage-live"><i class="hero-live-dot" aria-hidden="true"></i><span id="hero-stage-tag">OnlineKotha · Interactive dot preview</span></span>
-                    <button type="button" class="hero-motion-btn" id="hero-motion-toggle" aria-label="Pause animation" aria-pressed="false" title="Pause animation">Ⅱ</button>
-                </div>
+            <div class="home-stage-card notranslate" translate="no" id="hero-stage" aria-label="Interactive 3D showcase">
                 <div class="hero-canvas-wrap">
-                    <canvas id="hero-particle-canvas" aria-label="Animated 3D dot visualization of OnlineKotha infinity logo, AI replies, photos and voice notes, Chat Wrapped, smart search, and privacy vault"></canvas>
-                    <p id="hero-canvas-caption" class="hero-canvas-meta">Every message, voice note, and memory connected</p>
+                    <canvas id="hero-particle-canvas" aria-label="Frameless 3D interactive dot showcase of OnlineKotha infinity logo, AI replies, media and voice, Chat Wrapped, smart search, and privacy vault"></canvas>
                 </div>
+                <p id="hero-canvas-caption" class="hero-canvas-meta">Every message, voice note, and memory connected</p>
                 <div class="hero-stage-bottom">
-                    <div class="hero-dots-nav" role="tablist" aria-label="Choose interactive hero preview">
+                    <div class="hero-dots-nav" role="tablist" aria-label="Choose interactive artwork">
                         <button type="button" class="hero-dot-btn is-active" role="tab" aria-selected="true" data-scene="0">
                             <i class="hero-dot-orb" aria-hidden="true"></i><span>Kotha</span>
                         </button>
@@ -3773,7 +3769,6 @@
                             <i class="hero-dot-orb" aria-hidden="true"></i><span>Privacy</span>
                         </button>
                     </div>
-                    <a id="hero-stage-action" href="/app?action=demo">Open sample chat →</a>
                 </div>
             </div>
         </div>
