@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
     <title>Kotha — Admin Dashboard</title>
     <meta name="robots" content="noindex">
@@ -813,7 +813,7 @@
         }
         
         :is([data-theme="dark"], [data-theme="very-dark"], [data-theme="neon-dark"]) .stat-icon { background: rgba(59, 130, 246, 0.15); }
-        :is([data-theme="dark"], [data-theme="very-dark"], [data-theme="neon-dark"]) .admin-brand-wrap img { filter: invert(1); }
+        :is([data-theme="dark"], [data-theme="very-dark"], [data-theme="neon-dark"]) .admin-brand-wrap img { filter: none; }
         :is([data-theme="dark"], [data-theme="very-dark"], [data-theme="neon-dark"]) .sidebar-nav a:hover { background: var(--bg-hover); }
         :is([data-theme="dark"], [data-theme="very-dark"], [data-theme="neon-dark"]) input, :is([data-theme="dark"], [data-theme="very-dark"], [data-theme="neon-dark"]) select, :is([data-theme="dark"], [data-theme="very-dark"], [data-theme="neon-dark"]) textarea { background: var(--input-bg) !important; color: var(--text-primary); border-color: var(--border); }
         
@@ -1278,6 +1278,74 @@
 
     </style>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    :root:not([data-theme]),:root[data-theme=light]{--bg-page:#f6f7fb;--card-bg:#fff;--text-muted:#606579;--accent:#5d42c5;--accent-soft:#eeecff;--border:#e3e6ef;--text-primary:#171b2d}
+    :root:is([data-theme=dark],[data-theme=very-dark]) #app :is(.tabs-bar,.archive-summary,.account-filters,#trial-grid){--accent:#baafff;--accent-soft:#322c52}
+#app .archive-summary strong{font-variant-numeric:tabular-nums}
+#app .admin-brand-wrap img{object-fit:contain}
+#app .archive-summary button:hover{text-decoration:underline;text-underline-offset:4px}
+#app{max-width:1440px;font-variant-numeric:tabular-nums}
+    #app .admin-header{box-shadow:none;padding-block:12px}
+    #app .admin-title{letter-spacing:-.045em;font-weight:700}
+    #app .live-hud-bar{border:1px solid var(--border);background:var(--card-bg);box-shadow:none;padding:12px;border-radius:14px}
+    #app .live-pill{font-size:12px;font-weight:500}
+    #app .stats-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:10px}
+    #app .stat-card{border-radius:15px;box-shadow:none;min-width:0;transform:none}
+    #app .stat-label{text-transform:none;font-size:13px;letter-spacing:0;color:var(--text-secondary)}
+    #app .stat-value{font-size:clamp(21px,2vw,31px);letter-spacing:-.05em;overflow-wrap:anywhere}
+    #app .stats-grid .stat-card:first-child{background:var(--accent-soft)}
+    .archive-summary{display:flex;align-items:center;gap:14px 42px;flex-wrap:wrap;background:var(--card-bg);border:1px solid var(--border);padding:16px 20px;border-radius:15px;margin:0 0 18px}
+    .archive-summary span{font-size:13px;color:var(--text-secondary);display:block;margin-bottom:4px}
+    .archive-summary strong{font-size:17px;letter-spacing:-.02em}
+    .archive-summary button{margin-left:auto;color:var(--accent);font-weight:650;font-size:14px;cursor:pointer;background:transparent;border:0;min-height:40px}
+    #app .tabs-bar{gap:5px;flex-wrap:wrap;border:0;margin-bottom:14px}
+    #app .tab-item{margin:0;padding:10px 12px;border-radius:10px;border:1px solid transparent;color:var(--text-secondary);font-size:13px}
+    #app .tab-active,#app .account-filters button[aria-pressed=true]{background:var(--accent-soft)!important;color:var(--accent)!important;border-color:var(--accent)!important;font-weight:650!important}
+    .account-filters{flex-wrap:wrap}
+    .account-filters button{min-height:34px;font-size:12px!important}
+    .account-filters button[aria-pressed=false]{border-color:transparent!important;background:transparent!important;color:var(--text-secondary)!important;font-weight:500!important}
+    .list-pages{display:flex;align-items:center;justify-content:flex-end;gap:12px;font-size:12px;color:var(--text-secondary);margin:10px 0}
+    .list-pages button{background:var(--card-bg);border:1px solid var(--border);color:var(--text-primary);font:inherit;padding:8px 12px;border-radius:9px;cursor:pointer}
+    .list-pages button:disabled{opacity:.55;cursor:default}
+    .list-pages button:not(:disabled):hover{border-color:var(--accent)}
+    #app :is(#guest-list,#user-list){scroll-margin-top:20px}
+    #app .admin-card{box-shadow:none;min-width:0}
+    #app .admin-table th{font-size:11px;letter-spacing:.04em}
+    #app .admin-table td{padding-block:12px}
+    #app :is(#trial-grid,#conversion-grid)>div{padding:12px;border-radius:12px;background:var(--bg-page);color:var(--text-secondary);font-size:13px;text-align:left}
+    #app :is(#trial-grid,#conversion-grid) strong{color:var(--text-primary);font-weight:660;letter-spacing:-.03em}
+    #app #trial-grid [data-stage=errors] strong{color:var(--danger)}
+    #app #trial-grid [data-stage=ready] strong{color:var(--accent)}
+    #app :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+    @media(max-width:960px){#app .stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(max-width:768px){
+        #app .tabs-bar{display:none}
+        #app .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+        #app .stats-grid .stat-card:first-child{grid-column:1/-1}
+        #app .stats-grid .stat-card{align-items:flex-start;text-align:left;padding:12px}
+        #app .stat-label{font-size:12px;margin-bottom:6px}
+        .archive-summary{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+        .archive-summary button{grid-column:1/-1;margin:0;text-align:left}
+        .archive-summary strong{font-size:14px}
+        #app .account-filters{display:grid!important;width:100%;grid-template-columns:1fr 1fr}
+        .list-pages{justify-content:space-between;gap:4px}
+        .list-pages button,.account-filters button,#mobile-nav-trigger{min-height:44px}
+        #trial-grid,#conversion-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;width:100%}
+        #app :is(#trial-grid,#conversion-grid)>div{font-size:12px;padding:10px;overflow-wrap:anywhere}
+        #app .admin-header{flex-wrap:wrap}
+        #app .header-actions{flex-wrap:wrap}
+ #app .header-actions :is(a,button){min-height:42px}
+ #app .archive-summary{padding:12px 14px;gap:6px 10px}
+ #app .archive-summary span{min-height:2.7em;line-height:1.35}
+ #app .archive-summary strong{display:block;line-height:1.4}
+ #app .live-hud-bar{margin-bottom:12px}
+ #app .list-pages button{min-width:66px}
+    }
+    @media(prefers-reduced-motion:no-preference){
+        .tab-content:not(.hidden){animation:admin-in .2s ease-out}
+        @keyframes admin-in{from{opacity:.7;translate:0 4px}to{opacity:1;translate:0 0}}
+    }
+    </style>
 </head>
 <body>
     <div id="auth-gate" style="display:flex;align-items:center;justify-content:center;height:100vh;color:var(--text-muted);font-size:13px;font-weight:500;">Checking access...</div>
@@ -1288,7 +1356,7 @@
             <div class="admin-brand-wrap">
                 <img src="./img/logo.svg" alt="Kotha Logo">
                 <div>
-                    <h1 class="admin-title">Kotha Admin</h1>
+                    <h1 class="admin-title">OnlineKotha Admin</h1>
                     <p class="admin-subtitle" id="admin-email-info"></p>
                 </div>
             </div>
@@ -1303,7 +1371,7 @@
                     <span>Open App</span>
                 </a>
                 <button id="logout-btn" class="header-btn header-btn-danger">
-                    <span>Logout</span>
+                    <span>Sign out</span>
                 </button>
             </div>
         </header>
@@ -1337,11 +1405,17 @@
             </div>
         </div>
 
+        <section class="archive-summary" aria-label="Current import counts">
+        <div><span>Accounts with chats</span><strong id="accounts-with-imports">…</strong></div>
+        <div><span>Guest sessions with chats</span><strong id="guests-with-imports">…</strong></div>
+        <button type="button" id="open-conversion">See last 30 days →</button>
+        </section>
         <!-- Navigation Tabs -->
         <nav class="tabs-bar">
             <button data-tab="users" class="tab-item tab-active">Users</button>
             <button data-tab="guests" class="tab-item">Guest Sessions <span id="nav-guest-count" style="display:none;background:rgba(245,158,11,0.2);color:#f59e0b;padding:1px 6px;border-radius:10px;font-size:10px;margin-left:4px;font-weight:700;">0</span></button>
-            <button data-tab="providers" class="tab-item">Providers</button>
+            <button data-tab="website-activity" class="tab-item">Imports &amp; conversions</button>
+        <button data-tab="providers" class="tab-item">Providers</button>
             <button data-tab="models" class="tab-item">Models</button>
             <button data-tab="routes" class="tab-item">Routing</button>
             <button data-tab="playground" class="tab-item">Playground</button>
@@ -1350,7 +1424,7 @@
             <button data-tab="dm-logs" class="tab-item">DM Logs</button>
             <button data-tab="contact-messages" class="tab-item">Contact Messages</button>
             <button data-tab="email-logs" class="tab-item">Email Logs</button>
-            <button data-tab="website-activity" class="tab-item">Website Activity</button>
+            
         </nav>
 
         <!-- Tab 11: Website Activity -->
@@ -1377,8 +1451,8 @@
                 </div>
 
                 <section class="stat-card" style="padding:18px;margin-bottom:18px">
-                    <h3 style="font-size:16px;margin-bottom:6px">Homepage trial · Last 30 days</h3>
-                    <p style="font-size:12px;color:var(--text-muted)">Browser sessions with the new homepage, counted once per action since launch. Steps can be skipped. Errors and successes can overlap. Automated visits may be included.</p>
+                    <h3 style="font-size:16px;margin-bottom:6px">From homepage to import · Last 30 days</h3>
+                    <p style="font-size:12px;color:var(--text-muted)">Sessions counted once per action. Visitors can skip steps or retry after errors. Counts may include bots.</p>
                     <div id="trial-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:16px 0 24px" aria-live="polite"></div>
                     <h3 style="font-size:16px;margin-bottom:6px">Signup to purchase · Last 30 days</h3>
                     <p style="font-size:12px;color:var(--text-muted)">New non-admin accounts, counted once per milestone. Each percentage uses all signups. Users can skip steps.</p>
@@ -1641,13 +1715,13 @@
             <div class="admin-card">
                 <div class="section-header">
                     <div class="section-header-title">
-                        <h2>Users Management</h2>
+                        <h2>Registered users</h2>
                         <p>Manage user accounts, plans, usage metrics, and chat archives.</p>
                     </div>
                     <div class="controls-row">
                         <div class="search-container">
                             <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                            <input type="text" id="admin-user-search" placeholder="Search email, name, phone, ID..." class="search-input-field" autocomplete="off">
+                            <input type="search" aria-label="Search accounts" id="admin-user-search" placeholder="Search email, name, phone, ID..." class="search-input-field" autocomplete="off">
                         </div>
                         <button id="refresh-users-btn" class="btn-subtle" style="padding:8px 12px;font-size:12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;" title="Refresh Users">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
@@ -1667,12 +1741,12 @@
                 <div class="section-header">
                     <div class="section-header-title">
                         <h2>Guest Sessions</h2>
-                        <p>Sessions, not unique people. Chats move to accounts after sign-in. See Analytics for sample activity and signups.</p>
+                        <p>One person can have several sessions. See Imports &amp; conversions for sample activity and signups.</p>
                     </div>
                     <div class="controls-row">
                         <div class="search-container">
                             <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                            <input type="text" id="admin-guest-search" placeholder="Search guest ID, IP, location..." class="search-input-field" autocomplete="off">
+                            <input type="search" aria-label="Search guest sessions" id="admin-guest-search" placeholder="Search guest ID, IP, location..." class="search-input-field" autocomplete="off">
                         </div>
                         <button id="refresh-guests-btn" class="btn-subtle" style="padding:8px 12px;font-size:12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;" title="Refresh Guest Sessions">
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
@@ -2046,7 +2120,7 @@
     </div>
 
     <script src="/socket.io/socket.io.js"></script>
-    <script src="/js/admin.js?v=20261225001"></script>
+    <script src="/js/admin.js?v=20261230002"></script>
     <script>
 
     // ── Theme Manager ────────────────────────────────────────────────────────
@@ -2260,7 +2334,8 @@
                         const cell = document.createElement('div');
                         const count = document.createElement('strong');
                         count.style.cssText='display:block;font-size:19px;margin:4px 0';
-                        count.textContent = data.trial[key];
+                        count.textContent = Number(data.trial[key] || 0).toLocaleString();
+                        cell.dataset.stage = key;
                         cell.append(label,count);
                         trial.append(cell);
                     }
@@ -2282,7 +2357,7 @@
                     const ratio=data.signups?data[key]*100/data.signups:0;
                     value.textContent=data[key]+(key==='signups'||!data.signups?'':' · '+ratio.toFixed(1)+'%');
                     const bar=document.createElement('progress');
-                    bar.max=100; bar.value=ratio; bar.style.cssText='width:100%;height:8px;accent-color:#0b9975';
+                    bar.max=100; bar.value=ratio; bar.style.cssText='width:100%;height:7px;accent-color:var(--accent)';
                     bar.setAttribute('aria-label',title);
                     cell.append(title,value,bar); grid.append(cell);
                 }
@@ -3003,17 +3078,7 @@
                 });
         };
 
-        // Tab click integration (with persistence)
-        document.querySelectorAll('.tab-item').forEach(btn => {
-            btn.addEventListener('click', () => {
-                if (btn.dataset.tab === 'contact-messages') {
-                    loadContactMessages();
-                } else if (btn.dataset.tab === 'website-activity') {
-                    loadAnalytics();
-                }
-            });
-        });
-
+        // Tab loading is handled by admin.js, including restored tabs.
         // Also close Email modal on outside click + Escape
         const emailModal = document.getElementById('manual-email-modal');
         if (emailModal) {
