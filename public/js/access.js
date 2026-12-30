@@ -14,6 +14,33 @@
         return fallback;
     }
 
+    let signingOut = false;
+    window.kothaSignOut = async function(button) {
+        if (signingOut) return;
+        signingOut = true;
+        button?.setAttribute('aria-busy','true');
+        try {
+            const res = await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'});
+            if (!res.ok || !(await res.json()).ok) throw Error();
+            window.location.replace('/');
+        } catch {
+            signingOut = false;
+            button?.removeAttribute('aria-busy');
+            const message = 'Sign-out could not be confirmed. Check your connection and try again.';
+            if (window.kothaToast) window.kothaToast(message);
+            else {
+                let notice = document.getElementById('logout-notice');
+                if (!notice) {
+                    notice=document.createElement('p');
+                    notice.id='logout-notice';
+                    notice.setAttribute('role','alert');
+                    document.body.append(notice);
+                }
+                notice.textContent=message;
+                setTimeout(()=>notice.remove(),7000);
+            }
+        }
+    };
     const box = document.createElement('dialog');
     box.id = 'auth-modal';
     box.className = 'ok-access hidden';
@@ -22,6 +49,10 @@
         <button type="button" class="quiet close" aria-label="Close">×</button>
         <div class="ok-brand"><img src="/img/logo.svg" width="36" height="30" alt="">OnlineKotha</div>
         <h2 id="ok-title"></h2>
+        <div class="account-modes" role="group" aria-label="Account action">
+            <button type="button" data-mode="login">Sign in</button>
+            <button type="button" data-mode="signup">Create account</button>
+        </div>
         <p id="ok-reason"></p>
         <a class="google" href="/api/auth/google">
             <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true">
@@ -42,7 +73,7 @@
             <p role="alert"></p>
             <button class="submit" type="submit"></button>
         </form>
-        <button type="button" class="quiet switch"></button>
+        
         <div class="legal"><a href="/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="/terms" target="_blank" rel="noopener">Terms</a></div>`;
     document.body.append(box);
     const $ = sel => box.querySelector(sel);
@@ -68,9 +99,10 @@
         $('.forgot').hidden = !login;
         $('[role=alert]').textContent = '';
         $('.submit').textContent = verify ? 'Verify & create account' : login ? 'Sign in' : 'Email me a code';
-        $('.switch').textContent = login ? 'New here? Create a free account' : 'Already registered? Sign in';
+        $('.account-modes').hidden = verify;
+        box.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===step)));
         code.value = pin.value = '';
-        if (verify) code.focus();
+        if (verify) code.focus(); 
     }
     function open(step, target, note = '') {
         if (box.open) return;
@@ -80,7 +112,11 @@
         render(step);
         box.classList.remove('hidden');
         box.showModal();
-        requestAnimationFrame(() => (step === 'verify' ? code : email).focus({ preventScroll: true }));
+        requestAnimationFrame(() => {
+            if (box.open && document.activeElement === $('.close')) {
+                (matchMedia('(pointer:coarse)').matches ? $('.google') : email).focus({preventScroll:true});
+            }
+        });
     }
     window.openAuthModal = (arg, target) => inApp ? open('login', target || fallback, arg) : open('signup', arg || fallback);
     window.closeAuthModal = () => box.close();
@@ -93,14 +129,20 @@
         lock(false);
         if (standalone) location.replace('/');
     };
-    $('.switch').onclick = () => { reason = ''; render(mode === 'login' ? 'signup' : 'login'); };
-    $('.edit').onclick = () => { render('signup'); email.focus(); };
+    box.querySelectorAll('[data-mode]').forEach(b=>b.onclick = () => {
+        if (!busy && b.dataset.mode !== mode) {
+            reason = '';
+            render(b.dataset.mode);
+        }
+    });
+    $('.edit').onclick = () => { clearInterval(timer); timer = null; render('signup'); email.focus(); };
     function lock(value) {
         busy = value;
         box.querySelectorAll('button:not(.close)').forEach(b => b.disabled = value);
         email.readOnly = value || mode === 'verify';
         pin.readOnly = code.readOnly = value;
         if (timer) $('.resend').disabled = true;
+        $('.google').inert=value;
     }
     async function submit(resend = false) {
         if (busy) return;
