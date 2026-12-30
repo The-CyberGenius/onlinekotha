@@ -117,30 +117,37 @@
         } else if (m.type === 'audio' && m.media_url) {
             const avatarUrl = esc(isMe ? (me?.avatar_url || '/images/default-avatar.png') : (document.getElementById('dm-chat-avatar')?.src || '/images/default-avatar.png'));
             const safeMedia = esc(m.media_url);
-            extraClass = '!pr-2 !pl-1.5 !pt-1.5 !pb-1';
-            contentHtml = `
-            <div class="kotha-audio-player flex items-center gap-2" style="width: 250px;">
-                <div class="relative shrink-0 ml-0.5">
-                    <img src="${avatarUrl}" class="w-11 h-11 rounded-full object-cover border-2 ${isMe ? 'border-[#d9fdd3] dark:border-[#005c4b]' : 'border-white dark:border-[#202c33]'} shadow-sm">
-                    <div class="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-[#25D366] rounded-full border-2 border-white dark:border-[#005c4b] flex items-center justify-center">
-                        <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor" class="text-white"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+            extraClass = '!pr-2.5 !pl-2 !pt-2 !pb-1.5';
+            if (typeof window.kothaRenderAudioPlayer === 'function') {
+                contentHtml = window.kothaRenderAudioPlayer({
+                    src: m.media_url,
+                    seed: m.id || m.media_url,
+                    avatarUrl,
+                    isVoiceNote: true,
+                    label: 'Voice message',
+                    showDownload: false,
+                });
+            } else {
+                contentHtml = `
+                <div class="kotha-audio-player has-avatar" data-speed="1" data-playing="false" style="--ka-progress:0%;">
+                    <div class="kotha-audio-avatar-wrap">
+                        <img src="${avatarUrl}" class="kotha-audio-avatar" alt="">
                     </div>
-                </div>
-                <button onclick="window.kothaToggleAudio(this)" class="w-9 h-9 flex items-center justify-center text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-white shrink-0 transition outline-none focus:outline-none">
-                    <svg class="play-icon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                    <svg class="pause-icon hidden" width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-                </button>
-                <div class="flex-1 min-w-0 flex flex-col justify-center -mt-0.5 mr-1">
-                    <div class="relative flex items-center w-full h-4">
-                        <input type="range" min="0" max="100" value="0" class="audio-slider w-full cursor-pointer outline-none focus:outline-none" style="accent-color: #53bdeb; height: 3px;" oninput="window.kothaSeekAudioNative(this)">
+                    <button type="button" class="kotha-audio-play" onclick="window.kothaToggleAudio(this)" aria-label="Play audio">
+                        <svg class="play-icon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        <svg class="pause-icon hidden" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    </button>
+                    <div class="kotha-audio-main">
+                        <div class="kotha-audio-scrub">
+                            <input type="range" min="0" max="1000" value="0" class="audio-slider" oninput="window.kothaSeekAudioNative(this)">
+                        </div>
+                        <div class="kotha-audio-meta">
+                            <span class="audio-time"><span class="current-time">0:00</span> <span class="time-separator hidden">/</span> <span class="total-time"></span></span>
+                        </div>
                     </div>
-                    <div class="flex justify-between items-center text-[10px] text-gray-500 dark:text-gray-400 font-medium tracking-wide" style="margin-top: 1px;">
-                        <span class="audio-time"><span class="current-time">0:00</span> <span class="time-separator hidden">/</span> <span class="total-time"></span></span>
-                    </div>
-                </div>
-                <audio src="${safeMedia}" preload="metadata" onloadedmetadata="window.kothaAudioLoaded(this)" ontimeupdate="window.kothaUpdateAudioTime(this)" onended="window.kothaAudioEnded(this)" onerror="window.kothaAudioError(this)" class="hidden"></audio>
-            </div>
-            `;
+                    <audio src="${safeMedia}" preload="metadata" onloadedmetadata="window.kothaAudioLoaded(this)" ondurationchange="window.kothaAudioLoaded(this)" ontimeupdate="window.kothaUpdateAudioTime(this)" onended="window.kothaAudioEnded(this)" onerror="window.kothaAudioError(this)" class="hidden"></audio>
+                </div>`;
+            }
         } else if (m.type === 'document' && m.media_url) {
             const safeMedia = esc(m.media_url);
             const isPdf = m.media_url.toLowerCase().split('?')[0].endsWith('.pdf') || (m.body && m.body.toLowerCase().endsWith('.pdf'));
@@ -1709,7 +1716,8 @@
     window.dmActiveConvId  = () => activeConvId;
 })();
 
-// ── Global Audio Player Handlers ─────────────────────────────────────────
+// Fallback audio handlers only when script.js has not already installed the shared WhatsApp player
+if (!window.kothaToggleAudio) {
 window.kothaToggleAudio = function(btn) {
     const wrapper = btn.closest('.kotha-audio-player');
     const audio = wrapper.querySelector('audio');
@@ -1846,7 +1854,8 @@ window.kothaAudioEnded = function(audio) {
              else timeEl.textContent = '0:00';
         }
     }
-};// Auto-focus on typing
+};
+}// Auto-focus on typing
 document.addEventListener('keydown', function(e) {
     const dmChatArea = document.getElementById('dm-chat-area');
     if (dmChatArea && dmChatArea.style.display !== 'none') {

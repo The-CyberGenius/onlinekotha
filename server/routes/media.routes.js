@@ -35,6 +35,59 @@ const upload = multer({
     }
 });
 
+const STREAM_MIME_MAP = {
+    '.mp4': 'video/mp4', '.mov': 'video/mp4', '.m4v': 'video/mp4',
+    '.webm': 'video/webm', '.weba': 'audio/webm', '.3gp': 'video/3gpp',
+    '.mkv': 'video/x-matroska', '.avi': 'video/x-msvideo',
+    '.m4a': 'audio/mp4', '.aac': 'audio/aac',
+    '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg',
+    '.opus': 'audio/ogg; codecs=opus', '.wav': 'audio/wav',
+};
+
+/**
+ * Stream local audio/video files with standards-compliant HTTP 206 byte ranges
+ * so desktop and mobile browsers can read duration metadata and scrub audio smoothly.
+ */
+function streamLocalMediaWithRange(req, res, fullPath, mime, cacheControl = 'private, max-age=3600') {
+    const stat = fs.statSync(fullPath);
+    const fileSize = stat.size;
+    const rangeHeader = req.headers.range;
+
+    if (rangeHeader) {
+        const range = req.range(fileSize);
+        if (!Array.isArray(range) || range.type !== 'bytes' || range.length !== 1) {
+            return res.status(416)
+                .set({ 'Content-Range': `bytes */${fileSize}`, 'Accept-Ranges': 'bytes' })
+                .end();
+        }
+        const start = range[0].start;
+        const end = range[0].end;
+        const chunkSize = end - start + 1;
+        res.writeHead(206, {
+            'Content-Range': `bytes ${start}-${end}/${fileSize}`,
+            'Accept-Ranges': 'bytes',
+            'Content-Length': chunkSize,
+            'Content-Type': mime,
+            'Cache-Control': cacheControl,
+        });
+        if (req.method === 'HEAD') return res.end();
+        fs.createReadStream(fullPath, { start, end }).pipe(res);
+        return;
+    }
+
+    res.writeHead(200, {
+        'Content-Length': fileSize,
+        'Content-Type': mime,
+        'Accept-Ranges': 'bytes',
+        'Cache-Control': cacheControl,
+    });
+    if (req.method === 'HEAD') return res.end();
+    fs.createReadStream(fullPath).pipe(res);
+}
+
+router.streamLocalMediaWithRange = streamLocalMediaWithRange;
+router.STREAM_MIME_MAP = STREAM_MIME_MAP;
+
 // Must come BEFORE '/*rest' wildcard so routes are reachable
 router.post(['/chat-upload', '/upload'], requireUserOrGuest, upload.single('file'), (req, res) => {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
@@ -48,6 +101,11 @@ router.get('/chat-view/:filename', requireUserOrGuest, (req, res) => {
     }
     const filePath = path.join(MEDIA_DIR, filename);
     if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'Not found' });
+    const ext = path.extname(filename).toLowerCase();
+    const streamMime = STREAM_MIME_MAP[ext];
+    if (streamMime && (streamMime.startsWith('audio/') || streamMime.startsWith('video/'))) {
+        return streamLocalMediaWithRange(req, res, filePath, streamMime);
+    }
     res.sendFile(filePath);
 });
 
@@ -135,34 +193,10 @@ router.get('/*rest', requireUserOrGuest, async (req, res, next) => {
     };
 
     const mime = MIME_MAP[ext];
-    const isVideo = mime && mime.startsWith('video/');
+    const isStreamable = mime && (mime.startsWith('video/') || mime.startsWith('audio/'));
 
-    if (isVideo) {
-        const stat = fs.statSync(finalFullPath);
-        const fileSize = stat.size;
-        const rangeHeader = req.headers.range;
-
-        if (rangeHeader) {
-            const parts = rangeHeader.replace(/bytes=/, '').split('-');
-            const start = parseInt(parts[0], 10);
-            const end = parts[1] ? parseInt(parts[1], 10) : Math.min(start + 10 * 1024 * 1024 - 1, fileSize - 1);
-            const chunkSize = end - start + 1;
-            res.writeHead(206, {
-                'Content-Range': `bytes ${start}-${end}/${fileSize}`,
-                'Accept-Ranges': 'bytes',
-                'Content-Length': chunkSize,
-                'Content-Type': mime,
-            });
-            fs.createReadStream(finalFullPath, { start, end }).pipe(res);
-        } else {
-            res.writeHead(200, {
-                'Content-Length': fileSize,
-                'Content-Type': mime,
-                'Accept-Ranges': 'bytes',
-            });
-            fs.createReadStream(finalFullPath).pipe(res);
-        }
-        return;
+    if (isStreamable) {
+        return streamLocalMediaWithRange(req, res, finalFullPath, mime);
     }
 
     if (mime) res.setHeader('Content-Type', mime);

@@ -614,6 +614,14 @@ app.get('/uploads/dm/:filename', (req, res) => {
         return res.status(403).send('Forbidden. You do not have permission to view this media.');
     }
 
+    const ext = path.extname(targetPath).toLowerCase();
+    const dmMime = (ext === '.webm' && /voice|audio/i.test(filename))
+        ? 'audio/webm'
+        : (mediaRouter.STREAM_MIME_MAP && mediaRouter.STREAM_MIME_MAP[ext]);
+    if (dmMime && mediaRouter.streamLocalMediaWithRange) {
+        return mediaRouter.streamLocalMediaWithRange(req, res, targetPath, dmMime, 'private, max-age=86400');
+    }
+
     res.setHeader('Cache-Control', 'private, max-age=86400');
     return res.sendFile(targetPath);
 });

@@ -56,9 +56,22 @@ const STOP_WORDS = new Set([
     'for', 'with', 'by', 'from', 'as', 'was', 'were', 'be', 'been', 'being', 'are', 'am',
     'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'could', 'should', 'may',
     'might', 'can', 'me', 'my', 'your', 'his', 'her', 'our', 'their', 'so', 'just', 'not',
-    'no', 'yes', 'ok', 'okay', 'kya', 'hai', 'hi', 'ka', 'ki', 'ke', 'ko', 'se', 'me',
-    'main', 'tum', 'tu', 'wo', 'woh', 'yeh', 'aur', 'bhi', 'hi',
+    'no', 'yes', 'ok', 'okay', 'okk', 'pls', 'plz', 'please', 'hmm', 'hmmm',
+    'kya', 'hai', 'hain', 'hi', 'ka', 'ki', 'ke', 'ko', 'se', 'me', 'mein',
+    'main', 'mai', 'hum', 'tum', 'tu', 'aap', 'wo', 'woh', 'vo', 'ye', 'yeh',
+    'aur', 'par', 'bhi', 'toh', 'to', 'ab', 'abhi', 'phir', 'fir',
+    'hoon', 'hun', 'hu', 'ho', 'tha', 'thi', 'the', 'hota', 'hoti', 'hote',
+    'rha', 'rhi', 'rhe', 'raha', 'rahi', 'rahe', 'hua', 'hui', 'hue',
+    'kr', 'kar', 'karo', 'kiya', 'krna', 'karna', 'nhi', 'nahi', 'na',
+    'haan', 'han', 'acha', 'accha', 'theek', 'thik', 'kuch', 'koi', 'sab', 'sub',
+    'kese', 'kaise', 'kab', 'kahan', 'kyu', 'kyun', 'kyuki', 'kyunki',
+    'baad', 'uske', 'iske', 'unke', 'apne', 'apna', 'apni', 'mera', 'meri', 'mere',
+    'tera', 'teri', 'tere', 'tumhara', 'tumhari', 'aapka', 'aapki', 'bata', 'batao', 'bol', 'bolo',
 ]);
+
+const FOLLOWUP_CUE_RE = /\b(uske|iske|unke|phir|fir|baad|wahi|same|that|those|this|it|them|more|else|explain|why|kyu|kyun|kab|when|where|kahan|kaise|how|kya hua|what happened|continue|aage|pehle|detail|mean|matlab|actually|sach)\b/i;
+const VOICE_HINGLISH_RE = /\b(kya|hai|hain|nahi|nhi|haan|han|acha|accha|yaar|bhai|bro|kal|aaj|raha|rahi|karo|kiya|bata|theek|thik|mast|arey|arre|sun|chalo|baat|kuch|tum|aap|meri|mera|toh|abhi|phir|fir)\b/i;
+const VOICE_STYLE_TOKEN_ALLOW = new Set(['ok', 'okay', 'okk', 'hmm', 'haha', 'lol', 'bro', 'yaar', 'bhai', 'acha', 'accha', 'haan', 'han', 'nhi', 'nahi', 'kya', 'theek', 'thik', 'love', 'miss']);
 
 function tokenize(text) {
     return (text || '')
@@ -73,6 +86,29 @@ function uniq(arr) {
 }
 
 /**
+ * Blend recent live conversation turns into short or referential follow-up queries
+ * so archive retrieval retains topic continuity across multi-turn chats.
+ */
+function buildRetrievalQuery(currentMessage, recentHistory = []) {
+    const cleanCurrent = String(currentMessage || '').trim();
+    if (!Array.isArray(recentHistory) || !recentHistory.length) return cleanCurrent;
+
+    const currentTokens = tokenize(cleanCurrent);
+    const needsCarryover = currentTokens.length < 3 || FOLLOWUP_CUE_RE.test(cleanCurrent);
+    if (!needsCarryover) return cleanCurrent;
+
+    const trail = recentHistory
+        .slice(-4)
+        .map(h => String(h && h.content ? h.content : '').replace(/\[#\d+[^\]\n]*\]/g, '').trim())
+        .filter(Boolean)
+        .map(t => t.slice(0, 220));
+
+    if (!trail.length) return cleanCurrent;
+    // Repeat current message twice so direct current terms keep highest BM25 weight.
+    return `${cleanCurrent} ${cleanCurrent} ${trail.join(' ')}`;
+}
+
+/**
  * Score every message against the query, return top-K with context window.
  * @param {Array} messages — all chat messages
  * @param {String} query — user's question
@@ -84,12 +120,17 @@ function selectContext(messages, query, opts = {}) {
     const windowBefore = opts.windowBefore || 2;
     const windowAfter = opts.windowAfter || 2;
     const recencyWeight = opts.recencyWeight !== undefined ? opts.recencyWeight : 0.15;
-    const includeRecent = opts.includeRecent !== undefined ? opts.includeRecent : 20;
+    const includeRecent = opts.includeRecent !== undefined ? opts.includeRecent : 24;
 
     if (!messages || !messages.length) return { selected: [], stats: { matched: 0 } };
 
+    const effectiveQuery = opts.recentHistory ? buildRetrievalQuery(query, opts.recentHistory) : String(query || '');
     const n = messages.length;
-    const queryTerms = uniq(tokenize(query));
+    const queryTermCounts = {};
+    for (const term of tokenize(effectiveQuery)) {
+        queryTermCounts[term] = (queryTermCounts[term] || 0) + 1;
+    }
+    const queryTerms = Object.keys(queryTermCounts);
 
     // Compute IDF for query terms
     const df = {};
@@ -112,43 +153,47 @@ function selectContext(messages, query, opts = {}) {
     const avgLen = tokenizedMessages.reduce((s, t) => s + t.length, 0) / Math.max(1, n) || 1;
 
     // Extract date hints from query for boosting temporally relevant messages
-    const dateHints = extractDateHints(query);
+    const dateHints = extractDateHints(effectiveQuery);
     const hasDateHints = dateHints.months.length > 0 || dateHints.years.length > 0 || dateHints.day !== null;
 
     // Check if query contains participant names
     let mentionedParticipants = [];
     if (opts.participants) {
-        const lowerQuery = (query || '').toLowerCase();
+        const lowerQuery = effectiveQuery.toLowerCase();
         mentionedParticipants = opts.participants.filter(p => p && lowerQuery.includes(p.toLowerCase()));
     }
 
-    // Detect if user wants a broad summary, date/time information, or sensitive/contact details
-    const isSummarize = /(summarize|summary|what happened|what did we|history of|recap|tell me about)/i.test(query);
-    const hasWeekdayHint = /(monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|yesterday|today)/i.test(query);
-    const isTemporalQuery = /(date|tarikh|tariq|kab|when|konsi date|kis din|konsa din|pehle|baat|history|time|upr|upar|yaad|dhund|dhoond)/i.test(query);
-    const isSensitiveQuery = /(sensitive|contact|details|detail|phone|mobile|number|numbers|email|address|upi|bank|password|pass|pin|card|name|names|info|information|kya kya|puri chat|full chat|scan|check chat|share|shared|privacy|admin|private)/i.test(query);
+    // Detect if user wants a broad summary, earliest messages, date/time information, or sensitive/contact details
+    const isSummarize = /(summarize|summary|what happened|what did we|history of|recap|tell me about|poori chat|puri chat)/i.test(effectiveQuery);
+    const hasWeekdayHint = /(monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|yesterday|today|kal|parso)/i.test(effectiveQuery);
+    const isTemporalQuery = /(date|tarikh|tariq|kab|when|konsi date|kis din|konsa din|pehle|pichle|baad|history|time|upr|upar|yaad|dhund|dhoond|aakhri|last)/i.test(effectiveQuery);
+    const isFirstQuery = /\b(first|pehla|pehli|shuru|shuruat|shuruwat|beginning|start|earliest|sabse pehle)\b/i.test(effectiveQuery);
+    const isSensitiveQuery = /(sensitive|contact|details|detail|phone|mobile|number|numbers|email|address|upi|bank|password|pass|pin|card|name|names|info|information|kya kya|puri chat|full chat|scan|check chat|share|shared|privacy|admin|private)/i.test(effectiveQuery);
 
-    // Expand context window massively for date lookups, broad summaries, sensitive scans, or weekday questions
-    if (hasDateHints || isSummarize || hasWeekdayHint || isTemporalQuery || isSensitiveQuery) {
-        topK = Math.max(topK, 600); 
+    // Expand context window for date lookups, broad summaries, sensitive scans, or weekday questions
+    if (hasDateHints || isSummarize || hasWeekdayHint || isTemporalQuery || isFirstQuery || isSensitiveQuery) {
+        topK = Math.max(topK, 600);
     }
 
     const sensitivePattern = /(\b(\+?\d{1,3}[-.\s]?)?[6-9]\d{9}\b|\b\d{5}[-.\s]?\d{5}\b|\b\d{10,12}\b|\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b|\b[a-zA-Z0-9.\-_]+@(ok\w+|paytm|ybl|apl|ibl|upi)\b|\b(password|pass|otp|pin|cvv|bank|account|card|credit|debit|aadhar|pan|ssn|address|location|number|contact)\b)/i;
 
+    let lexicalHits = 0;
     const scored = messages.map((m, i) => {
         const tokens = tokenizedMessages[i];
         const len = tokens.length || 1;
 
-        let score = 0;
+        let lexicalScore = 0;
         if (queryTerms.length) {
             const tf = {};
             for (const t of tokens) tf[t] = (tf[t] || 0) + 1;
             for (const term of queryTerms) {
                 if (!tf[term]) continue;
                 const f = tf[term];
-                score += (idf[term] * f * (k1 + 1)) / (f + k1 * (1 - b + (b * len) / avgLen));
+                const qw = Math.min(2.2, 1 + (queryTermCounts[term] - 1) * 0.45);
+                lexicalScore += qw * (idf[term] * f * (k1 + 1)) / (f + k1 * (1 - b + (b * len) / avgLen));
             }
         }
+        if (lexicalScore > 0) lexicalHits++;
 
         // Recency boost: most recent message i=n-1 → +recencyWeight max
         const recency = (i / Math.max(1, n - 1)) * recencyWeight;
@@ -169,9 +214,9 @@ function selectContext(messages, query, opts = {}) {
                 }
             }
             if (mYear && mMonth && mDay) {
-                if (dateHints.months.includes(mMonth)) dateBoost += 0.8;
-                if (dateHints.years.includes(mYear))   dateBoost += 0.4;
-                if (dateHints.day && dateHints.day === mDay) dateBoost += 0.3;
+                if (dateHints.months.includes(mMonth)) dateBoost += 0.85;
+                if (dateHints.years.includes(mYear))   dateBoost += 0.45;
+                if (dateHints.day && dateHints.day === mDay) dateBoost += 0.35;
             }
         }
 
@@ -187,15 +232,32 @@ function selectContext(messages, query, opts = {}) {
             participantBoost = 2.0;
         }
 
-        return { idx: i, score: score + recency * (score > 0 ? 1 : 0.1) + dateBoost + sensitiveBoost + participantBoost };
+        const totalSignal = lexicalScore + dateBoost + sensitiveBoost + participantBoost;
+        return { idx: i, score: totalSignal + recency * (totalSignal > 0 ? 1 : 0.1), matched: totalSignal > 0 };
     });
 
-    // Pick top-K by score
-    let chosen = [...scored].sort((a, b) => b.score - a.score).slice(0, topK).map(s => s.idx);
+    // Pick top-K matched items; fill with recency baseline if sparse
+    const ranked = [...scored].sort((a, b) => b.score - a.score);
+    let chosen = ranked.filter(s => s.matched).slice(0, topK).map(s => s.idx);
+    if (chosen.length < Math.min(18, topK)) {
+        const extra = ranked.slice(0, topK).map(s => s.idx);
+        chosen = [...new Set([...chosen, ...extra])];
+    }
 
-    // Uniformly sample timeline for date/summary/sensitive queries so AI knows across the whole chat
-    if (hasDateHints || isSummarize || isTemporalQuery || isSensitiveQuery) {
-        const step = Math.max(1, Math.floor(n / 60));
+    if (isFirstQuery) {
+        let addedStart = 0;
+        for (let i = 0; i < n && addedStart < 12; i++) {
+            if (messages[i] && messages[i].type !== 'system') {
+                chosen.push(i);
+                addedStart++;
+            }
+        }
+    }
+
+    // Uniformly sample timeline for date/summary/temporal/sensitive or low-lexical queries
+    if (hasDateHints || isSummarize || hasWeekdayHint || isTemporalQuery || isFirstQuery || isSensitiveQuery || lexicalHits === 0) {
+        const sampleTarget = lexicalHits === 0 ? 28 : 60;
+        const step = Math.max(1, Math.floor(n / sampleTarget));
         for (let i = 0; i < n; i += step) {
             chosen.push(i);
         }
@@ -220,6 +282,8 @@ function selectContext(messages, query, opts = {}) {
         selected,
         stats: {
             totalMessages: n,
+            firstDate: messages[0]?.date || null,
+            lastDate: messages[n - 1]?.date || null,
             queryTerms,
             picked: ordered.length,
             topMatched: chosen.length,
@@ -228,7 +292,7 @@ function selectContext(messages, query, opts = {}) {
 }
 
 /**
- * Format messages into a prompt block the LLM can read easily.
+ * Format messages into a prompt block the LLM can read easily, marking timeline jumps clearly.
  * Includes id markers so we can map citations back.
  */
 function formatContext(messages, chatName) {
@@ -238,7 +302,13 @@ function formatContext(messages, chatName) {
     lines.push(`Each message is prefixed by [#id date time sender] for citation.`);
     lines.push('');
 
+    let prevId = null;
     for (const m of messages) {
+        const currId = Number(m.id);
+        if (prevId !== null && Number.isFinite(currId) && currId - prevId > 5) {
+            lines.push(`--- [... ${currId - prevId - 1} messages skipped in timeline ...] ---`);
+        }
+        if (Number.isFinite(currId)) prevId = currId;
         const tag = `[#${m.id} ${m.date} ${m.time} ${m.sender}]`;
         if (m.type === 'text') {
             lines.push(`${tag} ${(m.text || '').replace(/\n/g, ' / ')}`);
@@ -246,6 +316,111 @@ function formatContext(messages, chatName) {
             lines.push(`${tag} <${m.type}: ${m.attachment}>${m.text ? ' ' + m.text : ''}`);
         }
     }
+    return lines.join('\n');
+}
+
+/**
+ * Extract lightweight empirical communication DNA from real archived messages
+ * so roleplay & continuation prompts mirror actual tone, cadence, and language.
+ */
+function analyzeVoiceProfile(messages, opts = {}) {
+    if (!Array.isArray(messages) || !messages.length) return '';
+    const contactName = String(opts.contactName || '').trim();
+    const isGroup = Boolean(opts.isGroup);
+    const norm = s => String(s || '').trim().toLowerCase();
+    const targetNorm = norm(contactName);
+
+    const textMsgs = messages.filter(m =>
+        m && m.type === 'text' && m.sender && m.text &&
+        !/^(<media omitted>|image omitted|video omitted|audio omitted|sticker omitted|this message was deleted|you deleted this message|null)$/i.test(m.text.trim())
+    );
+    if (!textMsgs.length) return '';
+
+    const contactMsgs = (!isGroup && targetNorm)
+        ? textMsgs.filter(m => norm(m.sender) === targetNorm || norm(m.sender).includes(targetNorm))
+        : textMsgs;
+    const pool = contactMsgs.length >= 4 ? contactMsgs : textMsgs;
+
+    let wordSum = 0;
+    let lowerCount = 0;
+    let hinglishHits = 0;
+    let hindiScriptHits = 0;
+    const sigWords = new Map();
+    const emojiCounts = new Map();
+
+    for (const m of pool) {
+        const raw = m.text.trim();
+        const words = raw.split(/\s+/).filter(Boolean);
+        wordSum += words.length;
+        if (/^[a-z]/.test(raw) && raw === raw.toLowerCase()) lowerCount++;
+        if (/[\u0900-\u097F]/.test(raw)) hindiScriptHits++;
+        if (VOICE_HINGLISH_RE.test(raw)) hinglishHits++;
+
+        const cleanTokens = raw.toLowerCase().replace(/https?:\/\/\S+/g, '').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/);
+        for (const w of cleanTokens) {
+            if (!w || w.length < 2 || /^\d+$/.test(w)) continue;
+            if (VOICE_STYLE_TOKEN_ALLOW.has(w) || (!STOP_WORDS.has(w) && w.length >= 4)) {
+                sigWords.set(w, (sigWords.get(w) || 0) + 1);
+            }
+        }
+        const emojis = raw.match(/\p{Extended_Pictographic}/gu) || [];
+        for (const e of emojis) emojiCounts.set(e, (emojiCounts.get(e) || 0) + 1);
+    }
+
+    const avgWords = wordSum / pool.length;
+    const cadence = avgWords <= 5.5
+        ? `ultra-short texting bursts (~${Math.max(2, Math.round(avgWords))} words/msg)`
+        : avgWords <= 13
+            ? `casual concise texts (~${Math.round(avgWords)} words/msg)`
+            : `expressive detailed messages (~${Math.round(avgWords)} words/msg)`;
+
+    const lowerRatio = lowerCount / pool.length;
+    const casing = lowerRatio >= 0.65 ? 'mostly lowercase, minimal formal punctuation' : 'normal conversational capitalization';
+
+    let langStyle = 'English';
+    if (hindiScriptHits / pool.length >= 0.15) langStyle = 'Hindi (Devanagari) + Hinglish';
+    else if (hinglishHits / pool.length >= 0.12) langStyle = 'Hinglish (Hindi + English mix in Roman script)';
+
+    const topSlang = [...sigWords.entries()]
+        .filter(([, c]) => c >= 2)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 7)
+        .map(([w]) => w);
+    const topEmojis = [...emojiCounts.entries()]
+        .filter(([, c]) => c >= 2)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5)
+        .map(([e]) => e);
+
+    const candidates = pool.filter(m => m.text.trim().length >= 8 && m.text.trim().length <= 130 && !/^https?:\/\//i.test(m.text.trim()));
+    const samples = [];
+    if (candidates.length) {
+        const picks = candidates.length <= 5
+            ? candidates.map((_, idx) => idx)
+            : [0, Math.floor(candidates.length * 0.25), Math.floor(candidates.length * 0.55), Math.floor(candidates.length * 0.8), candidates.length - 1];
+        const seen = new Set();
+        for (const idx of picks) {
+            const m = candidates[idx];
+            if (!m || seen.has(m.text)) continue;
+            seen.add(m.text);
+            const prefix = isGroup ? `${m.sender}: ` : '';
+            samples.push(`- [${m.date}] ${prefix}"${m.text.trim().replace(/\s+/g, ' ')}"`);
+        }
+    }
+
+    const lines = [
+        `<voice_profile>`,
+        `Archive Span: ${messages[0]?.date || 'unknown'} to ${messages[messages.length - 1]?.date || 'unknown'} (${messages.length} total messages)`,
+        `Detected Language: ${langStyle}`,
+        `Typical Length & Style: ${cadence}; ${casing}`,
+    ];
+    if (topSlang.length) lines.push(`Frequent Vocabulary / Expressions: ${topSlang.join(', ')}`);
+    if (topEmojis.length) lines.push(`Frequent Emojis: ${topEmojis.join(' ')}`);
+    if (samples.length) {
+        lines.push(`Real Style Examples from Archive (${isGroup ? 'group' : (contactName || 'contact')}):`);
+        lines.push(...samples);
+    }
+    lines.push(`</voice_profile>`);
     return lines.join('\n');
 }
 
@@ -391,6 +566,8 @@ function createStreamingTagFilter(onValidText) {
 module.exports = {
     selectContext,
     formatContext,
+    buildRetrievalQuery,
+    analyzeVoiceProfile,
     DEFAULT_SYSTEM_PROMPT,
     GROUP_SYSTEM_PROMPT,
     extractDateHints,

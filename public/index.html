@@ -200,7 +200,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             if ('serviceWorker' in navigator) {
                 // Claim open tabs without interrupting a chat, upload or first visit.
-                navigator.serviceWorker.register('/sw.js?v=122').catch(() => {});
+                navigator.serviceWorker.register('/sw.js?v=123').catch(() => {});
             }
         });
     </script>
@@ -3532,7 +3532,7 @@
     </style>
     <script src="/js/analytics.js" defer></script>
 
-    <link rel="stylesheet" href="/css/kotha.css?v=25">
+    <link rel="stylesheet" href="/css/kotha.css?v=26">
     <style>
         /* Landing typography. Keep the app previews in their original UI font. */
         :root { --type-display: 'Fraunces', Georgia, 'Times New Roman', serif; }
@@ -3598,7 +3598,7 @@
     <script defer src="/js/wrapped-cards.js?v=2"></script>
     <link rel="stylesheet" href="/css/chat-journey.css?v=4">
     <script defer src="/js/chat-journey.js?v=1"></script>
-    <script defer src="/js/hero-stage.js?v=3"></script>
+    <script defer src="/js/hero-stage.js?v=4"></script>
 </head>
 
 <body class="home-page">
@@ -3727,11 +3727,11 @@
     <section class="home-intro" id="demo" aria-labelledby="home-title">
         <div class="home-split">
             <div class="home-copy">
-                <span class="home-kicker" id="hero-scene-kicker">AI memory · Context-aware replies</span>
+                <span class="home-kicker" id="hero-scene-kicker">OnlineKotha · Your living chat archive</span>
                 <div class="home-headline-box">
-                    <h1 id="home-title">Continue any chat <span>with AI context.</span></h1>
+                    <h1 id="home-title">Every chat memory <span>alive in one place.</span></h1>
                 </div>
-                <p id="hero-scene-desc" class="home-lead">Ask questions or continue old conversations in the same voice — grounded in the messages you choose.</p>
+                <p id="hero-scene-desc" class="home-lead">Import WhatsApp chats once — talk with AI in their real voice, play media inline, search years back, and revisit Wrapped.</p>
                 <a href="#include-media" id="hero-media-hint" class="home-media-link">
                     <span class="home-media-badge">Available now</span>
                     <span>Media &amp; voice · <strong>Include media</strong> guide →</span>
@@ -3745,26 +3745,35 @@
             </div>
             <div class="home-stage-card notranslate" translate="no" id="hero-stage" aria-label="Interactive feature preview">
                 <div class="hero-stage-top">
-                    <span class="hero-stage-live"><i class="hero-live-dot" aria-hidden="true"></i><span id="hero-stage-tag">AI replies · Built from chat context</span></span>
+                    <span class="hero-stage-live"><i class="hero-live-dot" aria-hidden="true"></i><span id="hero-stage-tag">OnlineKotha · Interactive dot preview</span></span>
                     <button type="button" class="hero-motion-btn" id="hero-motion-toggle" aria-label="Pause animation" aria-pressed="false" title="Pause animation">Ⅱ</button>
                 </div>
                 <div class="hero-canvas-wrap">
-                    <canvas id="hero-particle-canvas" aria-label="Animated dot visualization of Kotha AI replies, photos and voice notes, and Chat Wrapped"></canvas>
-                    <p id="hero-canvas-caption" class="hero-canvas-meta">Past messages spark context-aware AI replies</p>
+                    <canvas id="hero-particle-canvas" aria-label="Animated 3D dot visualization of OnlineKotha infinity logo, AI replies, photos and voice notes, Chat Wrapped, smart search, and privacy vault"></canvas>
+                    <p id="hero-canvas-caption" class="hero-canvas-meta">Every message, voice note, and memory connected</p>
                 </div>
                 <div class="hero-stage-bottom">
                     <div class="hero-dots-nav" role="tablist" aria-label="Choose interactive hero preview">
                         <button type="button" class="hero-dot-btn is-active" role="tab" aria-selected="true" data-scene="0">
-                            <i class="hero-dot-orb" aria-hidden="true"></i><span>AI reply</span>
+                            <i class="hero-dot-orb" aria-hidden="true"></i><span>Kotha</span>
                         </button>
                         <button type="button" class="hero-dot-btn" role="tab" aria-selected="false" data-scene="1">
-                            <i class="hero-dot-orb" aria-hidden="true"></i><span>Media &amp; voice</span>
+                            <i class="hero-dot-orb" aria-hidden="true"></i><span>AI reply</span>
                         </button>
                         <button type="button" class="hero-dot-btn" role="tab" aria-selected="false" data-scene="2">
+                            <i class="hero-dot-orb" aria-hidden="true"></i><span>Media</span>
+                        </button>
+                        <button type="button" class="hero-dot-btn" role="tab" aria-selected="false" data-scene="3">
                             <i class="hero-dot-orb" aria-hidden="true"></i><span>Wrapped</span>
                         </button>
+                        <button type="button" class="hero-dot-btn" role="tab" aria-selected="false" data-scene="4">
+                            <i class="hero-dot-orb" aria-hidden="true"></i><span>Search</span>
+                        </button>
+                        <button type="button" class="hero-dot-btn" role="tab" aria-selected="false" data-scene="5">
+                            <i class="hero-dot-orb" aria-hidden="true"></i><span>Privacy</span>
+                        </button>
                     </div>
-                    <a id="hero-stage-action" href="#live-playground">Try AI demo below ↓</a>
+                    <a id="hero-stage-action" href="/app?action=demo">Open sample chat →</a>
                 </div>
             </div>
         </div>

@@ -720,6 +720,305 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     window.stripHtmlTags = stripHtmlTags;
 
+    function getAudioMime(filename) {
+        const clean = String(filename || '').split('?')[0];
+        const ext = (clean.split('.').pop() || '').toLowerCase();
+        if (ext === 'opus') return 'audio/ogg; codecs=opus';
+        if (ext === 'm4a' || ext === 'aac') return 'audio/mp4';
+        if (ext === 'ogg') return 'audio/ogg';
+        if (ext === 'wav') return 'audio/wav';
+        if (ext === 'webm' || ext === 'weba') return 'audio/webm';
+        if (ext === 'mp3' || ext === 'mpeg') return 'audio/mpeg';
+        return '';
+    }
+
+    function buildWaveHeights(seedStr, barCount = 24) {
+        let h = 2166136261;
+        const s = String(seedStr || 'kotha');
+        for (let i = 0; i < s.length; i++) {
+            h ^= s.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+        }
+        const bars = [];
+        for (let i = 0; i < barCount; i++) {
+            h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+            const env = Math.sin(((i + 0.7) / barCount) * Math.PI);
+            const raw = 24 + ((Math.abs(h) % 62) * (0.55 + env * 0.65));
+            bars.push(Math.min(96, Math.max(22, Math.round(raw))));
+        }
+        return bars;
+    }
+
+    function formatAudioClock(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '0:00';
+        const whole = Math.floor(sec);
+        const m = Math.floor(whole / 60);
+        const s = String(whole % 60).padStart(2, '0');
+        return `${m}:${s}`;
+    }
+
+    function getAudioDuration(audio) {
+        if (!audio) return 0;
+        if (Number.isFinite(audio.duration) && audio.duration > 0) return audio.duration;
+        try {
+            if (audio.seekable && audio.seekable.length > 0) {
+                const end = audio.seekable.end(audio.seekable.length - 1);
+                if (Number.isFinite(end) && end > 0) return end;
+            }
+        } catch {}
+        return 0;
+    }
+
+    function syncAudioVisuals(wrapper, ratio, currentSec, totalSec) {
+        if (!wrapper) return;
+        const clamped = Math.max(0, Math.min(1, Number.isFinite(ratio) ? ratio : 0));
+        wrapper.style.setProperty('--ka-progress', (clamped * 100).toFixed(2) + '%');
+        const slider = wrapper.querySelector('.audio-slider');
+        if (slider && wrapper.dataset.scrubbing !== '1') {
+            slider.value = String(Math.round(clamped * 1000));
+        }
+        const bars = wrapper.querySelectorAll('.kotha-audio-bar');
+        const playedCutoff = clamped * bars.length;
+        bars.forEach((bar, idx) => {
+            bar.classList.toggle('is-played', idx + 0.35 <= playedCutoff && clamped > 0);
+        });
+        const timeEl = wrapper.querySelector('.audio-time');
+        if (timeEl) {
+            const currEl = timeEl.querySelector('.current-time');
+            const sepEl = timeEl.querySelector('.time-separator');
+            const totalEl = timeEl.querySelector('.total-time');
+            if (totalSec > 0 && !timeEl.dataset.total) {
+                timeEl.dataset.total = formatAudioClock(totalSec);
+            }
+            const totalLabel = timeEl.dataset.total || '';
+            const curLabel = formatAudioClock(currentSec);
+            if (currEl && sepEl && totalEl) {
+                currEl.textContent = curLabel;
+                if (totalLabel) {
+                    sepEl.classList.remove('hidden');
+                    totalEl.textContent = totalLabel;
+                } else {
+                    sepEl.classList.add('hidden');
+                    totalEl.textContent = '';
+                }
+            } else {
+                timeEl.textContent = totalLabel ? `${curLabel} / ${totalLabel}` : curLabel;
+            }
+        }
+    }
+
+    function renderAudioPlayer(opts = {}) {
+        const src = String(opts.src || '').trim();
+        const safeSrc = src.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const mime = opts.mime || getAudioMime(src);
+        const safeMime = mime ? String(mime).replace(/"/g, '') : '';
+        const label = opts.label || (opts.isVoiceNote ? 'Voice note' : 'Audio');
+        const safeLabel = String(label).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const avatarUrl = opts.avatarUrl ? String(opts.avatarUrl).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) : '';
+        const showDownload = opts.showDownload !== false && !avatarUrl;
+        const barsHtml = buildWaveHeights(opts.seed || src || label, 24)
+            .map((h) => `<span class="kotha-audio-bar" style="height:${h}%"></span>`)
+            .join('');
+
+        return `
+            <div class="kotha-audio-player${avatarUrl ? ' has-avatar' : ''}" data-speed="1" data-playing="false" style="--ka-progress:0%;">
+                ${avatarUrl ? `
+                <div class="kotha-audio-avatar-wrap">
+                    <img src="${avatarUrl}" alt="" loading="lazy" class="kotha-audio-avatar">
+                    <span class="kotha-audio-mic-badge" aria-hidden="true">
+                        <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>
+                    </span>
+                </div>` : ''}
+                <button type="button" class="kotha-audio-play" onclick="event.stopPropagation();window.kothaToggleAudio(this)" aria-label="Play audio" aria-pressed="false">
+                    <svg class="play-icon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.86-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/></svg>
+                    <svg class="pause-icon hidden" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.5v14H7V5zm6.5 0H17v14h-3.5V5z"/></svg>
+                </button>
+                <div class="kotha-audio-main">
+                    <div class="kotha-audio-scrub" onpointerdown="window.kothaAudioPointerScrub(this, event)">
+                        <div class="kotha-audio-bars" aria-hidden="true">${barsHtml}</div>
+                        <div class="kotha-audio-knob" aria-hidden="true"></div>
+                        <input type="range" min="0" max="1000" step="1" value="0" class="audio-slider" aria-label="Seek audio position" onclick="event.stopPropagation()" oninput="window.kothaSeekAudioNative(this)" onchange="window.kothaSeekAudioNative(this)">
+                    </div>
+                    <div class="kotha-audio-meta">
+                        <span class="audio-time"><span class="current-time">0:00</span><span class="time-separator hidden"> / </span><span class="total-time"></span></span>
+                        <span class="kotha-audio-RightMeta">
+                            <span class="kotha-audio-label">${safeLabel}</span>
+                            ${showDownload ? `<a href="${safeSrc}" target="_blank" download onclick="event.stopPropagation()" class="kotha-audio-dl kotha-media-dl" title="Download audio" aria-label="Download audio">⬇</a>` : ''}
+                        </span>
+                    </div>
+                </div>
+                <button type="button" class="kotha-audio-speed" onclick="event.stopPropagation();window.kothaCycleAudioSpeed(this)" title="Change playback speed" aria-label="Playback speed 1x">1x</button>
+                <audio preload="metadata" class="hidden"
+                    onloadedmetadata="window.kothaAudioLoaded(this)"
+                    ondurationchange="window.kothaAudioLoaded(this)"
+                    oncanplay="window.kothaAudioLoaded(this)"
+                    ontimeupdate="window.kothaUpdateAudioTime(this)"
+                    onended="window.kothaAudioEnded(this)"
+                    onerror="window.kothaAudioError(this)">
+                    ${safeMime ? `<source src="${safeSrc}" type="${safeMime}">` : ''}
+                    <source src="${safeSrc}">
+                </audio>
+            </div>
+        `;
+    }
+
+    window.kothaRenderAudioPlayer = renderAudioPlayer;
+
+    window.kothaToggleAudio = function (btn) {
+        const wrapper = btn?.closest('.kotha-audio-player');
+        const audio = wrapper?.querySelector('audio');
+        if (!wrapper || !audio) return;
+        const playIcon = wrapper.querySelector('.play-icon');
+        const pauseIcon = wrapper.querySelector('.pause-icon');
+
+        if (audio.paused) {
+            document.querySelectorAll('.kotha-audio-player audio, video').forEach((media) => {
+                if (media !== audio && !media.paused) {
+                    media.pause();
+                    const w = media.closest?.('.kotha-audio-player');
+                    if (w) {
+                        w.dataset.playing = 'false';
+                        w.querySelector('.play-icon')?.classList.remove('hidden');
+                        w.querySelector('.pause-icon')?.classList.add('hidden');
+                        const pb = w.querySelector('.kotha-audio-play');
+                        if (pb) pb.setAttribute('aria-pressed', 'false');
+                    }
+                }
+            });
+            const rate = parseFloat(wrapper.dataset.speed || '1') || 1;
+            audio.playbackRate = rate;
+            audio.play().then(() => {
+                wrapper.dataset.playing = 'true';
+                playIcon?.classList.add('hidden');
+                pauseIcon?.classList.remove('hidden');
+                btn.setAttribute('aria-pressed', 'true');
+                btn.setAttribute('aria-label', 'Pause audio');
+            }).catch(() => {
+                const lbl = wrapper.querySelector('.kotha-audio-label');
+                if (lbl) lbl.textContent = 'Tap ⬇ to open';
+            });
+        } else {
+            audio.pause();
+            wrapper.dataset.playing = 'false';
+            playIcon?.classList.remove('hidden');
+            pauseIcon?.classList.add('hidden');
+            btn.setAttribute('aria-pressed', 'false');
+            btn.setAttribute('aria-label', 'Play audio');
+        }
+    };
+
+    window.kothaCycleAudioSpeed = function (btn) {
+        const wrapper = btn?.closest('.kotha-audio-player');
+        const audio = wrapper?.querySelector('audio');
+        if (!wrapper) return;
+        const steps = [1, 1.5, 2];
+        const curr = parseFloat(wrapper.dataset.speed || '1') || 1;
+        const next = steps[(steps.indexOf(curr) + 1) % steps.length];
+        wrapper.dataset.speed = String(next);
+        btn.textContent = `${next}x`;
+        btn.setAttribute('aria-label', `Playback speed ${next}x`);
+        if (audio) audio.playbackRate = next;
+    };
+
+    window.kothaAudioLoaded = function (audio) {
+        const wrapper = audio?.closest('.kotha-audio-player');
+        if (!wrapper) return;
+        const dur = getAudioDuration(audio);
+        if (dur > 0) {
+            const timeEl = wrapper.querySelector('.audio-time');
+            if (timeEl) timeEl.dataset.total = formatAudioClock(dur);
+            syncAudioVisuals(wrapper, audio.currentTime / dur, audio.currentTime, dur);
+        }
+    };
+
+    window.kothaUpdateAudioTime = function (audio) {
+        const wrapper = audio?.closest('.kotha-audio-player');
+        if (!wrapper || wrapper.dataset.scrubbing === '1') return;
+        const dur = getAudioDuration(audio);
+        const ratio = dur > 0 ? (audio.currentTime / dur) : 0;
+        syncAudioVisuals(wrapper, ratio, audio.currentTime, dur);
+    };
+
+    window.kothaSeekAudioNative = function (slider) {
+        const wrapper = slider?.closest('.kotha-audio-player');
+        const audio = wrapper?.querySelector('audio');
+        if (!wrapper || !audio) return;
+        const ratio = Math.max(0, Math.min(1, (parseFloat(slider.value) || 0) / 1000));
+        const dur = getAudioDuration(audio);
+        if (dur > 0) {
+            audio.currentTime = ratio * dur;
+            syncAudioVisuals(wrapper, ratio, audio.currentTime, dur);
+        } else {
+            syncAudioVisuals(wrapper, ratio, 0, 0);
+        }
+    };
+
+    window.kothaAudioPointerScrub = function (scrubEl, downEvt) {
+        if (!scrubEl || !downEvt) return;
+        if (downEvt.button !== undefined && downEvt.button !== 0 && downEvt.pointerType === 'mouse') return;
+        downEvt.stopPropagation();
+        const wrapper = scrubEl.closest('.kotha-audio-player');
+        const audio = wrapper?.querySelector('audio');
+        if (!wrapper || !audio) return;
+
+        const applyAtClientX = (clientX, commitTime) => {
+            const rect = scrubEl.getBoundingClientRect();
+            if (!rect.width) return 0;
+            const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+            const dur = getAudioDuration(audio);
+            const previewTime = dur > 0 ? ratio * dur : 0;
+            if (commitTime && dur > 0) {
+                audio.currentTime = previewTime;
+            }
+            const slider = wrapper.querySelector('.audio-slider');
+            if (slider) slider.value = String(Math.round(ratio * 1000));
+            syncAudioVisuals(wrapper, ratio, previewTime, dur);
+            return ratio;
+        };
+
+        wrapper.dataset.scrubbing = '1';
+        scrubEl.classList.add('is-scrubbing');
+        try { scrubEl.setPointerCapture?.(downEvt.pointerId); } catch {}
+        applyAtClientX(downEvt.clientX, false);
+
+        const onMove = (ev) => {
+            ev.stopPropagation();
+            applyAtClientX(ev.clientX, false);
+        };
+        const finish = (ev) => {
+            scrubEl.removeEventListener('pointermove', onMove);
+            scrubEl.removeEventListener('pointerup', finish);
+            scrubEl.removeEventListener('pointercancel', finish);
+            wrapper.dataset.scrubbing = '0';
+            scrubEl.classList.remove('is-scrubbing');
+            applyAtClientX(ev.clientX ?? downEvt.clientX, true);
+        };
+        scrubEl.addEventListener('pointermove', onMove);
+        scrubEl.addEventListener('pointerup', finish);
+        scrubEl.addEventListener('pointercancel', finish);
+    };
+
+    window.kothaAudioError = function (audio) {
+        const wrapper = audio?.closest('.kotha-audio-player');
+        const lbl = wrapper?.querySelector('.kotha-audio-label');
+        if (lbl) lbl.textContent = 'Use ⬇ to open';
+    };
+
+    window.kothaAudioEnded = function (audio) {
+        const wrapper = audio?.closest('.kotha-audio-player');
+        if (!wrapper) return;
+        wrapper.dataset.playing = 'false';
+        wrapper.querySelector('.play-icon')?.classList.remove('hidden');
+        wrapper.querySelector('.pause-icon')?.classList.add('hidden');
+        const pb = wrapper.querySelector('.kotha-audio-play');
+        if (pb) {
+            pb.setAttribute('aria-pressed', 'false');
+            pb.setAttribute('aria-label', 'Play audio');
+        }
+        const dur = getAudioDuration(audio);
+        syncAudioVisuals(wrapper, 0, 0, dur);
+    };
+
     function kothaLinkify(text) {
         if (!text) return '';
         const clean = stripHtmlTags(text);
@@ -742,7 +1041,9 @@ document.addEventListener('DOMContentLoaded', () => {
             } else if (t === 'video') {
                 return `<div class="my-1 border border-black/10 dark:border-white/10 rounded-xl overflow-hidden w-[240px] max-w-full"><video controls class="w-full h-auto max-h-[300px]"><source src="${fileUrl}"></video><a href="${fileUrl}" target="_blank" download class="kotha-media-dl block text-[10px] text-center bg-black/5 dark:bg-white/5 py-1 font-bold hover:underline">Download</a></div>`;
             } else if (t === 'audio') {
-                return `<div class="my-1"><audio controls preload="metadata" class="h-10 w-64 max-w-full rounded-xl"><source src="${fileUrl}"></audio></div>`;
+                const cleanAudioName = filename.trim();
+                const isVoice = cleanAudioName.toUpperCase().includes('PTT-') || cleanAudioName.toUpperCase().includes('AUD-');
+                return `<div class="my-1">${renderAudioPlayer({ src: fileUrl, seed: cleanAudioName, isVoiceNote: isVoice, label: isVoice ? 'Voice note' : cleanAudioName })}</div>`;
             } else {
                 return `<div class="flex items-center gap-2 p-2 bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-lg my-1 max-w-xs"><div class="text-xs font-bold w-8 h-8 flex items-center justify-center bg-white dark:bg-gray-800 rounded">DOC</div><a href="${fileUrl}" target="_blank" download class="kotha-media-dl text-[11px] font-bold hover:underline truncate w-full">${filename}</a></div>`;
             }
@@ -814,23 +1115,18 @@ document.addEventListener('DOMContentLoaded', () => {
             } else if (msg.type === 'audio') {
                 const aext = (msg.attachment.split('.').pop() || '').toLowerCase();
                 const isVoiceNote = msg.attachment.toUpperCase().includes('PTT-') || msg.attachment.toUpperCase().includes('AUD-');
-                const amime = aext === 'opus' ? 'audio/ogg; codecs=opus'
-                    : (aext === 'm4a' || aext === 'aac') ? 'audio/mp4'
-                    : aext === 'ogg' ? 'audio/ogg'
-                    : aext === 'wav' ? 'audio/wav'
-                    : 'audio/mpeg';
+                const amime = getAudioMime(msg.attachment);
 
                 mediaHtml = `
-                    <div class="mb-1 p-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 max-w-full">
-                        <div class="flex items-center gap-2 mb-1.5 text-[11px] font-semibold opacity-75">
-                            <span>${isVoiceNote ? '🎙️ Voice Note' : '🎵 Audio'}</span>
-                            <span class="truncate max-w-[140px] opacity-60">(${escapeHTML(msg.attachment)})</span>
-                        </div>
-                        <audio controls preload="metadata" class="h-9 w-64 max-w-full rounded-lg shadow-sm">
-                            <source src="${fileUrl}" type="${amime}">
-                            <source src="${fileUrl}">
-                        </audio>
-                        <a href="${fileUrl}" target="_blank" download class="kotha-media-dl block text-[10px] font-medium hover:underline mt-1">⬇ Download audio</a>
+                    <div class="mb-1 max-w-full">
+                        ${renderAudioPlayer({
+                            src: fileUrl,
+                            mime: amime,
+                            seed: msg.attachment,
+                            isVoiceNote,
+                            label: isVoiceNote ? 'Voice note' : msg.attachment.split('/').pop(),
+                            showDownload: true
+                        })}
                     </div>
                 `;
             } else {
