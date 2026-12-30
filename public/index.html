@@ -49,11 +49,11 @@
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
 
     <script>
-        // Prevent Flash of Incorrect Theme (FOIT) - honor saved preference, default dark
+        // The homepage starts light and remembers an explicit choice independently of the chat viewer.
         (function () {
             var saved = null;
-            try { saved = localStorage.getItem('kotha_theme'); } catch (_) {}
-            if (saved !== 'light') {
+            try { saved = localStorage.getItem('kotha_home_theme'); } catch (_) {}
+            if (saved === 'dark') {
                 document.documentElement.classList.add('dark');
                 document.documentElement.classList.remove('light');
             } else {
@@ -62,7 +62,7 @@
             }
         })();
     </script>
-    <meta name="theme-color" content="#111214">
+    <meta name="theme-color" content="#ffffff">
     <!-- Performance: non-blocking font load to maximize LCP/FCP speed -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3532,7 +3532,7 @@
     </style>
     <script src="/js/analytics.js" defer></script>
 
-    <link rel="stylesheet" href="/css/kotha.css?v=22">
+    <link rel="stylesheet" href="/css/kotha.css?v=23">
     <style>
         /* Landing typography. Keep the app previews in their original UI font. */
         :root { --type-display: 'Fraunces', Georgia, 'Times New Roman', serif; }
@@ -3592,16 +3592,16 @@
             .hero.sec .hero-cta-group .btn { flex-basis: 100%; }
         }
     </style>
-<link rel="stylesheet" href="/css/access.css?v=5">
-    <script src="/js/access.js?v=1" defer></script>
+<link rel="stylesheet" href="/css/access.css?v=6">
+    <script src="/js/access.js?v=4" defer></script>
 <link rel="stylesheet" href="/css/wrapped-cards.css?v=2">
     <script defer src="/js/wrapped-cards.js?v=2"></script>
     <link rel="stylesheet" href="/css/chat-journey.css?v=4">
     <script defer src="/js/chat-journey.js?v=1"></script>
 </head>
 
-<body>
-    <div class="ambient-bg" aria-hidden="true"></div>
+<body class="home-page">
+    
     <div class="scroll-progress-bar" id="scroll-progress" aria-hidden="true"></div>
     <!-- ═══════════ NAV ═══════════ -->
     <nav id="nav">
@@ -3609,7 +3609,7 @@
             <div class="nav-left">
                 <a href="/" class="brand" aria-label="Kotha home">
                     <img src="/img/logo.svg" alt="" width="40" height="32">
-                    <span>Kotha</span>
+                    <span>OnlineKotha</span>
                 </a>
             </div>
 
@@ -3647,7 +3647,7 @@
                         <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
                     </svg>
                 </button>
-                <a href="/login?next=%2Fapp" id="nav-login" class="btn-link" style="display:none;">Log in</a>
+                <a href="/login?next=%2Fapp" id="nav-login" class="btn-link" style="display:none;">Sign in</a>
                 <div id="nav-user-profile" class="hidden" style="display: none; align-items: center; gap: 8px;">
                     <a href="/app" id="nav-avatar-container" title="Open App"
                         style="width: 32px; height: 32px; border-radius: 50%; background: var(--msg-ai-bg); border: 1px solid rgba(120,120,120,0.2); display: flex; align-items: center; justify-content: center; overflow: hidden; text-decoration: none; cursor: pointer;">
@@ -3663,19 +3663,19 @@
                     <div style="display: flex; flex-direction: column; line-height: 1.2;">
                         <a href="/app" id="nav-user-name"
                             style="font-size: 13px; font-weight: 600; color: var(--text-primary); text-decoration: none; max-width: 100px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></a>
-                        <a href="#" id="nav-logout-btn"
-                            style="font-size: 11px; color: var(--text-secondary); text-decoration: none;">Logout</a>
+                        <a href="#" id="nav-logout-btn" aria-label="Sign out"
+                            style="font-size: 11px; color: var(--text-secondary); text-decoration: none;">Sign out</a>
                     </div>
                 </div>
                 <a href="/app?action=import" id="nav-cta" data-journey-link data-import-source="nav" class="btn cta-primary"
                     style="min-height:36px;padding:0 16px;border-radius:8px;font-size:13.5px;">
-                    <span>Import</span>
+                    <span>Import</span> 
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
                         stroke-linecap="round">
                         <path d="M5 12h14M13 5l7 7-7 7" />
                     </svg>
                 </a>
-                <button id="mobile-menu-btn" class="icon-btn mobile-only-btn" aria-label="Toggle navigation menu" style="display:none;" onclick="toggleMobileNav()">
+                <button id="mobile-menu-btn" aria-controls="mobile-nav-drawer" aria-expanded="false" class="icon-btn mobile-only-btn" aria-label="Toggle navigation menu" style="display:none;" onclick="toggleMobileNav()">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <line x1="3" y1="12" x2="21" y2="12"></line>
                         <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -3692,7 +3692,7 @@
         <a href="/#trust" class="mobile-nav-link" onclick="closeMobileNav()">Privacy</a>
         <a href="/pricing" class="mobile-nav-link">Pricing</a>
         <a href="/blog" class="mobile-nav-link">Guides</a>
-        <a href="/login?next=%2Fapp#signup" class="mobile-nav-link">Sign up / log in</a>
+        <a href="/login?next=%2Fapp" id="mobile-signin" data-journey-link class="mobile-nav-link">Sign in or create account</a>
         <div style="padding-top: 12px; margin-top: 8px; border-top: 1px solid var(--border); display: flex; gap: 10px;">
             <a href="/app?action=import" data-journey-link class="btn cta-primary" style="width: 100%; min-height: 44px; text-decoration: none;">
                 <span>Import my chat</span>
@@ -3703,105 +3703,177 @@
     <script>
         // nav-login uses inline-flex when shown; reveal it once styles are ready
         document.getElementById('nav-login').style.display = 'inline-flex';
+        document.addEventListener('keydown',e=>{
+            if (e.key==='Escape' && !document.getElementById('mobile-nav-drawer').classList.contains('hidden')) {
+                window.closeMobileNav();
+                document.getElementById('mobile-menu-btn').focus();
+            }
+        });
+        document.addEventListener('click',e=>{
+            if (!e.target.closest('#mobile-menu-btn') && (!e.target.closest('#mobile-nav-drawer') || e.target.closest('a'))) window.closeMobileNav();
+        });
         window.toggleMobileNav = function() {
             const drawer = document.getElementById('mobile-nav-drawer');
-            if (drawer) drawer.classList.toggle('hidden');
+            if (drawer) document.getElementById('mobile-menu-btn').setAttribute('aria-expanded',String(!drawer.classList.toggle('hidden')));
         };
         window.closeMobileNav = function() {
             const drawer = document.getElementById('mobile-nav-drawer');
             if (drawer) drawer.classList.add('hidden');
+            document.getElementById('mobile-menu-btn').setAttribute('aria-expanded','false');
         };
     </script>
     <!-- ═══════════ HERO ═══════════ -->
-    <section class="hero sec">
-        <div class="wrap">
-            <div class="import-first">
-                <div class="import-first-copy">
-                    <div class="letter-label">Your WhatsApp memories</div>
-                    <h1 class="letter-title">Remember your<br><em>first hello?</em></h1>
-                    <p class="letter-copy">Import a WhatsApp chat to find the message that started it all. Revisit your inside jokes, make a free Chat Wrapped, or imagine a new reply with AI.</p>
-                    <div class="hero-cta-group">
-                        <div id="memory-pick" role="group" aria-label="Where would you like to start?" hidden>
-                            <button type="button" data-moment="first">First day</button>
-                            <button type="button" data-moment="busy">Busiest day</button>
-                            <button type="button" data-moment="wrapped">Wrapped</button>
-                        </div>
-                        <a href="/app?action=import" id="hero-cta" data-journey-link data-import-source="hero" class="btn cta-primary hero-btn-main">Import my WhatsApp chat →</a>
-                        <a href="/app?action=demo" id="first-demo" data-journey-link class="btn hero-btn-secondary">Try a sample chat</a>
-                    </div>
-                    <p class="import-first-note">Start with one free chat · No signup or card · TXT or ZIP</p>
-                    <div class="import-mini-links">
-                        <a href="#how">How to export a chat</a>
-                        <a href="#trust">Privacy &amp; storage</a>
-                        <a href="/whatsapp-wrapped#pick-export" id="guess-own">Free Chat Wrapped</a>
-                    </div>
-                    <div class="import-pro-teaser">
-                        <strong>Keep more of the moments that matter.</strong>
-                        <p>Enjoy unlimited imports and AI conversations on Pro. <a href="#pricing" data-pro-link data-import-pro>Compare plans · $6/mo or $49 once →</a></p>
-                    </div>
+    <section class="home-intro" id="demo" aria-labelledby="home-title">
+        <div class="home-split">
+            <div class="home-copy">
+                <span class="home-kicker">WhatsApp chat viewer</span>
+                <h1 id="home-title">Find the messages <span>that matter.</span></h1>
+                <p>Import a WhatsApp chat to search old messages, jump to a date, or turn your conversation into a free Chat Wrapped.</p>
+                <div class="home-actions">
+                    <a id="hero-cta" href="/app?action=import" data-journey-link data-import-source="hero">Import WhatsApp chat <span aria-hidden="true">→</span></a>
+                    <a id="first-demo" href="/app?action=demo" data-journey-link>Try sample chat</a>
                 </div>
-                <figure class="memory-hero-visual">
-                    <picture>
-                        <source media="(max-width: 620px)" srcset="/img/letter-cats-small.webp" type="image/webp">
-                        <img class="memory-hero-photo" src="/img/letter-cats.webp" width="1200" height="900" alt="Two kittens sharing a heart-shaped letter in a glowing envelope." fetchpriority="high" decoding="async">
-                    </picture>
-                    <i aria-hidden="true" class="glint" style="--x:17%;--y:33%;--delay:.2s"></i>
-                    <i aria-hidden="true" class="glint" style="--x:73%;--y:16%;--delay:.6s"></i>
-                    <i aria-hidden="true" class="glint" style="--x:85%;--y:58%;--delay:.9s"></i>
-                    <script>(() => {
-    const root = document.querySelector('.import-first');
-    const stories = [
-                    ['Remember your','first hello?', 'Import your favourite WhatsApp chat and read the first day together. Or pick another memory to explore.'],
-        ['Miles apart.', 'Still close.', 'Open the first day of your WhatsApp chat. Was it a goodnight message or a plan to meet again?'],
-        ['One chat.', 'A whole year.', 'Import your WhatsApp chat and open Chat Wrapped. Find your busiest hours, favourite emojis and the words you kept coming back to.'],
-        ['Still laughing', 'about that?', 'Was the inside joke there from day one? Import your WhatsApp chat to find out.'],
-        ['One more', 'goodnight.', 'Import a WhatsApp chat. Revisit your first day, or choose the day you shared the most messages.'],
-        ['Who texted', 'first?', 'Import a WhatsApp chat, jump to the earliest message in your export and see where the conversation began.']
-    ];
-    let visit = 0;
-    try {
-        const key = 'kotha_hero_visits_v1';
-        const saved = Number(localStorage.getItem(key));
-        if (Number.isSafeInteger(saved) && saved >= 0) visit = saved % (stories.length * 3);
-        localStorage.setItem(key, String(visit + 1));
-    } catch (_) {}
-    const index = Math.floor(visit / 3);
-    if (!stories[index]) return;
-    const [line, accent, copy] = stories[index];
-    const title = root.querySelector('h1');
-    title.firstChild.textContent = line + ' ';
-    title.querySelector('em').textContent = accent;
-    const intro = root.querySelector('.letter-copy');
-                    const picker = root.querySelector('#memory-pick');
-                    const primary = root.querySelector('#hero-cta');
-                    const demo = root.querySelector('#first-demo');
-                    const options = {
-                        first: ['How did it', 'all begin?', 'Import your favourite WhatsApp chat to read the first day in your export, from the opening line to the last reply.', 'Try a sample chat'],
-                        busy: ['The day you', 'couldn’t stop.', 'Which day had the most messages? Import a WhatsApp chat to go straight to that conversation and find out why.', 'Try the busiest day'],
-                        wrapped: ['One chat.', 'Seven stories.', 'Import a WhatsApp chat to turn your favourite words, emojis and late nights into free Wrapped cards.', 'Preview Chat Wrapped']
-                    };
-                    const buttons = [...picker.querySelectorAll('button')];
-                    function choose(key, automatic = false) {
-                        const [top, highlight, body, label] = options[key];
-                        picker.style.setProperty('--pick', buttons.findIndex(b=>b.dataset.moment===key));
-                        buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.moment===key)));
-                        title.firstChild.textContent = (automatic ? line : top) + ' ';
-                        title.querySelector('em').textContent = automatic ? accent : highlight;
-                        intro.textContent = automatic ? copy : body;
-                        primary.href = '/app?action=import&moment=' + key;
-                        demo.href = '/app?action=demo&moment=' + key;
-                        demo.textContent = label;
-                        if (!automatic) {
-                            window.trackKothaEvent?.('moment_pick',{moment:key});
-                            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                                for (const el of [title, intro]) el.animate?.([{opacity:.45,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
-                            }
-                        }
-                    }
-                    picker.hidden = false;
-                    choose(index === 2 ? 'wrapped' : 'first', true);
-                    intro.setAttribute('aria-live','polite');
-                    let start, suppressTap = false;
+                <p class="home-note">One free import · No sign-up · TXT or ZIP</p>
+                <div class="home-help"><a href="#how">How to export</a><a href="#trust">Where files go</a></div>
+            </div>
+            <div class="home-demo notranslate" translate="no" id="demo-story-mockup" aria-label="Explore a fictional conversation" role="region">
+                <div class="preview-head"><span class="preview-avatar" aria-hidden="true">S</span><div><strong>Sarah &amp; Alex</strong><small id="preview-count">Sample chat</small></div>
+                <button type="button" id="preview-search" hidden aria-label="Search sample chat" aria-controls="preview-query" aria-expanded="false">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></div>
+                <div id="memory-pick" role="group" aria-label="Explore the sample chat" hidden>
+                    <button type="button" data-moment="first">First day</button>
+                    <button type="button" data-moment="busy">Busiest day</button>
+                    <button type="button" data-moment="wrapped">Wrapped</button>
+                </div>
+                <div id="preview-query" hidden><input type="search" aria-label="Search sample messages" placeholder="Try concert or coffee" maxlength="80" autocomplete="off"><button type="button">Done</button></div>
+                <div class="preview-body" tabindex="0" role="region" aria-label="Sample messages">
+                    <p class="preview-day">12 March 2024</p>
+                    <p class="p-bubble">Hey Alex! Are you going to the concert this weekend? 🎶</p>
+                    <p class="p-bubble mine">Hey! Yes absolutely! Got tickets yesterday. You guys coming?</p>
+                </div>
+                <a class="preview-go" href="/app?action=demo" data-journey-link>Open sample in Kotha <span aria-hidden="true">↗</span></a>
+            </div>
+        </div>
+    </section>
+    <script src="/js/sample-chat-data.js?v=5" defer data-preview-only></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const root = document.querySelector('.home-demo');
+        const variant = 'search_preview_v5';
+        window.trackKothaEvent?.('moment_shown',{variant});
+        document.querySelectorAll('[data-import-source]').forEach(link => link.addEventListener('click', () => link.dataset.importSource && window.trackKothaEvent?.('hero_import', {variant,source:link.dataset.importSource})));
+        const primary = document.getElementById('hero-cta');
+        const demo = document.getElementById('first-demo');
+        const go = root.querySelector('.preview-go');
+        for (const a of [demo,go]) a.addEventListener('click',()=>window.trackKothaEvent?.('hero_demo',{variant}));
+        const sample = window.__SAMPLE_CHAT_DATA__;
+        if (!sample?.messages?.length) return;
+        const picker = root.querySelector('#memory-pick');
+        const buttons = [...picker.querySelectorAll('button')];
+        const body = root.querySelector('.preview-body');
+        const count = root.querySelector('#preview-count');
+        const search = root.querySelector('#preview-search');
+        const query = root.querySelector('#preview-query');
+        const field = query.querySelector('input');
+        const days = new Map();
+        for (const m of sample.messages) {
+            if (!days.has(m.date)) days.set(m.date,[]);
+            days.get(m.date).push(m);
+        }
+        const dates = [...days.keys()].sort();
+        const busy = dates.reduce((a,b)=>days.get(a).length>=days.get(b).length ? a : b);
+        const formatDay = d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+        function line(tag,style,content,parent=body) {
+            const el = document.createElement(tag);
+            el.className = style;
+            el.textContent = content;
+            parent.append(el);
+            return el;
+        }
+        function messages(rows) {
+            body.replaceChildren();
+            let date;
+            for (const m of rows) {
+                if (date !== m.date) line('p','preview-day',formatDay(date=m.date));
+                const bubble = line('p', m.sender===sample.myName ? 'p-bubble mine':'p-bubble',m.text);
+                line('small','p-time',m.sender+' · '+m.time,bubble);
+            }
+            if (!rows.length) line('p','preview-day','No matches. Try “concert” or “coffee”.');
+            body.scrollTop = 0;
+        }
+        let selected;
+        function choose(key, automatic=false) {
+            selected = key;
+            picker.style.setProperty('--pick', buttons.findIndex(b=>b.dataset.moment===key));
+            buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.moment===key)));
+            const rows = days.get(key==='first'?dates[0]:busy);
+            count.textContent = 'Sample chat · '+(key==='wrapped'?sample.messages.length:rows.length)+' messages';
+            if (key==='wrapped') {
+                body.replaceChildren();
+                const card = line('div','preview-recap','');
+                line('small','','CHAT WRAPPED',card);
+                line('strong','',String(sample.messages.length),card);
+                line('p','','messages across '+days.size+' days',card);
+                const bars = line('div','preview-bars','',card);
+                bars.setAttribute('aria-hidden','true');
+                dates.forEach(date=>{
+                    const bar=line('i',date===busy?'peak':'','',bars);
+                    bar.style.height = 100*days.get(date).length/days.get(busy).length+'%';
+                });
+                line('p','','Busiest day · '+formatDay(busy),card);
+                body.scrollTop=0;
+            } else messages(rows);
+            demo.href = go.href = '/app?action=demo&moment='+key;
+            go.firstChild.textContent=key==='wrapped'?'Open all seven cards ':'Open sample in Kotha ';
+            primary.href='/app?action=import&moment='+key;
+            if (!automatic) window.trackKothaEvent?.('moment_opened',{variant,source:key});
+        }
+        function searching(open) {
+            query.hidden=!open;
+            picker.hidden=open;
+            search.setAttribute('aria-expanded', String(open));
+            field.value='';
+            if (open) {
+                messages(sample.messages);
+                count.textContent='Sample chat · '+sample.messages.length+' messages';
+                field.focus({preventScroll:true});
+                window.trackKothaEvent?.('moment_opened',{variant,source:'search'});
+            } else {
+                choose(selected,true);
+                search.focus({preventScroll:true});
+            }
+        }
+        search.hidden=false;
+        search.onclick=()=>searching(query.hidden);
+        query.querySelector('button').onclick=()=>searching(false);
+        field.onkeydown=e=>{if(e.key==='Escape'){ e.preventDefault(); searching(false); }};
+        field.oninput=()=>{
+            const term=field.value.toLowerCase().trim();
+            const rows=sample.messages.filter(m=>m.text.toLowerCase().includes(term));
+            count.textContent='Sample chat · '+rows.length+(rows.length===1?' match':' matches');
+            messages(rows);
+        };
+        let visit=0;
+        try {
+            const key='kotha_hero_visits_v1';
+            visit=Math.max(0,Number(localStorage.getItem(key))||0)%18;
+            localStorage.setItem(key,String(visit+1));
+        } catch {}
+        const slides=[
+            ['Find the messages','that matter.','first'],
+            ['Read your first','hello again.','first'],
+            ['One chat.','Seven stories.','wrapped'],
+            ['Revisit your','busiest day.','busy'],
+            ['Find that one','inside joke.','first'],
+            ['Who texted','first?','first']
+        ];
+        const [top,accent,initial]=slides[Math.floor(visit/3)]||slides[0];
+        const title=document.getElementById('home-title');
+        title.firstChild.textContent=top+' ';
+        title.querySelector('span').textContent=accent;
+        picker.hidden=false;
+        choose(initial,true);
+let start, suppressTap = false;
                     picker.addEventListener('pointerdown', e=>{
                         suppressTap = false;
                         start = e.pointerType === 'touch' && e.isPrimary ? [e.clientX,e.clientY] : null;
@@ -3821,203 +3893,23 @@
                         if (!suppressTap || !e.detail) choose(b.dataset.moment);
                         suppressTap = false;
                     }));
-    if (index % 2) {
-        const picture = root.querySelector('picture');
-        const img = picture.querySelector('img');
-        picture.querySelector('source').srcset = '/img/thread-cats.webp';
-        img.src = '/img/thread-cats.webp';
-        img.alt = 'Two kittens talking through a paper cup phone under the moon.';
-    }
-})();</script>
-                </figure>
-            </div>
-            <div class="discovery-band">
-                <div class="discovery-intro">
-                    <h2>Look closer at<br><em>your story.</em></h2>
-                    <p>Every conversation has its own rhythm. Try the sample to see how Kotha turns a chat into memories, insights and new possibilities.</p>
-                    <a href="/app?action=import" data-journey-link data-import-source="discovery" class="discovery-cta">Explore my own chat →</a>
-                    <figure class="discovery-result-visual"><img src="/img/thread-cats.webp" width="800" height="600" loading="lazy" decoding="async" alt="Two kittens connected by a paper cup phone across the night sky"></figure><script>if (document.querySelector('.memory-hero-photo').getAttribute('src') === '/img/thread-cats.webp') {const art=document.querySelector('.discovery-result-visual img');art.src='/img/letter-cats-small.webp';art.alt='Two kittens reading a letter together.'}</script>
-                </div>
-                <div class="import-story" aria-label="Interactive example of the import experience">
-                    <div class="import-story-heading">
-                        <div><strong>What could your chat reveal?</strong><small>Interactive preview · fictional sample</small></div>
-                        <div class="import-story-mark" aria-hidden="true"><img src="/img/logo.svg" alt="" width="30" height="30"></div>
-                    </div>
-                    <div class="import-story-steps" role="group" aria-label="Preview steps">
-                        <button type="button" data-import-step="export" aria-pressed="false"><span>1</span> Export</button>
-                        <button type="button" data-import-step="import" aria-pressed="false"><span>2</span> Import</button>
-                        <button type="button" data-import-step="explore" aria-pressed="true"><span>3</span> Explore</button>
-                    </div>
-                    <div class="import-story-stage" aria-live="polite">
-                        <div data-import-pane="export" hidden>
-                            <div class="import-demo-file"><span class="import-demo-icon">TXT</span><div><strong>WhatsApp export</strong><small>Messages or messages with media</small></div></div>
-                            <p>Open a WhatsApp chat. Use Export chat in the chat menu or contact info. Save the TXT or ZIP to your phone.</p>
-                            <button type="button" class="import-demo-next" data-import-step="import">Next: import your file →</button>
-                        </div>
-                        <div data-import-pane="import" hidden>
-                            <div class="import-demo-file"><span class="import-demo-icon">ZIP</span><div><strong>Weekend memories.zip</strong><small>Sample file · not a real upload</small></div><span class="import-demo-check">Ready</span></div>
-                            <div class="import-demo-progress" aria-hidden="true"><i></i></div>
-                            <p>Choose the exported file. Kotha processes messages and supported media so you can search and explore the conversation.</p>
-                            <button type="button" class="import-demo-next" data-import-step="explore">See the result →</button>
-                        </div>
-                        <div data-import-pane="explore">
-                            <div class="import-demo-file"><span class="import-demo-icon">✦</span><div><strong>Weekend memories</strong><small>Example · imported conversation</small></div><span class="import-demo-check">Explore</span></div>
-                            <div class="outcome-panel" aria-live="polite">
-                                <div data-outcome-pane="search" hidden>
-                                    <div class="outcome-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg> road trip <span>1 example result</span></div>
-                                    <div class="outcome-message"><small>MAY 14, 2019 · SAMPLE MESSAGE</small><strong>Remember our first road trip?</strong></div>
-                                </div>
-                                <div data-outcome-pane="wrapped">
-                                    <div class="outcome-wrapped"><div><small>YOUR SAMPLE WRAPPED</small><strong>3,248</strong><span>messages exchanged</span></div><div class="outcome-time"><small>Most active hour</small><strong>11 PM</strong><div class="outcome-bars" aria-hidden="true"><i style="height:24%"></i><i style="height:36%"></i><i style="height:52%"></i><i style="height:80%"></i><i style="height:100%"></i><i style="height:46%"></i></div></div></div>
-                                </div>
-                                <div data-outcome-pane="ai" hidden>
-                                    <div class="import-demo-chat">
-                                        <p>Imagine another road trip?</p>
-                                        <p><small>Fictional AI reply</small>okay but this time you bring the playlist 😄</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="import-outcomes" role="group" aria-label="Choose the sample discovery">
-                                <button type="button" class="sample-stat" data-outcome="search" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><strong>Find a memory</strong><small>Search messages</small></button>
-                                <button type="button" class="sample-stat sample-wrapped" data-outcome="wrapped" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9m8 11V4m8 16V12"/></svg><strong>Chat Wrapped</strong><small>Discover patterns</small></button>
-                                <button type="button" class="sample-stat sample-ai" data-outcome="ai" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9Z"/></svg><strong>Imagine it</strong><small>AI simulation</small></button>
-                            </div>
-                        </div>
-                    </div>
-                    <a href="/app?action=import" data-journey-link data-import-source="visual_demo" class="import-story-action">Reveal my own chat’s story <span aria-hidden="true">→</span></a>
-                </div>
-            </div>
-            <script>
-                (() => {
-                    const variant = 'memory_hero_v4';
-                    document.addEventListener('DOMContentLoaded', () => window.trackKothaEvent?.('moment_shown', { variant }), {once:true});
-                    document.querySelectorAll('[data-import-source]').forEach(link => link.addEventListener('click', () => window.trackKothaEvent?.('hero_import', { variant, source: link.dataset.importSource })));
-                    document.getElementById('first-demo').addEventListener('click', () => window.trackKothaEvent?.('hero_demo', { variant }));
-                    document.getElementById('guess-own').addEventListener('click', () => {
-                        window.trackKothaEvent?.('moment_opened', { variant });
-                        window.trackKothaEvent?.('wrapped_challenge_click', { variant });
-                    });
-                    const story = document.querySelector('.import-story');
-                    story.querySelectorAll('[data-outcome]').forEach(btn => btn.addEventListener('click', () => {
-                        const outcome = btn.dataset.outcome;
-                        story.querySelectorAll('[data-outcome-pane]').forEach(pane => pane.hidden = pane.dataset.outcomePane !== outcome);
-                        story.querySelectorAll('[data-outcome]').forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.outcome === outcome)));
-                    }));
-                    story.querySelectorAll('[data-import-step]').forEach(btn => btn.addEventListener('click', () => {
-                        const step = btn.dataset.importStep;
-                        story.querySelectorAll('[data-import-pane]').forEach(pane => pane.hidden = pane.dataset.importPane !== step);
-                        story.querySelectorAll('.import-story-steps button').forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.importStep === step)));
-                    }));
-                })();
-            </script>
-            <!-- Real Desktop + Mobile App Showcase & Interactive Wrapped Toggle (Rising below Hero Scene) -->
-            <div class="mockup-wrapper" id="demo-story-mockup" style="margin-top:28px;">
-                <div class="hero-stage-tabs" role="tablist" aria-label="Product preview mode">
-                    <button type="button" class="hero-stage-tab active" role="tab" aria-selected="true" data-stage="app" onclick="switchHeroShowcase('app')">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                        <span>Inside the app</span>
-                    </button>
-                    <button type="button" class="hero-stage-tab" role="tab" aria-selected="false" data-stage="wrapped" onclick="switchHeroShowcase('wrapped')">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-                        <span>Free Chat Wrapped</span>
-                    </button>
-                </div>
-
-                <!-- Mode 1: Real Desktop + Mobile Interactive Feature Cinema inside Apple Liquid Glass Frames -->
-                <div class="hero-stage-pane active" id="hero-stage-app">
-                    <div class="hero-device-stage">
-                        <a href="/app?action=demo" class="hero-desktop-shell" title="Open live interactive Sarah &amp; Alex sample chat">
-                            <div class="hero-desktop-img-wrap" id="hero-desktop-wrap">
-                                <picture class="hero-shot-light" id="hero-overview-desk-light">
-                                    <source srcset="/img/hero-app-desktop-light.webp?v=2" type="image/webp">
-                                    <img src="/img/hero-app-desktop-light.png?v=2" alt="OnlineKotha Desktop Web App showing WhatsApp chat history, context highlight suggestions, and AI reply bar" width="832" height="568" loading="lazy" decoding="async">
-                                </picture>
-                                <picture class="hero-shot-dark" id="hero-overview-desk-dark">
-                                    <source srcset="/img/hero-app-desktop-dark.webp?v=2" type="image/webp">
-                                    <img src="/img/hero-app-desktop-dark.png?v=2" alt="OnlineKotha Desktop Web App Dark Mode showing WhatsApp chat memory and AI suggestions" width="832" height="568" loading="lazy" decoding="async">
-                                </picture>
-                                <img id="hero-lens-desktop-img" class="hero-shot-swap hidden" alt="OnlineKotha Desktop feature screenshot" width="832" height="568" loading="lazy" decoding="async">
-                            </div>
-                        </a>
-
-                        <a href="/app?action=demo" class="hero-mobile-shell" title="Open mobile web experience">
-                            <div class="hero-mobile-img-wrap" id="hero-mobile-wrap">
-                                <picture class="hero-shot-light" id="hero-overview-mob-light">
-                                    <source srcset="/img/hero-app-mobile-light.webp?v=2" type="image/webp">
-                                    <img src="/img/hero-app-mobile-light.png?v=2" alt="OnlineKotha Mobile App view showing WhatsApp bubbles, highlight suggestions, and Wrapped dock" width="473" height="1024" loading="lazy" decoding="async">
-                                </picture>
-                                <picture class="hero-shot-dark" id="hero-overview-mob-dark">
-                                    <source srcset="/img/hero-app-mobile-dark.webp?v=2" type="image/webp">
-                                    <img src="/img/hero-app-mobile-dark.png?v=2" alt="OnlineKotha Mobile App Dark Mode showing WhatsApp bubbles and AI input" width="473" height="1024" loading="lazy" decoding="async">
-                                </picture>
-                                <img id="hero-lens-mobile-img" class="hero-shot-swap hidden" alt="OnlineKotha Mobile feature screenshot" width="473" height="1024" loading="lazy" decoding="async">
-                            </div>
-                        </a>
-                    </div>
-
-                    <!-- Live Active Feature Callout HUD -->
-                    <div class="hero-lens-hud" aria-live="polite">
-                        <div>
-                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-                                <span class="hero-lens-badge" id="hero-lens-badge">Feature 1 of 6 &bull; Vault &amp; Pills</span>
-                                <strong id="hero-lens-title" style="font-size:14px; color:var(--text-primary);">Real WhatsApp Bubbles + Context Suggestions</strong>
-                            </div>
-                            <p id="hero-lens-desc" style="font-size:12.5px; color:var(--text-secondary); margin:0; line-height:1.45;">Reads smart starter prompts directly from your chat — tap a memory pill or ask in Hinglish, Hindi, or English.</p>
-                        </div>
-                        <a href="/app?action=demo" id="hero-lens-cta" class="btn cta-primary" style="min-height:36px; padding:0 16px; border-radius:8px; font-size:13px; white-space:nowrap; flex-shrink:0;">
-                            Open live demo &rarr;
-                        </a>
-                    </div>
-
-                    <!-- 6-Screenshot Clickable Multi-Feature Filmstrip -->
-                    <div class="hero-filmstrip" role="tablist" aria-label="Explore OnlineKotha screenshots">
-                        <button type="button" class="hero-thumb-card active" data-lens="overview" onclick="selectHeroFeatureLens('overview', true)">
-                            <div class="hero-thumb-img-box">
-                                <img src="/img/hero-app-desktop-light.webp?v=2" alt="OnlineKotha App Overview" width="832" height="568" loading="lazy" decoding="async">
-                            </div>
-                            <span class="hero-thumb-title">App Overview</span>
-                            <span class="hero-thumb-sub">Desktop + Mobile</span>
-                        </button>
-                        <button type="button" class="hero-thumb-card" data-lens="ai" onclick="selectHeroFeatureLens('ai', true)">
-                            <div class="hero-thumb-img-box">
-                                <img src="/img/feature-ai-reply.webp" alt="Hinglish AI Memory Reply preview" width="832" height="568" loading="lazy" decoding="async">
-                            </div>
-                            <span class="hero-thumb-title">AI Chat Reply</span>
-                            <span class="hero-thumb-sub">Exact tone &amp; chai jokes</span>
-                        </button>
-                        <button type="button" class="hero-thumb-card" data-lens="search" onclick="selectHeroFeatureLens('search', true)">
-                            <div class="hero-thumb-img-box">
-                                <img src="/img/feature-search.webp" alt="Instant chat search and mobile links filter preview" width="832" height="568" loading="lazy">
-                            </div>
-                            <span class="hero-thumb-title">Search &amp; Links</span>
-                            <span class="hero-thumb-sub">Instant keyword &amp; date</span>
-                        </button>
-                        <button type="button" class="hero-thumb-card" data-lens="stats" onclick="selectHeroFeatureLens('stats', true)">
-                            <div class="hero-thumb-img-box">
-                                <img src="/img/feature-stats.webp" alt="Shareable Chat Stats Card preview" width="832" height="568" loading="lazy">
-                            </div>
-                            <span class="hero-thumb-title">Chat Stats</span>
-                            <span class="hero-thumb-sub">Night Owls &amp; emojis</span>
-                        </button>
-                        <button type="button" class="hero-thumb-card" data-lens="wrapped" onclick="selectHeroFeatureLens('wrapped', true)">
-                            <div class="hero-thumb-img-box">
-                                <img src="/img/feature-wrapped.webp" alt="Kotha Chat Wrapped Story Card preview" width="832" height="568" loading="lazy">
-                            </div>
-                            <span class="hero-thumb-title">Chat Wrapped</span>
-                            <span class="hero-thumb-sub">7 story cards &amp; PNG</span>
-                        </button>
-                        <button type="button" class="hero-thumb-card" data-lens="import" onclick="selectHeroFeatureLens('import', true)">
-                            <div class="hero-thumb-img-box">
-                                <img src="/img/feature-import.webp" alt="Import WhatsApp .zip or .txt modal preview" width="832" height="568" loading="lazy">
-                            </div>
-                            <span class="hero-thumb-title">30s Import</span>
-                            <span class="hero-thumb-sub">.zip, .txt or paste</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="hero-stage-pane" id="hero-stage-wrapped">
-                    <style>
+    
+    });
+    </script>
+    <section class="wrap home-guide" aria-labelledby="guide-title">
+    <div class="j-guide" id="how">
+            <h2 id="guide-title">How to import a WhatsApp chat</h2>
+            <ol id="use-cases">
+                <li><div class="guide-visual guide-export" aria-hidden="true"><span>WhatsApp</span><span>↓</span><span class="guide-file">TXT / ZIP</span></div><b>Export a chat</b>On Android, tap ⋮ → More → Export chat. On iPhone, tap the contact name → Export Chat.</li>
+                <li><img class="guide-visual" src="/img/feature-import.webp" width="832" height="568" loading="lazy" decoding="async" alt="Kotha import file picker"><b>Choose your file</b>Save a TXT for messages only, or a ZIP for photos and voice notes. Select it in Kotha.</li>
+                <li><img class="guide-visual" src="/img/feature-search.webp" width="832" height="568" loading="lazy" decoding="async" alt="Search an imported conversation in Kotha"><b>Explore your chat</b><a id="guess-own" href="/whatsapp-wrapped">Preview Wrapped</a> on your device or <a href="/app?action=import">import a chat</a> to search messages and try AI replies.</li>
+            </ol>
+            <a href="/blog/export-whatsapp-chat-android-iphone-2026">See the illustrated export guide ↗</a>
+        </div>
+            
+    </section>
+    <section class="wrap home-wrapped" id="hero-stage-wrapped">
+    <style>
                     .wk-ad{box-sizing:border-box;display:grid;width:100%;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;padding:clamp(28px,5vw,72px);border-radius:32px;background:radial-gradient(ellipse at 83% 42%,#57417c,transparent 50%),#252035;color:#f9f6ff;text-align:left;isolation:isolate}
                     .wk-ad h2{font:normal clamp(44px,5.3vw,76px)/1 Georgia,serif;letter-spacing:-.055em;color:inherit;margin:24px 0}
                     .wk-ad em,.wk-ad small{color:#d9c7ff}
@@ -4035,13 +3927,10 @@
                             <small>CHAT WRAPPED · FREE</small>
                             <h2>Your chat.<br><em>Seven stories.</em></h2>
                             <p>Who says hello first? What hour belongs to you two? Turn your WhatsApp chat into cards you can keep or share.</p>
-                            <a href="/whatsapp-wrapped" id="wk-create">Make my Wrapped →</a>
+                            <a href="/whatsapp-wrapped" id="wk-create"> Make my Wrapped →</a>
                             <p style="font-size:13px;margin:14px 0 0">No signup · Preview on your device</p>
                         </div>
                         <div class="wk-player" id="wk-demo" aria-label="Swipe through sample cards"></div>
-                    </div>
-                </div>
-            </div>
         </div>
     </section>
 
@@ -4106,17 +3995,8 @@
         </div>
     </section>
 
-    <section class="wrap" id="features" aria-labelledby="guide-title">
-        <div class="j-guide" id="how">
-            <h2 id="guide-title">From WhatsApp <em>to Kotha.</em></h2>
-            <ol id="use-cases">
-                <li><div class="guide-visual guide-export" aria-hidden="true"><span>WhatsApp</span><span>↓</span><span class="guide-file">TXT / ZIP</span></div><b>Export a chat</b>On Android, tap ⋮ → More → Export chat. On iPhone, tap the contact name → Export Chat.</li>
-                <li><img class="guide-visual" src="/img/feature-import.webp" width="832" height="568" loading="lazy" decoding="async" alt="Kotha import file picker"><b>Choose what to keep</b>Skip media for a smaller file. Include media to bring photos and voice notes into the full app.</li>
-                <li><img class="guide-visual" src="/img/feature-search.webp" width="832" height="568" loading="lazy" decoding="async" alt="Search an imported conversation in Kotha"><b>Pick your experience</b><a href="/whatsapp-wrapped">Preview Wrapped</a> on your device or <a href="/app?action=import">import a chat</a> for search and AI.</li>
-            </ol>
-            <a href="/blog/export-whatsapp-chat-android-iphone-2026">See the illustrated export guide ↗</a>
-        </div>
-            <div class="pg-wrap" id="live-playground">
+    <section class="wrap" id="features" aria-label="AI simulation">
+        <div class="pg-wrap" id="live-playground">
                 <div class="pg-header">
                     <div>
                         <h3 style="font:400 32px/1.2 Georgia,serif;color:var(--ink)">Try an AI reply</h3>
@@ -4300,8 +4180,8 @@
     <!-- ═══════════ FINAL CTA ═══════════ -->
     <section class="sec" style="text-align:center;">
         <div class="narrow">
-            <h2 class="display" style="font-size:clamp(2.1rem,5vw,3.2rem);margin-bottom:18px;">Ready to see your chat<br>in a new way?</h2>
-            <p class="lead" style="max-width:560px;margin:0 auto 34px;">Pick a conversation you want to explore. Import it, rediscover moments and try the tools with your own chat.</p>
+            <h2 class="display" style="font-size:clamp(2.1rem,5vw,3.2rem);margin-bottom:18px;">Which chat will you open first?</h2>
+            <p class="lead" style="max-width:560px;margin:0 auto 34px;">Start with a WhatsApp export, or explore the sample before you upload.</p>
             <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-bottom:20px;">
                 <a href="/app?action=import" id="final-cta" class="btn cta-primary"
                     style="min-height:48px;padding:0 28px;font-size:15px;border-radius:10px;">
@@ -4313,7 +4193,7 @@
                 </a>
                 <a href="/app?action=demo" class="btn cta-secondary"
                     style="min-height:48px;padding:0 22px;font-size:14.5px;border-radius:10px;">
-                    Try live sample AI
+                    Try the sample chat
                 </a>
             </div>
             <div class="dim"
@@ -4445,7 +4325,7 @@
                 <div>
                     <p class="foot-head">Product</p>
                     <a href="/#how" class="foot-link">How it works</a><br>
-                    <a href="#demo-story-mockup" class="foot-link">Try it live</a><br>
+                    <a href="/app?action=demo" class="foot-link">Try it live</a><br>
                     <a href="/pricing" class="foot-link">Pricing</a><br>
                     <a href="/app" class="foot-link">Open Web App</a><br>
                     <a href="https://play.google.com/store/apps/developer?id=okshiva" class="foot-link" target="_blank"
@@ -4472,7 +4352,7 @@
                     <p class="foot-head">Support</p>
                     <a href="/contact" class="foot-link">Contact Us</a><br>
                     <a href="#faq" class="foot-link">FAQ</a><br>
-                    <a href="/login?next=%2Fapp" class="foot-link">Login</a><br>
+                    <a href="/login?next=%2Fapp" class="foot-link">Sign in</a><br>
                     <a href="/login?next=%2Fapp#signup" class="foot-link">Sign up free</a>
                 </div>
             </div>
@@ -4585,6 +4465,7 @@
         }, {passive:true});
 
         document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('guess-own').onclick=()=>window.trackKothaEvent?.('wrapped_challenge_click',{variant:'search_preview_v5'});
             document.getElementById('wk-create').onclick=()=>window.trackKothaEvent?.('wrapped_ad_click');
             const sample = document.getElementById('wk-demo');
             const start = () => window.KothaCards?.mount(sample,{
@@ -4598,160 +4479,6 @@
             },{rootMargin:'360px'});
             observer.observe(sample);
         });
-        // ── Hero Dual-Stage Showcase + 6-Lens Multi-Feature Cinema ──
-        (function () {
-            const LENS_DATA = {
-                overview: {
-                    badge: 'Feature 1 of 6 • Vault & Pills',
-                    title: 'Real WhatsApp Bubbles + Context Suggestions',
-                    desc: 'Reads smart starter prompts directly from your chat — tap a memory pill or ask in Hinglish, Hindi, or English.',
-                    ctaText: 'Try Sample Chat →',
-                    ctaHref: '/app?action=demo'
-                },
-                ai: {
-                    badge: 'Feature 2 of 6 • Authentic Persona',
-                    title: 'Hinglish AI Replies Grounded in Shared Jokes',
-                    desc: 'Recalls late-night chai runs, pet names, and emotional tone from thousands of historic messages.',
-                    ctaText: 'Chat With AI Now →',
-                    ctaHref: '/#live-playground',
-                    desk: '/img/feature-ai-reply.webp',
-                    mob: '/img/hero-app-mobile-dark.webp?v=2'
-                },
-                search: {
-                    badge: 'Feature 3 of 6 • Search & Filter',
-                    title: 'Instant Keyword Search, Links, Media & Date Jump',
-                    desc: 'Filter links, photos, stickers, or starred moments in 1 tap across 144,000+ historic messages on desktop & mobile.',
-                    ctaText: 'Open Free Viewer →',
-                    ctaHref: '/whatsapp-chat-viewer',
-                    desk: '/img/feature-search.webp',
-                    mob: '/img/feature-mobile-links.webp'
-                },
-                stats: {
-                    badge: 'Feature 4 of 6 • Insights Card',
-                    title: 'Shareable Chat Stats (Peak Day & Night Owls)',
-                    desc: 'See exact message share, peak texting day, late-night hours, laughs, and download a sleek stats card in 1 click.',
-                    ctaText: 'Analyze Your Chat →',
-                    ctaHref: '/whatsapp-chat-analyzer',
-                    desk: '/img/feature-stats.webp',
-                    mob: '/img/feature-mobile-stats.webp'
-                },
-                wrapped: {
-                    badge: 'Feature 5 of 6 • 7 Story Cards',
-                    title: 'Spotify-Style Chat Wrapped (1080×1920 PNG)',
-                    desc: 'Flip through animated story slides with optional privacy name blur and share directly to Instagram or WhatsApp Status.',
-                    ctaText: 'Create Wrapped Free →',
-                    ctaHref: '/whatsapp-wrapped',
-                    desk: '/img/feature-wrapped.webp',
-                    mob: '/img/feature-mobile-wrapped.webp'
-                },
-                import: {
-                    badge: 'Feature 6 of 6 • Zero QR Needed',
-                    title: 'Import Any .zip, .txt or Paste in 30 Seconds',
-                    desc: 'Drag & drop Android or iPhone exports safely. Choose a chat export without connecting to live WhatsApp.',
-                    ctaText: 'Upload Your Chat →',
-                    ctaHref: '/app?action=import',
-                    desk: '/img/feature-import.webp',
-                    mob: '/img/hero-app-mobile-light.webp?v=2'
-                }
-            };
-            const LENS_KEYS = Object.keys(LENS_DATA);
-            let activeLens = 'overview';
-            let lensAutoTimer = null;
-
-            window.selectHeroFeatureLens = function (key, userInitiated) {
-                const cfg = LENS_DATA[key] || LENS_DATA.overview;
-                activeLens = LENS_DATA[key] ? key : 'overview';
-                if (userInitiated && lensAutoTimer) {
-                    clearInterval(lensAutoTimer);
-                    lensAutoTimer = null;
-                }
-
-                document.querySelectorAll('.hero-thumb-card').forEach((card) => {
-                    card.classList.toggle('active', card.dataset.lens === activeLens);
-                });
-
-                const badgeEl = document.getElementById('hero-lens-badge');
-                const titleEl = document.getElementById('hero-lens-title');
-                const descEl = document.getElementById('hero-lens-desc');
-                const ctaEl = document.getElementById('hero-lens-cta');
-                if (badgeEl) badgeEl.textContent = cfg.badge;
-                if (titleEl) titleEl.textContent = cfg.title;
-                if (descEl) descEl.textContent = cfg.desc;
-                if (ctaEl) {
-                    ctaEl.textContent = cfg.ctaText;
-                    ctaEl.setAttribute('href', cfg.ctaHref);
-                }
-
-                const stageAppEl = document.getElementById('hero-stage-app');
-                const swapDesk = document.getElementById('hero-lens-desktop-img');
-                const swapMob = document.getElementById('hero-lens-mobile-img');
-
-                const isOverview = activeLens === 'overview';
-                if (stageAppEl) stageAppEl.classList.toggle('is-custom-lens', !isOverview);
-                if (swapDesk) {
-                    if (isOverview) swapDesk.classList.add('hidden');
-                    else {
-                        swapDesk.src = cfg.desk;
-                        swapDesk.classList.remove('hidden');
-                    }
-                }
-                if (swapMob) {
-                    if (isOverview) swapMob.classList.add('hidden');
-                    else {
-                        swapMob.src = cfg.mob;
-                        swapMob.classList.remove('hidden');
-                    }
-                }
-            };
-
-            const appStage = document.getElementById('hero-stage-app');
-            if (appStage) {
-                let inView = !('IntersectionObserver' in window);
-                if (!inView) {
-                    const visibility = new IntersectionObserver(([entry]) => {
-                        inView = entry.isIntersecting;
-                    });
-                    visibility.observe(appStage);
-                }
-                lensAutoTimer = setInterval(() => {
-                    if (!inView || !appStage.classList.contains('active') || document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-                    const idx = (LENS_KEYS.indexOf(activeLens) + 1) % LENS_KEYS.length;
-                    window.selectHeroFeatureLens(LENS_KEYS[idx], false);
-                }, 4800);
-                appStage.addEventListener('mouseenter', () => {
-                    if (lensAutoTimer) { clearInterval(lensAutoTimer); lensAutoTimer = null; }
-                });
-            }
-
-            window.switchHeroShowcase = function (mode) {
-                const isWrapped = mode === 'wrapped';
-                document.querySelectorAll('.hero-stage-tab').forEach((btn) => {
-                    const active = btn.dataset.stage === mode;
-                    btn.classList.toggle('active', active);
-                    btn.setAttribute('aria-selected', active ? 'true' : 'false');
-                });
-                const appPane = document.getElementById('hero-stage-app');
-                const wrappedPane = document.getElementById('hero-stage-wrapped');
-                appPane?.classList.toggle('active', !isWrapped);
-                wrappedPane?.classList.toggle('active', isWrapped);
-            };
-
-            document.querySelectorAll('#hero-scroll-demo, a[href="#demo-story-mockup"]').forEach((trigger) => {
-                trigger.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    window.switchHeroShowcase('wrapped');
-                    if (typeof window.switchMockupView === 'function') {
-                        window.switchMockupView('wrapped', { reset: true, instant: true });
-                    }
-                    const target = document.getElementById('demo-story-mockup');
-                    if (target) {
-                        requestAnimationFrame(() => {
-                            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                        });
-                    }
-                });
-            });
-        })();
         // ── Live Multi-Persona AI Playground (wired to POST /api/demo-chat SSE) ──
         document.addEventListener('DOMContentLoaded', function initLivePlayground() {
             const tabs = document.querySelectorAll('#pg-persona-tabs .pg-tab');
@@ -5007,6 +4734,11 @@
                 const d = await r.json();
                 if (d.user && !d.user.is_guest) {
                     window.kothaUser = d.user;
+                document.querySelector('.home-note').textContent = 'Choose a WhatsApp export · TXT or ZIP';
+                document.querySelectorAll('.foot-link[href^="/login"]').forEach(link => {
+                    if (link.hash === '#signup') link.remove();
+                    else { link.href = '/app'; link.textContent = 'Open app'; }
+                });
                     if (['paid','pro','lifetime'].includes(d.user.effective_plan || d.user.plan)) {
                         document.querySelectorAll('[data-pro-link]').forEach(link => link.remove());
                         document.querySelectorAll('a[href^="/pricing?auto_checkout"]').forEach(link => {
@@ -5017,13 +4749,12 @@
                     const dest = d.user.is_admin ? '/admin.html' : '/app';
                     const label = d.user.is_admin ? 'Admin Panel' : 'Open App';
                     document.querySelectorAll('a[href^="/api/auth/google"], a[href^="/login"], a[href^="/app"]').forEach(a => {
+                        if (a.id === 'nav-cta') { a.href = dest; a.textContent = label; a.removeAttribute('data-import-source'); return; }
                         if (a.hasAttribute('data-journey-link') || a.getAttribute('href')?.startsWith('/app?action=import')) return;
                         if (a.classList.contains('checkout-btn')) {
                             const plan = a.getAttribute('data-plan') || 'pro_lifetime';
                             a.href = `/app?checkout=${plan}`;
-                        } else if (a.id === 'nav-cta') {
-                            a.href = dest;
-                            a.innerHTML = label;
+                        
                         } else if (a.id === 'hero-cta' || a.id === 'final-cta' || a.id === 'story-cta-btn') {
                             a.href = '/app';
                             a.innerHTML = '<span>Open Web App</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>';
@@ -5036,6 +4767,9 @@
                             a.href = '/app';
                         }
                     });
+                    const mobileSession = document.getElementById('mobile-signin');
+                    mobileSession.textContent = label;
+                    mobileSession.href = dest;
                     const navLogin = document.getElementById('nav-login');
                     const navProfile = document.getElementById('nav-user-profile');
                     const navAvatar = document.getElementById('nav-user-avatar');
@@ -5056,13 +4790,17 @@
                                 navIcon.style.display = 'block';
                             }
                         }
-                        if (navName) navName.textContent = d.user.name || 'User';
+                        if (navName) navName.textContent = d.user.display_name || d.user.name || 'Account';
                     }
-                    if (navLogout) {
-                        navLogout.addEventListener('click', async (e) => {
+                    const mobileLogout = document.createElement('button');
+                    mobileLogout.type = 'button';
+                    mobileLogout.className = 'mobile-nav-link';
+                    mobileLogout.textContent = 'Sign out';
+                    mobileSession.after(mobileLogout);
+                    for (const button of [navLogout, mobileLogout]) {
+                        button?.addEventListener('click',e=>{
                             e.preventDefault();
-                            try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch { }
-                            window.location.reload();
+                            window.kothaSignOut(button);
                         });
                     }
                 } else {
@@ -5077,6 +4815,7 @@
             const moonIcon = document.getElementById('theme-toggle-moon');
             const root = document.documentElement;
             function updateIcons(isLight) {
+                document.querySelector('meta[name="theme-color"]').content=isLight?'#ffffff':'#101113';
                 if (isLight) {
                     sunIcon.classList.add('hidden');
                     moonIcon.classList.remove('hidden');
@@ -5098,8 +4837,7 @@
                     root.classList.add('light');
                 }
                 updateIcons(newTheme === 'light');
-                localStorage.setItem('kotha_theme', newTheme);
-                localStorage.setItem('kotha_dark', newTheme === 'dark' ? '1' : '0');
+                try { localStorage.setItem('kotha_home_theme', newTheme); } catch {}
                 setTimeout(() => {
                     root.classList.remove('theme-transition');
                 }, 350);
