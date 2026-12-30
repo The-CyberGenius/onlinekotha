@@ -3,6 +3,20 @@
     const openBtn = document.getElementById('open-upload-btn');
     const closeBtn = document.getElementById('close-upload');
     const dropZone = document.getElementById('drop-zone');
+    const entry = new URLSearchParams(location.search);
+    const plans = new Map([['first','Read the first day'],['busy','Read the busiest day'],['wrapped','Open Chat Wrapped']]);
+    let moment = entry.get('action') === 'import' && plans.has(entry.get('moment')) ? entry.get('moment') : null;
+    const plan = document.getElementById('moment-plan');
+    function resetMoment() {
+        moment = null;
+        if (plan) plan.hidden = true;
+        const label = uploadOpenChatBtn?.querySelector('span');
+        if (label) label.textContent = 'Open imported chat';
+    }
+    if (moment && plan) {
+        plan.textContent = 'After import  ·  ' + plans.get(moment);
+        plan.hidden = false;
+    }
     const pickZipBtn = document.getElementById('pick-zip-btn');
     const pickFolderBtn = document.getElementById('pick-folder-btn');
     const fileInputZip = document.getElementById('file-input-zip');
@@ -56,6 +70,7 @@
             let changed = false;
             if (u.searchParams.get('action') === 'import') {
                 u.searchParams.delete('action');
+                u.searchParams.delete('moment');
                 changed = true;
             }
             if (u.searchParams.has('handoff')) {
@@ -93,6 +108,7 @@
     window.openUploadModal = openModal;
 
     function closeModal() {
+        resetMoment();
         clearImportUrlParams();
         if (processingTicker) {
             clearInterval(processingTicker);
@@ -950,6 +966,7 @@
                     const chars = Array.from((displayTitle || 'W').trim());
                     uploadSuccessAvatar.textContent = (chars[0] || 'W').toUpperCase();
                 }
+                if (moment && uploadOpenChatBtn) uploadOpenChatBtn.querySelector('span').textContent = plans.get(moment);
                 uploadSuccessSection.classList.remove('hidden');
                 if (window.kothaToast) {
                     window.kothaToast(resp.duplicate ? 'Already saved. No second copy created.' : 'Chat imported successfully.');
@@ -963,12 +980,14 @@
 
     if (uploadOpenChatBtn) {
         uploadOpenChatBtn.addEventListener('click', () => {
+            if (moment && pendingImportedChat) window.kothaQueueMoment?.(pendingImportedChat, moment);
             closeModal();
         });
     }
 
     if (uploadImportMoreBtn) {
         uploadImportMoreBtn.addEventListener('click', () => {
+            resetMoment();
             const targetChat = pendingImportedChat;
             resetUI();
             pendingImportedChat = targetChat;
