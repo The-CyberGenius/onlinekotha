@@ -788,3 +788,65 @@ html body.app-shell .kotha-conv-idle{background:var(--paper)!important;border-co
 html body.app-shell .kotha-conv-active{background:var(--tint)!important;border-color:var(--brand-accent)!important}
 html body.app-shell #mobile-bottom-nav :is(button,.qa-btn,.qa-btn-mobile){color:var(--soft-ink)}
 html body.app-shell #mobile-bottom-nav :is(button,.qa-btn,.qa-btn-mobile):is(:hover,:active){color:var(--brand-accent)}
+
+/* Pick the memory before opening the archive. */
+#memory-pick:not([hidden]),.app-shell .inbox-switch {
+  position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:0;padding:4px;border-radius:17px;background:var(--tint);box-shadow:inset 0 0 0 1px var(--line);
+}
+#memory-pick:not([hidden]){width:100%;flex:0 0 100%;margin:0 0 4px}
+#memory-pick:before,.inbox-switch:before{
+  content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);
+  transform:translateX(calc(var(--pick,0)*100%));background:var(--surface,var(--paper));border-radius:13px;
+  box-shadow:0 2px 6px #13090418,inset 0 0 0 1px var(--brand-border);z-index:-1
+}
+#memory-pick button,.day-picks button,#only-date-btn{
+  min-width:0;min-height:44px;border-radius:13px;font-size:clamp(12px,3vw,14px);font-weight:600;
+  color:var(--soft-ink);cursor:pointer;touch-action:manipulation
+}
+#memory-pick button[aria-pressed=true]{color:var(--brand-accent)}
+#memory-pick button:focus-visible,.app-shell .day-picks button:focus-visible,.inbox-switch button:focus-visible{outline:2px solid var(--brand-accent);outline-offset:-2px}
+#moment-plan:not([hidden]){color:var(--brand-accent);font-size:14px;font-weight:600;text-align:center;margin-bottom:12px}
+@media(max-width:620px){#memory-pick:not([hidden]){flex-basis:auto}}
+.app-shell .inbox-switch{grid-template-columns:1fr 1fr;margin:6px 12px 2px}
+.inbox-switch:before{width:calc((100% - 8px)/2);background:var(--action)}
+.inbox-switch:has(#tab-dm-btn.bg-zinc-900){--pick:1}
+@supports selector(:has(*)){
+  html body.app-shell #sidebar .inbox-switch :is(#tab-chats-btn,#tab-dm-btn){background:transparent!important;box-shadow:none!important;min-height:40px;font-size:13px}
+}
+@supports not selector(:has(*)){.inbox-switch:before{display:none}}
+.app-shell .starter-pref input{
+  appearance:none;width:40px;height:24px;padding:3px;border:0;border-radius:24px;background:var(--soft-ink);cursor:pointer
+}
+.app-shell .starter-pref input:checked{background:var(--action)}
+.app-shell .starter-pref input:before{display:block;content:"";width:18px;height:18px;border-radius:50%;background:var(--paper);box-shadow:0 1px 3px #0003}
+.app-shell .starter-pref input:checked:before{transform:translateX(16px);background:var(--action-text)}
+.app-shell .day-picks{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:4px;margin-bottom:10px}
+.app-shell .day-picks button,.app-shell #only-date-btn{background:var(--tint);color:var(--brand-accent);font-size:12px;border:1px solid var(--brand-border)}
+.app-shell .day-label{display:block;color:var(--soft-ink);font-size:12px;margin:4px 0 6px}
+.app-shell #only-date-btn{padding:0 8px}
+.app-shell #smart-filters-container{max-height:52dvh;overflow:auto;overscroll-behavior:contain}
+.app-shell #mobile-filter-content #smart-filters-container{max-height:none;overflow:visible}
+.app-shell #smart-filters-container .relative.flex-1{min-width:0}
+.app-shell #filter-date-input{min-width:0;min-height:44px;font-size:13px}
+.app-shell :is(#jump-to-date-btn,.sidebar-filter-btn,.sidebar-sender-btn,.chat-filter-chip){min-height:38px;font-size:12px}
+.app-shell .sidebar-sender-btn{max-width:100%;text-overflow:ellipsis;overflow:hidden}
+.app-shell #chat-filter-badge{max-width:55%;min-width:0}
+.app-shell #chat-filter-badge-text{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.app-shell #chat-filter-badge-clear{width:40px;height:40px;flex:none}
+@media(max-width:767px){
+  .app-shell #chat-filter-bar:not(.hidden) #chat-filter-badge:not(.hidden){max-width:100%;width:100%;border:0;justify-content:space-between}
+  .app-shell #chat-filter-bar:has(#chat-filter-badge:not(.hidden)) #chat-filter-pills-wrap{display:none}
+  .app-shell #chat-filter-badge-text{font-size:12px}
+  .app-shell :is(#jump-to-date-btn,.sidebar-filter-btn,.sidebar-sender-btn){min-height:44px}
+}
+@keyframes kotha-rise{from{opacity:.4;translate:0 9px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:no-preference){
+  #memory-pick:before,.inbox-switch:before,.starter-pref input:before{transition:transform .28s cubic-bezier(.2,.8,.23,1)}
+  #memory-pick button,.starter-pref input,.app-shell :is(.qa-btn,.sidebar-filter-btn,.day-picks button,#only-date-btn,#open-upload-btn,#pick-zip-btn,#bottom-ai-send),.import-first .btn{transition:scale .16s ease,color .18s,background-color .2s}
+  #memory-pick button:active,.app-shell :is(.qa-btn,.sidebar-filter-btn,.day-picks button,#only-date-btn,#open-upload-btn,#pick-zip-btn,#bottom-ai-send):active,.import-first .btn:active{scale:.965}
+  .app-shell :is(#phone-actions[open],#mobile-filter-modal:not(.hidden),#global-chat-wrapper:not(.hidden),#chat-filter-badge:not(.hidden),.import-quick-help details[open] p){animation:kotha-rise .21s ease-out}
+}
+
+.app-shell #chat-filter-badge-text{display:block;min-height:40px;text-align:left;cursor:pointer}
+.app-shell #chat-filter-badge-text:before{content:'Edit · ';font-weight:500}
