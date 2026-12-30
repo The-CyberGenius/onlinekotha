@@ -224,7 +224,7 @@
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-GKQ286KWDG"></script>
     <script>window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag('js', new Date()); gtag('config', 'G-GKQ286KWDG');</script>
     <script src="/js/analytics.js" async></script>
-    <link rel="stylesheet" href="/css/kotha.css?v=20">
+    <link rel="stylesheet" href="/css/kotha.css?v=21">
     <link rel="stylesheet" href="/css/memories.css?v=4">
     <style>
     #sidebar-header:has(#guest-signin-btn:not(.hidden)) #compact-plan-badge{display:none!important}
@@ -349,12 +349,12 @@
                             </svg>
                         </button>
                     </div>
-                    <label class="starter-pref"><input type="checkbox" id="starter-pref"> Chat suggestions</label>
+                    <label class="starter-pref"><input type="checkbox" id="starter-pref" role="switch"> Chat suggestions</label>
                 </div>
             </div>
 
             <!-- ── Chats / Messages tabs ── -->
-            <div class="flex shrink-0 px-3 pt-1.5 pb-0 gap-1">
+            <div class="inbox-switch flex shrink-0 px-3 pt-1.5 pb-0 gap-1">
                 <button id="tab-chats-btn"
                     class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-[12px] font-semibold transition bg-zinc-900 dark:bg-emerald-700 text-white shadow-xs">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -445,12 +445,18 @@
                 <!-- Dynamic Participant Filters (populated per active chat) -->
                 <div id="smart-filter-senders" class="hidden flex flex-wrap gap-1.5 mb-2.5 pt-2 border-t kotha-line-border"></div>
 
-                <!-- Jump to Date Row -->
+                <div class="day-picks" role="group" aria-label="Explore a day in this chat">
+                        <button type="button" data-day="first">First day</button>
+                        <button type="button" data-day="busy">Busiest</button>
+                        <button type="button" data-day="random">Surprise me</button>
+                    </div>
+                    <label for="filter-date-input" class="day-label">Filter one day or jump to it in the full chat</label>
                 <div class="flex items-center gap-1.5">
                     <div class="relative flex-1">
                         <input type="date" id="filter-date-input" class="w-full text-[11px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg px-2 py-1 font-medium text-gray-700 dark:text-gray-200 outline-none transition cursor-pointer" title="Jump to date">
                     </div>
-                    <button type="button" id="jump-to-date-btn" class="font-semibold text-[11px] rounded-lg px-3 py-1 transition cursor-pointer whitespace-nowrap active:scale-95">
+                    <button type="button" id="only-date-btn">Only day</button>
+                        <button type="button" id="jump-to-date-btn" class="font-semibold text-[11px] rounded-lg px-3 py-1 transition cursor-pointer whitespace-nowrap active:scale-95">
                         Jump
                     </button>
                 </div>
@@ -928,7 +934,7 @@
                 </div>
                 <!-- Active Indicator & Clear Filter -->
                 <div id="chat-filter-badge" class="hidden shrink-0 flex items-center gap-1.5 pl-2 border-l kotha-line-border">
-                    <span id="chat-filter-badge-text" class="text-[11px] font-bold kotha-accent-text"></span>
+                    <button type="button" aria-label="Edit active filters" id="chat-filter-badge-text" aria-live="polite" class="text-[11px] font-bold kotha-accent-text"></button>
                     <button type="button" id="chat-filter-badge-clear" aria-label="Reset filter" class="w-6 h-6 rounded-full flex items-center justify-center transition cursor-pointer kotha-badge-clear" title="Reset filter">
                         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>
                     </button>
@@ -1238,6 +1244,7 @@
 
             <!-- ── File Input Section (Hidden during active upload) ── -->
             <div id="upload-input-section">
+                    <p id="moment-plan" hidden></p>
                 <div class="import-quick-help">
                     <strong>1. Export a chat from WhatsApp</strong>
                     <details><summary>Android / iPhone guide</summary>
@@ -1353,8 +1360,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js" defer></script>
     <script src="/js/sample-chat-data.js?v=4" defer></script>
     <script src="/js/ai-panel.js?v=75" defer></script>
-    <script src="/js/script.js?v=102" defer></script>
-    <script src="/js/upload.js?v=80" defer></script>
+    <script src="/js/script.js?v=103" defer></script>
+    <script src="/js/upload.js?v=81" defer></script>
     <link rel="stylesheet" href="/css/wrapped-cards.css?v=2">
     <script defer src="/js/wrapped-cards.js?v=2"></script>
     <script src="/js/features.js?v=64" defer></script>
