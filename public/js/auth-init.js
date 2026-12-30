@@ -351,15 +351,11 @@ window.__AUTH_READY__ = (async function () {
 
         const logoutBtn = document.getElementById('logout-btn');
         const logoutBtnMob = document.getElementById('logout-btn-mobile');
-        const doLogout = async () => {
-            try {
-                await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
-            } catch {}
-            document.cookie = 'session=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;';
-            document.cookie = 'admin_impersonate_uid=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;';
-            window.location.replace('/');
-        };
-        if (logoutBtn) logoutBtn.addEventListener('click', doLogout);
+        const doLogout = (event) => window.kothaSignOut(event.currentTarget);
+        if (logoutBtn) {
+                logoutBtn.classList.remove('hidden');
+                logoutBtn.addEventListener('click', doLogout);
+            }
         if (logoutBtnMob) logoutBtnMob.addEventListener('click', doLogout);
 
         renderPlanBadge(me.user);
