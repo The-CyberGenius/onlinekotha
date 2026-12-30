@@ -166,10 +166,17 @@
     }
 
     // Logout
-    document.getElementById('logout-btn').addEventListener('click', async () => {
-        try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }); } catch {}
-        document.cookie = 'session=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/;';
-        window.location.replace('/login.html');
+    document.getElementById('logout-btn').addEventListener('click', async event => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+            const res = await fetch('/api/auth/logout', { method: 'POST', credentials:'same-origin' });
+            if (!res.ok || !(await res.json()).ok) throw Error();
+            location.replace('/login?next=%2Fadmin.html');
+        } catch {
+            button.disabled=false;
+            window.adminToast('Sign-out could not be confirmed. Check your connection and retry.', 'error');
+        }
     });
 
     // Inject Live Telemetry HUD + Mobile Quick Switcher cleanly into Admin container
@@ -194,7 +201,7 @@
                     </div>
                 </div>
                 <div class="live-ticker-strip" id="live-ticker-list">
-                    <span class="live-ticker-chip">⚡ Live telemetry stream ready — real-time signups, chats, DMs, AI calls & visitors appear here</span>
+                    <span class="live-ticker-chip">Recent account and visitor activity</span>
                 </div>
             `;
             statsGrid.parentNode.insertBefore(hud, statsGrid);
@@ -284,6 +291,7 @@
     function activateTab(tabName) {
         document.querySelectorAll('.tab-item').forEach(b => {
             b.classList.remove('tab-active');
+            b.setAttribute('aria-pressed',String(b.dataset.tab===tabName));
             if (b.dataset.tab === tabName) {
                 b.classList.add('tab-active');
                 const mobLabel = document.getElementById('mobile-active-tab-label');
@@ -296,7 +304,9 @@
     }
 
     function triggerTabLoad(tab) {
-        if (tab === 'dm-logs') {
+        if (tab==='users' || tab==='guests') {
+            renderAllUserLists();
+        } else if (tab === 'dm-logs') {
             resetDmViewerState();
             loadDmLogs(1, document.getElementById('dm-log-search')?.value.trim() || '');
         } else if (tab === 'email-logs') {
@@ -314,12 +324,17 @@
         btn.addEventListener('click', () => {
             const tab = btn.dataset.tab;
             activateTab(tab);
-            localStorage.setItem('admin-active-tab', tab);
+            try { localStorage.setItem('admin-active-tab', tab); } catch {}
             triggerTabLoad(tab);
         });
     });
 
-    const savedTab = localStorage.getItem('admin-active-tab');
+    document.getElementById('open-conversion').onclick=()=>{
+        document.querySelector('.tab-item[data-tab="website-activity"]').click();
+        document.getElementById('tab-website-activity').scrollIntoView({block:'start'});
+    };
+    let savedTab;
+    try { savedTab=localStorage.getItem('admin-active-tab'); } catch {}
     if (savedTab && document.getElementById(`tab-${savedTab}`)) {
         activateTab(savedTab);
     }
@@ -330,10 +345,10 @@
         if (!u) return false;
         if (u.is_guest === true || u.is_guest === 1 || u.is_guest === '1' || u.is_guest === 'true') return true;
         if (String(u.id || '').startsWith('gst_') || String(u.id || '').startsWith('guest_')) return true;
+        if (u.is_guest === false || u.is_guest === 0) return false;
         if (u.id === 0 || u.id === '0') return true;
         if (u.plan === 'guest') return true;
-        if (u.email && /guest/i.test(u.email)) return true;
-        if (u.display_name && /guest/i.test(u.display_name)) return true;
+        // A name or email can contain the word guest on a registered account.
         return false;
     }
 
@@ -1044,10 +1059,28 @@ HARD RULES
     }
 
     let cachedUsers = [];
+    const listPages = {user:0,guest:0};
+    let userRequest = 0;
+    const compactList=matchMedia('(max-width:768px)');
+    compactList.addEventListener?.('change',()=>renderAllUserLists());
+    function readingList() {
+        return document.hidden || !!document.querySelector(
+            '.admin-dialog-backdrop, .tab-content:not(.hidden) tr[id^="expand-row-"]:not(.hidden), .tab-content:not(.hidden) .mcard-body[style*="display: block"]'
+        );
+    }
+    function queryList(input,kind) {
+        let pending;
+        input.addEventListener('input',()=>{
+            clearTimeout(pending);
+            listPages[kind]=0;
+            pending=setTimeout(renderAllUserLists,130);
+        });
+    }
     window._userFilterTab = 'all';
     window._guestFilterTab = 'all';
 
     window.setListFilter = function(type, filter) {
+        listPages[type]=0;
         if (type === 'guest') {
             window._guestFilterTab = filter;
         } else {
@@ -1063,6 +1096,13 @@ HARD RULES
         const registeredUsers = cachedUsers.filter(u => !isGuestUser(u));
         const guestUsers = cachedUsers.filter(u => isGuestUser(u));
 
+        function summarize(id, rows) {
+            const count=rows.reduce((n,u)=>n+(Number(u.chat_count)>0?1:0),0);
+            const rate=rows.length?' · '+(100*count/rows.length).toFixed(1)+'%':'';
+            document.getElementById(id).textContent=count.toLocaleString()+' of '+rows.length.toLocaleString()+rate;
+        }
+        summarize('accounts-with-imports',registeredUsers);
+        summarize('guests-with-imports',guestUsers);
         const navGuestCount = document.getElementById('nav-guest-count');
         if (navGuestCount) {
             navGuestCount.textContent = guestUsers.length;
@@ -1078,25 +1118,28 @@ HARD RULES
 
     async function loadUsers() {
         try {
+            const id = ++userRequest;
             const res = await fetch('/api/admin/users');
-            if (res.ok) {
-                cachedUsers = await res.json();
-                renderAllUserLists();
-            }
+            if (!res.ok) throw Error();
+            const rows = await res.json();
+            if (id !== userRequest) return;
+            if (!Array.isArray(rows)) throw Error();
+            cachedUsers = rows;
+            renderAllUserLists();
         } catch (e) {
-            console.error('Failed to load users:', e);
+            window.adminToast('Could not refresh accounts. Retry with Refresh.', 'error');
         }
 
         const userSearch = document.getElementById('admin-user-search');
         if (userSearch && !userSearch._bound) {
             userSearch._bound = true;
-            userSearch.addEventListener('input', () => renderAllUserLists());
+            queryList(userSearch,'user');
         }
 
         const guestSearch = document.getElementById('admin-guest-search');
         if (guestSearch && !guestSearch._bound) {
             guestSearch._bound = true;
-            guestSearch.addEventListener('input', () => renderAllUserLists());
+            queryList(guestSearch,'guest');
         }
 
         const refreshUsersBtn = document.getElementById('refresh-users-btn');
@@ -1160,7 +1203,7 @@ HARD RULES
         const userSearch = document.getElementById('admin-user-search')?.value.trim();
         const guestSearch = document.getElementById('admin-guest-search')?.value.trim();
 
-        if ((isUsersActive || isGuestsActive) && !userSearch && !guestSearch) {
+        if ((isUsersActive || isGuestsActive) && !readingList() && !(isUsersActive ? userSearch : guestSearch)) {
             loadUsers();
         }
     }, 30000);
@@ -1214,28 +1257,40 @@ HARD RULES
             countSummaryText = `${totalCount} registered user${totalCount !== 1 ? 's' : ''}${withChatsCount ? ' · ' + withChatsCount + ' with uploaded chats' : ''}${onlineCount ? ' · <span style="color:#10b981;font-weight:700;display:inline-flex;align-items:center;gap:4px;"><span style="width:6px;height:6px;border-radius:50%;background:#10b981;box-shadow:0 0 6px #10b981;display:inline-block;"></span>' + onlineCount + ' online now</span>' : ''}`;
         }
 
+        const kind = isGuestSection ? 'guest' : 'user';
+        const size = isMobile ? 20 : 40;
+        const matches = displayRows.length;
+        const pages = Math.max(1,Math.ceil(matches / size));
+        const page = listPages[kind] = Math.max(0,Math.min(pages-1,listPages[kind]));
+        const start = page * size;
+        displayRows = displayRows.slice(start,start+size);
+        const pager = pages <= 1 ? '' : `<div class="list-pages">
+            <button type="button" data-page="-1" ${page===0?'disabled':''}>Previous</button>
+            <span role="status">${start+1}–${start+displayRows.length} of ${matches.toLocaleString()}</span>
+            <button type="button" data-page="1" ${page+1===pages?'disabled':''}>Next</button>
+        </div>`;
         const filterPillsHtml = `
             <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
                 <span style="font-size:12px;font-weight:600;color:var(--text-muted);display:inline-flex;align-items:center;gap:6px;background:var(--card-bg);padding:4px 10px;border-radius:20px;border:1px solid var(--border);">
                     <span style="width:6px;height:6px;border-radius:50%;background:var(--accent);display:inline-block;"></span>
                     ${countSummaryText}
                 </span>
-                <div style="display:inline-flex;align-items:center;gap:4px;background:var(--bg-page);padding:3px 6px;border-radius:8px;border:1px solid var(--border);flex-wrap:wrap;">
-                    <button onclick="setListFilter('${isGuestSection ? 'guest' : 'user'}', 'all')" 
+                <div class="account-filters" style="display:inline-flex;align-items:center;gap:4px;background:var(--bg-page);padding:3px 6px;border-radius:8px;border:1px solid var(--border);flex-wrap:wrap;">
+                    <button type="button" aria-pressed="${activeFilter==='all'}" onclick="setListFilter('${kind}', 'all')" 
                             style="padding:3px 9px;font-size:11px;font-weight:${activeFilter === 'all' ? '700' : '500'};border-radius:6px;border:none;background:${activeFilter === 'all' ? 'var(--card-bg)' : 'transparent'};color:${activeFilter === 'all' ? 'var(--text-primary)' : 'var(--text-muted)'};box-shadow:${activeFilter === 'all' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none'};cursor:pointer;">
                         All (${totalCount})
                     </button>
-                    <button onclick="setListFilter('${isGuestSection ? 'guest' : 'user'}', 'with_chats')" 
+                    <button type="button" aria-pressed="${activeFilter==='with_chats'}" onclick="setListFilter('${kind}', 'with_chats')" 
                             style="padding:3px 9px;font-size:11px;font-weight:${activeFilter === 'with_chats' ? '800' : '700'};border-radius:6px;border:1px solid rgba(16,185,129,${activeFilter === 'with_chats' ? '0.6' : '0.3'});background:${activeFilter === 'with_chats' ? 'rgba(16,185,129,0.22)' : 'rgba(16,185,129,0.1)'};color:#10b981;cursor:pointer;">
-                        📁 Uploaded Chats (${withChatsCount})
+                        With chats (${withChatsCount})
                     </button>
-                    <button onclick="setListFilter('${isGuestSection ? 'guest' : 'user'}', 'no_chats')" 
+                    <button type="button" aria-pressed="${activeFilter==='no_chats'}" onclick="setListFilter('${kind}', 'no_chats')" 
                             style="padding:3px 9px;font-size:11px;font-weight:${activeFilter === 'no_chats' ? '700' : '500'};border-radius:6px;border:none;background:${activeFilter === 'no_chats' ? 'var(--card-bg)' : 'transparent'};color:${activeFilter === 'no_chats' ? 'var(--text-primary)' : 'var(--text-muted)'};box-shadow:${activeFilter === 'no_chats' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none'};cursor:pointer;">
                         No Chats (${noChatsCount})
                     </button>
-                    <button onclick="setListFilter('${isGuestSection ? 'guest' : 'user'}', 'online')" 
+                    <button type="button" aria-pressed="${activeFilter==='online'}" onclick="setListFilter('${kind}', 'online')" 
                             style="padding:3px 9px;font-size:11px;font-weight:${activeFilter === 'online' ? '700' : '500'};border-radius:6px;border:none;background:${activeFilter === 'online' ? 'var(--card-bg)' : 'transparent'};color:${activeFilter === 'online' ? '#10b981' : 'var(--text-muted)'};box-shadow:${activeFilter === 'online' ? '0 1px 2px rgba(0,0,0,0.06)' : 'none'};cursor:pointer;">
-                        🟢 Online (${onlineCount})
+                        Online (${onlineCount})
                     </button>
                 </div>
             </div>
@@ -1248,7 +1303,7 @@ HARD RULES
         }
 
         if (isMobile) {
-            let html = filterPillsHtml;
+            let html = filterPillsHtml + pager;
 
             for (const u of displayRows) {
                 const uidSafe = escapeHTML(u.id);
@@ -1347,7 +1402,7 @@ HARD RULES
             });
 
         } else {
-            let html = filterPillsHtml + '\n<div class="table-responsive"><table class="admin-table">';
+            let html = filterPillsHtml + pager + '\n<div class="table-responsive"><table class="admin-table">';
             
             if (isGuestSection) {
                 html += '<thead><tr><th>Guest Session</th><th>Status</th><th>Chats / Storage</th><th>Location</th><th>First Seen / Last Active</th><th style="text-align:right;">Actions</th></tr></thead><tbody>';
@@ -1442,6 +1497,17 @@ HARD RULES
             list.innerHTML = html;
         }
 
+        if (pager) {
+            list.insertAdjacentHTML('beforeend',pager);
+            list.querySelectorAll('[data-page]').forEach(button => {
+                button.onclick = () => {
+                    listPages[kind]=page+Number(button.dataset.page);
+                    renderAllUserLists();
+                    list.scrollIntoView({block:'start'});
+                    list.querySelector('.list-pages button:not(:disabled)')?.focus({preventScroll:true});
+                };
+            });
+        }
         bindUserRowEvents(list, isGuestSection);
     }
 
@@ -2910,7 +2976,7 @@ HARD RULES
             debounceUsersTimer = null;
             const userSearch = document.getElementById('admin-user-search')?.value.trim();
             const guestSearch = document.getElementById('admin-guest-search')?.value.trim();
-            if (!userSearch && !guestSearch) loadUsers();
+            if (!userSearch && !guestSearch && !readingList() && document.querySelector('#tab-users:not(.hidden), #tab-guests:not(.hidden)')) loadUsers();
         }, 1200);
     }
 
@@ -2948,13 +3014,13 @@ HARD RULES
                     const guestSet = new Set((p.onlineGuestIds || []).map(String));
                     let changed = false;
                     for (const u of cachedUsers) {
-                        const next = u.is_guest ? guestSet.has(String(u.id)) : userSet.has(String(u.id));
+                        const next = isGuestUser(u) ? guestSet.has(String(u.id)) : userSet.has(String(u.id));
                         if (Boolean(u.is_online) !== next) {
                             u.is_online = next ? 1 : 0;
                             changed = true;
                         }
                     }
-                    if (changed) renderAllUserLists();
+                    if (changed && !readingList()) renderAllUserLists();
                 }
             });
             sock.on('admin:activity', (a) => {
@@ -3017,8 +3083,7 @@ HARD RULES
         loadRoutes(),
         loadIntegrations(),
         loadSettings(),
-        loadUsers(),
-        loadEmailLogs(),
+        loadUsers()
     ]);
     connectAdminRealtimeSocket();
 })();

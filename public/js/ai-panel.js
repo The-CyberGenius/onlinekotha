@@ -444,14 +444,10 @@
     }
     if (options && optionsBtn) {
         optionsBtn.addEventListener('click', () => setOptions(options.hidden));
-        document.addEventListener('click', event => {
-            if (!options.hidden && !options.contains(event.target) && !optionsBtn.contains(event.target)) setOptions(false);
-        });
-        options.addEventListener('click', event => {
-            if (event.target.closest('button,a')) setOptions(false);
-        });
+        // An inline panel, not a popover. Only the disclosure and Escape close it.
         document.addEventListener('keydown', event => {
-            if (!options.hidden && event.key === 'Escape') {
+            if (!options.hidden && event.key === 'Escape' && !event.defaultPrevented &&
+                (options.contains(event.target) || event.target === optionsBtn)) {
                 setOptions(false);
                 optionsBtn.focus();
             }

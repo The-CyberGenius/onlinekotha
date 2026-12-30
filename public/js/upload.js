@@ -53,14 +53,13 @@
     const progressStatus = document.getElementById('upload-status-text');
 
     let processingTicker = null;
-    const PROCESSING_MESSAGES = [
-        { title: 'Extracting chat archive...', sub: 'Unpacking messages, photos, videos and audio notes...' },
-        { title: 'Reading conversation history...', sub: 'Parsing timestamps, senders, replies and emojis...' },
-        { title: 'Computing chat analytics...', sub: 'Calculating activity streaks, response times and top words...' },
-        { title: 'Indexing media files...', sub: 'Organizing voice recordings, photos and shared links...' },
-        { title: 'Generating AI intelligence...', sub: 'Building relationship insights and conversation memory...' },
-        { title: 'Finalizing dashboard...', sub: 'Almost ready! Saving everything to your private space...' }
-    ];
+    let closeTimer, lastFocus;
+    function clearPaste() {
+        const field = document.getElementById('paste-text');
+        if (field) field.value = '';
+        document.getElementById('paste-area')?.classList.add('hidden');
+        document.getElementById('toggle-paste-btn')?.setAttribute('aria-expanded','false');
+    }
 
     if (!modal || !openBtn) return;
 
@@ -84,30 +83,59 @@
         } catch (_) {}
     }
 
+    function guestImportUsed() {
+        const status = window.__GUEST_STATUS__ || {};
+        return window.__IS_GUEST__ && (status.chatsRemaining ?? 1) <= 0;
+    }
+
+    function signInToImport(message) {
+        const next = '/app?action=import' + (moment ? '&moment=' + moment : '');
+        if (window.openAuthModal) window.openAuthModal(message || 'Your guest import is used. Sign in or create a free account to continue.', next);
+        else location.assign('/login?next=' + encodeURIComponent(next));
+    }
+
     function openModal() {
+        if (modal && !modal.classList.contains('hidden') && !modal.classList.contains('opacity-0')) return;
         clearImportUrlParams();
-        if (window.__IS_GUEST__) {
-            const guestStatus = window.__GUEST_STATUS__ || {};
-            if (guestStatus.chatsImported >= 1 && (guestStatus.chatsRemaining ?? 1) <= 0) {
-                if (window.openAuthModal) {
-                    window.openAuthModal('Guest limit reached (1/1 free chat imported). Please sign in with Google to import more chats.');
-                }
-                return;
-            }
+        if (guestImportUsed()) {
+            signInToImport();
+            return;
         }
         const m = document.getElementById('upload-modal');
         if (m) {
+            clearTimeout(closeTimer);
+            if (!modal.contains(document.activeElement)) lastFocus = document.activeElement;
             window.trackKothaEvent?.('import_opened');
             m.classList.remove('hidden');
             m.style.setProperty('display', 'flex', 'important');
             void m.offsetHeight;
             m.classList.remove('opacity-0');
-            if (!uploading) resetUI();
+            if (!uploading) {
+                resetUI();
+                m.firstElementChild.scrollTop=0;
+                pickZipBtn.focus({preventScroll:true});
+            }
         }
     }
     window.openUploadModal = openModal;
+    modal.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !uploading && !closeBtn.classList.contains('hidden')) {
+            event.preventDefault();
+            event.stopPropagation();
+            closeModal();
+        }
+        if (event.key !== 'Tab') return;
+        const visible = [...modal.querySelectorAll('button:not(:disabled),a[href],summary,textarea')].filter(el=>el.getClientRects().length);
+        if (!visible.length) return event.preventDefault();
+        const first=visible[0], last=visible[visible.length-1];
+        if (event.shiftKey && event.target===first || !event.shiftKey && event.target===last) {
+            event.preventDefault();
+            (event.shiftKey?last:first).focus();
+        }
+    });
 
     function closeModal() {
+        clearPaste();
         resetMoment();
         clearImportUrlParams();
         if (processingTicker) {
@@ -117,10 +145,11 @@
         const m = document.getElementById('upload-modal');
         if (m) {
             m.classList.add('opacity-0');
-            setTimeout(() => {
+            closeTimer = setTimeout(() => {
                 m.classList.add('hidden');
                 m.style.removeProperty('display');
                 m.style.display = 'none';
+                if (!chatToOpen && !document.querySelector('dialog[open]')) lastFocus?.focus?.({preventScroll:true});
             }, 200);
         }
         const chatToOpen = pendingImportedChat;
@@ -149,13 +178,15 @@
         if (fileInputZip) fileInputZip.value = '';
         if (fileInputFolder) fileInputFolder.value = '';
         if (uploadInputSection) uploadInputSection.classList.remove('hidden');
-        if (uploadActiveSection) uploadActiveSection.classList.add('hidden');
+        if (uploadActiveSection) uploadActiveSection.classList.add('hidden'); 
         if (uploadSuccessSection) uploadSuccessSection.classList.add('hidden');
         if (closeBtn) closeBtn.classList.remove('hidden');
         if (errorEl) {
             errorEl.classList.add('hidden');
             errorEl.textContent = '';
         }
+        uploadProgressBar?.classList.remove('awaiting-index');
+        uploadProgressBar?.setAttribute('aria-valuenow','0');
         if (uploadProgressBar) uploadProgressBar.style.width = '0%';
         if (uploadPercentCounter) uploadPercentCounter.textContent = '0%';
         if (uploadMbCounter) uploadMbCounter.textContent = '0 MB / 0 MB';
@@ -183,7 +214,10 @@
         if (closeBtn) closeBtn.classList.remove('hidden');
         if (errorEl) {
             errorEl.textContent = msg;
+            errorEl.tabIndex = -1;
             errorEl.classList.remove('hidden');
+            errorEl.focus({preventScroll:true});
+            errorEl.scrollIntoView({block:'nearest'});
         }
         if (progressWrap) progressWrap.classList.add('hidden');
     }
@@ -196,7 +230,11 @@
             processingTicker = null;
         }
         if (uploadInputSection) uploadInputSection.classList.add('hidden');
-        if (uploadActiveSection) uploadActiveSection.classList.remove('hidden');
+        if (uploadActiveSection) {
+            uploadActiveSection.classList.remove('hidden');
+            uploadActiveSection.tabIndex=-1;
+            uploadActiveSection.focus({preventScroll:true});
+        }
         if (uploadSuccessSection) uploadSuccessSection.classList.add('hidden');
         if (closeBtn) closeBtn.classList.add('hidden'); // Protect against accidental dismiss
         if (errorEl) errorEl.classList.add('hidden');
@@ -211,7 +249,7 @@
         if (iconPulse) iconPulse.classList.remove('hidden');
 
         if (uploadStatusTitle) uploadStatusTitle.textContent = 'Uploading chat data...';
-        if (uploadStatusSubtitle) uploadStatusSubtitle.textContent = 'Transferring file chunks safely to server...';
+        if (uploadStatusSubtitle) uploadStatusSubtitle.textContent = 'Checking your export…';
         if (uploadProgressBar) uploadProgressBar.style.width = '0%';
         if (uploadPercentCounter) uploadPercentCounter.textContent = '0%';
         const mbTotal = (totalSize / (1024 * 1024)).toFixed(1);
@@ -220,6 +258,7 @@
 
     function updateUploadProgress(loadedBytes, totalSize, chunkText = '') {
         const pct = Math.min(99, Math.round((loadedBytes / totalSize) * 100));
+        uploadProgressBar?.setAttribute('aria-valuenow',String(pct));
         if (uploadProgressBar) uploadProgressBar.style.width = pct + '%';
         if (uploadPercentCounter) uploadPercentCounter.textContent = pct + '%';
         const mbUploaded = (loadedBytes / (1024 * 1024)).toFixed(1);
@@ -250,40 +289,18 @@
         if (iconSuccess) iconSuccess.classList.add('hidden');
         if (iconPulse) iconPulse.classList.remove('hidden');
 
-        let msgIndex = 0;
-        function renderStep(idx) {
-            const step = PROCESSING_MESSAGES[idx % PROCESSING_MESSAGES.length];
-            if (uploadStatusTitle) uploadStatusTitle.textContent = step.title;
-            if (uploadStatusSubtitle) {
-                uploadStatusSubtitle.style.opacity = '0';
-                setTimeout(() => {
-                    uploadStatusSubtitle.textContent = step.sub;
-                    uploadStatusSubtitle.style.opacity = '1';
-                }, 180);
-            }
-        }
-        renderStep(0);
-
-        let curBarPct = 85;
-        try {
-            const w = uploadProgressBar ? parseFloat(uploadProgressBar.style.width) : 0;
-            if (!isNaN(w) && w > curBarPct) curBarPct = Math.min(98, w);
-        } catch (_) {}
-        let fakePct = curBarPct;
-        if (uploadProgressBar) uploadProgressBar.style.width = fakePct + '%';
-        if (uploadPercentCounter) uploadPercentCounter.textContent = fakePct + '%';
-        if (uploadMbCounter) uploadMbCounter.textContent = 'Processing files...';
-
-        if (processingTicker) clearInterval(processingTicker);
-        processingTicker = setInterval(() => {
-            msgIndex++;
-            renderStep(msgIndex);
-            if (fakePct < 98) {
-                fakePct += 1;
-                if (uploadProgressBar) uploadProgressBar.style.width = fakePct + '%';
-                if (uploadPercentCounter) uploadPercentCounter.textContent = fakePct + '%';
-            }
-        }, 2500);
+        // The server reports completion, not intermediate percentages.
+        if (uploadStatusTitle) uploadStatusTitle.textContent='Preparing your chat';
+        if (uploadStatusSubtitle) uploadStatusSubtitle.textContent='Reading messages and organizing dates.';
+        uploadProgressBar?.removeAttribute('aria-valuenow');
+        uploadProgressBar?.classList.add('awaiting-index');
+        if (uploadProgressBar) uploadProgressBar.style.width='100%';
+        if (uploadPercentCounter) uploadPercentCounter.textContent='Processing';
+        const started=performance.now();
+        const tick=()=>{ if (uploadMbCounter) uploadMbCounter.textContent=Math.floor((performance.now()-started)/1000)+'s elapsed'; };
+        tick();
+        clearInterval(processingTicker);
+        processingTicker=setInterval(tick,1000);
 
         // Legacy compatibility
         if (progressStatus) progressStatus.textContent = 'Processing chat (extracting & analyzing)...';
@@ -292,6 +309,9 @@
     }
 
     function finishProcessingUI() {
+        clearPaste();
+        uploadProgressBar?.classList.remove('awaiting-index');
+        uploadProgressBar?.setAttribute('aria-valuenow','100');
         if (processingTicker) {
             clearInterval(processingTicker);
             processingTicker = null;
@@ -305,8 +325,8 @@
         if (iconSuccess) iconSuccess.classList.remove('hidden');
         if (iconPulse) iconPulse.classList.add('hidden');
 
-        if (uploadStatusTitle) uploadStatusTitle.textContent = 'Chat imported to your vault';
-        if (uploadStatusSubtitle) uploadStatusSubtitle.textContent = 'Opening your conversation dashboard...';
+        if (uploadStatusTitle) uploadStatusTitle.textContent = 'Import complete';
+        if (uploadStatusSubtitle) uploadStatusSubtitle.textContent = 'Your chat is ready to open.';
         if (uploadProgressBar) uploadProgressBar.style.width = '100%';
         if (uploadPercentCounter) uploadPercentCounter.textContent = '100%';
         if (uploadMbCounter) uploadMbCounter.textContent = 'Ready!';
@@ -329,6 +349,7 @@
     const modalSampleBtn = document.getElementById('modal-sample-chat-btn');
     if (modalSampleBtn) {
         modalSampleBtn.addEventListener('click', () => {
+            if (moment) window.kothaQueueMoment?.(window.__SAMPLE_CHAT_DATA__?.name, moment);
             closeModal();
             if (typeof window.openSampleChat === 'function') {
                 window.openSampleChat();
@@ -337,14 +358,19 @@
     }
 
     pickZipBtn.addEventListener('click', () => fileInputZip.click());
+    dropZone.addEventListener('click',event=>{
+        if (!event.target.closest('button,a,input,summary,label,.upload-data-notice') && !window.getSelection()?.toString()) fileInputZip.click();
+    });
     pickFolderBtn.addEventListener('click', () => fileInputFolder.click());
 
-    fileInputZip.addEventListener('change', e => {
-        if (e.target.files.length) uploadFiles(Array.from(e.target.files));
-    });
-    fileInputFolder.addEventListener('change', e => {
-        if (e.target.files.length) uploadFiles(Array.from(e.target.files));
-    });
+    // Release the selection so the same file triggers change again after an error.
+    for (const picker of [fileInputZip, fileInputFolder]) {
+        picker.addEventListener('change', () => {
+            const files = Array.from(picker.files || []);
+            picker.value = '';
+            if (files.length) uploadFiles(files);
+        });
+    }
 
     ['dragenter', 'dragover'].forEach(evt => {
         dropZone.addEventListener(evt, e => {
@@ -373,44 +399,39 @@
                 if (entry) entries.push(entry);
             }
             for (const entry of entries) {
-                await walkEntry(entry, '', files);
+                try { await walkEntry(entry, '', files); }
+                catch { return showError('Some files could not be read. Choose the original ZIP or select the folder again.'); }
             }
         } else {
             for (const f of e.dataTransfer.files) files.push(f);
         }
 
         if (files.length) uploadFiles(files);
+        else showError('Drop a WhatsApp TXT, ZIP or folder here.');
     });
 
     function walkEntry(entry, pathPrefix, out) {
-        return new Promise(resolve => {
+        return new Promise((resolve,reject) => {
             if (entry.isFile) {
                 entry.file(file => {
-                    const wrapped = new File([file], pathPrefix + file.name, { type: file.type });
-                    Object.defineProperty(wrapped, 'webkitRelativePath', {
-                        value: pathPrefix + file.name,
-                    });
-                    out.push(wrapped);
-                    resolve();
-                }, resolve);
+                    try {
+                        const wrapped=new File([file],pathPrefix+file.name,{type:file.type});
+                        Object.defineProperty(wrapped,'webkitRelativePath',{value:pathPrefix+file.name});
+                        out.push(wrapped);
+                        resolve();
+                    } catch (err) { reject(err); }
+                },reject);
             } else if (entry.isDirectory) {
-                const reader = entry.createReader();
-                const readAll = (collected = []) => {
-                    reader.readEntries(async batch => {
-                        if (!batch.length) {
-                            for (const child of collected) {
-                                await walkEntry(child, pathPrefix + entry.name + '/', out);
-                            }
-                            resolve();
-                        } else {
-                            readAll(collected.concat(Array.from(batch)));
-                        }
-                    }, resolve);
-                };
-                readAll();
-            } else {
-                resolve();
-            }
+                const reader=entry.createReader();
+                const readNext=()=>reader.readEntries(async batch=>{
+                    try {
+                        if (!batch.length) return resolve();
+                        for (const child of batch) await walkEntry(child,pathPrefix+entry.name+'/',out);
+                        readNext();
+                    } catch (err) { reject(err); }
+                },reject);
+                readNext();
+            } else reject(new Error('Unreadable item'));
         });
     }
 
@@ -423,6 +444,7 @@
     if (togglePasteBtn && pasteArea) {
         togglePasteBtn.addEventListener('click', () => {
             pasteArea.classList.toggle('hidden');
+            togglePasteBtn.setAttribute('aria-expanded', String(!pasteArea.classList.contains('hidden')));
             if (!pasteArea.classList.contains('hidden')) pasteText?.focus();
         });
     }
@@ -646,7 +668,10 @@
 
             const nameBytes = enc.encode(safePath);
             if (nameBytes.length > 512) throw new Error('Filename too long inside folder.');
-            updateUploadProgress(Math.round(doneBytes * 0.15), totalBytes, `Packaging chat & media (${i + 1} of ${files.length})…`);
+            if (uploadStatusSubtitle) uploadStatusSubtitle.textContent = 'Preparing folder · ' + (i + 1) + ' of ' + files.length;
+            if (uploadPercentCounter) uploadPercentCounter.textContent = 'Preparing';
+            if (uploadMbCounter) uploadMbCounter.textContent = Math.floor(doneBytes / 1024 ** 2) + ' MB read';
+            uploadProgressBar?.removeAttribute('aria-valuenow');
             const crc = await computeBlobCrc32(f);
 
             const lfh = new Uint8Array(30 + nameBytes.length);
@@ -804,7 +829,7 @@
         const uploadId = 'up_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
         let totalBytes = 0;
         for (const f of files) totalBytes += f.size;
-        let uploadedBytes = 0;
+        let uploadedBytes = 0, skippedMedia = 0;
 
         let firstFolder = 'whatsapp_chat';
         for (const f of files) {
@@ -825,10 +850,12 @@
                 if (storage.cloud) {
                     const outZipName = `${firstFolder && firstFolder !== 'whatsapp_chat' ? firstFolder : 'whatsapp_chat'}.zip`;
                     const packedZip = await buildStoreZipFile(files, outZipName, totalBytes);
-                    return await driveUpload(packedZip, storage.part);
+                    transferStarted = performance.now();
+                    return driveUpload(packedZip, storage.part);
                 }
             } catch (err) {
                 if (err.requireAuth || err.upgrade) throw err;
+                transferStarted = performance.now();
             }
         }
 
@@ -886,7 +913,8 @@
                 });
             };
 
-            await sendFileWithRetry();
+            const sent = await sendFileWithRetry();
+            if (sent?.skipped) skippedMedia++;
             uploadedBytes += f.size;
             // Pacing delay (25ms) to prevent overflowing server rate limiters
             await new Promise(r => setTimeout(r, 25));
@@ -916,7 +944,7 @@
             throw err;
         }
 
-        return data;
+        return { ...data, skippedMedia };
     }
 
     function pathBasename(p) {
@@ -926,7 +954,7 @@
     function handleUploadSuccess(resp) {
         finishProcessingUI();
         window.trackKothaEvent?.(resp.duplicate ? 'duplicate_import' : 'import_ready');
-        if (window.__IS_GUEST__ && window.__GUEST_STATUS__) {
+        if (!resp.duplicate && window.__IS_GUEST__ && window.__GUEST_STATUS__) {
             window.__GUEST_STATUS__.chatsRemaining = Math.max(0, (window.__GUEST_STATUS__.chatsRemaining || 1) - 1);
             window.__GUEST_STATUS__.chatsImported = (window.__GUEST_STATUS__.chatsImported || 0) + 1;
             const remEl = document.getElementById('guest-chat-rem');
@@ -952,7 +980,11 @@
         setTimeout(() => {
             if (uploadSuccessSection) {
                 const summary = document.getElementById('upload-success-summary');
-                if (summary) summary.textContent = resp.duplicate ? 'Already saved. Open your existing chat below.' : 'Your chat is ready. Open Memories to find a date or create a monthly Wrapped.';
+                if (summary) {
+                    summary.textContent = resp.duplicate ? 'Already saved. Open your existing chat below.' :
+                        moment ? 'Open your chat and pick your name if asked.' : 'Your chat is ready to search, read or explore in Wrapped.';
+                    if (resp.skippedMedia) summary.textContent += ' Some media did not upload (' + resp.skippedMedia + ' skipped). Keep your original export.';
+                }
                 if (uploadActiveSection) uploadActiveSection.classList.add('hidden');
                 if (uploadInputSection) uploadInputSection.classList.add('hidden');
                 if (closeBtn) closeBtn.classList.remove('hidden');
@@ -960,17 +992,17 @@
                 if (uploadSuccessMsgCount) {
                     uploadSuccessMsgCount.textContent = msgCountNum
                         ? `${msgCountNum.toLocaleString()} messages imported & ready`
-                        : 'Saved cleanly — ready to read & AI chat';
+                        : 'Saved to your chats';
                 }
                 if (uploadSuccessAvatar) {
                     const chars = Array.from((displayTitle || 'W').trim());
                     uploadSuccessAvatar.textContent = (chars[0] || 'W').toUpperCase();
                 }
+                if (uploadImportMoreBtn) uploadImportMoreBtn.textContent = guestImportUsed() ? 'Sign in to import another chat' : 'Import another chat';
                 if (moment && uploadOpenChatBtn) uploadOpenChatBtn.querySelector('span').textContent = plans.get(moment);
                 uploadSuccessSection.classList.remove('hidden');
-                if (window.kothaToast) {
-                    window.kothaToast(resp.duplicate ? 'Already saved. No second copy created.' : 'Chat imported successfully.');
-                }
+                modal.firstElementChild.scrollTop=0;
+                uploadOpenChatBtn?.focus({preventScroll:true});
             } else {
                 closeModal();
                 if (!chatFolder) window.location.reload();
@@ -988,6 +1020,11 @@
     if (uploadImportMoreBtn) {
         uploadImportMoreBtn.addEventListener('click', () => {
             resetMoment();
+            if (guestImportUsed()) {
+                signInToImport();
+                closeModal();
+                return;
+            }
             const targetChat = pendingImportedChat;
             resetUI();
             pendingImportedChat = targetChat;
@@ -1002,15 +1039,10 @@
         if (!files || !files.length) return;
         window.trackKothaEvent?.('import_selected');
 
-        if (window.__IS_GUEST__) {
-            const guestStatus = window.__GUEST_STATUS__ || {};
-            if (guestStatus.chatsImported >= 1 && (guestStatus.chatsRemaining ?? 1) <= 0) {
-                closeModal();
-                if (window.openAuthModal) {
-                    window.openAuthModal('Guest limit reached (1/1 free chat imported). Please sign in with Google to import more chats.');
-                }
-                return;
-            }
+        if (guestImportUsed()) {
+            signInToImport();
+            closeModal();
+            return;
         }
 
         let totalSize = 0;
@@ -1039,7 +1071,7 @@
             }
             const logs = names.filter(n => n.endsWith('.txt'));
             if (logs.length > 1 && logs.length === names.length) {
-                showError('Select one chat transcript at a time. Use Import Another Chat for the next chat.');
+                showError('Select one chat transcript at a time. You can import the next chat separately.');
                 return;
             }
             if (!logs.length) {
@@ -1078,19 +1110,17 @@
         } catch (err) {
             console.error('Upload error:', err);
             if (err.requireAuth) {
+                signInToImport(err.message);
                 closeModal();
-                if (window.openAuthModal) {
-                    window.openAuthModal(err.message || 'Guest limit reached (1/1 free chat imported). Please sign in with Google to import more chats!');
-                }
             } else if (err.upgrade) {
-                closeModal();
                 if (window.openUpgradeModal) {
+                    closeModal();
                     window.openUpgradeModal(err.message);
                 } else {
                     showError(err.message || 'Free plan limit reached. Upgrade to Pro for unlimited chats!');
                 }
             } else {
-                showError(err.message || 'Upload failed. Please check your connection and try again.');
+                showError(err.name === 'AbortError' ? 'The server is still processing or the request timed out. Check your chat list before retrying.' : err.message || 'Upload failed. Check your connection and choose the file again.');
             }
         } finally {
             finished = true;
