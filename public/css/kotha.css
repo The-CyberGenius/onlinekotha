@@ -525,11 +525,35 @@ html body.app-shell .empty-welcome{gap:11px}
 .discovery-result-visual{margin:21px 0 0;max-width:320px;border-radius:16px;overflow:hidden;background:var(--surface);border:1px solid var(--line);box-shadow:0 12px 25px var(--dialog-shadow)}
 .discovery-result-visual img{display:block;width:100%;height:auto;aspect-ratio:832/568;object-fit:contain;background:var(--tint)}
 .discovery-result-visual figcaption{padding:9px 12px;font-size:12px;color:var(--soft-ink);line-height:1.4}
-#how .guide-visual{display:block;width:100%;height:112px;object-fit:contain;object-position:center;background:var(--tint);border:1px solid var(--line);border-radius:12px;margin:0 0 12px}
-#how .guide-export{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--ink)}
-#how .guide-export span{background:var(--surface);padding:10px 12px;border:1px solid var(--line);border-radius:10px}
-#how .guide-export span:nth-child(2){border:0;background:none;padding:0;transform:rotate(-90deg);color:var(--brand-accent)}
-#how .guide-file{color:var(--brand-accent)}
+/* Unified frameless animated SVG walkthrough in #how */
+#how .guide-svg-stage{width:100%;max-width:980px;margin:26px auto 4px;overflow:visible}
+#how .guide-flow-svg{display:block;width:100%;height:auto;overflow:visible}
+#how .svg-phone-body,#how .svg-card-fill{fill:var(--surface);stroke:var(--brand-border)}
+#how .svg-bubble-me{fill:var(--bubble-me);stroke:var(--bubble-line)}
+#how .svg-pill-bg{fill:var(--tint);stroke:var(--line)}
+#how .svg-soft-fill{fill:var(--soft-ink);fill-opacity:.28}
+#how .svg-muted-fill{fill:var(--soft-ink);fill-opacity:.22}
+#how .svg-ink-fill,#how .svg-ink-text{fill:var(--ink)}
+#how .svg-wire-base{stroke:var(--line)}
+#how .svg-drop-ring{stroke:var(--brand-border);fill:transparent}
+@keyframes okGuideDash{to{stroke-dashoffset:-28}}
+@keyframes okGuideFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@keyframes okGuideTap{0%{transform:scale(.65);opacity:.85}75%,100%{transform:scale(1.65);opacity:0}}
+@keyframes okGuideChev{0%,100%{opacity:.25;transform:translateY(-2px)}50%{opacity:1;transform:translateY(2px)}}
+@keyframes okGuideWave{0%,100%{transform:scaleY(.62)}50%{transform:scaleY(1.15)}}
+@keyframes okGuideStar{0%,100%{transform:scale(.88) rotate(0deg);opacity:.82}50%{transform:scale(1.14) rotate(12deg);opacity:1}}
+#how .svg-flow-dash{animation:okGuideDash 1.4s linear infinite}
+#how .svg-file-float{transform-box:fill-box;transform-origin:center;animation:okGuideFloat 3s ease-in-out infinite}
+#how .svg-tap-ring{transform-box:fill-box;transform-origin:center;animation:okGuideTap 2.2s ease-out infinite}
+#how .svg-chev-1{animation:okGuideChev 1.6s ease-in-out infinite}
+#how .svg-chev-2{animation:okGuideChev 1.6s ease-in-out .35s infinite}
+#how .wbar{transform-box:fill-box;transform-origin:center;animation:okGuideWave 1.5s ease-in-out infinite}
+#how .w2{animation-delay:.2s}#how .w3{animation-delay:.4s}#how .w4{animation-delay:.6s}#how .w5{animation-delay:.8s}
+#how .svg-spark-star{transform-box:fill-box;transform-origin:center;animation:okGuideStar 2.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){
+  #how .svg-flow-dash,#how .svg-file-float,#how .svg-tap-ring,#how .svg-chev-1,#how .svg-chev-2,#how .wbar,#how .svg-spark-star{animation:none!important}
+  #how .svg-packet{display:none}
+}
 @media(max-width:960px){.discovery-result-visual{margin:15px auto 0;max-width:260px}}
 @media(max-width:620px){
     .app-shell .global-space-toggle{min-height:40px}
@@ -543,7 +567,6 @@ html body.app-shell .empty-welcome{gap:11px}
     .hero.sec .import-first-note{grid-row:6;margin:0}
     .hero.sec .import-mini-links{grid-row:7;margin:0}
     .hero.sec .import-pro-teaser{grid-row:8;margin:0}
-    #how .guide-visual{height:100px}
 }
 
 /* Quiet Obsidian dark palette. Keep status and error colors distinct. */
@@ -917,8 +940,8 @@ body.home-page #nav .nav-inner{padding:12px 0;min-height:68px}
 html.dark .hero-dot-btn:hover{background:rgba(255,255,255,0.06)}
 html.dark .hero-dot-btn.is-active{background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.16);color:#ffffff}
 html.dark .hero-dot-btn.is-active::after{background:#34d399}
-#include-media{scroll-margin-top:96px;transition:border-color .25s,box-shadow .25s}
-#include-media:target{border-color:#10b981!important;box-shadow:0 0 0 4px rgba(16,185,129,0.16)}
+#include-media{scroll-margin-top:96px;transition:border-color .25s,background-color .25s}
+#include-media:target{border-top-color:#10b981!important;background:rgba(16,185,129,0.06);border-radius:10px;padding-inline:12px}
 .home-page :is(#guide-title,#journey-title,.plan-title,.pg-header h3,#faq h2,.display,.wk-ad h2){font-family:Inter,system-ui,sans-serif!important;letter-spacing:-.048em!important;font-weight:665!important}
 .home-page #guide-title{font-size:clamp(26px,3vw,40px);line-height:1.2}
 .home-page .home-guide #how{margin:0 auto;padding-block:56px}

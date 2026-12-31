@@ -200,7 +200,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             if ('serviceWorker' in navigator) {
                 // Claim open tabs without interrupting a chat, upload or first visit.
-                navigator.serviceWorker.register('/sw.js?v=126').catch(() => {});
+                navigator.serviceWorker.register('/sw.js?v=127').catch(() => {});
             }
         });
     </script>
@@ -3532,7 +3532,7 @@
     </style>
     <script src="/js/analytics.js" defer></script>
 
-    <link rel="stylesheet" href="/css/kotha.css?v=28">
+    <link rel="stylesheet" href="/css/kotha.css?v=29">
     <style>
         /* Landing typography. Keep the app previews in their original UI font. */
         :root { --type-display: 'Fraunces', Georgia, 'Times New Roman', serif; }
@@ -3596,7 +3596,7 @@
     <script src="/js/access.js?v=4" defer></script>
 <link rel="stylesheet" href="/css/wrapped-cards.css?v=2">
     <script defer src="/js/wrapped-cards.js?v=2"></script>
-    <link rel="stylesheet" href="/css/chat-journey.css?v=4">
+    <link rel="stylesheet" href="/css/chat-journey.css?v=5">
     <script defer src="/js/chat-journey.js?v=1"></script>
     <script defer src="/js/hero-stage.js?v=5"></script>
 </head>
@@ -3774,16 +3774,136 @@
         </div>
     </section>
     <section class="wrap home-guide" aria-labelledby="guide-title">
-    <div class="j-guide" id="how">
+        <div class="j-guide" id="how">
             <h2 id="guide-title">How to import a WhatsApp chat</h2>
+
+            <!-- Unified frameless animated SVG explaining Export -> Drop -> Explore -->
+            <div class="guide-svg-stage">
+                <svg class="guide-flow-svg" viewBox="0 0 960 228" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="guide-svg-title">
+                    <title id="guide-svg-title">Animated 3-step guide: Export chat from WhatsApp as TXT or ZIP, drop into OnlineKotha, then search messages, listen to audio, and chat with AI</title>
+                    <defs>
+                        <linearGradient id="ok-flow-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#10b981"/>
+                            <stop offset="50%" stop-color="#6366f1"/>
+                            <stop offset="100%" stop-color="#ec4899"/>
+                        </linearGradient>
+                        <linearGradient id="ok-inf-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#4f46e5"/>
+                            <stop offset="55%" stop-color="#9333ea"/>
+                            <stop offset="100%" stop-color="#ec4899"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- STAGE 1: WhatsApp Phone Export Action (x: 44..256) -->
+                    <g class="g-step1">
+                        <!-- Phone bezel floating borderlessly -->
+                        <rect x="86" y="18" width="128" height="192" rx="22" class="svg-phone-body" stroke-width="2.2"/>
+                        <rect x="128" y="27" width="44" height="5" rx="2.5" class="svg-muted-fill"/>
+                        <!-- WhatsApp green top header strip -->
+                        <path d="M96 42 H204 V58 C204 61 202 63 199 63 H101 C98 63 96 61 96 58 Z" fill="#10b981" fill-opacity="0.16"/>
+                        <circle cx="110" cy="52" r="5" fill="#10b981"/>
+                        <rect x="121" y="49" width="46" height="6" rx="3" class="svg-ink-fill" fill-opacity="0.72"/>
+                        <!-- Menu lines -->
+                        <rect x="100" y="74" width="100" height="22" rx="7" class="svg-pill-bg"/>
+                        <rect x="110" y="82" width="52" height="5.5" rx="2.75" class="svg-soft-fill"/>
+                        <!-- Active highlighted row: Export chat -->
+                        <rect x="100" y="103" width="100" height="28" rx="8" fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-width="1.5"/>
+                        <rect x="110" y="114" width="58" height="6" rx="3" fill="#10b981"/>
+                        <path d="M180 112 L188 117 L180 122" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- Animated tap pulse over Export chat -->
+                        <circle cx="184" cy="117" r="10" stroke="#10b981" stroke-width="1.8" class="svg-tap-ring"/>
+                        <!-- Format choice pills inside phone bottom -->
+                        <rect x="100" y="141" width="47" height="24" rx="7" fill="#10b981" fill-opacity="0.9"/>
+                        <text x="123.5" y="157" text-anchor="middle" font-size="11" font-weight="800" font-family="system-ui,sans-serif" fill="#ffffff">.ZIP</text>
+                        <rect x="153" y="141" width="47" height="24" rx="7" class="svg-pill-bg" stroke-width="1.2"/>
+                        <text x="176.5" y="157" text-anchor="middle" font-size="11" font-weight="700" font-family="system-ui,sans-serif" class="svg-ink-text">.TXT</text>
+                        <rect x="114" y="180" width="72" height="5" rx="2.5" class="svg-muted-fill"/>
+                    </g>
+
+                    <!-- CONNECTOR 1 -> 2 with sliding data packet -->
+                    <path id="guide-wire-1" d="M236 116 C276 116, 294 116, 336 116" class="svg-wire-base" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M236 116 C276 116, 294 116, 336 116" stroke="url(#ok-flow-grad)" stroke-width="2.4" stroke-dasharray="6 8" stroke-linecap="round" class="svg-flow-dash"/>
+                    <circle r="5" fill="#10b981" class="svg-packet">
+                        <animateMotion dur="2.2s" repeatCount="indefinite" path="M236 116 C276 116, 294 116, 336 116"/>
+                    </circle>
+
+                    <!-- STAGE 2: Drop File Into OnlineKotha (x: 344..616) -->
+                    <g class="g-step2">
+                        <!-- Subtle dashed upload target ring (not a hard card) -->
+                        <rect x="372" y="34" width="216" height="162" rx="28" class="svg-drop-ring" stroke-width="1.8" stroke-dasharray="7 6"/>
+                        <!-- Floating animated TXT/ZIP file gliding down toward Kotha emblem -->
+                        <g class="svg-file-float">
+                            <rect x="442" y="46" width="76" height="50" rx="12" class="svg-card-fill" stroke="#6366f1" stroke-width="1.8"/>
+                            <path d="M498 46 L518 66 H503 C500 66 498 64 498 61 Z" fill="#6366f1" fill-opacity="0.22"/>
+                            <rect x="454" y="60" width="34" height="6" rx="3" fill="#6366f1"/>
+                            <text x="480" y="84" text-anchor="middle" font-size="12" font-weight="800" font-family="system-ui,sans-serif" class="svg-ink-text">TXT / ZIP</text>
+                        </g>
+                        <!-- Animated downward transfer chevrons -->
+                        <path d="M472 106 L480 114 L488 106" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="svg-chev-1"/>
+                        <path d="M472 115 L480 123 L488 115" stroke="#6366f1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="svg-chev-2"/>
+                        <!-- OnlineKotha glowing infinity emblem receiving the export -->
+                        <g transform="translate(432, 128) scale(0.96)">
+                            <path d="M35 20 C 15 20 15 58 35 58 C 50 58 50 20 65 20 C 85 20 85 58 65 58 C 50 58 50 20 35 20 Z"
+                                  fill="none" stroke="url(#ok-inf-grad)" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle r="4.2" fill="#10b981" class="svg-packet">
+                                <animateMotion dur="3.4s" repeatCount="indefinite"
+                                    path="M35 20 C 15 20 15 58 35 58 C 50 58 50 20 65 20 C 85 20 85 58 65 58 C 50 58 50 20 35 20 Z"/>
+                            </circle>
+                        </g>
+                    </g>
+
+                    <!-- CONNECTOR 2 -> 3 with sliding data packet -->
+                    <path id="guide-wire-2" d="M624 116 C664 116, 682 116, 724 116" class="svg-wire-base" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M624 116 C664 116, 682 116, 724 116" stroke="url(#ok-flow-grad)" stroke-width="2.4" stroke-dasharray="6 8" stroke-linecap="round" class="svg-flow-dash"/>
+                    <circle r="5" fill="#6366f1" class="svg-packet">
+                        <animateMotion dur="2.2s" begin="0.8s" repeatCount="indefinite" path="M624 116 C664 116, 682 116, 724 116"/>
+                    </circle>
+
+                    <!-- STAGE 3: Live Explorable Workspace (Search + Voice Waveform + AI Spark) (x: 724..936) -->
+                    <g class="g-step3">
+                        <!-- Search pill floating cleanly -->
+                        <rect x="734" y="26" width="186" height="32" rx="16" class="svg-card-fill" stroke-width="1.6"/>
+                        <circle cx="754" cy="42" r="6.5" stroke="#10b981" stroke-width="2"/>
+                        <line x1="759" y1="47" x2="764" y2="52" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+                        <rect x="772" y="38.5" width="84" height="7" rx="3.5" class="svg-soft-fill"/>
+                        <rect x="864" y="36" width="44" height="12" rx="6" fill="#10b981" fill-opacity="0.18"/>
+                        <text x="886" y="45" text-anchor="middle" font-size="8.5" font-weight="800" font-family="system-ui,sans-serif" fill="#10b981">MATCH</text>
+
+                        <!-- Left incoming chat bubble + audio waveform -->
+                        <rect x="734" y="72" width="160" height="46" rx="14" class="svg-card-fill" stroke-width="1.6"/>
+                        <circle cx="754" cy="95" r="11" fill="#10b981"/>
+                        <path d="M751 90 L759 95 L751 100 Z" fill="#ffffff"/>
+                        <!-- Animated voice note bars -->
+                        <g class="svg-wave-bars">
+                            <rect x="774" y="88" width="4" height="14" rx="2" fill="#10b981" class="wbar w1"/>
+                            <rect x="782" y="83" width="4" height="24" rx="2" fill="#10b981" class="wbar w2"/>
+                            <rect x="790" y="86" width="4" height="18" rx="2" fill="#10b981" class="wbar w3"/>
+                            <rect x="798" y="81" width="4" height="28" rx="2" fill="#6366f1" class="wbar w4"/>
+                            <rect x="806" y="87" width="4" height="16" rx="2" class="svg-muted-fill wbar w5"/>
+                            <rect x="814" y="84" width="4" height="22" rx="2" class="svg-muted-fill wbar w1"/>
+                            <rect x="822" y="89" width="4" height="12" rx="2" class="svg-muted-fill wbar w3"/>
+                            <rect x="830" y="85" width="4" height="20" rx="2" class="svg-muted-fill wbar w2"/>
+                        </g>
+                        <circle cx="804" cy="95" r="4.5" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+
+                        <!-- Right outgoing AI-context reply bubble -->
+                        <rect x="762" y="132" width="158" height="44" rx="14" class="svg-bubble-me" stroke-width="1.5"/>
+                        <rect x="776" y="146" width="110" height="6.5" rx="3.25" class="svg-ink-fill" fill-opacity="0.78"/>
+                        <rect x="776" y="158" width="76" height="5.5" rx="2.75" class="svg-soft-fill"/>
+
+                        <!-- Animated AI star spark hovering upper-right -->
+                        <path d="M910 112 L914 123 L925 127 L914 131 L910 142 L906 131 L895 127 L906 123 Z" fill="#f59e0b" class="svg-spark-star"/>
+                    </g>
+                </svg>
+            </div>
+
             <ol id="use-cases">
-                <li id="include-media"><div class="guide-visual guide-export" aria-hidden="true"><span>WhatsApp</span><span>↓</span><span class="guide-file">TXT / ZIP</span></div><b>Export with or without media</b>On Android (⋮ → More → Export chat) or iPhone (Contact → Export Chat), choose <strong>Include media</strong> for photos &amp; voice notes (.zip) or <strong>Without media</strong> for fastest full text (.txt).</li>
-                <li><img class="guide-visual" src="/img/feature-import.webp" width="832" height="568" loading="lazy" decoding="async" alt="Kotha import file picker"><b>Choose your file</b>Drop your TXT for messages only, or ZIP archive with photos and voice notes into Kotha.</li>
-                <li><img class="guide-visual" src="/img/feature-search.webp" width="832" height="568" loading="lazy" decoding="async" alt="Search an imported conversation in Kotha"><b>Explore your chat</b><a id="guess-own" href="/whatsapp-wrapped">Preview Wrapped</a> on your device or <a href="/app?action=import">import a chat</a> to search messages and try AI replies.</li>
+                <li id="include-media"><b>Export with or without media</b>On Android (⋮ → More → Export chat) or iPhone (Contact → Export Chat), choose <strong>Include media</strong> for photos &amp; voice notes (.zip) or <strong>Without media</strong> for fastest full text (.txt).</li>
+                <li><b>Choose your file</b>Drop your TXT for messages only, or ZIP archive with photos and voice notes into Kotha.</li>
+                <li><b>Explore your chat</b><a id="guess-own" href="/whatsapp-wrapped">Preview Wrapped</a> on your device or <a href="/app?action=import">import a chat</a> to search messages, play audio inline, and try AI replies.</li>
             </ol>
             <a href="/blog/export-whatsapp-chat-android-iphone-2026">See the illustrated export guide ↗</a>
         </div>
-            
     </section>
     <section class="wrap home-wrapped" id="hero-stage-wrapped">
     <style>
